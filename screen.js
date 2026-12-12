@@ -1,273 +1,143 @@
-(() => {
-  'use strict';
-  const $ = selector => document.querySelector(selector);
-  const game = window.KronosGame;
-  const {chapters, figures, family, numerals} = window.KronosStory;
-  const props = window.KronosProps;
-  const chapterSigns = ['sickle','fate','weave','party','bolt','lot'];
-  const siblings = ['rhea','rhea','rhea','hades','poseidon'];
-  const myth = 'https://adfonteslibrary.org/work-hesiod-theogony';
-  const icon = name => '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
-  const stage = $('#stage'), player = $('#player'), scenery = $('#scenery'), pieces = $('#pieces');
-  const prompt = $('#prompt'), toast = $('#toast'), dialog = $('#panel'), body = $('#panel-body');
-  const touchLayout = matchMedia('(pointer:coarse), (max-width:670px)');
-  const effectIcons = [
-    '<svg viewBox="0 0 100 60"><path d="m5 48 34-31-5 15 29-20-5 14L93 6 54 42l5-16-30 19 5-13Z" fill="#ffe699" stroke="#fff3ce" stroke-width="2"/></svg>',
-    '<svg viewBox="0 0 100 60"><g fill="none" stroke="#c2e6d3" stroke-width="4"><path d="M5 45q16-33 36-14t52-17M12 50q17-23 37-10t43-14"/></g></svg>',
-    '<svg viewBox="0 0 100 60"><path d="M6 50q-6-30 32-26-14-15 23-19-20 14 1 19 18 7 34-8Q80 49 51 38 23 31 6 50Z" fill="#a496bb" stroke="#dfc4e6" stroke-width="2"/></svg>'
-  ];
-  let state = null, returnFocus = null, lastPrompt = '', lastSprite = '', livePrompt = null;
-  let toastTimer, soundEnabled = false, audioContext, activeFx = -1;
-  try { soundEnabled = localStorage.getItem('kronos.sound') === 'on'; } catch {}
+import * as game from './engine.js';
+import {places,nodes,goods,recipes,journey,activeResident} from './island.js';
+import {createView} from './view.js';
+import {drawMap} from './map.js';
 
-  function syncSound() {
-    const label = soundEnabled ? 'Mute sound' : 'Enable sound';
-    const button = $('#sound');
-    button.setAttribute('aria-label', label);
-    button.setAttribute('aria-pressed', String(soundEnabled));
-    button.title = label;
-    button.innerHTML = icon(soundEnabled ? 'sound' : 'mute');
-  }
-  function tone(frequency, duration, type = 'sine', delay = 0, volume = .06) {
-    if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
-    const start = audioContext.currentTime + delay;
-    const osc = audioContext.createOscillator(), gain = audioContext.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(frequency, start);
-    gain.gain.setValueAtTime(.0001, start);
-    gain.gain.exponentialRampToValueAtTime(volume, start + .008);
-    gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
-    osc.connect(gain).connect(audioContext.destination);
-    osc.start(start); osc.stop(start + duration + .015);
-  }
-  function wakeAudio() {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!soundEnabled || !Audio) return;
-    try { audioContext ||= new Audio(); if (audioContext.state === 'suspended') audioContext.resume().catch(() => {}); } catch {}
-  }
-  document.addEventListener('pointerdown', wakeAudio);
-  document.addEventListener('keydown', wakeAudio);
-  $('#sound').onclick = () => {
-    soundEnabled = !soundEnabled;
-    try { localStorage.setItem('kronos.sound', soundEnabled ? 'on' : 'off'); } catch {}
-    syncSound(); wakeAudio(); tone(392,.23); stage.focus({preventScroll:true});
+const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
+const {chapters,figures,numerals}=window.KronosStory;
+const view=createView($('#world')),world=$('#world'),stage=$('#stage'),panel=$('#panel'),content=$('#content');
+const materials=['wood','flint','flax','grain'], allPlaces=Object.entries(places);
+let state,lastNear=null,lastMap=0,toastTimer,audioEnabled=false,audioCtx,previousFocus=null,afterClose=null;
+try{audioEnabled=localStorage.getItem('kronos.sound')==='on';}catch{}
+const interactionKey={KeyW:'up',ArrowUp:'up',KeyA:'left',ArrowLeft:'left',KeyS:'down',ArrowDown:'down',KeyD:'right',ArrowRight:'right'};
+const btn=(action,text,primary=false)=>'<button data-act="'+action+'"'+(primary?' class="primary"':'')+'>'+text+'</button>';
+const heading=(small,title)=>'<span class="panel-kicker">'+small+'</span><h2 id="panel-title">'+title+'</h2>';
+const costs=needs=>Object.entries(needs).map(([id,n])=>n+' '+goods[id].name.toLowerCase()).join(' · ');
+function notice(text){const t=$('#toast');clearTimeout(toastTimer);t.textContent=text;t.hidden=false;toastTimer=setTimeout(()=>t.hidden=true,2400);}
+function wakeAudio(){if(!audioEnabled)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});}catch{}}
+function cue(type){
+  if(!audioEnabled||!audioCtx||audioCtx.state!=='running')return;
+  const notes=type==='gather'?[490,625]:type==='craft'?[330,440,570]:[294,370,440];
+  notes.forEach((n,i)=>{const start=audioCtx.currentTime+i*.068,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='triangle';osc.frequency.value=n;gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.045,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+.28);osc.connect(gain).connect(audioCtx.destination);osc.start(start);osc.stop(start+.3);});
+}
+function soundButton(){const b=$('#sound');b.innerHTML=icon(audioEnabled?'sound':'mute');b.title=b.ariaLabel=audioEnabled?'Mute sound':'Enable sound';b.setAttribute('aria-pressed',audioEnabled);}
+$('#sound').onclick=()=>{audioEnabled=!audioEnabled;try{localStorage.setItem('kronos.sound',audioEnabled?'on':'off');}catch{}wakeAudio();soundButton();cue('gather');stage.focus({preventScroll:true});};soundButton();
+document.addEventListener('pointerdown',wakeAudio);document.addEventListener('keydown',wakeAudio);
+function show(type,html){
+  const newPanel=!panel.open;
+  if(newPanel)previousFocus=document.activeElement;
+  panel.dataset.view=type;content.innerHTML=html;
+  if(newPanel){game.pause(true);panel.showModal();$('#close').focus();}
+}
+function dismiss(cb=null){if(!panel.open){cb?.();return;}afterClose=cb;panel.close();}
+panel.addEventListener('close',()=>{const task=afterClose;afterClose=null;game.pause(false);(previousFocus?.matches?.('nav button,.utilities button')?previousFocus:stage).focus({preventScroll:true});task?.();});
+$('#close').onclick=()=>dismiss();
+panel.addEventListener('click',e=>{if(e.target===panel){const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss();}});
+function mapPanel(){
+  const dest=game.destination()?.place;
+  const rows=allPlaces.map(([id,p])=>'<button class="map-loc '+(id===dest?'active':'')+'" data-place="'+id+'" aria-label="Walk to '+p.name+'"><strong>'+(id===dest?'◆ ':'')+p.name+'</strong><span>'+activeResident(id,state).name+'</span></button>').join('');
+  show('map',heading('ISLAND MAP','The island paths')+'<canvas class="map-canvas" id="atlas" aria-label="Map of the island, with your position and the current story destination"></canvas><p class="map-key">Red dot · You &nbsp; Gold diamond · Story &nbsp; Colored dots · Materials</p><p>Choose a landmark to walk there.</p><div class="destinations">'+rows+'</div>');
+  const canvas=$('#atlas');const info=drawMap(canvas,game.getState(),dest);canvas.onclick=e=>{
+    const b=canvas.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+    const nearest=info.locations.map(p=>({...p,dist:Math.hypot(p.x-x,p.y-y)})).sort((a,b)=>a.dist-b.dist)[0];
+    if(nearest?.dist<22)dismiss(()=>game.walkToPlace(nearest.id));else dismiss(()=>game.goTo(info.unproject(x,y)));
   };
-  syncSound();
-
-  $('#party-list').innerHTML = chapters.map((c,i) => '<button class="chapter-card" data-entry="'+i+'"><span class="seal">'+icon(chapterSigns[i])+'</span><span class="card-copy"><span class="chapter-number">CHAPTER '+numerals[i]+'</span><span class="chapter-name">'+c.title+'</span></span></button>').join('');
-  $('#party-list').addEventListener('click', e => {
-    const button = e.target.closest('[data-entry]');
-    if (button) codex(Number(button.dataset.entry));
-  });
-  $('#switch-cast').innerHTML = chapters[4].cast.map((id,i) => '<button data-actor="'+i+'" aria-label="Play as '+figures[id].name+'">'+icon(figures[id].sign)+'<span>'+figures[id].name+'</span></button>').join('');
-  $('#switch-cast').addEventListener('click',e => {
-    const button = e.target.closest('[data-actor]');
-    if (button) { game.selectActor(Number(button.dataset.actor)); stage.focus({preventScroll:true}); }
-  });
-  $('#prompt').onclick = () => {
-    if (!livePrompt) return;
-    const k = livePrompt.key;
-    if (/^[1-3]$/.test(k)) game.selectActor(Number(k)-1);
-    else game.setInput(({F:'power', E:'interact', Space:'jump'})[k],true);
-    stage.focus({preventScroll:true});
-  };
-  $('#continue-story').onclick = () => { game.setInput('interact',true); if (!dialog.open) stage.focus({preventScroll:true}); };
-  for (const button of document.querySelectorAll('[data-input]')) {
-    const action = button.dataset.input;
-    button.addEventListener('pointerdown', e => {
-      e.preventDefault(); button.setPointerCapture(e.pointerId);
-      game.setInput(action,true,e.pointerId);
-    });
-    const release = e => game.setInput(action,false,e.pointerId);
-    for (const name of ['pointerup','pointercancel','lostpointercapture']) button.addEventListener(name,release);
-    button.addEventListener('click', e => {
-      if (e.detail === 0 && !['left','right'].includes(action)) game.setInput(action,true);
-    });
+}
+function satchel(message=''){
+  const items=materials.map(id=>'<div class="item">'+icon(id)+'<span>'+goods[id].name+'</span><strong>'+game.count(id)+'</strong><button class="find-material" data-find="'+id+'" aria-label="Find '+goods[id].name+'">Find</button></div>').join('');
+  const craft=Object.entries(recipes).map(([id,r])=>'<div class="recipe">'+icon(id)+'<div><strong>'+goods[id].name+' × '+game.count(id)+'</strong><small>'+r.note+'</small><small>'+costs(r.cost)+'</small></div><button data-craft="'+id+'" '+(game.enough(r.cost)?'':'disabled')+' aria-label="Craft '+goods[id].name+'">Craft</button></div>').join('');
+  show('bag',heading('GATHERING & CRAFTING','Your satchel')+(message?'<p role="status">'+message+'</p>':'')+'<div class="items">'+items+'</div><h3>At the work mat</h3>'+craft+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
+}
+function codex(i){
+  const ch=chapters[i],tabs=chapters.map((c,j)=>'<button data-entry="'+j+'" aria-label="'+c.title+'" aria-pressed="'+(j===i)+'">'+numerals[j]+'</button>').join('');
+  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p><a href="https://adfonteslibrary.org/work-hesiod-theogony" target="_blank" rel="noopener">Hesiod, Theogony</a>'+(i===1?' · <a href="https://adfonteslibrary.org/work-hesiod-works-days" target="_blank" rel="noopener">Works and Days</a>':i===4?' · <a href="https://www.theoi.com/Text/HomerIliad15.html" target="_blank" rel="noopener">Iliad XV</a>':'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
+}
+function ending(){show('ending',heading('END OF THE CHRONICLE','The Last Sliver of Sky')+'<div class="chapter-art" style="background-image:url(./art/underworld.webp)"></div><p>Once, Kronos opened the sky wide enough for the world. From behind the bronze gates, he watches its last light.</p><div class="actions">'+btn('resume','Stay on the island',true)+btn('restart','Play again')+'</div>');}
+function story(name,text){
+  const ch=chapters[state.chapter],ended=game.atEnd();
+  const title=ended ? ch.title : name;const sub='CHAPTER '+numerals[state.chapter]+' · COMPLETE';
+  let frieze='';
+  if(state.chapter===1&&state.beat>=2||state.chapter===3){
+    const missing=state.chapter===1?state.beat-2:ended?0:5;
+    const sprites=['rhea','rhea','oracle','hades','poseidon'];
+    frieze='<div class="family-frieze">'+window.KronosStory.family.map((member,i)=>'<figure class="'+(i<missing?'absent':'')+'"><img src="./art/'+sprites[i]+'.png" alt=""><figcaption>'+member+'</figcaption></figure>').join('')+'</div>';
   }
-  function notice(message) {
-    clearTimeout(toastTimer);
-    toast.textContent = message; toast.hidden = false;
-    toastTimer = setTimeout(() => { toast.hidden = true; },2200);
+  show('story',heading(ended?sub:'THE CHRONICLE · '+numerals[state.chapter],title)+'<p>'+text+'</p>'+frieze+'<div class="actions">'+(ended?(game.complete()?btn('ending','Read the ending',true):btn('next','Begin '+chapters[state.chapter+1].title,true)):'')+btn('resume',ended?'Stay here':'Continue',!ended)+'</div>');
+}
+function missing(needs){
+  const id=Object.keys(needs).find(id=>game.count(id)<needs[id]),r=recipes[id];
+  const message=r?'Craft a '+goods[id].name.toLowerCase()+' for this part of the story.':'Gather '+game.shortage(needs)+' for this part of the story.';
+  show('missing',heading('STORY OFFERING',goods[id].name)+'<p>'+message+'</p>'+(r?'<p>'+costs(r.cost)+'</p>':'')+'<div class="actions">'+btn('bag','Open satchel',true)+btn('resume','Explore')+'</div>');
+}
+function choices(){return chapters[state.chapter].cast.map((id,i)=>'<button data-actor="'+i+'" aria-pressed="'+(id===state.actor)+'">'+figures[id].name+'</button>').join('');}
+function update(s){
+  const old=state;state=s;const c=chapters[s.chapter],dest=game.destination();
+  if(old?.chapter!==s.chapter||old?.beat!==s.beat||old?.actor!==s.actor){
+    $('#chapter').textContent='Chapter '+numerals[s.chapter];$('#chapter-title').textContent=c.title;
+    $('#actor').textContent=figures[s.actor].name;$('#actor-icon').setAttribute('href','#i-'+figures[s.actor].sign);
+    $('#objective').textContent=c.beats[s.beat]?.label||(game.complete()?'Read the ending':'Begin the next chapter');
+    $('#destination').textContent=dest?places[dest.place].name:'Chapter complete';
+    $('#speaker').textContent='THE CHORUS';$('#story-text').textContent=s.beat?c.beats[s.beat-1].text:c.opening;
+    $('#advance').hidden=!game.atEnd();$('#advance').textContent=game.complete()?'Read the ending':'Next chapter';
+    $('#cast').hidden=c.cast.length<2;if(c.cast.length>1)$('#cast').innerHTML=choices();
+    lastNear=null;lastMap=0;
   }
-  function paintFamily(s) {
-    const display = $('#family');
-    display.hidden = !((s.chapter === 1 && s.beat >= 2) || s.chapter === 3);
-    if (display.hidden) return;
-    const vanished = s.chapter === 1 ? s.beat-2 : s.chapterDone ? 0 : 5;
-    if (!display.children.length) {
-      display.innerHTML = '<span class="frieze-title">Rhea’s children</span>'+family.map((name,i) =>
-        '<div class="family-figure"><img src="./art/'+siblings[i]+'.svg" alt=""><span>'+name+'</span></div>').join('');
-    }
-    display.querySelectorAll('.family-figure').forEach((el,i) => {
-      el.classList.toggle('missing',i < vanished);
-      el.setAttribute('aria-label',family[i]+(i < vanished ? ', absent' : ', present'));
-    });
-  }
-  function update(s) {
-    const old = state; state = s;
-    const c = chapters[s.chapter];
-    if (s.chapter !== old?.chapter) {
-      $('#realm-title').textContent = c.title;
-      $('#chapter').textContent = 'CHAPTER '+numerals[s.chapter];
-      $('#domain').textContent = c.land.toUpperCase();
-      scenery.style.backgroundImage = 'url("./art/'+c.art+'.webp")';
-      pieces.replaceChildren(); toast.hidden = true;
-      $('#switch-cast').hidden = c.cast.length === 1;
-      $('#party-list').querySelectorAll('button').forEach((b,i)=> {
-        if (i===s.chapter) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
-      });
-    }
-    if (s.actor !== old?.actor || s.chapter !== old?.chapter) {
-      $('#actor-name').textContent = figures[s.actor].name;
-      $('#actor-icon').setAttribute('href','#i-'+figures[s.actor].sign);
-      $('#switch-cast').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(c.cast[i]===s.actor)));
-      if (old && old.chapter === s.chapter) tone(392,.19,'triangle');
-    }
-    if (s.objective !== old?.objective) $('#objective').textContent = s.objective;
-    if (old?.beat !== s.beat || old?.chapter !== s.chapter) {
-      $('#story-text').textContent = s.text;
-      $('#continue-story').hidden = !s.chapterDone;
-      $('#continue-story').textContent = s.complete ? 'Read the ending' : 'Next chapter';
-      $('#heavens').className = s.chapter === 0 ? (s.chapterDone ? 'sky-lifted':'sky-low') : '';
-      $('#gate-shadow').className = s.chapter === 5 && s.beat ? (s.complete ? 'shut' : 'closing') : '';
-      $('#carried').className = s.chapter === 2 && (s.beat === 0 || s.beat === 2) ? (s.beat === 0 ? 'infant' : 'bundle') : '';
-      paintFamily(s);
-      const companions = $('#companions');
-      companions.replaceChildren();
-      if (s.chapter === 3 && s.chapterDone) siblings.forEach((id,i)=>{
-        const img = new Image(); img.src='./art/'+id+'.svg'; img.alt='';
-        img.style.setProperty('--i',i); companions.append(img);
-      });
-      stage.classList.toggle('war',s.chapter === 4);
-    }
-  }
-  function frame(model) {
-    const p = model.player;
-    let god = state.actor;
-    if (god === 'kronos' && ((state.chapter === 0 && state.beat < 2) || state.chapter === 5)) god = 'kronos-bare';
-    if (state.chapter === 0 && state.beat >= 2 && !state.chapterDone) god = 'kronos-young';
-    const walk = p.moving && !p.airborne && Math.floor(model.time * 5.8) % 2 === 1;
-    const sprite = god + (walk ? '-walk' : '');
-    if (sprite !== lastSprite) { player.src = './art/'+sprite+'.svg'; lastSprite = sprite; }
-    player.style.left = p.x*100+'%'; player.style.top = p.y*100+'%';
-    player.style.transform = 'translate(-50%, -96.4%) scaleX('+p.facing+') rotate('+(walk ? p.facing : 0)+'deg)';
-    const carried = $('#carried');
-    if (carried.className) {
-      carried.style.left = p.x*100+'%'; carried.style.top = p.y*100+'%';
-      carried.style.setProperty('--face',p.facing);
-    }
-    const shadow = $('#shadow');
-    shadow.style.left = p.x*100+'%'; shadow.style.top = '83.7%'; shadow.style.opacity = p.airborne ? '.17' : '.35';
-    scenery.style.transform = 'translateX('+(-model.scroll*9.6)+'%)';
-    const seen = new Set();
-    for (const obj of model.objects) {
-      seen.add(obj.id);
-      let el = document.getElementById('piece-'+obj.id);
-      if (!el) {
-        el = document.createElement('div'); el.id = 'piece-'+obj.id; el.className = 'piece '+obj.type;
-        if (obj.type === 'king') el.innerHTML = '<img class="king-image" src="./art/kronos.svg" alt="">';
-        else if (props[obj.type]) el.innerHTML = props[obj.type];
-        pieces.append(el);
-      }
-      el.style.left = obj.x*100+'%'; el.style.top = obj.y*100+'%';
-      el.style.width = obj.w*100+'%'; el.style.height = obj.h*100+'%';
-      el.classList.toggle('marked',Boolean(obj.active));
-    }
-    for (const el of Array.from(pieces.children)) if (!seen.has(el.id.slice(6))) el.remove();
-    const fx = $('#magic'), effect = model.effect;
-    if (effect) {
-      const fxID = {zeus:0,poseidon:1,hades:2,kronos:3}[effect.actor] ?? 0;
-      if (activeFx !== fxID) { fx.innerHTML = fxID===3 ? props.sickle : effectIcons[fxID]; activeFx = fxID; }
-      fx.style.display = 'block'; fx.style.opacity = 1-effect.progress;
-      fx.style.left = (effect.x + effect.facing * (.01 + .09*effect.progress))*100+'%';
-      fx.style.top = effect.y*100+'%';
-      fx.style.transform = 'translate('+(effect.facing < 0 ? '-100%' : '0')+',-60%) scaleX('+effect.facing+')';
-    } else { fx.style.display = 'none'; }
-    const hint = model.prompt; livePrompt = hint;
-    const shownKey = hint && touchLayout.matches ? ({Space:'Jump',F:'Power',E:'Interact'}[hint.key] || figures[chapters[state.chapter].cast[Number(hint.key)-1]]?.name) : hint?.key;
-    const next = hint ? shownKey+hint.text : '';
-    if (next !== lastPrompt) {
-      prompt.hidden = !hint;
-      if (hint) { prompt.querySelector('kbd').textContent = shownKey; prompt.querySelector('span').textContent = hint.text; }
-      lastPrompt = next;
+  $('#quick-counts').innerHTML=materials.map(id=>'<span class="quick" title="'+goods[id].name+'" aria-label="'+goods[id].name+' '+game.count(id)+'">'+icon(id)+game.count(id)+'</span>').join('');
+}
+const controls={
+  map:mapPanel,bag:()=>satchel(),resume:()=>dismiss(),ending,
+  next:()=>dismiss(()=>{game.nextChapter();notice('Chapter '+numerals[state.chapter]+' · '+chapters[state.chapter].title);}),
+  restart:()=>show('confirm',heading('NEW JOURNEY','Start again?')+'<p>This clears the island inventory and chapter progress in this browser.</p><div class="actions">'+btn('resume','Keep my journey',true)+btn('reset','Start again')+'</div>'),
+  reset:()=>dismiss(()=>{game.restart();notice('A new journey begins.');})
+};
+content.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.act){controls[b.dataset.act]?.();return;}
+  if(b.dataset.place){dismiss(()=>game.walkToPlace(b.dataset.place));return;}
+  if(b.dataset.find){dismiss(()=>game.walkToMaterial(b.dataset.find));return;}
+  if(b.dataset.craft){if(game.craft(b.dataset.craft)){satchel(goods[b.dataset.craft].name+' added to your satchel.');content.querySelector('button[data-craft="'+b.dataset.craft+'"]:not(:disabled)')?.focus();}return;}
+  if(b.dataset.entry!==undefined){codex(Number(b.dataset.entry));content.querySelector('[data-entry="'+b.dataset.entry+'"]').focus();return;}
+  if(b.dataset.actor!==undefined){dismiss(()=>game.selectActor(Number(b.dataset.actor)));return;}
+});
+$('#cast').onclick=e=>{const b=e.target.closest('[data-actor]');if(b)game.selectActor(Number(b.dataset.actor));};
+$('#advance').onclick=()=>game.complete()?ending():game.nextChapter();
+$('#quest').onclick=()=>game.atEnd()?$('#advance').click():mapPanel();
+$('#mini').onclick=mapPanel;$('#map-button').onclick=mapPanel;$('#bag-button').onclick=()=>satchel();$('#inventory-strip').onclick=()=>satchel();$('#codex').onclick=()=>codex(state.chapter);
+function pausePanel(){show('pause',heading('JOURNEY PAUSED',chapters[state.chapter].title)+'<p>Your place and materials are saved on this device.</p><div class="actions">'+btn('resume','Resume',true)+btn('map','Island map')+btn('restart','Start over')+'</div>');}
+$('#pause').onclick=pausePanel;$('#action').onclick=()=>{game.interact();if(!panel.open)stage.focus({preventScroll:true});};
+$('#turn-left').onclick=()=>game.camera(-Math.PI/4);$('#turn-right').onclick=()=>game.camera(Math.PI/4);$('#zoom-out').onclick=()=>game.camera(0,-.15);$('#zoom-in').onclick=()=>game.camera(0,.15);
+$('#expand').onclick=async()=>{const main=$('#game');if(document.fullscreenElement)await document.exitFullscreen();else if(main.classList.contains('expanded'))main.classList.remove('expanded');else try{await main.requestFullscreen();}catch{main.classList.add('expanded');}stage.focus({preventScroll:true});};
+window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||panel.open)return;
+  if(interactionKey[e.code]){e.preventDefault();game.keyMove(interactionKey[e.code],true);return;}
+  if(e.repeat)return;
+  const fn={KeyE:()=>game.interact(),KeyF:()=>game.interact(),KeyB:()=>satchel(),KeyM:mapPanel,KeyQ:()=>game.camera(-Math.PI/4),KeyR:()=>game.camera(Math.PI/4),Escape:()=>{if($('#game').classList.contains('expanded'))$('#game').classList.remove('expanded');else if(!document.fullscreenElement)pausePanel();}}[e.code];
+  if(fn){e.preventDefault();fn();}else if(/^Digit[1-3]$/.test(e.code))game.selectActor(Number(e.code.at(-1))-1);
+});window.addEventListener('keyup',e=>{if(interactionKey[e.code])game.keyMove(interactionKey[e.code],false);});
+function pointer(e){const r=world.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+world.addEventListener('pointerup',e=>{if(e.button!==0||panel.open)return;const hit=view.pick(...pointer(e));if(hit){game.goTo(hit.point,hit.target);stage.focus({preventScroll:true});}$('#hover').hidden=true;});
+world.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||panel.open)return;const [x,y]=pointer(e),hit=view.pick(x,y),el=$('#hover');
+  if(!hit?.target){el.hidden=true;return;}
+  const hovered=hit.target;el.textContent=hovered.kind==='place'?activeResident(hovered.id,state).name+' · '+places[hovered.id].name:game.actionLabel(hovered);
+  el.style.left=Math.min(x+12,world.clientWidth-155)+'px';el.style.top=Math.min(y+12,world.clientHeight-38)+'px';el.hidden=false;
+});world.onpointerleave=()=>{$('#hover').hidden=true;};
+game.start({change:update,notice,cue,story,missing,dialogue:(name,text)=>show('talk',heading('ISLAND ENCOUNTER',name)+'<p>'+text+'</p><div class="actions">'+btn('resume','Continue',true)+'</div>'),switcher:id=>show('switch',heading('THE WAR OF THE TITANS','Call on '+figures[id].name)+'<p>This part of the path needs '+figures[id].name+'’s power.</p><div class="actions">'+choices()+'</div>')});
+let previous=performance.now(),lastLabels='',lastRegion='';
+function loop(now){
+  const dt=Math.min(.09,Math.max(0,(now-previous)/1000));previous=now;
+  if(!document.hidden){
+    game.tick(dt);const s=game.getState(),target=game.destination()?.place;
+    if(!s.paused||lastMap===0){view.frame(s,target,game.waypoint(),dt,now/1000);
+      const next=view.labels().map(l=>'<span class="world-label '+l.kind+'" style="left:'+Math.round(l.x)+'px;top:'+Math.round(l.y)+'px">'+l.text+'</span>').join('');
+      if(lastLabels!==next){$('#labels').innerHTML=next;lastLabels=next;}
+      if(now-lastMap>140||lastMap===0){drawMap($('#mini-map'),s,target,{small:true});lastMap=now;}
+      const rg=game.region();if(rg!==lastRegion){$('#region').textContent=rg;lastRegion=rg;}
+      const near=s.near,action=near?game.actionLabel(near):'';
+      if(lastNear!==action){$('#action').hidden=!near;$('#action span').textContent=action;lastNear=action;}
     }
   }
-  function openPanel(kind, html) {
-    body.innerHTML = html;
-    if (!dialog.open) {
-      returnFocus = document.activeElement;
-      game.pause(true); dialog.showModal(); $('#close-panel').focus();
-    }
-    $('#codex').classList.toggle('current',kind === 'codex');
-    $('#journey').classList.toggle('current',kind !== 'codex');
-  }
-  function dismiss() {
-    if (dialog.open) dialog.close();
-  }
-  dialog.addEventListener('close', () => {
-    game.pause(false);
-    $('#journey').classList.add('current'); $('#codex').classList.remove('current');
-    const target = returnFocus?.matches('#codex,#pause') ? returnFocus : stage;
-    target.focus({preventScroll:true});
-  });
-  $('#close-panel').onclick = dismiss;
-  dialog.addEventListener('click',e => { if (e.target === dialog) { const r=dialog.getBoundingClientRect(); if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) dismiss(); } });
-  const kicker = t => '<p class="panel-kicker">'+t+'</p>';
-  const title = t => '<h2 id="panel-title">'+t+'</h2>';
-  const button = (id,t,primary=false) => '<button data-action="'+id+'"'+(primary?' class="primary"':'')+'>'+t+'</button>';
-  const actions = (...items) => '<div class="panel-actions">'+items.join('')+'</div>';
-  function codex(i) {
-    const c = chapters[i];
-    const tabs = chapters.map((v,n) => '<button data-entry="'+n+'" aria-label="'+v.title+'" aria-pressed="'+(i===n)+'">'+numerals[n]+'</button>').join('');
-    const extra = i===1 ? ' · <a href="https://adfonteslibrary.org/work-hesiod-works-days" target="_blank" rel="noopener">Works and Days</a>' : i===4 ? ' · <a href="https://www.theoi.com/Text/HomerIliad15.html" target="_blank" rel="noopener">Iliad XV</a>' : '';
-    openPanel('codex',kicker('MYTH CODEX · CHAPTER '+numerals[i])+title(c.title)+'<div class="codex-tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="codex-art" style="background-image:url(./art/'+c.art+'.webp)"></div><p>'+c.lore+'</p><a href="'+myth+'" target="_blank" rel="noopener">Hesiod, Theogony</a>'+extra+actions(button('resume','Return to journey',true)));
-  }
-  function pausePanel() {
-    openPanel('pause',kicker('JOURNEY PAUSED')+title(chapters[state.chapter].title)+'<p>'+state.objective+'</p>'+actions(button('resume','Resume journey',true),button('restart','Start over')));
-  }
-  function endingPanel() {
-    openPanel('ending',kicker('END OF THE CHRONICLE')+title('The Last Sliver of Sky')+'<div class="codex-art ending-art"></div><p>Once, the youngest Titan opened the sky wide enough for the world. Now his children rule it. From behind the bronze gates, he watches its last light.</p>'+actions(button('resume','Stay at the gates',true),button('restart','Play again')));
-  }
-  body.addEventListener('click',e => {
-    const entry = e.target.closest('[data-entry]');
-    if (entry) { codex(Number(entry.dataset.entry)); body.querySelector('[data-entry="'+entry.dataset.entry+'"]').focus(); return; }
-    const action = e.target.closest('[data-action]')?.dataset.action;
-    if (action === 'resume') dismiss();
-
-
-    if (action === 'restart') openPanel('confirm',kicker('NEW JOURNEY')+title('Begin the chronicle again?')+'<p>Starting over clears the chapter progress saved in this browser.</p>'+actions(button('resume','Keep my journey',true),button('reset','Start over')));
-    if (action === 'reset') { dialog.addEventListener('close',() => { game.restart(); stage.focus({preventScroll:true}); },{once:true}); dismiss(); }
-  });
-  $('#codex').onclick = () => codex(state.chapter);
-  $('#journey').onclick = () => { dismiss(); stage.focus({preventScroll:true}); };
-  $('#pause').onclick = pausePanel;
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.repeat && !dialog.open && !document.fullscreenElement && !$('#game').classList.contains('expanded')) { e.preventDefault(); pausePanel(); } });
-  const box = $('#game');
-  function expanded() {
-    const full = Boolean(document.fullscreenElement) || box.classList.contains('expanded');
-    $('#expand').setAttribute('aria-label',full ? 'Exit expanded view':'Expand game'); $('#expand').title = $('#expand').getAttribute('aria-label');
-  }
-  $('#expand').onclick = async () => {
-    if (document.fullscreenElement) { await document.exitFullscreen(); }
-    else if (box.classList.contains('expanded')) { box.classList.remove('expanded'); document.body.classList.remove('locked'); }
-    else {
-      try { if (!box.requestFullscreen) throw Error(); await box.requestFullscreen(); }
-      catch { box.classList.add('expanded'); document.body.classList.add('locked'); }
-    }
-    expanded(); stage.focus({preventScroll:true});
-  };
-  document.addEventListener('fullscreenchange',expanded);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('expanded') && !dialog.open) { box.classList.remove('expanded'); document.body.classList.remove('locked'); expanded(); } });
-  function event(e) {
-    if (e.type === 'hint') notice(e.text);
-    if (e.type === 'beat') { toast.hidden = true; tone(294,.24,'triangle'); tone(440,.32,'sine',.075); }
-    if (e.type === 'jump') tone(300,.12,'sine',0,.025);
-    if (e.type === 'step') tone(60,.06,'triangle',0,.024);
-    if (e.type === 'ending') endingPanel();
-    if (e.type === 'chapter') stage.focus({preventScroll:true});
-  }
-  game.start({onChange:update,onFrame:frame,onEvent:event});
-  for (const id of [...Object.keys(figures),'kronos-bare','kronos-young']) for (const suffix of ['','-walk']) {
-    const image=new Image(); image.src='./art/'+id+suffix+'.svg';
-  }
-})();
+  requestAnimationFrame(loop);
+}
+if(view.isAtlas){$('#world').ariaLabel='Interactive island atlas';notice('Atlas mode · Tap a landmark or a material to explore.');$('.camera-buttons').querySelectorAll('button:not(#expand)').forEach(b=>b.hidden=true);}
+requestAnimationFrame(loop);

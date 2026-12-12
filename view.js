@@ -1,0 +1,137 @@
+import * as T from './vendor/three.module.min.js';
+import {buildWorld,foliage} from './terrain.js';
+import {places,nodes,height,activeResident} from './island.js';
+import {drawMap} from './map.js';
+const spriteFiles={gaia:'gaia',oracle:'oracle',ida:'rhea',stonecutter:'kronos-bare',reaper:'rhea',herald:'zeus',ferryman:'poseidon',keeper:'hades',king:'kronos',rhea:'rhea',hades:'hades',poseidon:'poseidon'};
+export function createView(canvas){
+  let renderer;
+  try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});}
+  catch{
+    const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);canvas=replacement;
+    let map,lastState,lastDest;
+    return {isAtlas:true,frame(s,d){lastState=s;lastDest=d;map=drawMap(canvas,s,d);},resize(){if(lastState)map=drawMap(canvas,lastState,lastDest);},
+      pick(x,y){const point=map.unproject(x,y);const near=[...Object.entries(places).map(([id,p])=>({...p,id,kind:'place'})),...nodes.filter(n=>!lastState.depleted[n.id]).map(n=>({...n,kind:'node'}))].sort((a,b)=>Math.hypot(a.x-point.x,a.z-point.z)-Math.hypot(b.x-point.x,b.z-point.z))[0];return near&&Math.hypot(near.x-point.x,near.z-point.z)<1.8?{point:near,target:near}:{point};},labels(){return [];}};
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));
+  renderer.setClearColor(0x588d85);
+  const scene=new T.Scene(),camera=new T.OrthographicCamera(-20,20,15,-15,.1,240);
+  scene.fog=new T.Fog(0x83a19a,103,169);
+  buildWorld().forEach(o=>scene.add(o));
+  const water=new T.Mesh(new T.PlaneGeometry(550,550),new T.MeshBasicMaterial({color:0x598e85}));water.rotation.x=-Math.PI/2;water.position.y=-.06;scene.add(water);
+  const textureCache=new Map();
+  function tex(name,mirror=false){
+    const cacheKey=name+(mirror?'#left':'');
+    if(!textureCache.has(cacheKey)){
+      const file=name.includes('.')?name:name+'.png';
+      const tx=new T.TextureLoader().load('./art/'+file);tx.colorSpace=T.SRGBColorSpace;tx.minFilter=T.LinearMipmapLinearFilter;if(mirror){tx.repeat.x=-1;tx.offset.x=1;}textureCache.set(cacheKey,tx);
+    }
+    return textureCache.get(cacheKey);
+  }
+  function person(x,z,name,h){
+    const material=new T.SpriteMaterial({map:tex(name),transparent:true,alphaTest:.12,depthWrite:false});
+    const sprite=new T.Sprite(material);sprite.center.set(.5,.035);sprite.scale.set(h*.81,h,1);sprite.position.set(x,height(x,z)+.025,z);
+    scene.add(sprite);return sprite;
+  }
+  function shadow(x,z,wide,deep){
+    const shape=new T.Mesh(new T.CircleGeometry(1,20),new T.MeshBasicMaterial({color:0x453a27,opacity:.24,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+    shape.rotation.x=-Math.PI/2;shape.scale.set(wide,deep,1);shape.position.set(x,height(x,z)+.07,z);scene.add(shape);return shape;
+  }
+  const scenerySprites=[];
+  function cutout(x,z,file,w,h,mirror=false){
+    const o=person(x,z,file,h);o.scale.x=w;if(mirror)o.material.map=tex(file,true);o.center.y=.018;return o;
+  }
+  for(const f of foliage){
+    const size=(f.kind==='olive'?4:5.35)*f.s;
+    const tree=cutout(f.x,f.z,f.kind+'.webp',size*(f.kind==='olive'?1.01:.35),size,f.mirror);
+    scenerySprites.push(tree);
+    shadow(f.x-.1,f.z+.13,f.s*(f.kind==='olive'?1.11:.64),f.s*.51);
+  }
+  const gateDoors=[];
+  for(const side of [-1,1]){
+    const pivot=new T.Group();pivot.position.set(places.gates.x+1.4*side,height(places.gates.x,places.gates.z),places.gates.z-2.17);
+    const door=new T.Mesh(new T.BoxGeometry(1.4,3.37,.22),new T.MeshBasicMaterial({color:0x695543}));door.position.set(-side*.70,1.69,0);pivot.add(door);
+    for(let j=0;j<3;j++){const bar=new T.Mesh(new T.BoxGeometry(.07,3.0,.09),new T.MeshBasicMaterial({color:0xb58b5c}));bar.position.set(-side*(.25+j*.45),1.7,.15);pivot.add(bar);}
+    pivot.rotation.y=side*1.04;gateDoors.push({pivot,side});scene.add(pivot);
+  }
+  const people=new Map(),harvest=new Map(),clickables=[];
+  for(const [id,p] of Object.entries(places)){
+    const o=person(p.x,p.z,spriteFiles[p.sprite],3.1);shadow(p.x,p.z,.74,.44);o.userData.target={kind:'place',id};people.set(id,o);clickables.push(o);
+  }
+  for(const [i,n] of nodes.entries()){
+    const shape={wood:['branches',1.9,.99],flint:['outcrop',1.65,1.1],flax:['flax-plant',1.33,1.68],grain:['barley-plant',1.35,1.67]}[n.item];
+    const o=cutout(n.x,n.z,shape[0]+'.webp',shape[1],shape[2],i%2===0);
+    o.userData.target={kind:'node',id:n.id};harvest.set(n.id,o);clickables.push(o);
+  }
+  const hero=person(0,0,'kronos-bare',3.55),heroShadow=shadow(0,0,.85,.44);
+  const halo=new T.Mesh(new T.RingGeometry(.84,.90,32),new T.MeshBasicMaterial({color:0xeac879,side:T.DoubleSide,depthWrite:false}));halo.rotation.x=-Math.PI/2;scene.add(halo);
+  const marker=new T.Mesh(new T.OctahedronGeometry(.33),new T.MeshBasicMaterial({color:0xffdc85}));scene.add(marker);
+  const markShadow=new T.Mesh(new T.OctahedronGeometry(.365),new T.MeshBasicMaterial({color:0x765337,side:T.BackSide}));marker.add(markShadow);
+  const goalRing=new T.Mesh(new T.RingGeometry(.4,.49,24),new T.MeshBasicMaterial({color:0xffe2a3,side:T.DoubleSide,transparent:true,opacity:.85}));goalRing.rotation.x=-Math.PI/2;scene.add(goalRing);
+  let w=0,h=0,focus=new T.Vector3(),first=true,heroLook='',lastRoster='',currentState,dest,camAngle=.43;
+  const rc=new T.Raycaster(),uv=new T.Vector2(),point=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,1,0),0);
+  function resize(){
+    w=canvas.clientWidth;h=canvas.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.updateProjectionMatrix();}
+  }
+  function project(x,y,z){
+    point.set(x,y,z).project(camera);return {x:(point.x+1)*w/2,y:(1-point.y)*h/2};
+  }
+  function frame(s,target,waypoint,dt,time){
+    currentState=s;dest=target;
+    if(!w||canvas.clientWidth!==w||canvas.clientHeight!==h)resize();
+    const view=(w<640?20:Math.max(17,Math.min(23.5,51*h/w)))/s.zoom;
+    camera.left=-view*w/h/2;camera.right=-camera.left;camera.top=view/2;camera.bottom=-camera.top;camera.updateProjectionMatrix();
+    const aim=new T.Vector3(s.x,height(s.x,s.z)+.7,s.z);
+    if(first){focus.copy(aim);camAngle=s.angle;first=false;}else{focus.lerp(aim,1-Math.exp(-dt*6));camAngle+=(s.angle-camAngle)*(1-Math.exp(-dt*12));}
+    camera.position.set(focus.x+Math.sin(camAngle)*53,focus.y+46,focus.z+Math.cos(camAngle)*53);camera.lookAt(focus);camera.updateMatrixWorld();
+    let look=s.actor;
+    if(look==='kronos'&&(s.chapter===5||s.chapter===0&&s.beat<2))look='kronos-bare';
+    if(look==='kronos'&&s.chapter===0&&s.beat===2)look='kronos-young';
+    if(s.moving&&Math.floor(s.anim*6)%2)look+='-walk';
+    if(look+s.facing!==heroLook){hero.material.map=tex(look,s.facing<0);heroLook=look+s.facing;}
+    hero.scale.x=3.55*.81;hero.position.set(s.x,height(s.x,s.z)+.03+(s.moving?.045*Math.abs(Math.sin(s.anim*13)):0),s.z);
+    heroShadow.position.set(s.x,height(s.x,s.z)+.075,s.z);
+    for(const {pivot,side} of gateDoors){
+      const angle=s.chapter===5&&s.beat>=1?(s.beat>=2?0:.32):1.04;
+      pivot.rotation.y+=(side*angle-pivot.rotation.y)*(1-Math.exp(-dt*2.5));
+    }
+    const roster=s.chapter+s.actor;if(roster!==lastRoster){
+      for(const [id,o] of people){o.material.map=tex(spriteFiles[activeResident(id,s).sprite]);}
+      lastRoster=roster;
+    }
+    for(const tree of scenerySprites){
+      const dx=tree.position.x-s.x,dz=tree.position.z-s.z,front=dx*Math.sin(camAngle)+dz*Math.cos(camAngle);
+      const side=Math.abs(dx*Math.cos(camAngle)-dz*Math.sin(camAngle));
+      tree.material.opacity=(front>0&&front<6&&side<Math.abs(tree.scale.x)*.44)?.32:1;
+    }
+    for(const [id,o] of harvest)o.visible=!(s.depleted[id]>Date.now());
+    halo.visible=marker.visible=Boolean(target);
+    if(target){const p=places[target],y=height(p.x,p.z);halo.position.set(p.x,y+.095,p.z);marker.position.set(p.x,y+3.8+.12*Math.sin(time*3.3),p.z);marker.rotation.y=time;}
+    goalRing.visible=Boolean(waypoint);if(waypoint)goalRing.position.set(waypoint.x,height(waypoint.x,waypoint.z)+.12,waypoint.z);
+    renderer.render(scene,camera);
+  }
+  function pick(x,y){
+    uv.set(x/w*2-1,1-y/h*2);rc.setFromCamera(uv,camera);
+    const hit=rc.intersectObjects(clickables.filter(o=>o.visible),false)[0];
+    if(hit){const target=hit.object.userData.target;const p=target.kind==='place'?places[target.id]:nodes.find(n=>n.id===target.id);return {point:p,target};}
+    plane.constant=0;rc.ray.intersectPlane(plane,point);
+    for(let i=0;i<5;i++){plane.constant=-height(point.x,point.z);rc.ray.intersectPlane(plane,point);}
+    const ground={x:point.x,z:point.z};
+    // Let a fingertip land beside a low resource mesh.
+    let best=null,min=w<640?15:10;
+    for(const n of nodes){if(!harvest.get(n.id).visible)continue;const q=project(n.x,height(n.x,n.z)+.45,n.z);const delta=Math.hypot(q.x-x,q.y-y);if(delta<min){min=delta;best=n;}}
+    return best?{point:best,target:{kind:'node',id:best.id}}:{point:ground};
+  }
+  function labels(){
+    if(!currentState)return [];
+    const list=[],s=currentState;
+    for(const [id,p] of Object.entries(places)){
+      const sq=(s.x-p.x)**2+(s.z-p.z)**2;
+      if(id!==dest&&sq>50||sq>475)continue;
+      const q=project(p.x,height(p.x,p.z)+(id===dest?4.53:3.55),p.z);
+      if(q.x>28&&q.x<w-28&&q.y>15&&q.y<h-20)list.push({...q,text:activeResident(id,s).name,kind:id===dest?'objective':'resident'});
+    }
+    if(s.effect){const q=project(s.effect.x,height(s.effect.x,s.effect.z)+2,s.effect.z);list.push({...q,text:s.effect.label,kind:'gain'});}
+    return list;
+  }
+  return {frame,resize,pick,labels,isAtlas:false};
+}

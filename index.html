@@ -1,21 +1,12 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#181512">
-  <meta name="description" content="Walk through the life of the Titan Kronos in six playable scenes inspired by ancient Greek vase painting.">
-  <title>Kronos</title>
-  <link rel="icon" href="./art/vase.svg" type="image/svg+xml">
-  <link rel="preload" href="./art/earth.webp" as="image">
-  <link rel="stylesheet" href="./game.css">
-  <script defer src="./story.js"></script>
-  <script defer src="./props.js"></script>
-  <script defer src="./engine.js"></script>
-  <script defer src="./screen.js"></script>
-</head>
-<body>
-  <svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#191713">
+  <title>Kronos · Isle of the Titans</title>
+  <meta name="description" content="Explore a three-dimensional island, gather materials and meet the gods in six chapters of the life of Kronos.">
+  <link rel="icon" href="./art/vase.svg"><link rel="stylesheet" href="./game.css">
+  <script type="module" src="./screen.js"></script>
+</head><body>
+<svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
       <symbol id="i-journey" viewBox="0 0 24 24"><path d="m2 18 6-10 4 6 3-4 7 8H2Zm4-7 2 2 2-2"/></symbol>
       <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5c4-1 6-1 9 1 3-2 5-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1V5Zm9 1v14"/></symbol>
@@ -34,64 +25,41 @@
       <symbol id="i-weave" viewBox="0 0 28 28"><path d="m4 8 11-5 9 6-7 15-10-2zM6 12l13 8M7 17l10 5M9 7l12 8M13 6l9 6"/></symbol>
       <symbol id="i-lot" viewBox="0 0 24 24"><path d="m12 2 8 10-8 10-8-10Zm0 4v12m-4-6h8"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" stroke-width="2"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15m8-12v15"/></symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24"><path d="m6 7 3 1 6-1 3-1-2 5q5 4 5 8-1 3-9 3-8 0-9-3 0-4 5-8zm2 4q4 2 8-1M9 7l-1-4 4 1 4-2-1 5"/></symbol>
+      <symbol id="i-wood" viewBox="0 0 32 32"><path d="m3 23 18-15 6 5-19 15z" fill="#ab7652"/><path d="m7 22 5 3m-1-5 11-9m-6 7 8-6m-9 5 1-9 3-1v7" stroke="#ecc492"/><ellipse cx="6.5" cy="25" rx="3" ry="4" transform="rotate(-42 6.5 25)" fill="#d7ab77"/></symbol>
+      <symbol id="i-flint" viewBox="0 0 32 32"><path d="m3 23 6-13 10-5 7 6 4 13-14 3z" fill="#839997"/><path d="m3 23 12-7 4-11m-4 11 11-5m-11 5 1 11" stroke="#c8d0bb"/></symbol>
+      <symbol id="i-flax" viewBox="0 0 32 32"><path d="m7 30 14-23M10 25l-6-6m11-2 8-2" stroke="#a1ae85" stroke-width="2"/><path d="M19 6q-2-8 4-5l1 4q8-4 7 2l-5 2q5 6-1 7l-3-4q-3 6-6 2l2-5q-7-1-4-5z" fill="#8fa7c1"/><circle cx="22" cy="8" r="2" fill="#ebcf8d"/></symbol>
+      <symbol id="i-grain" viewBox="0 0 32 32"><path d="M6 30 25 3" stroke="#dac394" stroke-width="2"/><path d="M11 24q-8-4-5-10 6 2 5 10 4-6 11-4-2 5-11 4zm5-8q-8-2-5-10 5 1 5 10 4-6 11-5-1 6-11 5zm5-7q-3-6 1-9 5 3-1 9 4-5 10-5-3 6-10 5z" fill="#dcb469"/></symbol>
+      <symbol id="i-haft" viewBox="0 0 32 32"><path d="m6 27 19-24 3 3-19 24z" fill="#b48355"/><path d="m14 14 6 3m-9 0 7 4m-9-1 6 3" stroke="#c8ba84"/></symbol>
+      <symbol id="i-bundle" viewBox="0 0 32 32"><path d="m3 20 7-12 11-2 8 8-4 11-13 1z" fill="#bc9b72"/><path d="m9 10 13 15M6 15l10 11M15 7l12 12" stroke="#ece0b4"/></symbol>
+      <symbol id="i-torch" viewBox="0 0 32 32"><path d="m5 29 11-17 4 2-12 17z" fill="#946341"/><path d="M16 15Q12 9 20 4l-1 5q6-3 6-9 9 15-5 18z" fill="#e8ac5b"/></symbol>
     </defs>
   </svg>
-  <header class="masthead">
-    <div class="mast-inner">
-      <div class="brand"><img src="./art/vase.svg" alt="" width="44" height="50"><span>Kronos</span></div>
-      <nav aria-label="Game views">
-        <button id="journey" class="nav-link current"><svg class="icon"><use href="#i-journey"/></svg><span>Journey</span></button>
-        <button id="codex" class="nav-link"><svg class="icon"><use href="#i-book"/></svg><span>Codex</span></button>
-      </nav>
-      <div class="utilities">
-        <button id="sound" class="icon-button" aria-label="Enable sound" title="Enable sound" aria-pressed="false"><svg class="icon"><use href="#i-mute"/></svg></button>
-        <button id="pause" class="icon-button" aria-label="Pause game" title="Pause game (Esc)"><svg class="icon"><use href="#i-pause"/></svg></button>
-      </div>
+<header class="masthead"><div class="mast-inner">
+  <div class="brand"><img src="./art/vase.svg" alt=""><span>Kronos</span></div>
+  <nav aria-label="Game tools"><button id="map-button"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span>Map</span></button><button id="bag-button"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span>Satchel</span></button><button id="codex"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Codex</span></button></nav>
+  <div class="utilities"><button id="sound" class="square" aria-label="Enable sound"><svg class="icon" aria-hidden="true"><use href="#i-mute"/></svg></button><button id="pause" class="square" aria-label="Pause game"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button></div>
+</div></header>
+<main id="game">
+  <header class="heading"><div><p class="chapter"><span class="rule"></span><span id="chapter">Chapter I</span><b>◆</b><span id="chapter-title">The Sickle</span></p><h1>Isle of the Titans</h1></div><div class="playing"><span>PLAYING AS</span><strong><svg class="icon"><use id="actor-icon" href="#i-sickle"/></svg><span id="actor">Kronos</span></strong></div></header>
+  <section class="console" aria-label="Island exploration">
+    <div id="stage" tabindex="0" aria-label="Explore the island. Use WASD or the arrow keys to walk. Press E to interact, M for the map or B for the satchel.">
+      <canvas id="world" aria-label="Three-dimensional island with painted figures, landmarks, and gathering sites"></canvas>
+      <div class="grain-layer"></div>
+      <div id="labels" aria-hidden="true"></div>
+      <button id="quest" title="Find the story destination on the island map"><svg class="icon" aria-hidden="true"><use href="#i-fate"/></svg><span><small>CURRENT OBJECTIVE</small><strong id="objective">Listen to Gaia</strong><em id="destination">Gaia’s Grove</em></span></button>
+      <button id="mini" title="Open island map" aria-label="Open island map"><canvas id="mini-map"></canvas><span>N</span></button>
+      <div id="location"><i></i><span id="region">Gaia’s Grove</span></div>
+      <button id="action" hidden><kbd>E</kbd><span>Interact</span></button>
+      <div id="toast" role="status" hidden></div>
+      <div id="hover" hidden></div>
     </div>
-  </header>
-  <main id="game">
-    <section class="scene-heading" aria-labelledby="realm-title">
-      <div><p class="chapter"><span class="ruled" aria-hidden="true"></span><span id="chapter">CHAPTER I</span><span class="chapter-dot">◆</span><span id="domain">EARTH &amp; SKY</span></p>
-      <h1 id="realm-title">The Sickle</h1></div>
-      <div class="lot-meter" aria-label="Playable character"><div class="lot-count"><svg class="icon"><use id="actor-icon" href="#i-sickle"/></svg><strong id="actor-name">Kronos</strong></div><span>IN YOUR HANDS</span></div>
-    </section>
-    <div class="game-console">
-      <div id="stage" role="region" tabindex="0" aria-label="Playable landscape. Move with A and D, jump with Space, use a power with F and interact with E.">
-        <div id="scenery"></div>
-        <div class="paper-shade"></div>
-        <div id="heavens" aria-hidden="true"></div>
-        <div id="gate-shadow" aria-hidden="true"><i></i><i></i></div>
-        <div id="companions" aria-hidden="true"></div>
-        <div id="pieces" aria-hidden="true"></div>
-        <div id="shadow" aria-hidden="true"></div>
-        <img id="player" src="./art/kronos-bare.svg" alt="" draggable="false">
-        <div id="carried" aria-hidden="true"></div>
-        <div id="magic" aria-hidden="true"></div>
-        <div class="quest"><svg class="icon"><use href="#i-fate"/></svg><div><span>OBJECTIVE</span><p id="objective" aria-live="polite">Listen to Gaia</p></div></div>
-        <button id="expand" class="stage-button" aria-label="Expand game" title="Expand game"><svg class="icon"><use href="#i-expand"/></svg></button>
-        <div id="switch-cast" role="group" aria-label="Choose a brother" hidden></div>
-        <button id="prompt" hidden><kbd></kbd><span></span></button>
-        <div id="toast" role="status" hidden></div>
-      </div>
-      <div class="meander" aria-hidden="true"></div>
-      <div class="control-bar">
-        <span class="control-label"><svg class="icon"><use href="#i-keyboard"/></svg> Controls</span>
-        <div class="desktop-keys"><span><kbd>A</kbd><kbd>D</kbd> Move</span><span><kbd>Space</kbd> Jump</span><span><kbd>F</kbd> Power</span><span><kbd>E</kbd> Interact</span></div>
-        <div class="touch-keys"><div><button data-input="left" aria-label="Move left"><svg class="icon"><use href="#i-arrow"/></svg></button><button data-input="right" aria-label="Move right"><svg class="icon right"><use href="#i-arrow"/></svg></button></div><div><button data-input="jump">Jump</button><button data-input="power">Power</button><button data-input="interact">Interact</button></div></div>
-      </div>
-    </div>
-    <section class="narration" aria-label="Story">
-      <span class="voice-icon" aria-hidden="true"><svg class="icon"><use href="#i-weave"/></svg></span>
-      <div><p class="voice" id="speaker">THE CHORUS</p><p id="story-text" aria-live="polite"></p></div>
-      <button id="continue-story" hidden></button>
-    </section>
-    <div id="family" aria-label="The family frieze" hidden></div>
-    <section class="party" aria-labelledby="party-title">
-      <div class="section-head"><h2 id="party-title"><svg class="icon"><use href="#i-party"/></svg>The Painted Chronicle</h2><span class="rule"></span><span class="party-hint">Open a chapter in the codex</span></div>
-      <div id="party-list"></div>
-    </section>
-  </main>
-  <dialog id="panel" aria-labelledby="panel-title"><div class="panel-inside"><button id="close-panel" class="icon-button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button><div id="panel-body"></div></div></dialog>
-  <noscript>This game needs JavaScript to move the figures and save your journey.</noscript>
-</body>
-</html>
+    <div class="meander"></div>
+    <div class="controls"><div class="legend desktop"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span><kbd>E</kbd> Interact</span><span><kbd>B</kbd> Craft</span><span>Click to walk or gather</span></div><span class="touch-tip">Tap ground to walk · Tap a figure or material to interact</span><div class="camera-buttons"><button id="turn-left" title="Rotate left (Q)" aria-label="Rotate camera left">↶</button><button id="turn-right" title="Rotate right (R)" aria-label="Rotate camera right">↷</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button><button id="expand" aria-label="Expand game"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button></div></div>
+  </section>
+  <div class="below"><section class="narration"><span class="chorus-icon"><svg class="icon" aria-hidden="true"><use href="#i-weave"/></svg></span><div><small id="speaker">THE CHORUS</small><p id="story-text" aria-live="polite"></p><div id="cast" hidden></div><button id="advance" hidden>Next chapter</button></div></section>
+  <button id="inventory-strip" aria-label="Open satchel and crafting"><span class="strip-title"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> Satchel</span><span id="quick-counts"></span></button></div>
+</main>
+<dialog id="panel" aria-labelledby="panel-title"><div class="panel-inner"><button id="close" class="square" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><div id="content"></div></div></dialog>
+<noscript>Enable JavaScript to explore the island.</noscript></body></html>

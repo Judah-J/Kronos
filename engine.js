@@ -1,314 +1,185 @@
-(() => {
-  'use strict';
-
-  // Horizontal distances are measured in scene widths; elevations in scene heights.
-  const GROUND = 0.837;
-  const START = 0.25;
-  const FOOT = 0.014;
-  const SPEED = 0.285;
-  const STEP = 1 / 120;
-  const GRAVITY = 2.42;
-  const JUMP_SPEED = 0.91;
-  const KEY = 'kronos.chronicle.v2';
-  const {chapters, figures} = window.KronosStory;
-  const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
-  let host = {}, chapter = 0, beat = 0, actor = 'kronos';
-  const world = () => chapters[chapter];
-  const currentBeat = () => world().beats[beat];
-  const finished = () => !currentBeat();
-  const travelEnd = () => world().beats.at(-1).x + .2;
-  const journeyProgress = () => clamp((x - START) / (travelEnd() - START), 0, 1);
-  const withinReach = () => currentBeat() && Math.abs(x - currentBeat().x) < .165;
-
-  let x = START, y = GROUND, vy = 0, facing = 1;
-  let grounded = true, moving = false, paused = false;
-  let jumpBuffer = 0, coyoteTime = 0, effect = null;
-  let clock = 0, lastFrame = null, accumulated = 0, lastStep = 0;
-  let lastSavedAt = 0, lastSavedX = START, frameId = null, lastProgress = -1;
-  const held = {left: new Set(), right: new Set()};
-
-  function stoneUnder(feetX) {
-    let top = GROUND;
-    for (const [center, width, height] of world().stones) {
-      if (Math.abs(feetX - center) < width / 2 + FOOT - 0.00001) {
-        top = Math.min(top, GROUND - height);
-      }
-    }
-    return top;
+import './story.js';
+import {places,nodes,spawn,goods,recipes,journey,distance,walkable,solids,shore,activeResident,nearestPlace} from './island.js';
+const {chapters,figures}=window.KronosStory;
+const key='kronos.island.v1', range=2.75, regrow=55000;
+const knownItems=Object.keys(goods);
+const keys=new Set(), state={chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1,paused:false};
+let route=[],intent=null, moving=false,facing=1,elapsed=0,savedAt=0,dirty=false,anim=0,actionEffect=null,nearest=null;
+let hooks={};
+function validInt(value,limit){return Number.isInteger(value)?Math.max(0,Math.min(limit,value)):0;}
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const step=()=>chapters[state.chapter].beats[state.beat];
+export const destination=()=>journey[state.chapter][state.beat] || null;
+export const atEnd=()=>!step();
+export const complete=()=>state.chapter===5&&atEnd();
+export const available=node=>!(state.depleted[node.id]>Date.now());
+export const count=id=>state.inventory[id]||0;
+export const enough=needs=>Object.entries(needs).every(([id,n])=>count(id)>=n);
+export function shortage(needs){return Object.entries(needs).filter(([id,n])=>count(id)<n).map(([id,n])=>(n-count(id))+' '+goods[id].name.toLowerCase()).join(', ');}
+export function getState(){return {...state,inventory:{...state.inventory},depleted:{...state.depleted},moving,facing,anim,effect:actionEffect,near:nearest};}
+function changed(){dirty=true;hooks.change?.(getState());}
+function tell(text){hooks.notice?.(text);}
+function save(){
+  if(!dirty)return;try{localStorage.setItem(key,JSON.stringify({chapter:state.chapter,beat:state.beat,actor:state.actor,x:state.x,z:state.z,inventory:state.inventory,depleted:state.depleted,angle:state.angle,zoom:state.zoom}));}catch{}
+  dirty=false;savedAt=elapsed;
+}
+function restore(){
+  let data;try{data=JSON.parse(localStorage.getItem(key))||JSON.parse(localStorage.getItem('kronos.chronicle.v2'))||{};}catch{data={};}
+  state.chapter=validInt(data.chapter,5);state.beat=validInt(data.beat,chapters[state.chapter].beats.length);
+  state.actor=chapters[state.chapter].cast.includes(data.actor)?data.actor:chapters[state.chapter].cast[0];
+  const islandSave=Number.isFinite(data.x)&&Number.isFinite(data.z)&&walkable(data.x,data.z);
+  state.x=islandSave?data.x:spawn.x;state.z=islandSave?data.z:spawn.z;
+  state.inventory=Object.fromEntries(knownItems.map(item=>[item,validInt(data.inventory?.[item],99999)]));
+  state.depleted=Object.fromEntries(nodes.filter(n=>Number.isFinite(data.depleted?.[n.id])&&data.depleted[n.id]>Date.now()).map(n=>[n.id,Math.min(Date.now()+regrow,data.depleted[n.id])]));
+  state.angle=Number.isFinite(data.angle)?data.angle:.43;state.zoom=Number.isFinite(data.zoom)?clamp(data.zoom,.7,1.35):1;
+}
+export function start(callbacks){
+  hooks=callbacks;restore();refreshNear();changed();
+  window.addEventListener('pagehide',save);
+  window.addEventListener('blur',()=>{keys.clear();save();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();save();}});
+}
+export function pause(value){state.paused=value;keys.clear();moving=false;if(value)save();}
+export function keyMove(key,pressed){if(pressed&&!state.paused){keys.add(key);route=[];intent=null;}else keys.delete(key);}
+export function camera(delta,zoom=0){state.angle+=delta;state.zoom=clamp(state.zoom+zoom,.7,1.35);changed();save();}
+export function selectActor(index){
+  const id=chapters[state.chapter].cast[index];if(!id||state.actor===id)return;
+  state.actor=id;changed();refreshNear();save();tell(figures[id].name+' leads the way.');
+}
+export function restart(){
+  Object.assign(state,{chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1});
+  route=[];intent=null;actionEffect=null;moving=false;keys.clear();refreshNear();changed();save();
+}
+function taken(id,n){state.inventory[id]=count(id)-n;}
+export function craft(id){
+  const r=recipes[id];if(!r)return false;
+  if(!enough(r.cost)){tell('Still needed: '+shortage(r.cost)+'.');return false;}
+  Object.entries(r.cost).forEach(([item,n])=>taken(item,n));state.inventory[id]=count(id)+1;changed();save();hooks.cue?.('craft');tell(goods[id].name+' crafted.');return true;
+}
+export function nearbyMaterial(item) {return nodes.filter(n=>n.item===item&&available(n)).sort((a,b)=>distance(a,state)-distance(b,state))[0];}
+function refreshNear(){
+  const target=destination();const candidates=[];
+  for(const [id,p] of Object.entries(places)){
+    const dist=distance(state,p);if(dist<=range)candidates.push({kind:'place',id,dist,priority:target?.place===id?0:2});
   }
-
-  function getState() {
-    const c = world();
-    const current = currentBeat();
-    const direction = current?.actor && actor !== current.actor ? 'Call on ' + figures[current.actor].name : current?.label;
-    const objective = direction || (chapter === chapters.length-1 ? 'Read the ending' : 'Continue to ' + chapters[chapter+1].title);
-    return {chapter, beat, actor, paused, chapterDone:finished(), complete:finished() && chapter === chapters.length-1,
-      progress:journeyProgress(), objective, text:beat ? c.beats[beat-1].text : c.opening};
+  for(const n of nodes){
+    const dist=distance(state,n);if(dist<=range&&available(n))candidates.push({kind:'node',id:n.id,dist,priority:1});
   }
-
-  function changed() {
-    lastProgress = Math.floor(journeyProgress()*100);
-    host.onChange?.(getState());
+  candidates.sort((a,b)=>a.priority-b.priority||a.dist-b.dist);
+  const next=candidates[0]||null;
+  if(next?.id!==nearest?.id){nearest=next;hooks.near?.(next);}else nearest=next;
+}
+export function actionLabel(target=nearest){
+  if(!target)return 'Explore';
+  if(target.kind==='node')return 'Gather '+goods[nodes.find(n=>n.id===target.id).item].name.toLowerCase();
+  const visitor=activeResident(target.id,state);
+  if(destination()?.place===target.id)return step().label;
+  return 'Speak to '+visitor.name;
+}
+export function interact(target=nearest){
+  if(state.paused||!target)return;
+  if(target.kind==='node'){
+    const n=nodes.find(v=>v.id===target.id);if(!n||distance(n,state)>range+.05)return;
+    if(!available(n)){tell('This patch is growing back.');return;}
+    state.inventory[n.item]=count(n.item)+1;state.depleted[n.id]=Date.now()+regrow;
+    actionEffect={x:n.x,z:n.z,label:'+1 '+goods[n.item].name,until:elapsed+1.25};
+    refreshNear();changed();save();hooks.cue?.('gather');tell('+1 '+goods[n.item].name);return;
   }
-
-  function emit(type, text = '') {
-    host.onEvent?.({type, text, chapter, actor});
+  const p=places[target.id];if(!p||distance(p,state)>range+.05)return;
+  const dest=destination(),current=step(),who=activeResident(target.id,state);
+  if(!dest||dest.place!==target.id){hooks.dialogue?.(who.name,who.visit);return;}
+  if(current.actor&&current.actor!==state.actor){hooks.switcher?.(current.actor);return;}
+  if(!enough(dest.needs)){hooks.missing?.(dest.needs);return;}
+  Object.entries(dest.needs).forEach(([id,n])=>taken(id,n));
+  state.beat++;actionEffect={x:p.x,z:p.z,label:'✦',until:elapsed+1.3};refreshNear();changed();save();hooks.cue?.('story');
+  hooks.story?.(who.name,current.text);
+}
+export function nextChapter(){
+  if(!atEnd()||complete())return;
+  state.chapter++;state.beat=0;state.actor=chapters[state.chapter].cast[0];route=[];intent=null;refreshNear();changed();save();
+}
+function clearLine(a,b){
+  const dx=b.x-a.x,dz=b.z-a.z,length2=dx*dx+dz*dz;
+  if(length2<.000001)return walkable(b.x,b.z);
+  for(const o of solids){
+    const t=clamp(((o.x-a.x)*dx+(o.z-a.z)*dz)/length2,0,1);
+    if((a.x+dx*t-o.x)**2+(a.z+dz*t-o.z)**2<o.r*o.r)return false;
   }
-
-  function save() {
-    try { window.localStorage.setItem(KEY, JSON.stringify({chapter, beat, actor, x, facing})); }
-    catch { /* Storage is optional during play. */ }
-    lastSavedAt = clock;
-    lastSavedX = x;
+  const n=Math.ceil(Math.sqrt(length2)/.35);
+  for(let i=1;i<=n;i++)if(shore(a.x+dx*i/n,a.z+dz*i/n)<=.036)return false;
+  return true;
+}
+// Search the walkable surface only when the direct line crosses a cliff or landmark.
+function findRoute(goal){
+  if(clearLine(state,goal))return [goal];
+  const cell=1.0,tag=(x,z)=>x+','+z,round=n=>Math.round(n/cell);
+  const nearest=[];
+  for(let ox=-2;ox<=2;ox++)for(let oz=-2;oz<=2;oz++){
+    const p={x:round(state.x)+ox,z:round(state.z)+oz};
+    if(clearLine(state,p))nearest.push(p);
   }
-
-  function clearInput() {
-    held.left.clear();
-    held.right.clear();
-    jumpBuffer = 0;
-    moving = false;
-  }
-
-  function placePlayer(pos = START) {
-    x = clamp(pos, 0.05, travelEnd());
-    if (currentBeat()) x = Math.min(x, currentBeat().x + .06);
-    y = stoneUnder(x);
-    vy = 0;
-    grounded = true;
-    coyoteTime = 0.08;
-    effect = null;
-    lastStep = clock;
-    clearInput();
-  }
-
-  function restore() {
-    let data = {};
-    try { data = JSON.parse(window.localStorage.getItem(KEY)) || {}; } catch {}
-    chapter = Number.isInteger(data.chapter) ? clamp(data.chapter,0,chapters.length-1) : 0;
-    beat = Number.isInteger(data.beat) ? clamp(data.beat,0,world().beats.length) : 0;
-    actor = world().cast.includes(data.actor) ? data.actor : world().cast[0];
-    facing = data.facing === -1 ? -1 : 1;
-    placePlayer(Number.isFinite(data.x) ? data.x : START);
-    lastSavedX = x;
-    lastSavedAt = clock;
-  }
-
-  function selectActor(index) {
-    const chosen = world().cast[index];
-    if (paused || !chosen || chosen === actor) return;
-    actor = chosen;
-    effect = null;
-    save(); changed(); draw();
-  }
-
-  function perform(action) {
-    if (finished()) {
-      if (action !== 'interact') return;
-      if (chapter === chapters.length-1) { emit('ending'); return; }
-      chapter++;
-      beat = 0;
-      actor = world().cast[0];
-      facing = 1;
-      placePlayer();
-      save(); changed(); draw(); emit('chapter');
-      return;
-    }
-    const b = currentBeat();
-    if (!withinReach()) { emit('hint', 'Follow the path to the gold marker.'); return; }
-    if (action !== b.action) { emit('hint', b.action === 'power' ? 'Use your power here.' : 'Interact with the marked figure.'); return; }
-    if (b.actor && actor !== b.actor) { emit('hint', 'Call on ' + figures[b.actor].name + '.'); return; }
-    if (action === 'power') effect = {actor, origin:x, elevation:y, start:clock, facing};
-    beat++;
-    save(); changed(); draw(); emit('beat');
-  }
-
-  function setInput(action, pressed = true, source = 'touch') {
-    if (paused) return;
-    if (action === 'left' || action === 'right') {
-      if (pressed) held[action].add(source);
-      else held[action].delete(source);
-    } else if (pressed) {
-      if (action === 'jump') jumpBuffer = 0.13;
-      if (action === 'power' || action === 'interact') perform(action);
-    }
-  }
-
-  function step(dt) {
-    clock += dt;
-    const direction = Number(held.right.size > 0) - Number(held.left.size > 0);
-    const before = x;
-    let next = clamp(x + direction * SPEED * dt, 0.05, travelEnd());
-    if (currentBeat()) next = Math.min(next, currentBeat().x + .06);
-    if (finished() && chapter === chapters.length-1) next = x;
-    if (direction) facing = direction;
-
-    if (grounded) coyoteTime = 0.08;
-    else coyoteTime = Math.max(0, coyoteTime - dt);
-    if (jumpBuffer > 0 && coyoteTime > 0) {
-      vy = -JUMP_SPEED;
-      grounded = false;
-      jumpBuffer = 0;
-      coyoteTime = 0;
-      emit('jump');
-    }
-    jumpBuffer = Math.max(0, jumpBuffer - dt);
-
-    for (const [center, width, height] of world().stones) {
-      if (y <= GROUND - height + 0.00001) continue;
-      const left = center - width / 2 - FOOT;
-      const right = center + width / 2 + FOOT;
-      if (direction > 0 && x <= left + 0.00001) next = Math.min(next, left);
-      if (direction < 0 && x >= right - 0.00001) next = Math.max(next, right);
-    }
-    x = next;
-    const support = stoneUnder(x);
-    vy += GRAVITY * dt;
-    y += vy * dt;
-    grounded = y >= support && vy >= 0;
-    if (grounded) {
-      y = support;
-      vy = 0;
-    }
-    moving = Math.abs(x - before) > 0.000001;
-    if (moving && grounded && clock - lastStep >= 0.34) {
-      lastStep = clock;
-      emit('step');
-    }
-    if (effect && clock - effect.start >= 0.56) effect = null;
-    if (clock - lastSavedAt > 0.65 && Math.abs(x - lastSavedX) > 0.014) save();
-    if (Math.floor(journeyProgress() * 100) !== lastProgress) changed();
-  }
-
-  function nearbyPrompt() {
-    if (finished()) return {key:'E', text:chapter === chapters.length-1 ? 'Read the ending' : 'Next chapter'};
-    if (withinReach()) {
-      const b = currentBeat();
-      if (b.actor && actor !== b.actor) return {key:String(world().cast.indexOf(b.actor)+1),text:'Call on '+figures[b.actor].name};
-      return {key:b.action === 'power' ? 'F' : 'E', text:b.label};
-    }
-    if (grounded && facing > 0) {
-      for (const [center, width, height] of world().stones) {
-        const distance = center - width / 2 - x;
-        if (distance >= 0 && distance <= 0.14 && y > GROUND - height + 0.001) {
-          return {key: 'Space', text: 'Jump the fallen stone'};
-        }
-      }
-    }
-    return null;
-  }
-
-  function draw() {
-    const cameraRange = travelEnd() + 0.17 - 1;
-    const camera = clamp(x - 0.38, 0, cameraRange);
-    const objects = [];
-    function object(id, type, center, width, height, extra={}) {
-      const sx = center-camera;
-      if (sx < -width || sx > 1+width) return;
-      objects.push({id,type,x:sx,y:GROUND,w:width,h:height,...extra});
-    }
-    world().stones.forEach(([c,w,h],i) => object('stone-'+i,'stone',c,w,h));
-    const props = {gaia:[.13,.38],sickle:[.10,.27],sky:[.1,.22],wheat:[.14,.32],oracle:[.12,.31],throne:[.14,.37],cave:[.17,.39],looseStone:[.084,.16],king:[.11,.38],boltSeal:[.09,.30],tideSeal:[.13,.27],shadeSeal:[.11,.31],hands:[.17,.44],lots:[.13,.28],gate:[.17,.55]};
-    const landmarks = new Map();
-    world().beats.forEach((b,i) => {
-      const key=b.prop+'-'+b.x;
-      if (!landmarks.has(key) || i === beat) landmarks.set(key,{b,i});
-    });
-    landmarks.forEach(({b,i},id) => {
-      const [w,h]=props[b.prop];
-      const active = currentBeat()?.x === b.x && currentBeat()?.prop === b.prop;
-      if (!active && i < beat && ['sickle','looseStone','boltSeal','tideSeal','shadeSeal'].includes(b.prop)) return;
-      object(id,b.prop,b.x,w,h,{active});
-    });
-    host.onFrame?.({
-      player: {x: x - camera, y, facing, moving, airborne: !grounded},
-      scroll: camera / cameraRange, progress: journeyProgress(), objects,
-      effect: effect && {actor: effect.actor, x: effect.origin - camera, y: effect.elevation - 0.16,
-        facing: effect.facing, progress: clamp((clock - effect.start) / 0.56, 0, 1)},
-      prompt: nearbyPrompt(), time: clock,
-    });
-  }
-
-  function tick(now) {
-    if (!paused && !document.hidden) {
-      accumulated += Math.min(Math.max(0, (now - (lastFrame ?? now)) / 1000), 0.05);
-      while (accumulated >= STEP && !paused) {
-        accumulated -= STEP;
-        step(STEP);
-      }
-      draw();
-    }
-    lastFrame = now;
-    frameId = window.requestAnimationFrame(tick);
-  }
-
-  function pause(value) {
-    const requested = Boolean(value);
-    if (paused === requested) return;
-    paused = requested;
-    clearInput();
-    lastFrame = null;
-    accumulated = 0;
-    if (paused) save();
-    changed();
-    draw();
-  }
-
-  function restart() {
-    chapter = beat = 0;
-    actor = world().cast[0];
-    paused = false;
-    facing = 1;
-    accumulated = 0;
-    lastFrame = null;
-    placePlayer();
-    save();
-    changed();
-    draw();
-  }
-
-  const keyMap = {
-    ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
-    Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', KeyE: 'interact', KeyF: 'power',
-  };
-
-  function keyboard(event) {
-    const down = event.type === 'keydown';
-    if (paused || event.ctrlKey || event.altKey || event.metaKey ||
-        event.target?.closest?.('input, textarea, select, [contenteditable="true"], dialog[open]')) return;
-    if (event.code === 'Space' && event.target?.closest?.('button, a[href]')) return;
-    const action = keyMap[event.code];
-    if (action) {
-      event.preventDefault();
-      if (!down || !event.repeat) setInput(action, down, event.code);
-    } else if (down && !event.repeat && ['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {
-      event.preventDefault();
-      selectActor(Number(event.code.slice(-1)) - 1);
+  if(!nearest.length)return [];
+  nearest.sort((a,b)=>distance(state,a)-distance(state,b));
+  const sx=nearest[0].x,sz=nearest[0].z;
+  const start={x:sx,z:sz,g:0,f:distance(state,goal),prev:null};
+  const queue=[start],cost=new Map([[tag(sx,sz),0]]);
+  let found=null;
+  for(let attempt=0;queue.length && attempt<5500;attempt++){
+    let best=0;for(let i=1;i<queue.length;i++)if(queue[i].f<queue[best].f)best=i;
+    const cur=queue.splice(best,1)[0],here={x:cur.x*cell,z:cur.z*cell};
+    if(distance(here,goal)<1.6&&clearLine(here,goal)){found=cur;break;}
+    for(const [dx,dz] of directions){
+      const nx=cur.x+dx,nz=cur.z+dz,p={x:nx*cell,z:nz*cell};
+      const g=cur.g+Math.hypot(dx,dz),k=tag(nx,nz);
+      if(g>=(cost.get(k)??Infinity)||!walkable(p.x,p.z)||!clearLine(here,p))continue;
+      cost.set(k,g);queue.push({x:nx,z:nz,g,f:g+distance(p,goal)/cell,prev:cur});
     }
   }
-
-  function suspendInput() {
-    clearInput();
-    accumulated = 0;
-    lastFrame = null;
-    save();
+  if(!found)return [];
+  const points=[goal];while(found.prev){points.unshift({x:found.x*cell,z:found.z*cell});found=found.prev;}
+  points.unshift({x:sx*cell,z:sz*cell});
+  return points;
+}
+const directions=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
+export function goTo(point,target=null){
+  if(state.paused||!point||!walkable(point.x,point.z)){if(!state.paused)tell('Choose a spot on the island path.');return false;}
+  keys.clear();if(target&&distance(state,point)<range){route=[];intent=null;interact(target);return true;}
+  route=findRoute(point);intent=route.length?target:null;
+  if(!route.length){tell('That approach is blocked. Try the nearest trail.');return false;}
+  return true;
+}
+export function walkToPlace(id){return goTo(places[id],{kind:'place',id});}
+export function walkToMaterial(item){
+  const n=nearbyMaterial(item);if(!n){tell('The patches are growing back. Try again shortly.');return false;}
+  return goTo(n,{kind:'node',id:n.id});
+}
+export function waypoint(){return route.at(-1);}
+export function tick(dt){
+  if(state.paused)return;elapsed+=dt;
+  if(actionEffect&&elapsed>actionEffect.until)actionEffect=null;
+  for(const [id,t] of Object.entries(state.depleted))if(t<=Date.now()){delete state.depleted[id];changed();}
+  let dx=0,dz=0;const prevX=state.x,prevZ=state.z;
+  if(keys.size){
+    const h=Number(keys.has('right'))-Number(keys.has('left')),v=Number(keys.has('down'))-Number(keys.has('up'));
+    dx=h*Math.cos(state.angle)+v*Math.sin(state.angle);dz=-h*Math.sin(state.angle)+v*Math.cos(state.angle);
+  }else if(route.length){
+    const p=route[0],dist=distance(state,p);
+    if(intent&&distance(state,route.at(-1))<=1.85){const target=intent;route=[];intent=null;interact(target);}
+    else if(dist<.001){state.x=p.x;state.z=p.z;route.shift();}
+    else{dx=p.x-state.x;dz=p.z-state.z;}
   }
-
-  function start(callbacks = {}) {
-    host = callbacks;
-    paused = false;
-    clock = accumulated = 0;
-    lastFrame = null;
-    restore();
-    changed();
-    draw();
-    if (frameId !== null) window.cancelAnimationFrame(frameId);
-    window.addEventListener('keydown', keyboard);
-    window.addEventListener('keyup', keyboard);
-    window.addEventListener('blur', suspendInput);
-    window.addEventListener('pagehide', suspendInput);
-    document.addEventListener('visibilitychange', suspendInput);
-    frameId = window.requestAnimationFrame(tick);
+  const length=Math.hypot(dx,dz),speed=7.5;
+  if(length>.001){
+    const delta=Math.min(speed*dt,route.length?distance(state,route[0]):100);
+    const xx=state.x+dx/length*delta,zz=state.z+dz/length*delta;
+    if(walkable(xx,zz)){state.x=xx;state.z=zz;}
+    else if(!route.length){if(walkable(xx,state.z))state.x=xx;if(walkable(state.x,zz))state.z=zz;}
+    else{route=[];intent=null;}
+    const lateral=dx*Math.cos(state.angle)-dz*Math.sin(state.angle);if(Math.abs(lateral)>.07)facing=Math.sign(lateral);
   }
-
-  window.KronosGame = Object.freeze({start, pause, setInput, selectActor, restart, getState});
-})();
+  moving=Math.hypot(state.x-prevX,state.z-prevZ)>.0001;
+  if(moving){dirty=true;anim+=dt;}
+  refreshNear();
+  if(dirty&&elapsed-savedAt>1.5)save();
+}
+export function region(){return places[nearestPlace(state.x,state.z)].name;}
