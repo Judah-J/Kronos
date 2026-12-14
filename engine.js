@@ -1,6 +1,6 @@
-import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261213-gifts6';
-import './story.js?v=20261213-gifts6';
-import {places,nodes,spawn,goods,recipes,journey,docks,landAt,barrier,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace} from './island.js?v=20261213-gifts6';
+import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261213-forge7';
+import './story.js?v=20261213-forge7';
+import {places,nodes,spawn,goods,recipes,journey,docks,landAt,barrier,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace} from './island.js?v=20261213-forge7';
 const {chapters,figures}=window.KronosStory;
 const range=2.75, regrow=55000;
 // Keep chapter replay snapshots within the current page only.
@@ -78,9 +78,32 @@ export function restart(){
 }
 function taken(id,n){state.inventory[id]=count(id)-n;}
 export function craft(id){
-  const r=recipes[id];if(!r)return false;if(['boots','cloak'].includes(id)&&count(id)){tell('You are already wearing this.');return false;}
-  if(!enough(r.cost)){tell('Still needed: '+shortage(r.cost)+'.');return false;}
-  Object.entries(r.cost).forEach(([item,n])=>taken(item,n));state.inventory[id]=count(id)+1;if(id==="cloak")state.vitality=Math.min(maxHealth(),state.vitality+2);changed();save();hooks.cue?.('craft');tell(goods[id].name+' crafted.');return true;
+  const recipe=recipes[id];
+  if(!recipe)return false;
+  if(['boots','cloak'].includes(id)&&count(id)){tell('You are already wearing this.');return false;}
+  if(!enough(recipe.cost)){tell('Still needed: '+shortage(recipe.cost)+'.');return false;}
+  if(recipe.activity){
+    const {chapter,beat}=state;
+    let claimed=false;
+    hooks.crafting?.(id,()=>{
+      if(claimed||state.chapter!==chapter||state.beat!==beat||!enough(recipe.cost))return false;
+      claimed=true;
+      finishRecipe(id,recipe);
+      return true;
+    });
+    return false;
+  }
+  finishRecipe(id,recipe);
+  return true;
+}
+function finishRecipe(id,recipe){
+  Object.entries(recipe.cost).forEach(([item,n])=>taken(item,n));
+  state.inventory[id]=count(id)+1;
+  if(id==='cloak')state.vitality=Math.min(maxHealth(),state.vitality+2);
+  changed();
+  save();
+  hooks.cue?.('craft');
+  tell(goods[id].name+' crafted.');
 }
 export function nearbyMaterial(item) {return nodes.filter(n=>n.item===item&&available(n)&&landAt(n.x,n.z)===landAt(state.x,state.z)).sort((a,b)=>distance(a,state)-distance(b,state))[0];}
 function refreshNear(){
@@ -122,7 +145,18 @@ export function interact(target=nearest){
   if(current.encounter&&!battleWon){hooks.fight?.(current.encounter,()=>{battleWon=true;interact(target);});return;}
   battleWon=false;
   if(!enough(dest.needs)){hooks.missing?.(dest.needs);return;}
-  Object.entries(dest.needs).forEach(([id,n])=>taken(id,n));
+  if(current.forge){
+    hooks.crafting?.(current.forge,()=>{
+      if(step()!==current||state.aboard||state.actor!==current.actor||distance(p,state)>range+.05)return false;
+      advanceObjective(p,who,current);
+      return true;
+    },true);
+    return;
+  }
+  advanceObjective(p,who,current);
+}
+function advanceObjective(p,who,current){
+  Object.entries(current.needs).forEach(([id,n])=>taken(id,n));
   state.beat++;actionEffect={x:p.x,z:p.z,label:'✦',until:elapsed+1.3};refreshNear();changed();save();hooks.cue?.('story');
   hooks.story?.(who,current);
 }

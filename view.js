@@ -1,9 +1,9 @@
-import {animalPortrait,animalKinds} from './animals.js?v=20261213-gifts6';
-import {portrait} from './figures.js?v=20261213-gifts6';
+import {animalPortrait,animalKinds} from './animals.js?v=20261213-forge7';
+import {portrait} from './figures.js?v=20261213-forge7';
 import * as T from './vendor/three.module.min.js';
-import {buildWorld,foliage} from './terrain.js?v=20261213-gifts6';
-import {places,nodes,height,mainScale,activeResident,residentVisible,docks,shore,barrier,lands,coast} from './island.js?v=20261213-gifts6';
-import {drawMap} from './map.js?v=20261213-gifts6';
+import {buildWorld,foliage} from './terrain.js?v=20261213-forge7';
+import {places,nodes,height,mainScale,activeResident,residentVisible,docks,shore,barrier,lands,coast} from './island.js?v=20261213-forge7';
+import {drawMap} from './map.js?v=20261213-forge7';
 const spriteFiles={gaia:'gaia',oracle:'oracle',ida:'rhea',stonecutter:'kronos-bare',reaper:'rhea',herald:'zeus',ferryman:'poseidon',keeper:'hades',king:'kronos',rhea:'rhea',hades:'hades',poseidon:'poseidon'};
 export function createView(canvas){
   let renderer;

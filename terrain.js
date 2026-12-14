@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {mainScale,mainlandArt,trails,coast,random,distance,solids,lands,docks,height as ground,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261213-gifts6';
+import {mainScale,mainlandArt,trails,coast,random,distance,solids,lands,docks,height as ground,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261213-forge7';
 
 const {places,nodes,shore,height,spawn}=mainlandArt;
 const tau = Math.PI*2;

@@ -1,4 +1,4 @@
-import {portrait} from './figures.js?v=20261213-gifts6';
+import {portrait} from './figures.js?v=20261213-forge7';
 export function beginBattle(root,{victory,cue,retry,mode='kronos'}){
   const canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d'),status=root.querySelector('[role=status]'),keys=new Set();
   const sickle=mode==='ouranos',heroId=sickle?'kronos-young':'zeus',bossId=sickle?'ouranos':'kronos',heroName=sickle?'Kronos':'Zeus',bossName=sickle?'Ouranos':'Kronos',maxHero=sickle?6:4,maxBoss=sickle?10:24;

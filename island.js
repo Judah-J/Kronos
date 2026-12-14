@@ -1,4 +1,4 @@
-import './story.js?v=20261213-gifts6';
+import './story.js?v=20261213-forge7';
 // Shared island geometry, gathering sites and story destinations.
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
@@ -25,7 +25,7 @@ export const places=Object.fromEntries(Object.entries(basePlaces).map(([id,p])=>
 places.cave={name:'Dictaean Cave',x:114,z:108,land:'east',npc:'Ida & Adrasteia',sprite:'ida',visit:'“See how his little hand closes around my finger?” Ida smiles. Adrasteia keeps watch at the mouth of the cave.'};
 places.smithy={name:'Cyclopes’ Forge',x:-119,z:105,land:'west',npc:'Brontes',sprite:'cyclops',visit:'The Cyclops holds a palm over the coals. “Hear that? Bronze sings before it bends.”'};
 export const goods={wood:{name:'Olive wood',icon:'wood'},flax:{name:'Flax',icon:'flax'},flint:{name:'Loose flint',icon:'flint'},grain:{name:'Barley',icon:'grain'},line:{name:'Handline',icon:'haft'},repair:{name:'Lashed timbers',icon:'wood'},bundle:{name:'Swaddled stone',icon:'bundle'},torch:{name:'Pitch torch',icon:'torch'}};
-export const recipes={line:{cost:{wood:1,flax:1},note:'Lower it into Gaia’s cleft to reach her sickle.'},repair:{cost:{wood:2,flax:2},note:'Fit the timbers at the mainland landing to repair the skiff.'},bundle:{cost:{flint:1,flax:2},note:'Take the wrapped stone to Kronos at court.'},torch:{cost:{wood:1,flax:1,flint:1},note:'Light the cinder path for the Hundred-Handed Ones.'}};
+export const recipes={line:{activity:true,cost:{wood:1,flax:1},note:'Lower it into Gaia’s cleft to reach her sickle.'},repair:{activity:true,cost:{wood:2,flax:2},note:'Fit the timbers at the mainland landing to repair the skiff.'},bundle:{activity:true,cost:{flint:1,flax:2},note:'Take the wrapped stone to Kronos at court.'},torch:{activity:true,cost:{wood:1,flax:1,flint:1},note:'Light the cinder path for the Hundred-Handed Ones.'}};
 const deposits = {
   wood:[[-12,9],[-18,10],[-14,2],[-22,4],[-22,-8],[-7,-14],[8,5],[19,5],[0,17],[-15,-13],[11,-8]],
   flint:[[-12,3],[-23,-4],[-20,-8],[-25,1],[-9,-16],[15,-6],[20,6],[-14,-18],[4,18]],

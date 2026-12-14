@@ -1,9 +1,10 @@
-import {beginBattle} from './combat.js?v=20261213-gifts6';
-import {portrait} from './figures.js?v=20261213-gifts6';
-import * as game from './engine.js?v=20261213-gifts6';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible} from './island.js?v=20261213-gifts6';
-import {createView} from './view.js?v=20261213-gifts6';
-import {drawMap} from './map.js?v=20261213-gifts6';
+import {craftActivity,playCraft} from './crafting.js?v=20261213-forge7';
+import {beginBattle} from './combat.js?v=20261213-forge7';
+import {portrait} from './figures.js?v=20261213-forge7';
+import * as game from './engine.js?v=20261213-forge7';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible} from './island.js?v=20261213-forge7';
+import {createView} from './view.js?v=20261213-forge7';
+import {drawMap} from './map.js?v=20261213-forge7';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.KronosStory;
@@ -44,21 +45,23 @@ function cue(type){
     foot.buffer=buffer;filter.type='lowpass';filter.frequency.value=650+Math.random()*220;gain.gain.value=.16;
     foot.connect(filter).connect(gain).connect(audioCtx.destination);foot.start();return;
   }
-  const notes=({flint:[890,420],wood:[160,95],flax:[280,365],grain:[350,240],cloth:[135,104],step:[84],creak:[116,98]})[type]|| (type==='gather'?[490,625]:type==='craft'?[330,440,570]:[294,370,440]);
+  const notes=({hammer:[180,510,760],flint:[890,420],wood:[160,95],flax:[280,365],grain:[350,240],cloth:[135,104],step:[84],creak:[116,98]})[type]|| (type==='gather'?[490,625]:type==='craft'?[330,440,570]:[294,370,440]);
   notes.forEach((n,i)=>{const start=audioCtx.currentTime+i*.068,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='triangle';osc.frequency.value=n;gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.045,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+.28);osc.connect(gain).connect(audioCtx.destination);osc.start(start);osc.stop(start+.3);});
 }
 function soundButton(){const b=$('#sound');b.innerHTML=icon(audioEnabled?'sound':'mute');b.title=b.ariaLabel=audioEnabled?'Mute sound':'Enable sound';b.setAttribute('aria-pressed',audioEnabled);}
 $('#sound').onclick=()=>{audioEnabled=!audioEnabled;try{localStorage.setItem('kronos.sound',audioEnabled?'on':'off');}catch{}if(!audioEnabled){music.pause();audioCtx?.suspend();}activateAudio();soundButton();cue('gather');stage.focus({preventScroll:true});};soundButton();
 document.addEventListener('pointerdown',activateAudio);document.addEventListener('keydown',activateAudio);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){music.pause();audioCtx?.suspend();}else wakeAudio();});
+let craftCleanup;
 function show(type,html){
+  craftCleanup?.();craftCleanup=null;
   const newPanel=!panel.open;
   if(newPanel)previousFocus=document.activeElement;
   panel.dataset.view=type;content.innerHTML=html;
   if(newPanel){game.pause(true);panel.showModal();$('#close').focus();}
 }
 function dismiss(cb=null){if(!panel.open){cb?.();return;}afterClose=cb;panel.close();}
-panel.addEventListener('close',()=>{const task=afterClose;afterClose=null;game.pause(false);(previousFocus?.matches?.('nav button,.utilities button')?previousFocus:stage).focus({preventScroll:true});task?.();});
+panel.addEventListener('close',()=>{craftCleanup?.();craftCleanup=null;const task=afterClose;afterClose=null;game.pause(false);(previousFocus?.matches?.('nav button,.utilities button')?previousFocus:stage).focus({preventScroll:true});task?.();});
 $('#close').onclick=()=>dismiss();
 panel.addEventListener('click',e=>{if(e.target===panel){const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss();}});
 function mapPanel(){
@@ -73,8 +76,19 @@ function mapPanel(){
 }
 function satchel(message=''){
   const items=materials.map(id=>'<div class="item">'+icon(goods[id].icon)+'<span>'+goods[id].name+'</span><strong>'+game.count(id)+'</strong><button class="find-material" data-find="'+id+'" aria-label="Find '+goods[id].name+'">Find</button></div>').join('');
-  const craft=Object.entries(recipes).sort(([a],[b])=>Number(!!game.destination()?.needs[b])-Number(!!game.destination()?.needs[a])).map(([id,r])=>'<div class="recipe">'+icon(goods[id].icon)+'<div><strong>'+goods[id].name+' × '+game.count(id)+'</strong><small>'+r.note+'</small><small>'+costs(r.cost)+'</small></div><button data-craft="'+id+'" '+(game.enough(r.cost)&&(!['boots','cloak'].includes(id)||!game.count(id))?'':'disabled')+' aria-label="Craft '+goods[id].name+'">Craft</button></div>').join('');
+  const craft=Object.entries(recipes).sort(([a],[b])=>Number(!!game.destination()?.needs[b])-Number(!!game.destination()?.needs[a])).map(([id,r])=>'<div class="recipe">'+icon(goods[id].icon)+'<div><strong>'+goods[id].name+' × '+game.count(id)+'</strong><small>'+r.note+'</small><small>'+costs(r.cost)+'</small></div><button data-craft="'+id+'" '+(game.enough(r.cost)&&(!['boots','cloak'].includes(id)||!game.count(id))?'':'disabled')+' aria-label="Craft '+goods[id].name+'">'+(r.activity?'Play recipe':'Craft')+'</button></div>').join('');
   show('bag',heading('GATHERING & CRAFTING','Your satchel')+'<p>Hold Space or Strike to hunt. Boars warn before charging. Turn hides and wool into travel gear, and eat provisions to recover health.</p>'+(message?'<p role="status">'+message+'</p>':'')+'<div class="items">'+items+'</div><h3>At the work mat</h3>'+craft+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
+}
+function crafting(id,finish,atForge=false){
+  const activity=craftActivity(id);
+  show('crafting',heading(activity.subtitle,activity.title)+'<div id="workbench"></div><div class="actions">'+
+    btn(atForge?'resume':'bag',atForge?'Leave the forge':'Back to satchel')+'</div>');
+  craftCleanup=playCraft($('#workbench'),activity,{cue,finish:()=>{
+    if(finish()){
+      if(!atForge)satchel(goods[id].name+' added to your satchel.');
+    }else if(atForge)dismiss();
+    else satchel('Gather the ingredients to try again.');
+  }});
 }
 function codex(i){
   const ch=chapters[i],tabs=chapters.map((c,j)=>'<button data-entry="'+j+'" aria-label="'+c.title+'" aria-pressed="'+(j===i)+'">'+numerals[j]+'</button>').join('');
@@ -165,7 +179,20 @@ content.addEventListener('click',e=>{
   if(b.dataset.act){controls[b.dataset.act]?.();return;}
   if(b.dataset.place){dismiss(()=>game.walkToPlace(b.dataset.place));return;}
   if(b.dataset.find){dismiss(()=>game.walkToMaterial(b.dataset.find));return;}
-  if(b.dataset.craft){if(b.disabled)return;const target=b.dataset.craft;b.disabled=true;const row=b.closest('.recipe');row.classList.add('binding');setTimeout(()=>{if(panel.open&&panel.dataset.view==='bag'&&row.isConnected&&game.craft(b.dataset.craft)){satchel(goods[b.dataset.craft].name+' added to your satchel.');content.querySelector('button[data-craft="'+b.dataset.craft+'"]:not(:disabled)')?.focus();}},550);return;}
+  if(b.dataset.craft){
+    if(b.disabled)return;
+    const id=b.dataset.craft;
+    if(recipes[id].activity){game.craft(id);return;}
+    b.disabled=true;
+    const row=b.closest('.recipe');row.classList.add('binding');
+    setTimeout(()=>{
+      if(panel.open&&panel.dataset.view==='bag'&&row.isConnected&&game.craft(id)){
+        satchel(goods[id].name+' added to your satchel.');
+        content.querySelector('button[data-craft="'+id+'"]:not(:disabled)')?.focus();
+      }
+    },550);
+    return;
+  }
   if(b.dataset.entry!==undefined){codex(Number(b.dataset.entry));content.querySelector('[data-entry="'+b.dataset.entry+'"]').focus();return;}
   if(b.dataset.actor!==undefined){dismiss(()=>game.selectActor(Number(b.dataset.actor)));return;}
 });
@@ -202,7 +229,7 @@ world.addEventListener('pointermove',e=>{
   const hovered=hit.target;el.textContent=hovered.kind==='place'?activeResident(hovered.id,state).name+' · '+places[hovered.id].name:game.actionLabel(hovered);
   el.style.left=Math.min(x+12,world.clientWidth-155)+'px';el.style.top=Math.min(y+12,world.clientHeight-38)+'px';el.hidden=false;
 });world.onpointerleave=()=>{$('#hover').hidden=true;};
-game.start({change:update,notice,cue,story,missing,fight,dialogue:(name,text)=>show('talk',heading('ISLAND ENCOUNTER',name)+'<p>'+text+'</p><div class="actions">'+btn('resume','Continue',true)+'</div>'),switcher:id=>show('switch',heading('THE WAR OF THE TITANS','Call on '+figures[id].name)+'<p>This part of the path needs '+figures[id].name+'’s power.</p><div class="actions">'+choices()+'</div>')});
+game.start({change:update,notice,cue,story,missing,fight,crafting,dialogue:(name,text)=>show('talk',heading('ISLAND ENCOUNTER',name)+'<p>'+text+'</p><div class="actions">'+btn('resume','Continue',true)+'</div>'),switcher:id=>show('switch',heading('THE WAR OF THE TITANS','Call on '+figures[id].name)+'<p>This part of the path needs '+figures[id].name+'’s power.</p><div class="actions">'+choices()+'</div>')});
 if(!state.intro)intro(0);
 let previous=performance.now(),lastLabels='',lastRegion='';
 function loop(now){
