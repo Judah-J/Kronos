@@ -1,3 +1,4 @@
+import './story.js?v=20261213-gifts6';
 // Shared island geometry, gathering sites and story destinations.
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
@@ -11,17 +12,18 @@ const basePlaces = {
 };
 basePlaces.cleft={name:"Earth Cleft",x:-19,z:3.6,npc:"Gaia",sprite:"gaia",visit:"Gaia rests one broad hand against the wall of the cleft."};
 basePlaces.threshold={name:"Cinder Path",x:-23,z:-11.8,npc:"Briareos",sprite:"giant",visit:"Countless fingers trace the seams of the bronze."};
-export const lands=[{id:'main',x:0,z:0,rx:54,rz:42},{id:'east',x:82,z:80,rx:17,rz:13},{id:'west',x:-87,z:75,rx:18,rz:14}];
+export const mainScale=2;
+export const lands=[{id:'main',x:0,z:0,rx:72,rz:56},{id:'east',x:112,z:108,rx:21,rz:16},{id:'west',x:-116,z:105,rx:22,rz:17}];
 export function coast(a){return 1+.09*Math.sin(a*3+.3)+.05*Math.cos(a*5-.6)+.037*Math.sin(a*8+.9);}
 function edge(l,x,z){const dx=(x-l.x)/l.rx,dz=(z-l.z)/l.rz;return coast(Math.atan2(dz,dx))-Math.hypot(dx,dz);}
 export function shore(x,z){return Math.max(...lands.map(l=>edge(l,x,z)));}
 export function landAt(x,z){return lands.find(l=>edge(l,x,z)>0)?.id;}
 function dock(l,angle){const point=k=>({x:l.x+l.rx*Math.cos(angle)*coast(angle)*k,z:l.z+l.rz*Math.sin(angle)*coast(angle)*k});return {land:point(.92),water:point(1.07)};}
 export const docks={main:dock(lands[0],1.52),east:dock(lands[1],-2.55),west:dock(lands[2],-.55)};
-basePlaces.harbor.x=docks.main.land.x/1.5;basePlaces.harbor.z=docks.main.land.z/1.5;
-export const places=Object.fromEntries(Object.entries(basePlaces).map(([id,p])=>[id,{...p,x:p.x*1.5,z:p.z*1.5,land:'main'}]));
-places.cave={name:'Dictaean Cave',x:84,z:80,land:'east',npc:'Ida & Adrasteia',sprite:'ida',visit:'“See how his little hand closes around my finger?” Ida smiles. Adrasteia keeps watch at the mouth of the cave.'};
-places.smithy={name:'Cyclopes’ Forge',x:-90,z:75,land:'west',npc:'Brontes',sprite:'cyclops',visit:'The Cyclops holds a palm over the coals. “Hear that? Bronze sings before it bends.”'};
+basePlaces.harbor.x=docks.main.land.x/mainScale;basePlaces.harbor.z=docks.main.land.z/mainScale;
+export const places=Object.fromEntries(Object.entries(basePlaces).map(([id,p])=>[id,{...p,x:p.x*mainScale,z:p.z*mainScale,land:'main'}]));
+places.cave={name:'Dictaean Cave',x:114,z:108,land:'east',npc:'Ida & Adrasteia',sprite:'ida',visit:'“See how his little hand closes around my finger?” Ida smiles. Adrasteia keeps watch at the mouth of the cave.'};
+places.smithy={name:'Cyclopes’ Forge',x:-119,z:105,land:'west',npc:'Brontes',sprite:'cyclops',visit:'The Cyclops holds a palm over the coals. “Hear that? Bronze sings before it bends.”'};
 export const goods={wood:{name:'Olive wood',icon:'wood'},flax:{name:'Flax',icon:'flax'},flint:{name:'Loose flint',icon:'flint'},grain:{name:'Barley',icon:'grain'},line:{name:'Handline',icon:'haft'},repair:{name:'Lashed timbers',icon:'wood'},bundle:{name:'Swaddled stone',icon:'bundle'},torch:{name:'Pitch torch',icon:'torch'}};
 export const recipes={line:{cost:{wood:1,flax:1},note:'Lower it into Gaia’s cleft to reach her sickle.'},repair:{cost:{wood:2,flax:2},note:'Fit the timbers at the mainland landing to repair the skiff.'},bundle:{cost:{flint:1,flax:2},note:'Take the wrapped stone to Kronos at court.'},torch:{cost:{wood:1,flax:1,flint:1},note:'Light the cinder path for the Hundred-Handed Ones.'}};
 const deposits = {
@@ -32,21 +34,21 @@ const deposits = {
 };
 const baseNodes = Object.entries(deposits).flatMap(([item,coords])=>coords.map(([x,z],i)=>({id:item+i,item,x,z})));
 
-export const nodes=baseNodes.map(n=>({...n,x:n.x*1.5,z:n.z*1.5}));
-for(const [id,item,x,z] of [['east-stone','flint',80,78],['east-flax','flax',82,76],['east-flax2','flax',85,76],['pier-wood','wood',5,30],['pier-flax','flax',3,33],['pier-wood2','wood',8,31]])nodes.push({id,item,x,z});
-export const spawn={x:-20,z:10};
+export const nodes=baseNodes.map(n=>({...n,x:n.x*mainScale,z:n.z*mainScale}));
+for(const [id,item,x,z] of [['east-stone','flint',110,106],['east-flax','flax',112,104],['east-flax2','flax',115,104],['pier-wood','wood',5,30],['pier-flax','flax',3,33],['pier-wood2','wood',8,31]])nodes.push({id,item,x,z});
+export const spawn={x:-27,z:13};
 const hill=(x,z,cx,cz,width,high)=>high*Math.exp(-((x-cx)**2+(z-cz)**2)/(width*width));
 export function height(x,z){const e=shore(x,z);if(e<0)return 0;
- const lx=x/1.5,lz=z/1.5;
- const h=landAt(x,z)==='main'?1.05+hill(lx,lz,-6,-18,8,4.4)+hill(lx,lz,21,-11,8,2.7)+hill(lx,lz,-21,-14,7,2)+.28*Math.sin(lx*.19)*Math.cos(lz*.23):1.45+.4*Math.sin(x*.3)*Math.cos(z*.1);
+ const lx=x/mainScale,lz=z/mainScale;
+ const h=landAt(x,z)==='main'?1.05+hill(lx,lz,16,-17,10,4)+hill(lx,lz,-6,-18,8,4.4)+hill(lx,lz,21,-11,8,2.7)+hill(lx,lz,-21,-14,7,2)+.28*Math.sin(lx*.19)*Math.cos(lz*.23):1.45+.4*Math.sin(x*.3)*Math.cos(z*.1);
  return .16+Math.min(1,e/.13)*h;}
 export const solids=[];
 export const playerRadius=.34;
-export const barrier={x:-7.8,z:11.25,r:1.8};
+export const barrier={x:-10.4,z:15,r:2.4};
 export function walkable(x,z){return shore(x,z)>.036 && !solids.some(o=>(o.x-x)**2+(o.z-z)**2<(o.r+playerRadius)**2);}
 export function random(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 export const trails=[['grove','forge'],['forge','gates'],['gates','altar'],['altar','court'],['court','metis'],['metis','field'],['field','harbor'],['field','grove'],['grove','altar'],['field','court'],['grove','cleft'],['gates','threshold']];
-export const mainlandArt={places:basePlaces,nodes:baseNodes,spawn:{x:spawn.x/1.5,z:spawn.z/1.5},height:(x,z)=>height(x*1.5,z*1.5),shore:(x,z)=>edge(lands[0],x*1.5,z*1.5)};
+export const mainlandArt={places:basePlaces,nodes:baseNodes,spawn:{x:spawn.x/mainScale,z:spawn.z/mainScale},height:(x,z)=>height(x*mainScale,z*mainScale),shore:(x,z)=>edge(lands[0],x*mainScale,z*mainScale)};
 export function nearestPlace(x,z){return Object.keys(places).sort((a,b)=>distance({x,z},places[a])-distance({x,z},places[b]))[0];}
 export function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
 export function activeResident(id,s){
@@ -70,3 +72,13 @@ export function residentVisible(id,state){
   const occurrences=Object.keys(places).filter(key=>identity(activeResident(key,state))===person);
   return id===(occurrences.includes(target)?target:occurrences[0]);
 }
+
+Object.assign(goods,{
+ hide:{name:'Hide',icon:'bundle'},wool:{name:'Wool',icon:'flax'},provisions:{name:'Provisions',icon:'grain'},
+ boots:{name:'Leather sandals',icon:'haft'},cloak:{name:'Wool cloak',icon:'weave'},rations:{name:'Travel rations',icon:'grain'}
+});
+Object.assign(recipes,{
+ boots:{cost:{hide:3,flax:2},note:'Wear them to sprint faster across the island.'},
+ cloak:{cost:{wool:3,flax:2},note:'Wear it for two extra health points.'},
+ rations:{cost:{provisions:2,grain:1},note:'Press R or Eat to restore your health.'}
+});

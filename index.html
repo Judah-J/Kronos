@@ -3,8 +3,8 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#191713">
   <title>Kronos · Isle of the Titans</title>
   <meta name="description" content="Explore a three-dimensional island, gather materials and meet the gods in six chapters of the life of Kronos.">
-  <link rel="icon" href="./art/vase.svg"><link rel="stylesheet" href="./game.css?v=20261213-action4">
-  <script type="module" src="./screen.js?v=20261213-action4"></script>
+  <link rel="icon" href="./art/vase.svg"><link rel="stylesheet" href="./game.css?v=20261213-gifts6">
+  <script type="module" src="./screen.js?v=20261213-gifts6"></script>
 </head><body>
 <svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
@@ -56,7 +56,7 @@
       <div id="hover" hidden></div>
     </div>
     <div class="meander"></div>
-    <div class="controls"><div class="legend desktop"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move · Shift to sprint</span><span><kbd>E</kbd> Interact</span><span><kbd>B</kbd> Craft</span><span>Click to walk or gather</span></div><span class="touch-tip">Tap ground to walk · Tap a figure or material to interact</span><div class="camera-buttons"><button id="turn-left" title="Rotate left (Q)" aria-label="Rotate camera left">↶</button><button id="turn-right" title="Rotate right (R)" aria-label="Rotate camera right">↷</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button><button id="expand" aria-label="Expand game"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button></div></div>
+    <div class="controls"><div class="legend desktop"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move · Shift to sprint · Space to strike · R to eat</span><span><kbd>E</kbd> Interact</span><span><kbd>B</kbd> Craft</span><span>Click to walk or gather</span></div><span class="touch-tip">Tap ground to walk · Tap a figure or material to interact</span><div class="camera-buttons"><button id="turn-left" title="Rotate left (Q)" aria-label="Rotate camera left">↶</button><button id="turn-right" title="Rotate right (T)" aria-label="Rotate camera right">↷</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button><button id="expand" aria-label="Expand game"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button></div></div>
   </section>
   <div class="below"><section class="narration"><span class="chorus-icon"><svg class="icon" aria-hidden="true"><use href="#i-weave"/></svg></span><div><small id="speaker">THE CHORUS</small><p id="story-text" aria-live="polite"></p><div id="cast" hidden></div><button id="advance" hidden>Next chapter</button></div></section>
   <button id="inventory-strip" aria-label="Open satchel and crafting"><span class="strip-title"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> Satchel</span><span id="quick-counts"></span></button></div>

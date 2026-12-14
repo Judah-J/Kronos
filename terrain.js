@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {mainlandArt,trails,coast,random,distance,solids,lands,docks,height as ground,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261213-action4';
+import {mainScale,mainlandArt,trails,coast,random,distance,solids,lands,docks,height as ground,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261213-gifts6';
 
 const {places,nodes,shore,height,spawn}=mainlandArt;
 const tau = Math.PI*2;
@@ -8,7 +8,7 @@ const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t);
 function paint(color,k=1){return new T.Color(color).multiplyScalar(k);}
 
 class Clay {
-  constructor(){this.points=[];this.colors=[];this.collisionScale=1.5;}
+  constructor(){this.points=[];this.colors=[];this.collisionScale=mainScale;}
   solid(x,z,r){solids.push({x:x*this.collisionScale,z:z*this.collisionScale,r:r*this.collisionScale});}
   tri(a,b,c,color){this.points.push(...a,...b,...c);for(let i=0;i<3;i++)this.colors.push(color.r,color.g,color.b);}
   quad(a,b,c,d,color){this.tri(a,b,c,color);this.tri(a,c,d,color);}
@@ -41,27 +41,60 @@ class Clay {
 export const foliage=[];
 function olive(m,x,z,s,rng){m.solid(x,z,.34*s);foliage.push({x,z,s,kind:'olive',mirror:rng()>.5});}
 function cypress(m,x,z,s,rng){m.solid(x,z,.23*s);foliage.push({x,z,s,kind:'cypress',mirror:rng()>.5});}
-function sanctuary(m,x,z,scale=1){
-  const y=height(x,z),s=scale;
-  for(let i=0;i<3;i++)m.box(x,y+i*.15*s,z,(6.3-i*.35)*s,.18*s,(4.8-i*.32)*s,'#caa573');
-  for(const offset of [-2.15,-.72,.72,2.15]) for(const deep of [-1.4,1.4]){
-    let cx=x+offset*s,cz=z+deep*s;
-    m.ring(cx,y+.45*s,cz,.35*s,.34*s,.19*s,10,'#c59b69');
-    m.ring(cx,y+.64*s,cz,.256*s,.217*s,2.43*s,10,'#e8c797');
-    m.ring(cx,y+3.03*s,cz,.25*s,.40*s,.21*s,10,'#cfa776');
-    m.box(cx,y+3.24*s,cz,.74*s,.13*s,.74*s,'#e2c28b');
+
+function meander(m,x,y,z,width){
+ for(let i=0;i<width;i++){
+   const xx=x+i*.42;m.box(xx,y,z,.34,.07,.025,'#453329');m.box(xx-.14,y-.13,z,.06,.28,.025,'#453329');m.box(xx+.05,y-.21,z,.23,.06,.025,'#453329');
+ }
+}
+function sanctuary(m,x,z){
+ const y=height(x,z),width=7.6,depth=10.4;
+ // The raised precinct is solid. Its painted forecourt remains traversable.
+ m.solid(x,z,5.6);
+ for(let i=0;i<4;i++)m.box(x,y+i*.18,z,width-i*.28,.19,depth-i*.28,'#d8c395');
+ const column=(xx,zz)=>{
+   m.ring(xx,y+.72,zz,.3,.245,5.25,20,'#e2d0a4');
+   m.ring(xx,y+5.97,zz,.25,.43,.24,12,'#ddc18e');
+   m.box(xx,y+6.21,zz,.9,.22,.9,'#ebd5a5');
+ };
+ for(let i=0;i<8;i++)for(const side of [-1,1])column(x-3.0+i*6/7,z+side*4.35);
+ for(let i=1;i<12;i++)for(const side of [-1,1])column(x+side*3,z-4.35+i*8.7/12);
+ m.box(x,y+6.43,z,7.3,.65,9.55,'#c6ab7e');
+ m.box(x,y+6.76,z,7.5,.14,9.75,'#824e38');
+ for(const side of [-1,1]){
+  const zz=z+side*4.9;
+  m.tri(v(x-3.9,y+6.9,zz),v(x+3.9,y+6.9,zz),v(x,y+8.5,zz),paint('#d8bb8d'));
+  m.tri(v(x-2.8,y+7.04,zz+side*.025),v(x+2.8,y+7.04,zz+side*.025),v(x,y+8.12,zz+side*.025),paint('#b88053'));
+  meander(m,x-3.1,y+6.72,zz+side*.04,15);
+  // Clay roof tiles, ridge and terracotta antefixes.
+  for(let i=0;i<21;i++){
+   const zt=z-4.8+i*.48;m.quad(v(x-3.95,y+6.92,zt),v(x-3.95,y+6.92,zt+.42),v(x,y+8.52,zt+.42),v(x,y+8.52,zt),paint(i%2?'#a66b4b':'#b77e55'));
+   m.quad(v(x,y+8.52,zt),v(x,y+8.52,zt+.42),v(x+3.95,y+6.92,zt+.42),v(x+3.95,y+6.92,zt),paint(i%2?'#b27a52':'#c28a61'));
   }
-  m.box(x,y+3.36*s,z,5.62*s,.48*s,3.73*s,'#d7b37e');
-  m.box(x,y+3.68*s,z,5.72*s,.12*s,3.83*s,'#754833');
-  for(const side of [-1,1]){
-    const zz=z+side*1.96*s;
-    m.tri(v(x-2.94*s,y+3.82*s,zz),v(x+2.94*s,y+3.82*s,zz),v(x,y+4.85*s,zz),paint('#d89f69'));
-    const z2=z-side*1.96*s,xx=x+side*3*s;
-    m.quad(v(xx,y+3.82*s,zz),v(xx,y+3.82*s,z2),v(x,y+4.86*s,z2),v(x,y+4.86*s,zz),paint(side===1?'#a4593e':'#bf7550'));
-  }
+ }
+ m.ring(x,y+8.5,z,.15,.15,.18,8,'#d4b380',{sz:30});
+}
+function maidenPorch(m,x,z){
+ const y=height(x,z);
+ m.solid(x,z,3.7);m.box(x,y,z,6.2,.65,3.8,'#bca47d');
+ for(let i=0;i<6;i++){
+   const xx=x-2.35+i*.94,zz=z+1.75;
+   m.ring(xx,y+.65,zz,.34,.2,2.7,16,'#d8c79e');
+   m.ring(xx,y+3.35,zz,.2,.27,.66,12,'#d8c79e');
+   m.ring(xx,y+4.01,zz,.1,.11,.16,9,'#c5ad85');
+   m.boulder(xx,y+4.18,zz,.23,'#e4d1a5',0);
+   m.box(xx,y+4.3,zz+.21,.1,.13,.11,'#e8d5aa');
+   for(const side of [-1,1])m.box(xx+side*.08,y+4.4,zz+.21,.045,.025,.025,'#665943');
+   for(const side of [-1,1])m.ring(xx+side*.22,y+3.15,zz,.07,.08,.68,8,'#c3b087');
+   m.ring(xx,y+4.5,zz,.3,.35,.18,10,'#cab68f');
+   m.box(xx,y+4.68,zz,.77,.16,.77,'#d5c49d');
+ }
+ for(const side of [-1,1])m.box(x+side*2.7,y+.65,z-.9,.55,4.18,.55,'#c7b48d');
+ m.box(x,y+4.84,z,6.4,.65,4.1,'#dbc69b');
+ meander(m,x-2.7,y+5.1,z+2.07,13);
 }
 function placeModels(m){
-  sanctuary(m,16.5,-13.0); const {x,z}=places.altar,alt=height(x,z);
+  sanctuary(m,16.5,-17);maidenPorch(m,25,-13.5); const {x,z}=places.altar,alt=height(x,z);
   for(let j=0;j<3;j++)m.ring(x-1.1,alt+j*.16,z-1.6,1.55-j*.22,1.55-j*.22,.16,10,'#d7ba89');
   m.ring(x-1.1,alt+.48,z-1.6,.53,.39,1.03,8,'#ceaa76');m.ring(x-1.1,alt+1.5,z-1.6,.48,.82,.35,10,'#8c5a44');
   for(const [px,pz,h] of [[-8,-20,2.6],[-3,-22,1.5],[-5,-23,2]])m.ring(px,height(px,pz),pz,.45,.38,h,9,'#d7b785');
@@ -103,18 +136,22 @@ function wheat(m,x,y,z,s,seed,flax){
   for(let i=0;i<5;i++){
     const a=seed+i*2.4,dx=Math.cos(a)*s*.4,dz=Math.sin(a)*s*.35;
     const h=(.75+(i%3)*.15)*s;
-    m.tri(v(x+dx-.04,y,z+dz),v(x+dx+.04,y,z+dz),v(x+dx*1.5,y+h,z+dz*1.4),paint(flax?'#637550':'#b68637'));
-    if(flax){m.ring(x+dx*1.5,y+h*.93,z+dz*1.4,.14*s,.17*s,.11*s,5,'#819da5',{angle:a});}
-    else{m.ring(x+dx*1.5,y+h*.7,z+dz*1.4,.04*s,.105*s,.20*s,5,'#dfb244');m.ring(x+dx*1.5,y+h*.7+.20*s,z+dz*1.4,.105*s,0,.24*s,5,'#e8c572');}
+    m.tri(v(x+dx-.04,y,z+dz),v(x+dx+.04,y,z+dz),v(x+dx*mainScale,y+h,z+dz*1.4),paint(flax?'#637550':'#b68637'));
+    if(flax){m.ring(x+dx*mainScale,y+h*.93,z+dz*1.4,.14*s,.17*s,.11*s,5,'#819da5',{angle:a});}
+    else{m.ring(x+dx*mainScale,y+h*.7,z+dz*1.4,.04*s,.105*s,.20*s,5,'#dfb244');m.ring(x+dx*mainScale,y+h*.7+.20*s,z+dz*1.4,.105*s,0,.24*s,5,'#e8c572');}
   }
 }
 function groundColor(x,z,edge){
   if(edge<.055)return mix('#dbbd87','#e4c992',edge*12);
   if(edge<.13)return mix('#d8bc89','#aaa36c',(edge-.055)/.075);
   const a=.5+.5*Math.sin(x*.17+z*.12)*Math.cos(z*.18);
-  if(z>3 && x>2 && x<17)return mix('#b8a368','#c6ae70',a);
-  if(x<-12 && z<-6 || z<-16)return mix('#9c926e','#b7a681',a);
-  return mix('#969868','#b2a978',a);
+  const color=mix('#91966a','#b5ad7c',a);
+  const field=Math.exp(-((x-10)**2+(z-10)**2)/85);
+  const stone=Math.exp(-((x-17)**2+(z+17)**2)/120);
+  const ridge=Math.exp(-((x+21)**2+(z+14)**2)/55);
+  color.lerp(mix('#b8a36a','#c5ad73',a),field*.85);
+  color.lerp(mix('#a29879','#b6a585',a),ridge*.75);
+  return color.lerp(mix('#c4b796','#d8c9a5',a),stone*.94);
 }
 
 function amphora(m,x,z,s=1){
@@ -137,7 +174,7 @@ function flowers(m,x,z,r,rng){
   }
 }
 function isletScenery(m,l,rng){
-  const east=l.id==='east',goal=worldPlaces[east?'cave':'smithy'],landing=docks[l.id].land;
+  const east=l.id==='east',ox=l.x-(east?82:-87),oz=l.z-(east?80:75),goal=worldPlaces[east?'cave':'smithy'],landing=docks[l.id].land;
   // A clear, curved approach links the landing to the encounter.
   let prev;
   const len=distance(landing,goal),dx=(goal.x-landing.x)/len,dz=(goal.z-landing.z)/len;
@@ -146,6 +183,7 @@ function isletScenery(m,l,rng){
     const pair=[-1,1].map(side=>{const xx=x-dz*side*.85,zz=z+dx*side*.85;return v(xx,ground(xx,zz)+.075,zz);});
     if(prev)m.quad(prev[0],prev[1],pair[1],pair[0],paint(east?'#cdb68c':'#ac916e'));prev=pair;
   }
+  const startPoint=m.points.length,startSolid=solids.length;
   if(east){
     // Leave the forecourt and both nymphs in front of the rock face.
     for(const [x,z,r] of [[79,74,2.4],[81,72.8,2.5],[84,72,2.8],[87,73,2.5],[89,75,2.1]])
@@ -164,6 +202,8 @@ function isletScenery(m,l,rng){
     amphora(m,-91,79,.85);amphora(m,-89.8,80,.65);
     for(let i=0;i<12;i++){const x=-96+i*.62,z=81;m.box(x,ground(x,z),z,.5,.45+(i%3)*.25,.6,'#9b8869');}
   }
+  for(let i=startPoint;i<m.points.length;i+=3){m.points[i]+=ox;m.points[i+2]+=oz;m.points[i+1]+=ground(m.points[i],m.points[i+2])-ground(m.points[i]-ox,m.points[i+2]-oz);}
+  for(let i=startSolid;i<solids.length;i++){solids[i].x+=ox;solids[i].z+=oz;}
   // Trees, low shrubs and flowers frame the route without sealing it.
   for(let i=0;i<160;i++){
     const x=l.x+(rng()-.5)*l.rx*1.8,z=l.z+(rng()-.5)*l.rz*1.8;
@@ -234,6 +274,14 @@ export function buildWorld(){
     else cypress(m,x,z,s,rng);
   }
   placeModels(m);
+  // Low precinct walls and a tree-lined procession route frame the sacred hill.
+  for(let i=0;i<18;i++){
+   const x=10.5+i*.68,z=-10.8;
+   if(i>5&&i<10)continue;
+   m.box(x,height(x,z),z,.62,.75,.5,'#bba77d');
+  }
+  for(const [x,z] of [[10,-15],[10,-19],[22,-21],[24,-20],[-6,6],[-3,7]])olive(m,x,z,1.05,rng);
+
   for(const [x,z] of [[12,-11],[18,-7],[-18,7],[-15,3],[3,18]])amphora(m,x,z,.6);
   for(const [x,z,r] of [[-23,7,2],[-12,6,2],[4,12,2],[17,-7,1.8],[20,6,2.2],[-24,-11,1.5]])flowers(m,x,z,r,rng);
   // A planted orchard and cultivated rows give the mainland readable districts.
@@ -241,7 +289,7 @@ export function buildWorld(){
     const x=6.7+i*.36,z=8+row*.85;wheat(m,x,height(x,z),z,.65,(row+i)*.7,false);
   }
 
-  for(let i=0;i<m.points.length;i+=3){m.points[i]*=1.5;m.points[i+2]*=1.5;}for(const f of foliage){f.x*=1.5;f.z*=1.5;}
+  for(let i=0;i<m.points.length;i+=3){m.points[i]*=mainScale;m.points[i+2]*=mainScale;}for(const f of foliage){f.x*=mainScale;f.z*=mainScale;}
   m.collisionScale=1;
   for(const l of lands.slice(1)){
     const pt=(i,r)=>{const a=i*tau/80,x=l.x+Math.cos(a)*l.rx*coast(a)*r,z=l.z+Math.sin(a)*l.rz*coast(a)*r;return v(x,ground(x,z),z);};

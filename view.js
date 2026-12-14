@@ -1,8 +1,9 @@
-import {portrait} from './figures.js?v=20261213-action4';
+import {animalPortrait,animalKinds} from './animals.js?v=20261213-gifts6';
+import {portrait} from './figures.js?v=20261213-gifts6';
 import * as T from './vendor/three.module.min.js';
-import {buildWorld,foliage} from './terrain.js?v=20261213-action4';
-import {places,nodes,height,activeResident,residentVisible,docks,shore,barrier,lands,coast} from './island.js?v=20261213-action4';
-import {drawMap} from './map.js?v=20261213-action4';
+import {buildWorld,foliage} from './terrain.js?v=20261213-gifts6';
+import {places,nodes,height,mainScale,activeResident,residentVisible,docks,shore,barrier,lands,coast} from './island.js?v=20261213-gifts6';
+import {drawMap} from './map.js?v=20261213-gifts6';
 const spriteFiles={gaia:'gaia',oracle:'oracle',ida:'rhea',stonecutter:'kronos-bare',reaper:'rhea',herald:'zeus',ferryman:'poseidon',keeper:'hades',king:'kronos',rhea:'rhea',hades:'hades',poseidon:'poseidon'};
 export function createView(canvas){
   let renderer;
@@ -19,7 +20,11 @@ export function createView(canvas){
   scene.fog=new T.Fog(0x83a19a,103,169);
   buildWorld().forEach(o=>scene.add(o));
   const water=new T.Mesh(new T.PlaneGeometry(550,550),new T.MeshBasicMaterial({color:0x598e85}));water.rotation.x=-Math.PI/2;water.position.y=-.06;scene.add(water);
-  const ship=new T.Mesh(new T.SphereGeometry(1,10,6),new T.MeshBasicMaterial({color:0x794930}));ship.scale.set(1,.44,2.4);scene.add(ship);
+  const ship=new T.Group(),hull=new T.Mesh(new T.SphereGeometry(1,14,8),new T.MeshBasicMaterial({color:0x815334}));hull.scale.set(1,.44,2.4);ship.add(hull);
+  const deck=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x302b25,side:T.DoubleSide}));deck.rotation.x=-Math.PI/2;deck.scale.set(.82,2.12,1);deck.position.y=.28;ship.add(deck);
+  for(const z of [-1.2,-.35,.6,1.35]){const seat=new T.Mesh(new T.BoxGeometry(1.6,.12,.2),new T.MeshBasicMaterial({color:0xc39360}));seat.position.set(0,.35,z);ship.add(seat);}
+  for(const side of [-1,1]){const oar=new T.Mesh(new T.CylinderGeometry(.045,.075,3,6),new T.MeshBasicMaterial({color:0xb48656}));oar.rotation.z=side*1.35;oar.position.set(side*1.4,.25,.3);ship.add(oar);const eye=new T.Mesh(new T.SphereGeometry(.14,10,8),new T.MeshBasicMaterial({color:0xd8c69e}));eye.scale.set(.3,.7,1.3);eye.position.set(side*.57,.1,1.8);ship.add(eye);}
+  scene.add(ship);let boatYaw=0,boatLast=null;
   const waves=new T.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:'varying vec2 p;void main(){vec4 v=modelMatrix*vec4(position,1.);p=v.xz;gl_Position=projectionMatrix*viewMatrix*v;}',fragmentShader:'varying vec2 p;uniform float t;void main(){float w=sin(p.y*2.+sin(p.x*.45+t*.5)+t*1.4);float a=smoothstep(.91,1.,w)*smoothstep(.2,.9,sin(p.x*.7-p.y*.3+t*.4));gl_FragColor=vec4(mix(vec3(.31,.52,.49),vec3(.62,.75,.65),a*.67),1.);}'});
   water.material=waves;
   const textureCache=new Map();
@@ -27,7 +32,8 @@ export function createView(canvas){
     const cacheKey=name+(mirror?'#left':'');
     if(!textureCache.has(cacheKey)){
       const stride=name.match(/^(.+)-stride-([0-7])$/);
-      const file=stride?'./art/'+stride[1]+'-stride.webp':name.includes('.')?'./art/'+name:portrait(name);
+      const animal=name.match(/^animal-(boar|goat|sheep|deer|bird)-([0-3])$/);
+      const file=animal?animalPortrait(animal[1],Number(animal[2])):stride?'./art/'+stride[1]+'-stride.webp':name.includes('.')?'./art/'+name:portrait(name);
       const tx=new T.TextureLoader().load(file);tx.colorSpace=T.SRGBColorSpace;tx.minFilter=T.LinearMipmapLinearFilter;if(stride){tx.repeat.x=mirror?-.125:.125;tx.offset.x=(Number(stride[2])+(mirror?1:0))/8;}else if(mirror){tx.repeat.x=-1;tx.offset.x=1;}textureCache.set(cacheKey,tx);
     }
     return textureCache.get(cacheKey);
@@ -58,6 +64,15 @@ export function createView(canvas){
     for(let j=0;j<3;j++){const bar=new T.Mesh(new T.BoxGeometry(.07,3.0,.09),new T.MeshBasicMaterial({color:0xb58b5c}));bar.position.set(-side*(.25+j*.45),1.7,.15);pivot.add(bar);}
     pivot.rotation.y=side*1.04;gateDoors.push({pivot,side});scene.add(pivot);
   }
+  // Painted figures sit on the temple pediment in the same pottery palette as the cast.
+  for(const [i,name] of ['rhea','hades','zeus','poseidon','kronos'].entries()){
+    const h=i===2?1.18:.8,frieze=new T.Mesh(new T.PlaneGeometry(h*.81,h),new T.MeshBasicMaterial({map:tex(name),transparent:true,alphaTest:.08,side:T.DoubleSide}));
+    frieze.position.set(16.5*mainScale+(i-2)*1.6,height(16.5*mainScale,-17*mainScale)+7.04+h/2,(-17+4.9)*mainScale+.05);scene.add(frieze);
+  }
+  for(let i=0;i<6;i++){
+    const statue=new T.Mesh(new T.PlaneGeometry(1.7,4.4),new T.MeshBasicMaterial({map:tex('caryatid.svg'),transparent:true,alphaTest:.08,side:T.DoubleSide}));
+    statue.position.set((25-2.35+i*.94)*mainScale,height(25*mainScale,-13.5*mainScale)+.65+2.2,(-13.5+1.75)*mainScale+.5);scene.add(statue);
+  }
   const people=new Map(),harvest=new Map(),clickables=[];
   for(const [id,p] of Object.entries(places)){
     const o=person(p.x,p.z,p.sprite,3.1);o.userData.shadow=shadow(p.x,p.z,.74,.44);o.userData.target={kind:'place',id};people.set(id,o);clickables.push(o);
@@ -73,6 +88,19 @@ export function createView(canvas){
   const seal=new T.Mesh(new T.DodecahedronGeometry(1.9),new T.MeshBasicMaterial({color:0x957652}));seal.position.set(barrier.x,height(barrier.x,barrier.z)+.5,barrier.z);scene.add(seal);
   const obstacles=['altar','metis','gates'].map((id,i)=>{const p=places[id],o=new T.Mesh(new T.OctahedronGeometry(1.45),new T.MeshBasicMaterial({color:[0xc38e50,0x6fadae,0x433849][i],transparent:true,opacity:.86}));o.position.set(p.x+1.8,height(p.x,p.z)+1.35,p.z);scene.add(o);return o;});
   const wake=new T.Mesh(new T.RingGeometry(.9,1,30),new T.MeshBasicMaterial({color:0xb9d5bd,transparent:true,opacity:.6,side:T.DoubleSide}));wake.rotation.x=-Math.PI/2;scene.add(wake);
+  const wildlife=new Map();
+  function animalSprite(a){
+    const h={boar:1.6,goat:1.9,sheep:1.6,deer:2.5,bird:1}[a.kind],o=person(a.x,a.z,'animal-'+a.kind+'-0',h);
+    o.scale.x=h*1.5;o.userData.target={kind:'animal',id:a.id};o.userData.shadow=shadow(a.x,a.z,h*.65,h*.25);clickables.push(o);
+    const warning=new T.Line(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(new Float32Array(6),3)),new T.LineBasicMaterial({color:0xf8ad50,transparent:true,opacity:.9}));
+    scene.add(warning);o.userData.warning=warning;wildlife.set(a.id,o);return o;
+  }
+  const slash=new T.Mesh(new T.RingGeometry(1.55,1.72,24,1,0,Math.PI*.8),new T.MeshBasicMaterial({color:0xf5cf83,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}));
+  slash.rotation.x=-Math.PI/2;scene.add(slash);
+  const lightning=new T.Line(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(new Float32Array(15),3)),new T.LineBasicMaterial({color:0xffe6a3}));scene.add(lightning);
+  const chainGeometry=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(new Float32Array(96),3));
+  const chain=new T.LineSegments(chainGeometry,new T.LineBasicMaterial({color:0xffe4a2}));chain.frustumCulled=false;scene.add(chain);
+  const surge=new T.Mesh(new T.RingGeometry(.92,1,48),new T.MeshBasicMaterial({color:0xbde9e2,side:T.DoubleSide,transparent:true,depthWrite:false}));surge.rotation.x=-Math.PI/2;scene.add(surge);
   const hero=person(0,0,'kronos-bare',3.55),heroShadow=shadow(0,0,.85,.44);
   const halo=new T.Mesh(new T.RingGeometry(.84,.90,32),new T.MeshBasicMaterial({color:0xeac879,side:T.DoubleSide,depthWrite:false}));halo.rotation.x=-Math.PI/2;scene.add(halo);
   const marker=new T.Mesh(new T.OctahedronGeometry(.33),new T.MeshBasicMaterial({color:0xffdc85}));scene.add(marker);
@@ -105,7 +133,7 @@ export function createView(canvas){
     seal.visible=s.chapter===0&&s.beat<3;scene.fog.color.set(seal.visible?0x716562:0x83a19a);
     obstacles.forEach((o,i)=>{o.visible=s.chapter===4&&s.beat>=1&&s.beat<i+2;o.rotation.y=time*.55;});
     wake.visible=s.aboard&&s.moving;wake.position.set(s.x,.13,s.z);wake.scale.set(1.5+.5*Math.sin(time*4),2.9+.5*Math.sin(time*4),1);
-    waves.uniforms.t.value=time;const moor=docks[s.port].water;ship.visible=s.chapter>=3||s.chapter===2&&s.beat>=2;ship.position.set(s.aboard?s.x:moor.x,.31+.12*Math.sin(time*2),s.aboard?s.z:moor.z);ship.rotation.z=.045*Math.sin(time*2);if(s.aboard)hero.position.y=.62+.12*Math.sin(time*2);
+    waves.uniforms.t.value=time;const moor=docks[s.port].water;ship.visible=s.chapter>=3||s.chapter===2&&s.beat>=2;ship.position.set(s.aboard?s.x:moor.x,.31+.12*Math.sin(time*2),s.aboard?s.z:moor.z);ship.rotation.z=.045*Math.sin(time*2);if(s.aboard&&s.moving&&boatLast){const yaw=Math.atan2(s.x-boatLast.x,s.z-boatLast.z),diff=Math.atan2(Math.sin(yaw-boatYaw),Math.cos(yaw-boatYaw));boatYaw+=diff*(1-Math.exp(-dt*5));}boatLast={x:s.x,z:s.z};ship.rotation.y=boatYaw;wake.rotation.z=-boatYaw;if(s.aboard)hero.position.y=.62+.12*Math.sin(time*2);
     const g=s.gesture,pulse=g?Math.sin(Math.PI*g.t):0;const contact=g?Math.sin(Math.PI*Math.min(1,g.t/.58)):0;hero.material.rotation=g?contact*({wood:.1,flint:-.13,flax:.07,grain:-.09}[g.item])*s.facing:walking?Math.sin(phase)*.018:0;hero.position.y-=pulse*.14;
     for(const ring of foam){const swell=1.025+.021*Math.sin(time*1.6);ring.scale.set(swell,1,swell);ring.material.opacity=.45+.25*Math.cos(time*1.6);}
     for(const [item,o] of Object.entries(actionTools)){o.visible=g?.item===item;if(!o.visible)continue;const k=g.t,reach=item==='grain'?Math.sin(k*Math.PI*2)*.75:0;o.position.set(s.x+(g.x-s.x)*.49+Math.cos(camAngle)*reach,hero.position.y+1.25+(item==='flint'?Math.cos(k*Math.PI*2)*.55:item==='flax'?k*1.1:pulse*.16),s.z+(g.z-s.z)*.49);o.material.rotation=item==='grain'?(k-.5)*3:item==='wood'?pulse*1.5:0;}
@@ -118,6 +146,46 @@ export function createView(canvas){
     const roster=s.chapter+s.actor+s.beat;if(roster!==lastRoster){
       for(const [id,o] of people){o.material.map=tex(activeResident(id,s).sprite);o.visible=residentVisible(id,s);o.userData.shadow.visible=o.visible;}
       lastRoster=roster;
+    }
+    for(const a of s.wildlife||[]){
+      const o=wildlife.get(a.id)||animalSprite(a),alive=a.hp>0;o.visible=alive;o.userData.shadow.visible=alive;
+      o.material.map=tex('animal-'+a.kind+'-'+Math.floor(a.anim*7)%4,a.facing<0);
+      o.position.set(a.x,height(a.x,a.z)+.03+(a.kind==='bird'?.1*Math.abs(Math.sin(time*4+a.phase)):0),a.z);
+      o.material.rotation=a.mode==='windup'?.07*Math.sin(time*15):0;
+      o.userData.shadow.position.set(a.x,height(a.x,a.z)+.06,a.z);
+      const warning=o.userData.warning;warning.visible=alive&&a.mode==='windup';
+      if(warning.visible){const len=Math.hypot(a.dx,a.dz)||1,attr=warning.geometry.getAttribute('position');attr.setXYZ(0,a.x,height(a.x,a.z)+.16,a.z);attr.setXYZ(1,a.x+a.dx/len*6,height(a.x+a.dx/len*6,a.z+a.dz/len*6)+.16,a.z+a.dz/len*6);attr.needsUpdate=true;}
+    }
+    hero.material.opacity=s.veiled?.32:1;
+    const strike=s.strike;
+    slash.visible=['sickle','staff'].includes(strike?.kind);
+    lightning.visible=strike?.kind==='bolt';
+    chain.visible=strike?.kind==='chain';surge.visible=strike?.kind==='surge';
+    if(chain.visible){
+      const positions=chainGeometry.getAttribute('position');
+      let start=strike,index=0;
+      for(const end of strike.targets){
+        const first=height(start.x,start.z)+1.1,last=height(end.x,end.z)+1;
+        let x=start.x,y=first,z=start.z;
+        for(let i=1;i<=4;i++){
+          const fraction=i/4,zigzag=i<4?(i%2?.3:-.3):0;
+          const nextX=start.x+(end.x-start.x)*fraction,nextY=first+(last-first)*fraction+zigzag,nextZ=start.z+(end.z-start.z)*fraction+zigzag;
+          positions.setXYZ(index++,x,y,z);positions.setXYZ(index++,nextX,nextY,nextZ);
+          x=nextX;y=nextY;z=nextZ;
+        }
+        start=end;
+      }
+      chainGeometry.setDrawRange(0,index);positions.needsUpdate=true;
+    }
+    if(surge.visible){
+      surge.position.set(strike.x,height(strike.x,strike.z)+.32,strike.z);
+      surge.scale.setScalar(1+strike.t*5.3);surge.material.opacity=1-strike.t;
+    }
+    if(strike){
+      const a=slash.visible?Math.atan2(strike.tz-strike.z,strike.tx-strike.x):0;
+      slash.position.set(strike.x,height(strike.x,strike.z)+.85,strike.z);slash.rotation.z=-a+strike.t*2;slash.material.opacity=1-strike.t;
+      if(lightning.visible){const attr=lightning.geometry.getAttribute('position');for(let i=0;i<5;i++){const t=i/4;attr.setXYZ(i,strike.x+(strike.tx-strike.x)*t,height(strike.x,strike.z)+1.6+(i%2?.35:0),strike.z+(strike.tz-strike.z)*t+(i%2?.25:0));}attr.needsUpdate=true;}
+      hero.material.rotation+=Math.sin(strike.t*Math.PI)*.06*s.facing;
     }
     for(const tree of scenerySprites){
       const dx=tree.position.x-s.x,dz=tree.position.z-s.z,front=dx*Math.sin(camAngle)+dz*Math.cos(camAngle);
@@ -133,7 +201,7 @@ export function createView(canvas){
   function pick(x,y){
     uv.set(x/w*2-1,1-y/h*2);rc.setFromCamera(uv,camera);
     const hit=rc.intersectObjects(clickables.filter(o=>o.visible),false)[0];
-    if(hit){const target=hit.object.userData.target;const p=target.kind==='place'?places[target.id]:nodes.find(n=>n.id===target.id);return {point:p,target};}
+    if(hit){const target=hit.object.userData.target;const p=target.kind==='place'?places[target.id]:target.kind==='animal'?currentState.wildlife.find(a=>a.id===target.id):nodes.find(n=>n.id===target.id);return {point:p,target};}
     plane.constant=0;rc.ray.intersectPlane(plane,point);
     for(let i=0;i<5;i++){plane.constant=-height(point.x,point.z);rc.ray.intersectPlane(plane,point);}
     const ground={x:point.x,z:point.z};
@@ -151,6 +219,7 @@ export function createView(canvas){
       const q=project(p.x,height(p.x,p.z)+(id===dest?4.53:3.55),p.z);
       if(q.x>28&&q.x<w-28&&q.y>15&&q.y<h-20)list.push({...q,text:activeResident(id,s).name,kind:id===dest?'objective':'resident'});
     }
+    for(const a of (s.wildlife||[]).filter(a=>a.hp>0&&a.kind!=='bird'&&Math.hypot(a.x-s.x,a.z-s.z)<(a.kind==='boar'?13:a.hp<animalKinds[a.kind].hp?10:3.8)).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z)).slice(0,2)){const q=project(a.x,height(a.x,a.z)+2.7,a.z);if(q.x>20&&q.x<w-20&&q.y>20&&q.y<h-20)list.push({...q,text:animalKinds[a.kind].name+' · '+a.hp+'/'+animalKinds[a.kind].hp,kind:a.kind==='boar'?'enemy':'resident'});}
     if(s.effect){const q=project(s.effect.x,height(s.effect.x,s.effect.z)+2,s.effect.z);list.push({...q,text:s.effect.label,kind:'gain'});}
     return list;
   }

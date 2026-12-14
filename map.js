@@ -1,16 +1,17 @@
-import {places,nodes,trails,coast,lands} from './island.js?v=20261213-action4';
+import {places,nodes,trails,coast,lands} from './island.js?v=20261213-gifts6';
 const tau=Math.PI*2,colors={wood:'#75462c',flint:'#626965',flax:'#435f8f',grain:'#997526'};
 export function drawMap(canvas,state,target,options={}){
   const small=options.small,ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect();
   const w=Math.max(rect.width,1),h=Math.max(rect.height,1),dpr=Math.min(devicePixelRatio||1,2);
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  const sc=Math.min(w/232,h/158),xy=(x,z)=>[w*.50+x*sc,h*.36+z*sc];
+  const sc=Math.min(w/330,h/230),xy=(x,z)=>[w*.50+x*sc,h*.36+z*sc];
   ctx.fillStyle=small?'#223e3b':'#48726d';ctx.fillRect(0,0,w,h);
   function outline(l,mult,col,fill){ctx.beginPath();for(let i=0;i<=136;i++){let a=i*tau/136,k=coast(a)*mult;const p=xy(l.x+Math.cos(a)*l.rx*k,l.z+Math.sin(a)*l.rz*k);if(i)ctx.lineTo(...p);else ctx.moveTo(...p);}ctx.closePath();ctx[fill?'fillStyle':'strokeStyle']=col;fill?ctx.fill():ctx.stroke();}
   ctx.lineWidth=small?.6:1;for(const l of lands){outline(l,1.07,'#87a092',false);outline(l,1,'#cfbc91',true);outline(l,.92,'#a8a275',true);}
   for(const [a,b] of trails){ctx.beginPath();ctx.moveTo(...xy(places[a].x,places[a].z));ctx.lineTo(...xy(places[b].x,places[b].z));ctx.lineWidth=small?.6:1.5;ctx.strokeStyle='#d9c499';ctx.stroke();}
   if(!small)for(const n of nodes){if(state.depleted[n.id]>Date.now())continue;const [x,y]=xy(n.x,n.z);ctx.fillStyle=colors[n.item];ctx.beginPath();ctx.arc(x,y,2.5,0,tau);ctx.fill();}
+  for(const a of state.wildlife||[]){if(a.hp<=0||a.kind==='bird'||small&&Math.hypot(a.x-state.x,a.z-state.z)>25)continue;const [x,y]=xy(a.x,a.z);ctx.fillStyle=a.kind==='boar'?'#9b3e29':'#5e6851';ctx.beginPath();ctx.arc(x,y,small?1.3:2.5,0,tau);ctx.fill();}
   const locations=[];
   for(const [id,p] of Object.entries(places)){
     const [x,y]=xy(p.x,p.z),active=target===id,size=small?(active?3:1.6):(active?7:4.3);

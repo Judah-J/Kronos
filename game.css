@@ -29,3 +29,14 @@ dialog{color:var(--paper);border:1px solid #97774f;background:#231f19;padding:0;
 .battle-canvas{display:block;width:100%;height:auto;aspect-ratio:680/370;border:2px solid #bb915c;touch-action:none}.battle-controls{display:flex;gap:.4rem;justify-content:center;margin:.7rem 0;flex-wrap:wrap}.battle-controls button{touch-action:none;min-width:42px;min-height:44px}.battle-controls [data-battle=fire]{background:#b8874e;color:#211a18}.battle-health{font-variant-numeric:tabular-nums;color:#e8c68c;min-height:1.5em}
 
 #sprint{position:absolute;right:1rem;bottom:1rem;z-index:6;border:1px solid #d7b174;background:#302922dc;color:#f1d9a5;border-radius:4px;padding:.6rem .9rem;touch-action:none}#sprint:active{background:#80613c}
+
+#vitality{position:absolute;left:1rem;bottom:3.4rem;z-index:6;display:flex;align-items:center;gap:.7rem;padding:.4rem .65rem;background:#302922e8;color:#eed2a0;border:1px solid #af8755;border-radius:4px;font-size:.85rem}
+#vitality button{padding:.2rem .4rem;font-size:.8rem}#hunt{position:absolute;right:1rem;bottom:4rem;z-index:6;background:#603d2ae8;color:#f3d6a1;border:1px solid #d1a05b;border-radius:4px;padding:.65rem .9rem;touch-action:none}.world-label.enemy{color:#f5d09c;border-color:#ba7353;background:#4e2926e8}
+@media(max-width:600px){#vitality{bottom:1rem;left:.5rem;font-size:.75rem;gap:.2rem}#hunt{right:.5rem;bottom:3.8rem}#sprint{right:.5rem}}
+
+#action{bottom:7.1rem;z-index:6;max-width:230px}#vitality{bottom:3.2rem}@media(max-width:600px){#vitality{bottom:2.7rem}#action{bottom:6.9rem;right:.5rem;max-width:165px}#toast{bottom:9.6rem}}
+
+#gift,#decree{position:absolute;z-index:6;border:1px solid #d1a05b;background:#493a2beb;color:#f3d6a1;border-radius:4px;padding:.57rem .72rem}
+#gift{left:1rem;bottom:5.9rem}#decree{right:1rem;top:8.1rem}#gift:disabled{opacity:.76}
+.royal-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.75rem;margin-top:1rem}.royal-options section{padding:.8rem;border:1px solid #886947;background:#2e261b}.royal-options h3{margin-top:0}.royal-options button{min-height:44px;margin-top:.35rem;padding:.4rem .7rem}.counter-status{font-size:.9rem;color:#f0cb80!important;min-height:1.45em}.battle-controls button:disabled{opacity:.55}
+@media(max-width:600px){#gift{left:.5rem;bottom:5.25rem}#decree{right:.5rem;top:5.65rem}}
