@@ -1,10 +1,11 @@
-import {craftActivity,playCraft} from './crafting.js?v=20261213-forge7';
-import {beginBattle} from './combat.js?v=20261213-forge7';
-import {portrait} from './figures.js?v=20261213-forge7';
-import * as game from './engine.js?v=20261213-forge7';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible} from './island.js?v=20261213-forge7';
-import {createView} from './view.js?v=20261213-forge7';
-import {drawMap} from './map.js?v=20261213-forge7';
+import {playTrial} from './trials.js?v=20261213-voyage8';
+import {craftActivity,playCraft} from './crafting.js?v=20261213-voyage8';
+import {beginBattle} from './combat.js?v=20261213-voyage8';
+import {portrait} from './figures.js?v=20261213-voyage8';
+import * as game from './engine.js?v=20261213-voyage8';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261213-voyage8';
+import {createView} from './view.js?v=20261213-voyage8';
+import {drawMap} from './map.js?v=20261213-voyage8';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.KronosStory;
@@ -52,21 +53,22 @@ function soundButton(){const b=$('#sound');b.innerHTML=icon(audioEnabled?'sound'
 $('#sound').onclick=()=>{audioEnabled=!audioEnabled;try{localStorage.setItem('kronos.sound',audioEnabled?'on':'off');}catch{}if(!audioEnabled){music.pause();audioCtx?.suspend();}activateAudio();soundButton();cue('gather');stage.focus({preventScroll:true});};soundButton();
 document.addEventListener('pointerdown',activateAudio);document.addEventListener('keydown',activateAudio);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){music.pause();audioCtx?.suspend();}else wakeAudio();});
-let craftCleanup;
+let craftCleanup,trialCleanup;
 function show(type,html){
   craftCleanup?.();craftCleanup=null;
+  trialCleanup?.();trialCleanup=null;
   const newPanel=!panel.open;
   if(newPanel)previousFocus=document.activeElement;
   panel.dataset.view=type;content.innerHTML=html;
   if(newPanel){game.pause(true);panel.showModal();$('#close').focus();}
 }
 function dismiss(cb=null){if(!panel.open){cb?.();return;}afterClose=cb;panel.close();}
-panel.addEventListener('close',()=>{craftCleanup?.();craftCleanup=null;const task=afterClose;afterClose=null;game.pause(false);(previousFocus?.matches?.('nav button,.utilities button')?previousFocus:stage).focus({preventScroll:true});task?.();});
+panel.addEventListener('close',()=>{craftCleanup?.();craftCleanup=null;trialCleanup?.();trialCleanup=null;const task=afterClose;afterClose=null;game.pause(false);(previousFocus?.matches?.('nav button,.utilities button')?previousFocus:stage).focus({preventScroll:true});task?.();});
 $('#close').onclick=()=>dismiss();
 panel.addEventListener('click',e=>{if(e.target===panel){const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss();}});
 function mapPanel(){
   const dest=game.destination()?.place;
-  const rows=allPlaces.map(([id,p])=>'<button class="map-loc '+(id===dest?'active':'')+'" data-place="'+id+'" aria-label="Walk to '+p.name+'"><strong>'+(id===dest?'◆ ':'')+p.name+'</strong>'+(residentVisible(id,state)?'<span>'+activeResident(id,state).name+'</span>':'')+'</button>').join('');
+  const rows=allPlaces.filter(([id])=>siteOnMap(id,state)).map(([id,p])=>'<button class="map-loc '+(id===dest?'active':'')+'" data-place="'+id+'" aria-label="Walk to '+p.name+'"><strong>'+(id===dest?'◆ ':'')+p.name+'</strong>'+(residentVisible(id,state)?'<span>'+activeResident(id,state).name+'</span>':'')+'</button>').join('');
   show('map',heading('ISLAND MAP','The island paths')+(game.destination()?'<p><strong>'+game.destination().label+'</strong> · '+game.destination().why+'</p>':'')+'<canvas class="map-canvas" id="atlas" aria-label="Map of the island, with your position and the current story destination"></canvas><p class="map-key">Red dot · You &nbsp; Gold diamond · Story &nbsp; Colored dots · Materials &nbsp; Red · Boars</p><p>Choose a landmark to approach it. For an island crossing, launch the skiff and steer with the arrow keys or tap open water.</p><div class="destinations">'+rows+'</div>');
   const canvas=$('#atlas');const info=drawMap(canvas,game.getState(),dest);canvas.onclick=e=>{
     const b=canvas.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
@@ -77,7 +79,11 @@ function mapPanel(){
 function satchel(message=''){
   const items=materials.map(id=>'<div class="item">'+icon(goods[id].icon)+'<span>'+goods[id].name+'</span><strong>'+game.count(id)+'</strong><button class="find-material" data-find="'+id+'" aria-label="Find '+goods[id].name+'">Find</button></div>').join('');
   const craft=Object.entries(recipes).sort(([a],[b])=>Number(!!game.destination()?.needs[b])-Number(!!game.destination()?.needs[a])).map(([id,r])=>'<div class="recipe">'+icon(goods[id].icon)+'<div><strong>'+goods[id].name+' × '+game.count(id)+'</strong><small>'+r.note+'</small><small>'+costs(r.cost)+'</small></div><button data-craft="'+id+'" '+(game.enough(r.cost)&&(!['boots','cloak'].includes(id)||!game.count(id))?'':'disabled')+' aria-label="Craft '+goods[id].name+'">'+(r.activity?'Play recipe':'Craft')+'</button></div>').join('');
-  show('bag',heading('GATHERING & CRAFTING','Your satchel')+'<p>Hold Space or Strike to hunt. Boars warn before charging. Turn hides and wool into travel gear, and eat provisions to recover health.</p>'+(message?'<p role="status">'+message+'</p>':'')+'<div class="items">'+items+'</div><h3>At the work mat</h3>'+craft+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
+  const treasure=game.count('silver'),crest=game.count('crest');
+  const valuables=(treasure||crest)?'<div class="royal-options"><section><h3>Valuables</h3>'+
+    (treasure?'<p>'+treasure+' stamped silver</p>'+btn('tradeSupplies','Trade 2 silver for supplies'):'')+
+    (crest?'<p>Bronze crest · charge with X or the Charge button.</p>':'')+'</section></div>':'';
+  show('bag',heading('GATHERING & CRAFTING','Your satchel')+'<p>Hold Space or Strike to hunt. Boars warn before charging. Turn hides and wool into travel gear, and eat provisions to recover health.</p>'+(message?'<p role="status">'+message+'</p>':'')+'<div class="items">'+items+'</div>'+valuables+'<h3>At the work mat</h3>'+craft+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
 }
 function crafting(id,finish,atForge=false){
   const activity=craftActivity(id);
@@ -105,12 +111,47 @@ function fight(mode,done){
  battleCleanup=beginBattle(content,{victory:()=>dismiss(done),cue,mode,retry:()=>fight(mode,done)});
  content.querySelector('canvas').focus({preventScroll:true});
 }
+function trial(kind,done){
+ const escape=kind==='escape';
+ const instructions=escape
+   ? 'Move with arrows, WASD, or a tap on the ground. Hide in the reeds, or use F to place a decoy once. If spotted, run for the skiff on the right.'
+   : 'Move with arrows, WASD, or a tap. Put a pillar between you and the boar, then step aside when it charges. Break all three pillars.';
+ show('trial',heading(escape?'THE SWADDLED STONE':'THE BRONZE BOAR',escape?'Escape to the skiff':'The bronze boar’s charge')+
+   '<p>'+instructions+'</p><p class="battle-health" role="status"></p><canvas tabindex="0" class="battle-canvas" aria-label="'+
+   (escape?'Torchlit courtyard and escape route':'Boar arena with three pillars')+'"></canvas><div class="actions">'+
+   (escape?'<button type="button" data-decoy>Place decoy · F</button>':'')+'<button class="primary" type="button" data-finish hidden></button>'+
+   btn('resume',escape?'Return to the landing':'Leave the ring')+'</div>');
+ trialCleanup=playTrial(content,escape?'escape':state.actor,()=>dismiss(done),cue);
+}
+const carvingArt={Goat:'♈',Crescent:'☾',Ship:'◒',Sun:'☀'};
+function carvedSymbol(name){return '<span class="carved-symbol" aria-hidden="true">'+carvingArt[name]+'</span>'+name;}
+function explorationPanel(id,feedback=''){
+ const site=exploration[id],progress=game.getState().deeds;
+ let body='';
+ if(site.kind==='clue')body='<p>Three figures circle the jar from the handle. Their order is carved again outside the vault.</p><div class="carved-pattern">'+
+   vaultPattern.map(name=>'<span>'+carvedSymbol(name)+'</span>').join('')+'</div>'+
+   '<p>The grove, quarry and shore each have a turning stone. Read them in that order. The vault stands south of the grove.</p>';
+ else if(site.kind==='glyph'){
+   const selected=progress.carvings[site.index];
+   body='<p>Turn this stone to the figure that belongs in the '+['first','second','third'][site.index]+' position.</p>'+
+     '<div class="carved-pattern">'+glyphs.map(name=>'<button type="button" data-glyph="'+name+'" aria-pressed="'+(selected===name)+'">'+carvedSymbol(name)+'</button>').join('')+'</div>';
+   controls.turnCarving=name=>{if(game.setCarving(id,name))explorationPanel(id,name+' faces outward.');};
+ }else if(site.kind==='vault'){
+   body=progress.vault?'<p>The chest is empty. Its silver is in your satchel.</p>':
+     '<p>The vault listens for the three stones. A painted jar near Titan Court shows the figures in order.</p>'+
+     '<div class="carved-pattern">'+progress.carvings.map(name=>'<span>'+(name?carvedSymbol(name):'Unturned')+'</span>').join('')+'</div><div class="actions">'+btn('claimVault','Try the vault',true)+'</div>';
+ }else if(site.kind==='hunt')body='<p>The bronze boar yielded its crest. Use Charge or X to break old stone.</p>';
+ else if(progress.open[id])body='<p>The way is open.</p>';
+ else body='<p>'+({cliff:'A crack runs through the cliff. Bring Zeus within reach and use Chain lightning.',tide:'Sea water covers the cave mouth. Bring Poseidon close and use Surge.',shade:'The bronze watch guards the gate. Bring Hades close and use Vanish.',brittle:'The old wall is crumbling. Earn the bronze boar’s crest and charge into it.'})[id]+'</p>';
+ show('explore',heading('ISLAND DISCOVERY',site.name)+body+(feedback?'<p role="status">'+feedback+'</p>':'')+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
+ if(feedback)content.querySelector('[aria-pressed="true"],[data-act="resume"]')?.focus();
+}
 function royalTreasury(){
  if(!game.royalChoiceAvailable())return;
  show('treasury',heading('THE GOLDEN AGE','The keys to the treasury')+
  '<p>The granaries are full and the best leather and wool are yours to command. What will people remember about your reign?</p>'+
- '<div class="royal-options"><section><h3>Open the stores</h3><p>Four settlements offer food and heal you on arrival for the rest of the journey.</p>'+btn('shareTreasury','Share with the island',true)+'</section>'+
- '<section><h3>Keep the royal stores</h3><p>Take leather sandals, a wool cloak, and six provisions for your own journey.</p>'+btn('keepTreasury','Claim the royal gear',true)+'</section></div>'+
+ '<div class="royal-options"><section><h3>Open the stores</h3><p>A market opens at Titan Court. Four settlements offer food and heal you on arrival.</p>'+btn('shareTreasury','Share with the island',true)+'</section>'+
+ '<section><h3>Keep the royal stores</h3><p>Claim royal gear, six provisions, and a faster painted warship once the landing opens.</p>'+btn('keepTreasury','Claim the royal gear',true)+'</section></div>'+
  '<div class="actions">'+btn('resume','Decide later')+'</div>');
 }
 function story(who,beat){const name=who.name,text=beat.text;
@@ -170,12 +211,15 @@ const controls={
   prologue:()=>intro(0),hymn:()=>hymn(0),map:mapPanel,bag:()=>satchel(),resume:()=>dismiss(),ending,
   next:()=>state.replay?dismiss(()=>game.exitReplay()):handoff(),exitReplay:()=>dismiss(()=>game.exitReplay()),
   restart:()=>show('confirm',heading('NEW JOURNEY','Start again?')+'<p>This clears the island inventory and chapter progress in this browser.</p><div class="actions">'+btn('resume','Keep my journey',true)+btn('reset','Start again')+'</div>'),
+  claimVault:()=>explorationPanel('vault',game.claimVault()?'The lid opens. You take 8 silver and 4 provisions.':'The door holds. Read the painted jar and check the three stones.'),
+  tradeSupplies:()=>{if(game.tradeSupplies())satchel('You trade for wood, flax, flint and provisions.');},
   shareTreasury:()=>dismiss(()=>game.royalChoice('share')),
   keepTreasury:()=>dismiss(()=>game.royalChoice('keep')),
   eat:()=>game.eat(),reset:()=>dismiss(()=>{game.restart();intro(0);})
 };
 content.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.glyph){controls.turnCarving?.(b.dataset.glyph);return;}
   if(b.dataset.act){controls[b.dataset.act]?.();return;}
   if(b.dataset.place){dismiss(()=>game.walkToPlace(b.dataset.place));return;}
   if(b.dataset.find){dismiss(()=>game.walkToMaterial(b.dataset.find));return;}
@@ -208,7 +252,7 @@ window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||panel.open)return;
   if(interactionKey[e.code]){e.preventDefault();game.keyMove(interactionKey[e.code],true);return;}
   if(e.repeat)return;
-  const fn={KeyE:()=>game.interact(),KeyF:()=>game.interact(),KeyB:()=>satchel(),KeyM:mapPanel,KeyQ:()=>game.camera(-Math.PI/4),KeyT:()=>game.camera(Math.PI/4),KeyR:()=>game.eat(),KeyV:()=>game.usePower(),Escape:()=>{if($('#game').classList.contains('expanded'))$('#game').classList.remove('expanded');else if(!document.fullscreenElement)pausePanel();}}[e.code];
+  const fn={KeyE:()=>game.interact(),KeyF:()=>game.interact(),KeyB:()=>satchel(),KeyM:mapPanel,KeyQ:()=>game.camera(-Math.PI/4),KeyT:()=>game.camera(Math.PI/4),KeyR:()=>game.eat(),KeyV:()=>game.usePower(),KeyX:()=>game.bronzeCharge(),Escape:()=>{if($('#game').classList.contains('expanded'))$('#game').classList.remove('expanded');else if(!document.fullscreenElement)pausePanel();}}[e.code];
   if(fn){e.preventDefault();fn();}else if(/^Digit[1-3]$/.test(e.code))game.selectActor(Number(e.code.at(-1))-1);
 });window.addEventListener('keyup',e=>{if(interactionKey[e.code])game.keyMove(interactionKey[e.code],false);});
 const sprint=document.createElement('button');
@@ -221,21 +265,27 @@ hunt.id='hunt';hunt.textContent='Strike · Space';hunt.ariaLabel='Hold to attack
 stage.append(hunt);
 hunt.onpointerdown=e=>{e.preventDefault();hunt.setPointerCapture(e.pointerId);game.attack();game.keyMove('attack',true);};
 hunt.onpointerup=hunt.onpointercancel=()=>game.keyMove('attack',false);
+const charge=document.createElement('button');
+charge.id='charge';charge.textContent='Charge · X';charge.hidden=true;
+stage.append(charge);charge.onclick=()=>game.bronzeCharge();
 function pointer(e){const r=world.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
 world.addEventListener('pointerup',e=>{if(e.button!==0||panel.open)return;const hit=view.pick(...pointer(e));if(hit){game.goTo(hit.point,hit.target);stage.focus({preventScroll:true});}$('#hover').hidden=true;});
 world.addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse'||panel.open)return;const [x,y]=pointer(e),hit=view.pick(x,y),el=$('#hover');
   if(!hit?.target){el.hidden=true;return;}
-  const hovered=hit.target;el.textContent=hovered.kind==='place'?activeResident(hovered.id,state).name+' · '+places[hovered.id].name:game.actionLabel(hovered);
+  const hovered=hit.target;el.textContent=hovered.kind==='place'&&!places[hovered.id].site?activeResident(hovered.id,state).name+' · '+places[hovered.id].name:game.actionLabel(hovered);
   el.style.left=Math.min(x+12,world.clientWidth-155)+'px';el.style.top=Math.min(y+12,world.clientHeight-38)+'px';el.hidden=false;
 });world.onpointerleave=()=>{$('#hover').hidden=true;};
-game.start({change:update,notice,cue,story,missing,fight,crafting,dialogue:(name,text)=>show('talk',heading('ISLAND ENCOUNTER',name)+'<p>'+text+'</p><div class="actions">'+btn('resume','Continue',true)+'</div>'),switcher:id=>show('switch',heading('THE WAR OF THE TITANS','Call on '+figures[id].name)+'<p>This part of the path needs '+figures[id].name+'’s power.</p><div class="actions">'+choices()+'</div>')});
+game.start({change:update,notice,cue,story,missing,fight,crafting,trial,site:explorationPanel,dialogue:(name,text)=>show('talk',heading('ISLAND ENCOUNTER',name)+'<p>'+text+'</p><div class="actions">'+btn('resume','Continue',true)+'</div>'),switcher:id=>show('switch',heading('THE WAR OF THE TITANS','Call on '+figures[id].name)+'<p>This part of the path needs '+figures[id].name+'’s power.</p><div class="actions">'+choices()+'</div>')});
 if(!state.intro)intro(0);
 let previous=performance.now(),lastLabels='',lastRegion='';
 function loop(now){
   const dt=Math.min(.09,Math.max(0,(now-previous)/1000));previous=now;
   if(!document.hidden){
     game.tick(dt);const s=game.getState(),target=game.destination()?.place,power=game.powerName();
+    charge.hidden=!game.count('crest')||s.aboard;
+    const wait=Math.ceil(game.chargeWait());
+    charge.disabled=wait>0;const label=wait?'Charge · '+wait+'s':'Charge · X';if(charge.textContent!==label)charge.textContent=label;
     gift.hidden=!power;gift.disabled=s.powerWait>0||s.aboard&&s.actor!=='poseidon';
     if(power){const label=power+(s.powerWait>0?' · '+Math.ceil(s.powerWait)+'s':' · V');if(gift.textContent!==label)gift.textContent=label;}
     if(!s.paused||lastMap===0){view.frame(s,target,game.waypoint(),dt,now/1000);

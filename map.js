@@ -1,4 +1,4 @@
-import {places,nodes,trails,coast,lands} from './island.js?v=20261213-forge7';
+import {places,nodes,trails,coast,lands,siteOnMap} from './island.js?v=20261213-voyage8';
 const tau=Math.PI*2,colors={wood:'#75462c',flint:'#626965',flax:'#435f8f',grain:'#997526'};
 export function drawMap(canvas,state,target,options={}){
   const small=options.small,ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect();
@@ -14,8 +14,9 @@ export function drawMap(canvas,state,target,options={}){
   for(const a of state.wildlife||[]){if(a.hp<=0||a.kind==='bird'||small&&Math.hypot(a.x-state.x,a.z-state.z)>25)continue;const [x,y]=xy(a.x,a.z);ctx.fillStyle=a.kind==='boar'?'#9b3e29':'#5e6851';ctx.beginPath();ctx.arc(x,y,small?1.3:2.5,0,tau);ctx.fill();}
   const locations=[];
   for(const [id,p] of Object.entries(places)){
+    if(!siteOnMap(id,state))continue;
     const [x,y]=xy(p.x,p.z),active=target===id,size=small?(active?3:1.6):(active?7:4.3);
-    ctx.fillStyle=active?'#ffe3a0':'#50392c';ctx.strokeStyle='#62452e';ctx.lineWidth=1;
+    ctx.fillStyle=active?'#ffe3a0':p.site?'#ab794a':'#50392c';ctx.strokeStyle='#62452e';ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(x,y-size);ctx.lineTo(x+size,y);ctx.lineTo(x,y+size);ctx.lineTo(x-size,y);ctx.closePath();ctx.fill();ctx.stroke();
     if(!small&&(active||p.land!=="main")){ctx.font='bold '+Math.max(10,Math.min(13,w/39))+'px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#d4c59d';ctx.fillStyle='#3c3126';ctx.strokeText(p.name,x,y+16);ctx.fillText(p.name,x,y+16);}
     locations.push({x,y,id});

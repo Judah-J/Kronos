@@ -1,4 +1,4 @@
-import './story.js?v=20261213-forge7';
+import './story.js?v=20261213-voyage8';
 // Shared island geometry, gathering sites and story destinations.
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
@@ -54,6 +54,8 @@ export function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
 export function activeResident(id,s){
  const p=places[id];let name=p.npc,sprite=p.sprite,visit=p.visit;
  if(id==='court'&&[2,3].includes(s.chapter)){name='Kronos';sprite='king';visit='Kronos grips the throne. “This house is mine to keep.”';}
+ if(id==='court'&&s.chapter===1&&s.edict==='keep')visit='The herald bows beside the sealed storehouse. Beyond the gate, the square has gone quiet.';
+ if(id==='court'&&s.edict==='share'&&s.chapter===1)visit='The herald calls the bakers into the square. “The king has opened the stores. Set a place for every traveler.”';
  if(id==='field'&&s.chapter!==2){name='Rhea';sprite='rhea';visit='Rhea sets a place for everyone who has come home.';}
  if(id==='altar'&&s.chapter===0){name='Ouranos';sprite='ouranos';visit='Above the waiting earth the sky folds his starry cloak.';}
  if(id==='grove'&&s.chapter===3){name='Hestia';sprite='hestia';visit='“I have kindled the hearth again. Come sit beside it.”';}
@@ -65,11 +67,12 @@ export function activeResident(id,s){
 export const journey=window.KronosStory.chapters.map(c=>c.beats);
 
 export function residentVisible(id,state){
+  if(places[id]?.site)return false;
   const target=window.KronosStory.chapters[state.chapter].beats[state.beat]?.place;
   const identity=p=>p.sprite==='king'?'kronos':p.sprite;
   const person=identity(activeResident(id,state));
   if(person===state.actor)return false;
-  const occurrences=Object.keys(places).filter(key=>identity(activeResident(key,state))===person);
+  const occurrences=Object.keys(places).filter(key=>!places[key].site&&identity(activeResident(key,state))===person);
   return id===(occurrences.includes(target)?target:occurrences[0]);
 }
 
@@ -82,3 +85,30 @@ Object.assign(recipes,{
  cloak:{cost:{wool:3,flax:2},note:'Wear it for two extra health points.'},
  rations:{cost:{provisions:2,grain:1},note:'Press R or Eat to restore your health.'}
 });
+
+export const glyphs=['Goat','Crescent','Ship','Sun'];
+export const vaultPattern=['Goat','Crescent','Ship'];
+export const exploration={
+ amphora:{name:'The Painted Jar',x:24,z:-14,kind:'clue',chapter:1},
+ firstStone:{name:'Grove Carving',x:-36,z:18,kind:'glyph',index:0,chapter:1},
+ secondStone:{name:'Quarry Carving',x:-44,z:-16,kind:'glyph',index:1,chapter:1},
+ thirdStone:{name:'Shore Carving',x:-4,z:43,kind:'glyph',index:2,chapter:1},
+ vault:{name:'The Sealed Vault',x:-40,z:30,kind:'vault',chapter:1},
+ arena:{name:'Bronze Boar Ring',x:-48,z:24,kind:'hunt',chapter:1},
+ cliff:{name:'Thunder Crag',x:-30,z:-21,kind:'gift',actor:'zeus',r:1.7,chapter:4},
+ tide:{name:'Tide Cave',x:21,z:43,kind:'gift',actor:'poseidon',r:1.7,chapter:4},
+ shade:{name:'Watch Gate',x:-39,z:-28,kind:'gift',actor:'hades',r:1.6,chapter:4},
+ brittle:{name:'Crumbling Wall',x:-43,z:24,kind:'charge',r:1.7,chapter:1}
+};
+for(const [id,site] of Object.entries(exploration))places[id]={...site,name:site.name,land:'main',site:true};
+export const passages=Object.entries(exploration).filter(([,site])=>site.r);
+export function siteAvailable(id,state){
+ const site=exploration[id];
+ return !site||state.chapter>=site.chapter;
+}
+export function siteOnMap(id,state){
+ const site=exploration[id];
+ return !site||siteAvailable(id,state)&&(!['glyph','vault'].includes(site.kind)||state.deeds.seen[id]);
+}
+goods.silver={name:'Stamped silver',icon:'lot'};
+goods.crest={name:'Bronze crest',icon:'bident'};

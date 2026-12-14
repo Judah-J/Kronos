@@ -20,7 +20,7 @@ const styles={
  persephone:['long','flower','#864d50','braid'],youth:['short','empty','#5d4836','crop'],defeated:['bent','staff','#574d49','grey'],
  ferryman:['cloak','oar','#654e3c','cap'],stonecutter:['short','hammer','#694a3e','cap'],
  reaper:['short','sheaf','#7a5e32','hat'],herald:['long','scroll','#794738','band'],
- keeper:['cloak','key','#4c5250','hood'],metis:['long','bowl','#49635b','braid'],
+ baker:['long','sheaf','#975e39','hood'],weaver:['cloak','spindle','#707454','band'],watchman:['short','staff','#45463c','cap'],keeper:['cloak','key','#4c5250','hood'],metis:['long','bowl','#49635b','braid'],
  ida:['short','flower','#61714c','braid'],adrasteia:['cloak','spindle','#69523c','band'],
  cyclops:['broad','hammer','#79472f','eye'],giant:['many','empty','#56524c','crop'],
  ouranos:['sky','empty','#393849','star'],hestia:['cloak','bowl','#874b35','hood'],

@@ -1,9 +1,10 @@
-import {animalPortrait,animalKinds} from './animals.js?v=20261213-forge7';
-import {portrait} from './figures.js?v=20261213-forge7';
+import {installLandmarks} from './landmarks.js?v=20261213-voyage8';
+import {animalPortrait,animalKinds} from './animals.js?v=20261213-voyage8';
+import {portrait} from './figures.js?v=20261213-voyage8';
 import * as T from './vendor/three.module.min.js';
-import {buildWorld,foliage} from './terrain.js?v=20261213-forge7';
-import {places,nodes,height,mainScale,activeResident,residentVisible,docks,shore,barrier,lands,coast} from './island.js?v=20261213-forge7';
-import {drawMap} from './map.js?v=20261213-forge7';
+import {buildWorld,foliage} from './terrain.js?v=20261213-voyage8';
+import {places,nodes,height,mainScale,activeResident,residentVisible,docks,shore,barrier,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261213-voyage8';
+import {drawMap} from './map.js?v=20261213-voyage8';
 const spriteFiles={gaia:'gaia',oracle:'oracle',ida:'rhea',stonecutter:'kronos-bare',reaper:'rhea',herald:'zeus',ferryman:'poseidon',keeper:'hades',king:'kronos',rhea:'rhea',hades:'hades',poseidon:'poseidon'};
 export function createView(canvas){
   let renderer;
@@ -12,7 +13,7 @@ export function createView(canvas){
     const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);canvas=replacement;
     let map,lastState,lastDest;
     return {isAtlas:true,frame(s,d){lastState=s;lastDest=d;map=drawMap(canvas,s,d);},resize(){if(lastState)map=drawMap(canvas,lastState,lastDest);},
-      pick(x,y){const point=map.unproject(x,y);const near=[...Object.entries(places).map(([id,p])=>({...p,id,kind:'place'})),...nodes.filter(n=>!lastState.depleted[n.id]).map(n=>({...n,kind:'node'}))].sort((a,b)=>Math.hypot(a.x-point.x,a.z-point.z)-Math.hypot(b.x-point.x,b.z-point.z))[0];return near&&Math.hypot(near.x-point.x,near.z-point.z)<1.8?{point:near,target:near}:{point};},labels(){return [];}};
+      pick(x,y){const point=map.unproject(x,y);const near=[...Object.entries(places).filter(([id])=>siteOnMap(id,lastState)).map(([id,p])=>({...p,id,kind:'place'})),...nodes.filter(n=>!lastState.depleted[n.id]).map(n=>({...n,kind:'node'}))].sort((a,b)=>Math.hypot(a.x-point.x,a.z-point.z)-Math.hypot(b.x-point.x,b.z-point.z))[0];return near&&Math.hypot(near.x-point.x,near.z-point.z)<1.8?{point:near,target:near}:{point};},labels(){return [];}};
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));
   renderer.setClearColor(0x588d85);
@@ -24,6 +25,13 @@ export function createView(canvas){
   const deck=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x302b25,side:T.DoubleSide}));deck.rotation.x=-Math.PI/2;deck.scale.set(.82,2.12,1);deck.position.y=.28;ship.add(deck);
   for(const z of [-1.2,-.35,.6,1.35]){const seat=new T.Mesh(new T.BoxGeometry(1.6,.12,.2),new T.MeshBasicMaterial({color:0xc39360}));seat.position.set(0,.35,z);ship.add(seat);}
   for(const side of [-1,1]){const oar=new T.Mesh(new T.CylinderGeometry(.045,.075,3,6),new T.MeshBasicMaterial({color:0xb48656}));oar.rotation.z=side*1.35;oar.position.set(side*1.4,.25,.3);ship.add(oar);const eye=new T.Mesh(new T.SphereGeometry(.14,10,8),new T.MeshBasicMaterial({color:0xd8c69e}));eye.scale.set(.3,.7,1.3);eye.position.set(side*.57,.1,1.8);ship.add(eye);}
+  const regalia=new T.Group();ship.add(regalia);
+  const stripe=new T.Mesh(new T.SphereGeometry(1,16,8),new T.MeshBasicMaterial({color:0x853d32}));
+  stripe.scale.set(1.06,.14,2.52);stripe.position.y=.16;regalia.add(stripe);
+  const mast=new T.Mesh(new T.CylinderGeometry(.065,.095,2.7,7),new T.MeshBasicMaterial({color:0xad8250}));mast.position.y=1.5;regalia.add(mast);
+  const sail=new T.Mesh(new T.PlaneGeometry(1.9,1.47),new T.MeshBasicMaterial({color:0xa14835,side:T.DoubleSide}));
+  sail.position.set(0,2.05,.07);regalia.add(sail);
+  for(const y of [1.51,2.58]){const trim=new T.Mesh(new T.BoxGeometry(1.9,.12,.12),new T.MeshBasicMaterial({color:0xd0a368}));trim.position.set(0,y,.07);regalia.add(trim);}
   scene.add(ship);let boatYaw=0,boatLast=null;
   const waves=new T.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:'varying vec2 p;void main(){vec4 v=modelMatrix*vec4(position,1.);p=v.xz;gl_Position=projectionMatrix*viewMatrix*v;}',fragmentShader:'varying vec2 p;uniform float t;void main(){float w=sin(p.y*2.+sin(p.x*.45+t*.5)+t*1.4);float a=smoothstep(.91,1.,w)*smoothstep(.2,.9,sin(p.x*.7-p.y*.3+t*.4));gl_FragColor=vec4(mix(vec3(.31,.52,.49),vec3(.62,.75,.65),a*.67),1.);}'});
   water.material=waves;
@@ -73,8 +81,12 @@ export function createView(canvas){
     const statue=new T.Mesh(new T.PlaneGeometry(1.7,4.4),new T.MeshBasicMaterial({map:tex('caryatid.svg'),transparent:true,alphaTest:.08,side:T.DoubleSide}));
     statue.position.set((25-2.35+i*.94)*mainScale,height(25*mainScale,-13.5*mainScale)+.65+2.2,(-13.5+1.75)*mainScale+.5);scene.add(statue);
   }
+  const vendors=['baker','weaver'].map((id,index)=>person(places.court.x-7+index*3,places.court.z+3.67+index*2.2,id,2.85));
   const people=new Map(),harvest=new Map(),clickables=[];
+  const updateLandmarks=installLandmarks(scene,clickables);
+  const watchman=person(exploration.shade.x-1.3,exploration.shade.z+1.8,'watchman',3);
   for(const [id,p] of Object.entries(places)){
+    if(p.site)continue;
     const o=person(p.x,p.z,p.sprite,3.1);o.userData.shadow=shadow(p.x,p.z,.74,.44);o.userData.target={kind:'place',id};people.set(id,o);clickables.push(o);
   }
   for(const [i,n] of nodes.entries()){
@@ -130,10 +142,13 @@ export function createView(canvas){
     if(walking){if(['youth','defeated'].includes(look))look+='-step-'+Math.floor(s.anim/.12)%8;else look+='-stride-'+Math.floor(s.anim/.12)%8;}
     if(look+s.facing!==heroLook){hero.material.map=tex(look,s.facing<0);heroLook=look+s.facing;}
     hero.scale.x=3.55*.81;hero.position.set(s.x,height(s.x,s.z)+.03+(walking?.055*(1-Math.cos(phase*2)):0),s.z);
+    updateLandmarks(s,dt,time);
+    watchman.visible=siteAvailable('shade',s)&&!s.deeds.open.shade;
+    vendors.forEach((vendor,i)=>{vendor.visible=s.edict==='share';vendor.material.rotation=.019*Math.sin(time*1.8+i);});
     seal.visible=s.chapter===0&&s.beat<3;scene.fog.color.set(seal.visible?0x716562:0x83a19a);
     obstacles.forEach((o,i)=>{o.visible=s.chapter===4&&s.beat>=1&&s.beat<i+2;o.rotation.y=time*.55;});
     wake.visible=s.aboard&&s.moving;wake.position.set(s.x,.13,s.z);wake.scale.set(1.5+.5*Math.sin(time*4),2.9+.5*Math.sin(time*4),1);
-    waves.uniforms.t.value=time;const moor=docks[s.port].water;ship.visible=s.chapter>=3||s.chapter===2&&s.beat>=2;ship.position.set(s.aboard?s.x:moor.x,.31+.12*Math.sin(time*2),s.aboard?s.z:moor.z);ship.rotation.z=.045*Math.sin(time*2);if(s.aboard&&s.moving&&boatLast){const yaw=Math.atan2(s.x-boatLast.x,s.z-boatLast.z),diff=Math.atan2(Math.sin(yaw-boatYaw),Math.cos(yaw-boatYaw));boatYaw+=diff*(1-Math.exp(-dt*5));}boatLast={x:s.x,z:s.z};ship.rotation.y=boatYaw;wake.rotation.z=-boatYaw;if(s.aboard)hero.position.y=.62+.12*Math.sin(time*2);
+    waves.uniforms.t.value=time;const moor=docks[s.port].water;regalia.visible=s.edict==='keep';ship.visible=regalia.visible||s.chapter>=3||s.chapter===2&&s.beat>=2;ship.position.set(s.aboard?s.x:moor.x,.31+.12*Math.sin(time*2),s.aboard?s.z:moor.z);ship.rotation.z=.045*Math.sin(time*2);if(s.aboard&&s.moving&&boatLast){const yaw=Math.atan2(s.x-boatLast.x,s.z-boatLast.z),diff=Math.atan2(Math.sin(yaw-boatYaw),Math.cos(yaw-boatYaw));boatYaw+=diff*(1-Math.exp(-dt*5));}boatLast={x:s.x,z:s.z};ship.rotation.y=boatYaw;wake.rotation.z=-boatYaw;if(s.aboard)hero.position.y=.62+.12*Math.sin(time*2);
     const g=s.gesture,pulse=g?Math.sin(Math.PI*g.t):0;const contact=g?Math.sin(Math.PI*Math.min(1,g.t/.58)):0;hero.material.rotation=g?contact*({wood:.1,flint:-.13,flax:.07,grain:-.09}[g.item])*s.facing:walking?Math.sin(phase)*.018:0;hero.position.y-=pulse*.14;
     for(const ring of foam){const swell=1.025+.021*Math.sin(time*1.6);ring.scale.set(swell,1,swell);ring.material.opacity=.45+.25*Math.cos(time*1.6);}
     for(const [item,o] of Object.entries(actionTools)){o.visible=g?.item===item;if(!o.visible)continue;const k=g.t,reach=item==='grain'?Math.sin(k*Math.PI*2)*.75:0;o.position.set(s.x+(g.x-s.x)*.49+Math.cos(camAngle)*reach,hero.position.y+1.25+(item==='flint'?Math.cos(k*Math.PI*2)*.55:item==='flax'?k*1.1:pulse*.16),s.z+(g.z-s.z)*.49);o.material.rotation=item==='grain'?(k-.5)*3:item==='wood'?pulse*1.5:0;}
@@ -200,7 +215,7 @@ export function createView(canvas){
   }
   function pick(x,y){
     uv.set(x/w*2-1,1-y/h*2);rc.setFromCamera(uv,camera);
-    const hit=rc.intersectObjects(clickables.filter(o=>o.visible),false)[0];
+    const hit=rc.intersectObjects(clickables.filter(o=>o.visible&&o.userData.clickable!==false),false)[0];
     if(hit){const target=hit.object.userData.target;const p=target.kind==='place'?places[target.id]:target.kind==='animal'?currentState.wildlife.find(a=>a.id===target.id):nodes.find(n=>n.id===target.id);return {point:p,target};}
     plane.constant=0;rc.ray.intersectPlane(plane,point);
     for(let i=0;i<5;i++){plane.constant=-height(point.x,point.z);rc.ray.intersectPlane(plane,point);}
@@ -215,9 +230,9 @@ export function createView(canvas){
     const list=[],s=currentState;
     for(const [id,p] of Object.entries(places)){
       const sq=(s.x-p.x)**2+(s.z-p.z)**2;
-      if(!residentVisible(id,s)&&id!==dest||id!==dest&&sq>50||sq>475)continue;
-      const q=project(p.x,height(p.x,p.z)+(id===dest?4.53:3.55),p.z);
-      if(q.x>28&&q.x<w-28&&q.y>15&&q.y<h-20)list.push({...q,text:activeResident(id,s).name,kind:id===dest?'objective':'resident'});
+      if(p.site?(!siteAvailable(id,s)||sq>78):(!residentVisible(id,s)&&id!==dest||id!==dest&&sq>50||sq>475))continue;
+      const q=project(p.x,height(p.x,p.z)+(p.site?2.95:id===dest?4.53:3.55),p.z);
+      if(q.x>28&&q.x<w-28&&q.y>15&&q.y<h-20)list.push({...q,text:p.site?p.name:activeResident(id,s).name,kind:id===dest?'objective':'resident'});
     }
     for(const a of (s.wildlife||[]).filter(a=>a.hp>0&&a.kind!=='bird'&&Math.hypot(a.x-s.x,a.z-s.z)<(a.kind==='boar'?13:a.hp<animalKinds[a.kind].hp?10:3.8)).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z)).slice(0,2)){const q=project(a.x,height(a.x,a.z)+2.7,a.z);if(q.x>20&&q.x<w-20&&q.y>20&&q.y<h-20)list.push({...q,text:animalKinds[a.kind].name+' · '+a.hp+'/'+animalKinds[a.kind].hp,kind:a.kind==='boar'?'enemy':'resident'});}
     if(s.effect){const q=project(s.effect.x,height(s.effect.x,s.effect.z)+2,s.effect.z);list.push({...q,text:s.effect.label,kind:'gain'});}
