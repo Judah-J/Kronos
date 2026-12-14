@@ -1,3 +1,4 @@
+import {portrait} from './figures.js';
 import * as game from './engine.js';
 import {places,nodes,goods,recipes,journey,activeResident} from './island.js';
 import {createView} from './view.js';
@@ -14,14 +15,15 @@ const btn=(action,text,primary=false)=>'<button data-act="'+action+'"'+(primary?
 const heading=(small,title)=>'<span class="panel-kicker">'+small+'</span><h2 id="panel-title">'+title+'</h2>';
 const costs=needs=>Object.entries(needs).map(([id,n])=>n+' '+goods[id].name.toLowerCase()).join(' · ');
 function notice(text){const t=$('#toast');clearTimeout(toastTimer);t.textContent=text;t.hidden=false;toastTimer=setTimeout(()=>t.hidden=true,2400);}
-function wakeAudio(){if(!audioEnabled)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});}catch{}}
+let surf;
+function wakeAudio(){if(!audioEnabled)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(!surf){const buff=audioCtx.createBuffer(1,audioCtx.sampleRate*4,audioCtx.sampleRate),samples=buff.getChannelData(0);let v=0;for(let i=0;i<samples.length;i++){v=.96*v+.04*(Math.random()*2-1);samples[i]=v*(.42+.28*Math.cos(i/samples.length*Math.PI*2));}surf=audioCtx.createBufferSource();surf.buffer=buff;surf.loop=true;surf.connect(audioCtx.destination);surf.start();}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});}catch{}}
 function cue(type){
   if(!audioEnabled||!audioCtx||audioCtx.state!=='running')return;
-  const notes=type==='gather'?[490,625]:type==='craft'?[330,440,570]:[294,370,440];
+  const notes=({flint:[890,420],wood:[160,95],flax:[280,365],grain:[350,240],cloth:[135,104],step:[84],creak:[116,98]})[type]|| (type==='gather'?[490,625]:type==='craft'?[330,440,570]:[294,370,440]);
   notes.forEach((n,i)=>{const start=audioCtx.currentTime+i*.068,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='triangle';osc.frequency.value=n;gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.045,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+.28);osc.connect(gain).connect(audioCtx.destination);osc.start(start);osc.stop(start+.3);});
 }
 function soundButton(){const b=$('#sound');b.innerHTML=icon(audioEnabled?'sound':'mute');b.title=b.ariaLabel=audioEnabled?'Mute sound':'Enable sound';b.setAttribute('aria-pressed',audioEnabled);}
-$('#sound').onclick=()=>{audioEnabled=!audioEnabled;try{localStorage.setItem('kronos.sound',audioEnabled?'on':'off');}catch{}wakeAudio();soundButton();cue('gather');stage.focus({preventScroll:true});};soundButton();
+$('#sound').onclick=()=>{audioEnabled=!audioEnabled;try{localStorage.setItem('kronos.sound',audioEnabled?'on':'off');}catch{}if(!audioEnabled)audioCtx?.suspend();wakeAudio();soundButton();cue('gather');stage.focus({preventScroll:true});};soundButton();
 document.addEventListener('pointerdown',wakeAudio);document.addEventListener('keydown',wakeAudio);
 function show(type,html){
   const newPanel=!panel.open;
@@ -36,7 +38,7 @@ panel.addEventListener('click',e=>{if(e.target===panel){const b=panel.getBoundin
 function mapPanel(){
   const dest=game.destination()?.place;
   const rows=allPlaces.map(([id,p])=>'<button class="map-loc '+(id===dest?'active':'')+'" data-place="'+id+'" aria-label="Walk to '+p.name+'"><strong>'+(id===dest?'◆ ':'')+p.name+'</strong><span>'+activeResident(id,state).name+'</span></button>').join('');
-  show('map',heading('ISLAND MAP','The island paths')+'<canvas class="map-canvas" id="atlas" aria-label="Map of the island, with your position and the current story destination"></canvas><p class="map-key">Red dot · You &nbsp; Gold diamond · Story &nbsp; Colored dots · Materials</p><p>Choose a landmark to walk there.</p><div class="destinations">'+rows+'</div>');
+  show('map',heading('ISLAND MAP','The island paths')+(game.destination()?'<p><strong>'+game.destination().label+'</strong> · '+game.destination().why+'</p>':'')+'<canvas class="map-canvas" id="atlas" aria-label="Map of the island, with your position and the current story destination"></canvas><p class="map-key">Red dot · You &nbsp; Gold diamond · Story &nbsp; Colored dots · Materials</p><p>Choose a landmark to approach it. For an island crossing, launch the skiff and steer with the arrow keys or tap open water.</p><div class="destinations">'+rows+'</div>');
   const canvas=$('#atlas');const info=drawMap(canvas,game.getState(),dest);canvas.onclick=e=>{
     const b=canvas.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
     const nearest=info.locations.map(p=>({...p,dist:Math.hypot(p.x-x,p.y-y)})).sort((a,b)=>a.dist-b.dist)[0];
@@ -45,25 +47,27 @@ function mapPanel(){
 }
 function satchel(message=''){
   const items=materials.map(id=>'<div class="item">'+icon(id)+'<span>'+goods[id].name+'</span><strong>'+game.count(id)+'</strong><button class="find-material" data-find="'+id+'" aria-label="Find '+goods[id].name+'">Find</button></div>').join('');
-  const craft=Object.entries(recipes).map(([id,r])=>'<div class="recipe">'+icon(id)+'<div><strong>'+goods[id].name+' × '+game.count(id)+'</strong><small>'+r.note+'</small><small>'+costs(r.cost)+'</small></div><button data-craft="'+id+'" '+(game.enough(r.cost)?'':'disabled')+' aria-label="Craft '+goods[id].name+'">Craft</button></div>').join('');
+  const craft=Object.entries(recipes).sort(([a],[b])=>Number(!!game.destination()?.needs[b])-Number(!!game.destination()?.needs[a])).map(([id,r])=>'<div class="recipe">'+icon(goods[id].icon)+'<div><strong>'+goods[id].name+' × '+game.count(id)+'</strong><small>'+r.note+'</small><small>'+costs(r.cost)+'</small></div><button data-craft="'+id+'" '+(game.enough(r.cost)?'':'disabled')+' aria-label="Craft '+goods[id].name+'">Craft</button></div>').join('');
   show('bag',heading('GATHERING & CRAFTING','Your satchel')+(message?'<p role="status">'+message+'</p>':'')+'<div class="items">'+items+'</div><h3>At the work mat</h3>'+craft+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
 }
 function codex(i){
   const ch=chapters[i],tabs=chapters.map((c,j)=>'<button data-entry="'+j+'" aria-label="'+c.title+'" aria-pressed="'+(j===i)+'">'+numerals[j]+'</button>').join('');
-  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p><a href="https://adfonteslibrary.org/work-hesiod-theogony" target="_blank" rel="noopener">Hesiod, Theogony</a>'+(i===1?' · <a href="https://adfonteslibrary.org/work-hesiod-works-days" target="_blank" rel="noopener">Works and Days</a>':i===4?' · <a href="https://www.theoi.com/Text/HomerIliad15.html" target="_blank" rel="noopener">Iliad XV</a>':'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
+  controls.revisit=()=>dismiss(()=>game.replayChapter(i));
+  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+ch.sources.map(([label,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+label+'</a>').join(' · ')+'<p>The island routes, crafted objects and dialogue dramatize the ancient accounts.</p>'+btn('prologue','Replay the prologue')+btn('hymn','Play Persephone’s story')+(game.complete()?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
 }
 function ending(){show('ending',heading('END OF THE CHRONICLE','The Last Sliver of Sky')+'<div class="chapter-art" style="background-image:url(./art/underworld.webp)"></div><p>Once, Kronos opened the sky wide enough for the world. From behind the bronze gates, he watches its last light.</p><div class="actions">'+btn('resume','Stay on the island',true)+btn('restart','Play again')+'</div>');}
-function story(name,text){
+function story(who,beat){const name=who.name,text=beat.text;
   const ch=chapters[state.chapter],ended=game.atEnd();
   const title=ended ? ch.title : name;const sub='CHAPTER '+numerals[state.chapter]+' · COMPLETE';
   let frieze='';
-  if(state.chapter===1&&state.beat>=2||state.chapter===3){
+  if(['vanish','return'].includes(beat.event)){
     const missing=state.chapter===1?state.beat-2:ended?0:5;
-    const sprites=['rhea','rhea','oracle','hades','poseidon'];
-    frieze='<div class="family-frieze">'+window.KronosStory.family.map((member,i)=>'<figure class="'+(i<missing?'absent':'')+'"><img src="./art/'+sprites[i]+'.png" alt=""><figcaption>'+member+'</figcaption></figure>').join('')+'</div>';
+    const sprites=['hestia','demeter','hera','hades','poseidon'];
+    frieze='<div class="family-frieze">'+window.KronosStory.family.map((member,i)=>'<figure style="--i:'+i+'" class="'+beat.event+'"><img src="'+portrait(sprites[i])+'" alt=""><figcaption>'+member+'</figcaption></figure>').join('')+'</div>';
   }
-  show('story',heading(ended?sub:'THE CHRONICLE · '+numerals[state.chapter],title)+'<p>'+text+'</p>'+frieze+'<div class="actions">'+(ended?(game.complete()?btn('ending','Read the ending',true):btn('next','Begin '+chapters[state.chapter+1].title,true)):'')+btn('resume',ended?'Stay here':'Continue',!ended)+'</div>');
+  show('story',heading(ended?sub:'THE CHRONICLE · '+numerals[state.chapter],title)+'<img class="speaker-art" alt="" src="'+portrait(who.sprite)+'"><p>'+text+'</p>'+frieze+powerFrieze(beat.event)+(beat.reward?'<strong class="reward">'+beat.reward+'</strong>':'')+'<div class="actions">'+(ended?(game.complete()?btn('ending','Read the ending',true):btn('next',state.replay?'Return to completed chronicle':'Begin '+chapters[state.chapter+1].title,true)):'')+btn('resume',ended?'Stay here':'Continue',!ended)+'</div>');
 }
+function powerFrieze(event){const entry={sky:['earth','youth','☀'],bolt:['olympus','zeus','ϟ'],tide:['aegean','poseidon','≈'],shade:['underworld','hades','◒'],stones:['underworld','giant','●'],ending:['earth','defeated','☾']}[event];if(!entry)return '';return '<div class="power-scene '+event+'" style="background-image:url(./art/'+entry[0]+'.webp)"><img alt="" src="'+portrait(entry[1])+'"><b aria-hidden="true">'+entry[2]+'</b></div>';}
 function missing(needs){
   const id=Object.keys(needs).find(id=>game.count(id)<needs[id]),r=recipes[id];
   const message=r?'Craft a '+goods[id].name.toLowerCase()+' for this part of the story.':'Gather '+game.shortage(needs)+' for this part of the story.';
@@ -79,31 +83,49 @@ function update(s){
     $('#destination').textContent=dest?places[dest.place].name:'Chapter complete';
     $('#speaker').textContent='THE CHORUS';$('#story-text').textContent=s.beat?c.beats[s.beat-1].text:c.opening;
     $('#advance').hidden=!game.atEnd();$('#advance').textContent=game.complete()?'Read the ending':'Next chapter';
-    $('#cast').hidden=c.cast.length<2;if(c.cast.length>1)$('#cast').innerHTML=choices();
+    $('#cast').hidden=c.cast.length<2||s.chapter===3&&!game.atEnd();if(c.cast.length>1)$('#cast').innerHTML=choices();
     lastNear=null;lastMap=0;
   }
+  if(dest){const needs=Object.entries(dest.needs).flatMap(([id,n])=>game.count(id)>=n?[[id,n]]:Object.entries(recipes[id]?.cost||{[id]:n}));$('#destination').textContent=places[dest.place].name+(needs.length?' · '+needs.map(([id,n])=>goods[id].name+' '+Math.min(n,game.count(id))+'/'+n).join(' · '):'');$('#story-text').textContent=dest.why;}
   $('#quick-counts').innerHTML=materials.map(id=>'<span class="quick" title="'+goods[id].name+'" aria-label="'+goods[id].name+' '+game.count(id)+'">'+icon(id)+game.count(id)+'</span>').join('');
 }
+let reelTimer;
+function still(art,actor){return '<div class="tableau" style="background-image:url(./art/'+art+'.webp)"><img alt="" src="'+portrait(actor)+'"><i></i><b></b></div>';}
+function intro(i){
+ const scene=window.KronosStory.prologue[i];if(!scene){game.finishIntro();dismiss();return;}
+ const [title,text,art,figure]=scene;show('prologue',heading('THE PROLOGUE · '+(i+1)+' / 4',title)+still(art,figure==='sky-band'?'ouranos':figure)+'<p>'+text+'</p><div class="actions">'+btn('sceneNext','Continue',true)+btn('skip','Skip prologue')+'</div>');
+ const advanceScene=()=>{cue("cloth");clearTimeout(reelTimer);if(matchMedia('(prefers-reduced-motion: reduce)').matches){intro(i+1);return;}content.querySelector('.tableau')?.classList.add('closing');controls.sceneNext=()=>{};reelTimer=setTimeout(()=>intro(i+1),500);};controls.sceneNext=advanceScene;controls.skip=()=>{game.finishIntro();dismiss();};clearTimeout(reelTimer);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)reelTimer=setTimeout(()=>{if(panel.open&&panel.dataset.view==='prologue')advanceScene();},12200);
+}
+panel.addEventListener('close',()=>{clearTimeout(reelTimer);if(panel.dataset.view==='prologue')game.finishIntro();});
+function handoff(){if(state.replay){game.exitReplay();dismiss();return;}game.nextChapter();const c=chapters[state.chapter];show('handoff',heading('CHAPTER '+numerals[state.chapter],c.title)+still(c.art,state.actor)+'<p>'+c.opening+'</p>'+btn('resume','Enter the chapter',true));}
+const verses=[
+ ['The meadow','Persephone reaches for a narcissus. Earth opens. With Zeus’s assent, Hades takes her away against her will. Demeter hears her daughter cry.','earth','persephone','Follow Demeter’s torches'],
+ ['The witness','For nine days Demeter searches. Hekate heard the cry but saw no abductor. Together they seek the god who sees from high above.','olympus','demeter','Ask Helios'],
+ ['The empty furrow','Helios tells Demeter what Zeus allowed. At Eleusis she keeps the seed beneath the soil. Mortals face starvation. Zeus must act.','harvest','demeter','Send Hermes below'],
+ ['The pomegranate','Hermes carries Zeus’s summons. Hades gives Persephone a pomegranate seed before she leaves. Later she tells her mother he compelled her to eat it.','underworld','hades','Return to Demeter'],
+ ['Mother and daughter','They embrace. Rhea brings the settlement. Persephone will spend one third of each year below and two thirds with her mother and the other immortals. Demeter lets the earth bear fruit again.','harvest','rhea','Return to the Codex']
+];
+function hymn(i){const [title,text,art,actor,act]=verses[i];show('hymn',heading('HOMERIC HYMN TO DEMETER · '+(i+1)+' / 5',title)+still(art,actor)+'<p>'+text+'</p><a target="_blank" rel="noopener" href="https://chs.harvard.edu/primary-source/homeric-hymn-to-demeter-sb/">Read the ancient hymn</a><div class="actions">'+btn('verse',act,true)+'</div>');controls.verse=()=>i===4?codex(state.chapter):hymn(i+1);}
 const controls={
-  map:mapPanel,bag:()=>satchel(),resume:()=>dismiss(),ending,
-  next:()=>dismiss(()=>{game.nextChapter();notice('Chapter '+numerals[state.chapter]+' · '+chapters[state.chapter].title);}),
+  prologue:()=>intro(0),hymn:()=>hymn(0),map:mapPanel,bag:()=>satchel(),resume:()=>dismiss(),ending,
+  next:()=>state.replay?dismiss(()=>game.exitReplay()):handoff(),exitReplay:()=>dismiss(()=>game.exitReplay()),
   restart:()=>show('confirm',heading('NEW JOURNEY','Start again?')+'<p>This clears the island inventory and chapter progress in this browser.</p><div class="actions">'+btn('resume','Keep my journey',true)+btn('reset','Start again')+'</div>'),
-  reset:()=>dismiss(()=>{game.restart();notice('A new journey begins.');})
+  reset:()=>dismiss(()=>{game.restart();intro(0);})
 };
 content.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.act){controls[b.dataset.act]?.();return;}
   if(b.dataset.place){dismiss(()=>game.walkToPlace(b.dataset.place));return;}
   if(b.dataset.find){dismiss(()=>game.walkToMaterial(b.dataset.find));return;}
-  if(b.dataset.craft){if(game.craft(b.dataset.craft)){satchel(goods[b.dataset.craft].name+' added to your satchel.');content.querySelector('button[data-craft="'+b.dataset.craft+'"]:not(:disabled)')?.focus();}return;}
+  if(b.dataset.craft){if(b.disabled)return;const target=b.dataset.craft;b.disabled=true;const row=b.closest('.recipe');row.classList.add('binding');setTimeout(()=>{if(panel.open&&panel.dataset.view==='bag'&&row.isConnected&&game.craft(b.dataset.craft)){satchel(goods[b.dataset.craft].name+' added to your satchel.');content.querySelector('button[data-craft="'+b.dataset.craft+'"]:not(:disabled)')?.focus();}},550);return;}
   if(b.dataset.entry!==undefined){codex(Number(b.dataset.entry));content.querySelector('[data-entry="'+b.dataset.entry+'"]').focus();return;}
   if(b.dataset.actor!==undefined){dismiss(()=>game.selectActor(Number(b.dataset.actor)));return;}
 });
 $('#cast').onclick=e=>{const b=e.target.closest('[data-actor]');if(b)game.selectActor(Number(b.dataset.actor));};
-$('#advance').onclick=()=>game.complete()?ending():game.nextChapter();
+$('#advance').onclick=()=>game.complete()?ending():handoff();
 $('#quest').onclick=()=>game.atEnd()?$('#advance').click():mapPanel();
 $('#mini').onclick=mapPanel;$('#map-button').onclick=mapPanel;$('#bag-button').onclick=()=>satchel();$('#inventory-strip').onclick=()=>satchel();$('#codex').onclick=()=>codex(state.chapter);
-function pausePanel(){show('pause',heading('JOURNEY PAUSED',chapters[state.chapter].title)+'<p>Your place and materials are saved on this device.</p><div class="actions">'+btn('resume','Resume',true)+btn('map','Island map')+btn('restart','Start over')+'</div>');}
+function pausePanel(){show('pause',heading('JOURNEY PAUSED',chapters[state.chapter].title)+'<p>Your place and materials are saved on this device.</p><div class="actions">'+btn('resume','Resume',true)+btn('map','Island map')+(state.replay?btn('exitReplay','Leave chapter replay'):btn('restart','Start over'))+'</div>');}
 $('#pause').onclick=pausePanel;$('#action').onclick=()=>{game.interact();if(!panel.open)stage.focus({preventScroll:true});};
 $('#turn-left').onclick=()=>game.camera(-Math.PI/4);$('#turn-right').onclick=()=>game.camera(Math.PI/4);$('#zoom-out').onclick=()=>game.camera(0,-.15);$('#zoom-in').onclick=()=>game.camera(0,.15);
 $('#expand').onclick=async()=>{const main=$('#game');if(document.fullscreenElement)await document.exitFullscreen();else if(main.classList.contains('expanded'))main.classList.remove('expanded');else try{await main.requestFullscreen();}catch{main.classList.add('expanded');}stage.focus({preventScroll:true});};
@@ -123,6 +145,7 @@ world.addEventListener('pointermove',e=>{
   el.style.left=Math.min(x+12,world.clientWidth-155)+'px';el.style.top=Math.min(y+12,world.clientHeight-38)+'px';el.hidden=false;
 });world.onpointerleave=()=>{$('#hover').hidden=true;};
 game.start({change:update,notice,cue,story,missing,dialogue:(name,text)=>show('talk',heading('ISLAND ENCOUNTER',name)+'<p>'+text+'</p><div class="actions">'+btn('resume','Continue',true)+'</div>'),switcher:id=>show('switch',heading('THE WAR OF THE TITANS','Call on '+figures[id].name)+'<p>This part of the path needs '+figures[id].name+'’s power.</p><div class="actions">'+choices()+'</div>')});
+if(!state.intro)intro(0);
 let previous=performance.now(),lastLabels='',lastRegion='';
 function loop(now){
   const dt=Math.min(.09,Math.max(0,(now-previous)/1000));previous=now;

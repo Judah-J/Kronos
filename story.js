@@ -1,72 +1,45 @@
-(() => {
-  'use strict';
-  const figures = {
-    kronos: {name: 'Kronos', role: 'Son of Gaia', sign: 'sickle'},
-    rhea: {name: 'Rhea', role: 'Mother of the Olympians', sign: 'weave'},
-    zeus: {name: 'Zeus', role: 'Bearer of thunder', sign: 'bolt'},
-    poseidon: {name: 'Poseidon', role: 'The earth-shaker', sign: 'trident'},
-    hades: {name: 'Hades', role: 'Keeper of the unseen', sign: 'bident'}
-  };
-  const family = ['Hestia', 'Demeter', 'Hera', 'Hades', 'Poseidon'];
-  const chapter = (title, land, art, cast, opening, lore, stones, beats) =>
-    ({title, land, art, cast, opening, lore, stones, beats});
-  const beat = (x, prop, label, text, options = {}) =>
-    ({x, prop, label, text, action: 'interact', ...options});
-  const chapters = [
-    chapter('The Sickle', 'Earth & Sky', 'earth', ['kronos'],
-      'The sky presses low over Gaia. Among her Titan children, only the youngest answers when she calls.',
-      'Gaia fashions a sickle and asks her children to act against Ouranos, who confines their kin within the earth. Kronos steps forward.',
-      [[.88,.072,.059]], [
-        beat(.56,'gaia','Listen to Gaia','“When night comes, the Sky will lean upon me again.” Gaia uncurls her hand. A sickle glints in the earth.'),
-        beat(1.18,'sickle','Take the sickle','The blade is light in your palm. Above you, stars catch on the rim of the hills.'),
-        beat(1.68,'sky','Lift the sickle','The blade flashes. Ouranos draws away, and for the first time the mountains stand beneath an open sky.',{action:'power'})
-      ]),
-    chapter('The Golden Age', 'The Titan Court', 'harvest', ['kronos'],
-      'Grain ripens in the fields of Kronos. Beyond the furrows stands the house he shares with Rhea.',
-      'Hesiod places the golden race of mortals in Kronos’s reign. Gaia and Ouranos foretell that one of his children will overcome him, just as he overcame his father.',
-      [[.87,.08,.058]], [
-        beat(.53,'wheat','Gather the first sheaf','The stalks bend heavy with grain. From the palace, a spindle knocks three times. Someone has come to speak.'),
-        beat(1.16,'oracle','Hear the prophecy','“A child of yours will take your throne.” Kronos looks across the household frieze. Five small figures are painted beside Rhea.'),
-        ...family.map((name,i) => beat(1.68,'throne','Turn the frieze · '+name,
-          ['Hestia disappears from the clay. A little hearth still burns where her feet were painted.',
-           'Demeter vanishes. The stalk of barley in her hand falls loose.',
-           'Hera is gone. Rhea stands motionless beneath the painted crown.',
-           'Hades disappears into the dark. Only the outline of his helmet remains.',
-           'Poseidon vanishes with the others. Kronos has swallowed five children. Rhea folds a strip of linen for the sixth.'][i]))
-      ]),
-    chapter('The Swaddled Stone', 'Crete', 'aegean', ['rhea'],
-      'Rhea carries her youngest child to Crete. The waves cover the sound of his breathing.',
-      'Rhea entrusts the infant Zeus to a hiding place on Crete. She gives Kronos a stone wrapped in swaddling clothes, and he swallows it.',
-      [[.78,.072,.055],[1.55,.074,.068]], [
-        beat(.52,'cave','Hide Zeus in the cave','Rhea lays Zeus against the warm earth. She comes out carrying only the linen.'),
-        beat(1.13,'looseStone','Wrap the stone','Fold by fold, a stone takes the shape of a sleeping child. Rhea draws it close for the journey home.'),
-        beat(1.92,'king','Give Kronos the bundle','Kronos swallows the weight in his hands. Far across the water, the child opens his eyes.')
-      ]),
-    chapter('The Children Return', 'The Titan Palace', 'olympus', ['zeus'],
-      'Zeus returns full-grown. His father’s palace holds a family frieze with five empty places.',
-      'As Zeus grows strong, Kronos is made to release his children. The stone he swallowed last comes up first.',
-      [[.8,.086,.060]], [
-        beat(.52,'gaia','Seek Gaia’s counsel','“Count the stone first,” says Gaia. “Then count the living.” Zeus takes the road to his father.'),
-        beat(1.18,'king','Confront Kronos','Kronos doubles over. The swaddling opens, and a stone rolls across the palace floor.'),
-        beat(1.77,'looseStone','Call your siblings home','One by one the five children return. Their silhouettes fill the clay, then lift free to stand beside Zeus.')
-      ]),
-    chapter('The War of the Titans', 'Othrys & Olympus', 'olympus', ['zeus','poseidon','hades'],
-      'Ten years of war have passed. Three brothers descend to free the Hundred-Handed Ones, allies whose strength could turn the battle.',
-      'In the Theogony, Zeus frees the Hundred-Handed Ones. Their volleys help defeat the Titans. In the Iliad, Poseidon recalls how he and his brothers then drew lots for their realms.',
-      [[.89,.08,.075],[1.97,.074,.078]], [
-        beat(.60,'boltSeal','Break the stone seal','Zeus’s thunder splits the seal. Cold water pours into the passage.',{action:'power',actor:'zeus'}),
-        beat(1.33,'tideSeal','Part the current','Poseidon strikes the riverbed. Water curls back from a stairway black with mist.',{action:'power',actor:'poseidon'}),
-        beat(1.74,'shadeSeal','Lift the shadow','Hidden by his helm, Hades slips behind the shadow and draws it aside. Many hands reach through.',{action:'power',actor:'hades'}),
-        beat(2.28,'hands','Free the Hundred-Handed Ones','The last chain falls. A storm of stones rises from a hundred hands, and the Titans give ground.'),
-        beat(2.77,'lots','Draw the three lots','Zeus draws the sky, Poseidon the sea, and Hades the world below. Earth and Olympus remain common to all.')
-      ]),
-    chapter('The Bronze Gates', 'Tartarus', 'underworld', ['kronos'],
-      'The war is over. Walk with Kronos down the last stretch of road. The sickle is gone.',
-      'The defeated Titans are confined beyond the bronze gates of Tartarus. The game’s final walk returns to Kronos and the sliver of sky he once opened.',
-      [], [
-        beat(.75,'gate','Cross the bronze threshold','The bronze leaves turn on their hinges. A single thread of light falls across the floor.'),
-        beat(1.41,'sky','Look up','Through the bronze, Kronos sees a strip of sky as narrow as a sickle’s edge.')
-      ])
-  ];
-  window.KronosStory = Object.freeze({figures, family, chapters, numerals:['I','II','III','IV','V','VI']});
-})();
+// Ancient passages anchor each chapter. Dialogue, island routes and craft tasks are dramatized.
+const theogony='https://chs.harvard.edu/primary-source/hesiod-theogony-sb/';
+const library='https://atlas.perseus.tufts.edu/library/passage/urn%3Acts%3AgreekLit%3Atlg0548.tlg001.perseus-eng2%3A1.1.6-1.2.3/';
+const works='https://adfonteslibrary.org/work-hesiod-works-days';
+const iliad='https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0012.tlg001.butlernagy2020-eng2%3A15.184/';
+const figures={kronos:{name:'Kronos',sign:'sickle'},rhea:{name:'Rhea',sign:'weave'},zeus:{name:'Zeus',sign:'bolt'},poseidon:{name:'Poseidon',sign:'trident'},hades:{name:'Hades',sign:'bident'}};
+const family=['Hestia','Demeter','Hera','Hades','Poseidon'];
+const b=(place,label,why,text,extra={})=>({place,label,why,text,needs:{},...extra});
+const chapters=[
+ {title:'The Sickle',art:'earth',cast:['kronos'],opening:'Gaia has called her children. Only the youngest stays to hear her.',lore:'In Hesiod, Gaia makes the adamant sickle. Kronos volunteers to wield it against Ouranos.',sources:[['Hesiod, Theogony 116–182',theogony]],beats:[
+ b('grove','Answer Gaia','Find out why the hillside is trembling.','“Can you hear them, little one? Your father keeps my children inside the earth. I made a sickle, but the cleft has opened beneath my feet. Bind an olive branch with flax. With a handline you can reach my hand.”'),
+ b('cleft','Lower the handline','Gaia needs you to reach her finished sickle. Gather wood and flax beside the grove, bind a handline in the satchel, then take it to the cleft.','Kronos knots the line and lowers himself. Gaia places her sickle, already edged in adamant, in his hands. “When Sky comes down, remember the ones who cannot stand.”',{needs:{line:1},reward:'Gaia’s sickle · harvest ripe barley'}),
+ b('altar','Stand against Ouranos','Carry Gaia’s sickle to the Sky Altar before Ouranos closes over her again.','Kronos strikes from his hiding place. Ouranos recoils. Light reaches the grove, and a path opens beneath the sky.',{event:'sky',reward:'Sunlit passage · a shorter road to the fields'})]},
+ {title:'The Golden Age',art:'harvest',cast:['kronos'],opening:'Kronos now rules. The first feast will show his people what kind of king he means to be.',lore:'Works and Days places the golden race in the reign of Kronos. Theogony tells how fear of a prophecy turns him against his children.',sources:[['Hesiod, Works and Days 109–120',works],['Hesiod, Theogony 453–467',theogony]],beats:[
+ b('field','Meet Rhea in the fields','Ask Rhea what the new court can offer its people.','“Let the first thing they remember be bread. Cut two sheaves with your mother’s sickle and bring them to the court. I have already set their places.”'),
+ b('court','Lay the first feast','Cut two sheaves of barley and bring them to the court so the people can eat together.','The reaper breaks a loaf. The stonecutter takes a second piece for the child on his knee. For a moment nobody is afraid of the king.',{needs:{grain:2},reward:'The feast · guests gather at court'}),
+ b('altar','Hear Earth and Sky','Leave the feast to hear the warning that follows the crown.','Earth and Sky foretell that a child of Kronos will overcome him. The king goes home counting the seats at his table.'),
+ b('court','Witness the emptying court','Return to the family and witness what fear costs the king.','Kronos swallows each child at birth. Rhea folds the last piece of linen. “When my youngest comes, he will not lie in that cradle.”',{event:'vanish',reward:'Rhea takes the story into her hands'})]},
+ {title:'The Swaddled Stone',art:'aegean',cast:['rhea'],opening:'As Rhea, find a way across the water before Kronos sees your youngest child.',lore:'Hesiod has Rhea take refuge in Crete and give Kronos a wrapped stone. For the Dictaean cave and its two nymphs this chapter follows the Library.',sources:[['Hesiod, Theogony 468–491',theogony],['Pseudo-Apollodorus, Library 1.1.6–7',library]],beats:[
+ b('harbor','Ask for a crossing','Reach the ferryman. Zeus needs a refuge beyond the king’s sight.','“My boat will take a mother and her child. The thwart is split. Lash two lengths of olive wood with flax, fit them here, and she is yours.”'),
+ b('harbor','Repair the ferryman’s skiff','Bind the skiff timbers in the satchel. Fit them here, then pilot the boat to the eastern refuge.','Rhea pulls the last lashing tight. The ferryman lays his oar inside. “The east landing faces us. Aim for the pale cave.”',{needs:{repair:1},reward:'Repaired skiff · launch at any marked landing'}),
+ b('cave','Entrust Zeus to the nymphs','Sail east, dock, and carry Zeus to Ida and Adrasteia in the cave.','Ida takes the child while Adrasteia draws Rhea into the dark. “He may cry here.” Rhea leaves Zeus in their care. She needs a stone in swaddling to carry home.'),
+ b('court','Present the swaddled stone','Wrap a loose stone in flax. Sail back to the mainland and take the bundle to Kronos.','Kronos swallows the wrapped stone. Rhea waits until his hand opens before she lets herself breathe.',{needs:{bundle:1},reward:'Zeus lives · the refuge remains open'})]},
+ {title:'The Children Return',art:'olympus',cast:['zeus','poseidon','hades'],opening:'Zeus has grown strong. His mother saved one child. He intends to bring back five more.',lore:'The Library names Metis as Zeus’s ally. In both accounts the stone comes back before the children. Hesiod has Zeus set it up at Pytho.',sources:[['Pseudo-Apollodorus, Library 1.2.1',library],['Hesiod, Theogony 492–506',theogony]],beats:[
+ b('metis','Find Metis','Seek the counsel of Metis at the spring before you face your father.','“Strength could break his throne,” says Metis. “Would that bring back your sister?” She gives Zeus the means to make Kronos disgorge what he has swallowed.'),
+ b('court','Face your father','With Metis’s aid, confront Kronos and recover the oldest debt in the house.','The wrapped stone strikes the floor first. Then the five children come into the light. Rhea counts their faces twice.',{event:'return',reward:'The five siblings return to the island'}),
+ b('field','Gather your brothers','Find your family at the fields. Ask Poseidon and Hades to stand beside you.','“I remember the dark,” says Hades. “I will go down first.” Poseidon sets his shoulder against his brother’s. “And I will bring you back.”',{reward:'Poseidon and Hades · playable companions'})]},
+ {title:'The War of the Titans',art:'olympus',cast:['zeus','poseidon','hades'],opening:'The war has lasted ten years. Beyond the western water, three smiths have gifts that may turn it.',lore:'The Library assigns the thunderbolt, helm and trident to the Cyclopes. Hesiod describes the decisive stone volleys of the Hundred-Handed Ones. The division by lot follows Poseidon’s account in the Iliad.',sources:[['Pseudo-Apollodorus, Library 1.2.1–2',library],['Hesiod, Theogony 617–735',theogony],['Homer, Iliad 15.187–193',iliad]],beats:[
+ b('smithy','Visit the Cyclopes','Pilot the skiff to the western forge islet. Seek the Cyclopes’ gifts.','The smiths lay three gifts on the anvil. Thunder for Zeus. A trident for Poseidon. A helm of concealment for Hades. Then one great eye turns toward the dark below the mainland.',{reward:'Thunderbolt · trident · helm'}),
+ b('altar','Break the stone seal','Return to the Sky Altar. As Zeus, split the seal with the thunderbolt.','Zeus casts the bolt. The stone splits down its spine, and the spring bursts through.',{actor:'zeus',event:'bolt'}),
+ b('metis','Part the flooded stair','Lead with Poseidon. Strike the flooded spring to reveal the stair below.','Poseidon strikes. Water spills away in two silver walls. There are steps beneath his feet.',{actor:'poseidon',event:'tide'}),
+ b('gates','Pass the bronze watch','Lead with Hades. Use his helm to slip past the watch and open the bronze gate.','Hades draws on the helm. The watch sees only a torch bracket move. The bronze latch rises from within.',{actor:'hades',event:'shade'}),
+ b('threshold','Light the way out','Make a torch in the satchel. Bring it past the gate so the Hundred-Handed Ones can find the way out.','In the light, Kottos, Briareos and Gyes stretch out their hands. A storm of stones breaks against the Titans. The tide of war turns.',{needs:{torch:1},event:'stones',reward:'The Hundred-Handed Ones join the battle'}),
+ b('court','Draw the three lots','Return to court with your brothers to divide the realms by lot.','Zeus draws the sky, Poseidon the sea, and Hades the mist below. The earth and high Olympus are shared by all three.',{reward:'Sky · sea · underworld'})]},
+ {title:'The Bronze Gates',art:'underworld',cast:['kronos'],opening:'The crown is gone. Walk with Kronos from the bronze threshold to his last glimpse of the sky.',lore:'Hesiod confines the defeated Titans in Tartarus behind bronze gates. The final walk and Kronos’s memory are an imagined coda.',sources:[['Hesiod, Theogony 713–735',theogony]],beats:[
+ b('gates','Cross the bronze threshold','Walk to the gate as the defeated father.','Kronos passes between the bronze leaves. The hinges sound like the first movement of the sky.'),
+ b('threshold','Look back through the gates','Walk down the cinder path. Turn and look back before the gates close.','Through the bronze he sees a sliver of sky. Once, that much light was enough for him to raise his hand.',{event:'ending',reward:'The painted chronicle · revisit any chapter'})]}
+];
+const prologue=[
+ ['Before the earth','First comes Chaos, a yawning gap. Then Gaia comes into being, a firm place for the immortals to stand.','earth','gaia'],
+ ['Earth brings forth Sky','Gaia brings forth starry Ouranos, equal to herself, to cover her on every side.','olympus','sky-band'],
+ ['The hidden children','Ouranos hides his children within Earth as each is born. Gaia groans under the weight.','underworld','gaia'],
+ ['The youngest answers','Gaia fashions a sickle of adamant and asks who will face their father. Her youngest Titan, Kronos, volunteers.','earth','kronos-young']
+];
+window.KronosStory=Object.freeze({figures,family,chapters,prologue,numerals:['I','II','III','IV','V','VI']});

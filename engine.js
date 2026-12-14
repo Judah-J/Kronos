@@ -1,11 +1,13 @@
 import './story.js';
-import {places,nodes,spawn,goods,recipes,journey,distance,walkable,solids,shore,activeResident,nearestPlace} from './island.js';
+import {places,nodes,spawn,goods,recipes,journey,docks,landAt,barrier,distance,walkable,solids,shore,activeResident,nearestPlace} from './island.js';
 const {chapters,figures}=window.KronosStory;
 const key='kronos.island.v1', range=2.75, regrow=55000;
 const knownItems=Object.keys(goods);
-const keys=new Set(), state={chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1,paused:false};
+const keys=new Set(), state={chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1,paused:false,aboard:false,port:"main",intro:false};
 let route=[],intent=null, moving=false,facing=1,elapsed=0,savedAt=0,dirty=false,anim=0,actionEffect=null,nearest=null;
-let hooks={};
+let hooks={},gesture=null;
+export const boat=()=>state.chapter>2||state.chapter===2&&state.beat>=2;
+export function finishIntro(){state.intro=true;changed();save();}
 function validInt(value,limit){return Number.isInteger(value)?Math.max(0,Math.min(limit,value)):0;}
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const step=()=>chapters[state.chapter].beats[state.beat];
@@ -16,18 +18,20 @@ export const available=node=>!(state.depleted[node.id]>Date.now());
 export const count=id=>state.inventory[id]||0;
 export const enough=needs=>Object.entries(needs).every(([id,n])=>count(id)>=n);
 export function shortage(needs){return Object.entries(needs).filter(([id,n])=>count(id)<n).map(([id,n])=>(n-count(id))+' '+goods[id].name.toLowerCase()).join(', ');}
-export function getState(){return {...state,inventory:{...state.inventory},depleted:{...state.depleted},moving,facing,anim,effect:actionEffect,near:nearest};}
-function changed(){dirty=true;hooks.change?.(getState());}
+export function getState(){return {...state,inventory:{...state.inventory},depleted:{...state.depleted},moving,facing,anim,effect:actionEffect,near:nearest,gesture:gesture&&{...gesture,t:(elapsed-gesture.start)/.8}};}
+function changed(){const idx=solids.indexOf(barrier);if(state.chapter===0&&state.beat<3){if(idx<0)solids.push(barrier);}else if(idx>=0)solids.splice(idx,1);dirty=true;hooks.change?.(getState());}
 function tell(text){hooks.notice?.(text);}
 function save(){
-  if(!dirty)return;try{localStorage.setItem(key,JSON.stringify({chapter:state.chapter,beat:state.beat,actor:state.actor,x:state.x,z:state.z,inventory:state.inventory,depleted:state.depleted,angle:state.angle,zoom:state.zoom}));}catch{}
+  if(!dirty||state.replay)return;try{localStorage.setItem(key,JSON.stringify({chapter:state.chapter,beat:state.beat,actor:state.actor,x:state.x,z:state.z,inventory:state.inventory,depleted:state.depleted,angle:state.angle,zoom:state.zoom,version:2,aboard:state.aboard,port:state.port,intro:state.intro}));}catch{}
   dirty=false;savedAt=elapsed;
 }
 function restore(){
   let data;try{data=JSON.parse(localStorage.getItem(key))||JSON.parse(localStorage.getItem('kronos.chronicle.v2'))||{};}catch{data={};}
   state.chapter=validInt(data.chapter,5);state.beat=validInt(data.beat,chapters[state.chapter].beats.length);
   state.actor=chapters[state.chapter].cast.includes(data.actor)?data.actor:chapters[state.chapter].cast[0];
-  const islandSave=Number.isFinite(data.x)&&Number.isFinite(data.z)&&walkable(data.x,data.z);
+  state.intro=data.version===2?!!data.intro:Number.isInteger(data.chapter);state.port=Object.hasOwn(docks,data.port)?data.port:'main';state.aboard=boat()&&data.aboard===true&&shore(data.x,data.z)<0;
+  if(data.version!==2){data.x*=1.5;data.z*=1.5;state.beat=([ [0,1,2,3],[0,2,3,3,3,3,3,4],[0,2,3,4],[0,1,2,3],[0,2,3,4,5,6],[0,1,2] ][state.chapter][data.beat])||0;}
+  const islandSave=state.aboard||Number.isFinite(data.x)&&Number.isFinite(data.z)&&walkable(data.x,data.z);
   state.x=islandSave?data.x:spawn.x;state.z=islandSave?data.z:spawn.z;
   state.inventory=Object.fromEntries(knownItems.map(item=>[item,validInt(data.inventory?.[item],99999)]));
   state.depleted=Object.fromEntries(nodes.filter(n=>Number.isFinite(data.depleted?.[n.id])&&data.depleted[n.id]>Date.now()).map(n=>[n.id,Math.min(Date.now()+regrow,data.depleted[n.id])]));
@@ -43,11 +47,11 @@ export function pause(value){state.paused=value;keys.clear();moving=false;if(val
 export function keyMove(key,pressed){if(pressed&&!state.paused){keys.add(key);route=[];intent=null;}else keys.delete(key);}
 export function camera(delta,zoom=0){state.angle+=delta;state.zoom=clamp(state.zoom+zoom,.7,1.35);changed();save();}
 export function selectActor(index){
-  const id=chapters[state.chapter].cast[index];if(!id||state.actor===id)return;
+  const id=chapters[state.chapter].cast[index];if(state.chapter===3&&!atEnd()||!id||state.actor===id)return;
   state.actor=id;changed();refreshNear();save();tell(figures[id].name+' leads the way.');
 }
 export function restart(){
-  Object.assign(state,{chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1});
+  Object.assign(state,{chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1,intro:false,aboard:false,port:"main"});gesture=null;
   route=[];intent=null;actionEffect=null;moving=false;keys.clear();refreshNear();changed();save();
 }
 function taken(id,n){state.inventory[id]=count(id)-n;}
@@ -56,13 +60,14 @@ export function craft(id){
   if(!enough(r.cost)){tell('Still needed: '+shortage(r.cost)+'.');return false;}
   Object.entries(r.cost).forEach(([item,n])=>taken(item,n));state.inventory[id]=count(id)+1;changed();save();hooks.cue?.('craft');tell(goods[id].name+' crafted.');return true;
 }
-export function nearbyMaterial(item) {return nodes.filter(n=>n.item===item&&available(n)).sort((a,b)=>distance(a,state)-distance(b,state))[0];}
+export function nearbyMaterial(item) {return nodes.filter(n=>n.item===item&&available(n)&&landAt(n.x,n.z)===landAt(state.x,state.z)).sort((a,b)=>distance(a,state)-distance(b,state))[0];}
 function refreshNear(){
   const target=destination();const candidates=[];
-  for(const [id,p] of Object.entries(places)){
+  if(boat())for(const [id,d] of Object.entries(docks)){const dist=distance(state,state.aboard?d.water:d.land);if((state.aboard||state.port===id)&&dist<3.9)candidates.push({kind:"dock",id,dist,priority:.5});}
+  if(!state.aboard)for(const [id,p] of Object.entries(places)){
     const dist=distance(state,p);if(dist<=range)candidates.push({kind:'place',id,dist,priority:target?.place===id?0:2});
   }
-  for(const n of nodes){
+  if(!state.aboard)for(const n of nodes){
     const dist=distance(state,n);if(dist<=range&&available(n))candidates.push({kind:'node',id:n.id,dist,priority:1});
   }
   candidates.sort((a,b)=>a.priority-b.priority||a.dist-b.dist);
@@ -71,19 +76,19 @@ function refreshNear(){
 }
 export function actionLabel(target=nearest){
   if(!target)return 'Explore';
+  if(target.kind==='dock')return state.aboard?'Moor the skiff':'Launch the skiff';
   if(target.kind==='node')return 'Gather '+goods[nodes.find(n=>n.id===target.id).item].name.toLowerCase();
   const visitor=activeResident(target.id,state);
   if(destination()?.place===target.id)return step().label;
   return 'Speak to '+visitor.name;
 }
 export function interact(target=nearest){
-  if(state.paused||!target)return;
+  if(state.paused||gesture||!target)return;
+  if(target.kind==='dock'){const d=docks[target.id];if(!boat()||distance(state,state.aboard?d.water:d.land)>4)return;state.aboard=!state.aboard;state.port=target.id;Object.assign(state,state.aboard?d.water:d.land);route=[];intent=null;refreshNear();changed();save();tell(state.aboard?'Steer with arrows or tap open water.':'Skiff moored.');return;}if(state.aboard)return;
   if(target.kind==='node'){
     const n=nodes.find(v=>v.id===target.id);if(!n||distance(n,state)>range+.05)return;
     if(!available(n)){tell('This patch is growing back.');return;}
-    state.inventory[n.item]=count(n.item)+1;state.depleted[n.id]=Date.now()+regrow;
-    actionEffect={x:n.x,z:n.z,label:'+1 '+goods[n.item].name,until:elapsed+1.25};
-    refreshNear();changed();save();hooks.cue?.('gather');tell('+1 '+goods[n.item].name);return;
+    if(n.item==='grain'&&state.chapter===0&&state.beat<2){tell('Receive Gaia’s sickle first.');return;}gesture={...n,start:elapsed};route=[];intent=null;moving=false;return;
   }
   const p=places[target.id];if(!p||distance(p,state)>range+.05)return;
   const dest=destination(),current=step(),who=activeResident(target.id,state);
@@ -92,8 +97,10 @@ export function interact(target=nearest){
   if(!enough(dest.needs)){hooks.missing?.(dest.needs);return;}
   Object.entries(dest.needs).forEach(([id,n])=>taken(id,n));
   state.beat++;actionEffect={x:p.x,z:p.z,label:'✦',until:elapsed+1.3};refreshNear();changed();save();hooks.cue?.('story');
-  hooks.story?.(who.name,current.text);
+  hooks.story?.(who,current);
 }
+export function replayChapter(i){if(!complete()||!chapters[i])return;state.replay=true;Object.assign(state,{chapter:i,beat:0,x:spawn.x,z:spawn.z,port:'main',aboard:false,actor:chapters[i].cast[0],inventory:{},depleted:{}});route=[];intent=null;gesture=null;refreshNear();changed();}
+export function exitReplay(){if(!state.replay)return;state.replay=false;restore();route=[];intent=null;gesture=null;refreshNear();changed();}
 export function nextChapter(){
   if(!atEnd()||complete())return;
   state.chapter++;state.beat=0;state.actor=chapters[state.chapter].cast[0];route=[];intent=null;refreshNear();changed();save();
@@ -142,7 +149,11 @@ function findRoute(goal){
 }
 const directions=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
 export function goTo(point,target=null){
-  if(state.paused||!point||!walkable(point.x,point.z)){if(!state.paused)tell('Choose a spot on the island path.');return false;}
+  if(state.paused||gesture||!point)return false;
+  const port=landAt(point.x,point.z),here=landAt(state.x,state.z);
+  if(state.aboard){if(port){point=docks[port].water;target={kind:'dock',id:port};}if(shore(point.x,point.z)>0)return false;keys.clear();route=[point];intent=target;return true;}
+  if(here&&port&&port!==here){if(!boat()){tell('Repair the skiff to cross.');return false;}return goTo(docks[here].land,{kind:'dock',id:here});}
+  if(!walkable(point.x,point.z)){if(!state.paused)tell('Choose a spot on the island path.');return false;}
   keys.clear();if(target&&distance(state,point)<range){route=[];intent=null;interact(target);return true;}
   route=findRoute(point);intent=route.length?target:null;
   if(!route.length){tell('That approach is blocked. Try the nearest trail.');return false;}
@@ -156,6 +167,7 @@ export function walkToMaterial(item){
 export function waypoint(){return route.at(-1);}
 export function tick(dt){
   if(state.paused)return;elapsed+=dt;
+  if(gesture){if(elapsed-gesture.start<.8)return;const n=gesture;gesture=null;state.inventory[n.item]=count(n.item)+1;state.depleted[n.id]=Date.now()+regrow;actionEffect={x:n.x,z:n.z,label:'+1 '+goods[n.item].name,until:elapsed+1};refreshNear();changed();save();hooks.cue?.(n.item);tell(actionEffect.label);return;}
   if(actionEffect&&elapsed>actionEffect.until)actionEffect=null;
   for(const [id,t] of Object.entries(state.depleted))if(t<=Date.now()){delete state.depleted[id];changed();}
   let dx=0,dz=0;const prevX=state.x,prevZ=state.z;
@@ -168,18 +180,18 @@ export function tick(dt){
     else if(dist<.001){state.x=p.x;state.z=p.z;route.shift();}
     else{dx=p.x-state.x;dz=p.z-state.z;}
   }
-  const length=Math.hypot(dx,dz),speed=7.5;
+  const length=Math.hypot(dx,dz),speed=state.aboard?3.9:8,free=state.aboard?(x,z)=>shore(x,z)<.005&&Math.abs(x)<130&&z<118&&z>-65:walkable;
   if(length>.001){
     const delta=Math.min(speed*dt,route.length?distance(state,route[0]):100);
     const xx=state.x+dx/length*delta,zz=state.z+dz/length*delta;
-    if(walkable(xx,zz)){state.x=xx;state.z=zz;}
-    else if(!route.length){if(walkable(xx,state.z))state.x=xx;if(walkable(state.x,zz))state.z=zz;}
+    if(free(xx,zz)){state.x=xx;state.z=zz;}
+    else if(!route.length){if(free(xx,state.z))state.x=xx;if(free(state.x,zz))state.z=zz;}
     else{route=[];intent=null;}
     const lateral=dx*Math.cos(state.angle)-dz*Math.sin(state.angle);if(Math.abs(lateral)>.07)facing=Math.sign(lateral);
   }
   moving=Math.hypot(state.x-prevX,state.z-prevZ)>.0001;
-  if(moving){dirty=true;anim+=dt;}
+  if(moving){dirty=true;const step=state.aboard?1.6:.48,before=Math.floor(anim/step);anim+=dt;if(before!==Math.floor(anim/step))hooks.cue?.(state.aboard?"creak":"step");}
   refreshNear();
   if(dirty&&elapsed-savedAt>1.5)save();
 }
-export function region(){return places[nearestPlace(state.x,state.z)].name;}
+export function region(){if(state.aboard)return 'Cretan Sea';return places[nearestPlace(state.x,state.z)].name;}

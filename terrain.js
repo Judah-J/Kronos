@@ -1,6 +1,7 @@
 import * as T from './vendor/three.module.min.js';
-import {places,nodes,trails,coast,shore,height,random,distance,solids,spawn} from './island.js';
+import {mainlandArt,trails,coast,random,distance,solids,lands,docks,height as ground} from './island.js';
 
+const {places,nodes,shore,height,spawn}=mainlandArt;
 const tau = Math.PI*2;
 const v=(x,y,z)=>[x,y,z];
 const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t);
@@ -92,12 +93,7 @@ function placeModels(m){
   m.ring(gx+.13,groveY+.26,gz+.25,.62,.44,.9,8,'#995e40');
   m.ring(gx+.13,groveY+1.13,gz+.25,.44,.71,.17,8,'#b98250');
   for(const [x,z] of [[-20.2,1],[-21.6,5.4]])olive(m,x,z,1.12,random(7));
-  // A small moored boat at the end of the cove's wooden pier.
-  const bow=v(-1.05,.55,25.5),stern=v(-1.15,.64,29.7);
-  const port=v(-1.96,.52,27.7),star=v(-.18,.52,27.6),keel=v(-1.08,.12,27.8);
-  for(const [a,b] of [[bow,port],[port,stern],[stern,star],[star,bow]])m.tri(a,b,keel,paint('#684631'));
-  m.quad(bow,port,stern,star,paint('#9c734e'));
-  for(const zz of [27.15,27.9,28.55])m.box(-1.07,.54,zz,1.18,.12,.15,'#d0a675');
+
 }
 function wheat(m,x,y,z,s,seed,flax){
   for(let i=0;i<5;i++){
@@ -168,12 +164,20 @@ export function buildWorld(){
     const x=rng()*72-36,z=rng()*58-29,e=shore(x,z);
     if(e<.12 || paths.some(p=>(p.x-x)**2+(p.z-z)**2<2.0) || Object.values(places).some(p=>distance(p,{x,z})<4.1) || nodes.some(p=>distance(p,{x,z})<1.15) || decor.some(p=>distance(p,{x,z})<2.4) || (x>4 && x<15 && z>4 && z<16))continue;
     if(distance({x,z},spawn)<3.6 || Math.hypot(x+17.8,z-2.2)<3.3)continue;
-    decor.push({x,z});let s=.59+rng()*.67;solids.push({x,z,r:i%4===0?.48*s:.24*s});
+    decor.push({x,z});let s=.59+rng()*.67;solids.push({x:x*1.5,z:z*1.5,r:.4*s});
     if(i%4===0)m.boulder(x,height(x,z),z,.45+s*.46,'#8c816a',x);
     else if(i%5===0 || x<-11 && z>0 && i%2===0)olive(m,x,z,s,rng);
     else cypress(m,x,z,s,rng);
   }
   placeModels(m);
+  for(let i=0;i<m.points.length;i+=3){m.points[i]*=1.5;m.points[i+2]*=1.5;}for(const f of foliage){f.x*=1.5;f.z*=1.5;}
+  for(const l of lands.slice(1)){
+    const pt=(i,r)=>{const a=i*tau/80,x=l.x+Math.cos(a)*l.rx*coast(a)*r,z=l.z+Math.sin(a)*l.rz*coast(a)*r;return v(x,ground(x,z),z);};
+    for(let j=0;j<12;j++)for(let i=0;i<80;i++)m.quad(pt(i,j/12),pt(i+1,j/12),pt(i+1,(j+1)/12),pt(i,(j+1)/12),paint(j===11?'#d8bc8c':l.id==='east'?'#83915f':'#877366',.96+rng()*.08));
+    for(let i=0;i<10;i++){const x=l.x+Math.cos(i*.34)*4,z=l.z-2-Math.sin(i*.34)*2;m.boulder(x,ground(x,z),z,2+i%3*.5,l.id==='east'?'#aaa18a':'#594842',i);}
+    if(l.id==='west')m.ring(l.x,ground(l.x,l.z),l.z,1.6,1.3,1.1,10,'#dd7449');
+  }
+  for(const d of Object.values(docks))for(let i=0;i<=10;i++){const t=i/10,x=d.land.x+(d.water.x-d.land.x)*t,z=d.land.z+(d.water.z-d.land.z)*t;m.box(x,Math.max(.35,ground(x,z)),z,1.8,.18,.7,'#9d7957');}
   const sea=new Clay();
   for(let i=0;i<3100;i++){const x=rng()*205-103,z=rng()*165-85;if(shore(x,z)>-.025)continue;const l=.22+rng()*.8;sea.tri(v(x,0,z),v(x+l,.016,z+.035),v(x+l*.48,.012,z+.085),paint(i%5===0?'#a2c5b3':'#6b9e93'));}
   const land=m.finish(),geo=land.geometry,xyz=geo.getAttribute('position'),uv=[];

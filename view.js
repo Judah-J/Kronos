@@ -1,6 +1,7 @@
+import {portrait} from './figures.js';
 import * as T from './vendor/three.module.min.js';
 import {buildWorld,foliage} from './terrain.js';
-import {places,nodes,height,activeResident} from './island.js';
+import {places,nodes,height,activeResident,docks,shore,barrier} from './island.js';
 import {drawMap} from './map.js';
 const spriteFiles={gaia:'gaia',oracle:'oracle',ida:'rhea',stonecutter:'kronos-bare',reaper:'rhea',herald:'zeus',ferryman:'poseidon',keeper:'hades',king:'kronos',rhea:'rhea',hades:'hades',poseidon:'poseidon'};
 export function createView(canvas){
@@ -18,12 +19,15 @@ export function createView(canvas){
   scene.fog=new T.Fog(0x83a19a,103,169);
   buildWorld().forEach(o=>scene.add(o));
   const water=new T.Mesh(new T.PlaneGeometry(550,550),new T.MeshBasicMaterial({color:0x598e85}));water.rotation.x=-Math.PI/2;water.position.y=-.06;scene.add(water);
+  const ship=new T.Mesh(new T.SphereGeometry(1,10,6),new T.MeshBasicMaterial({color:0x794930}));ship.scale.set(1,.44,2.4);scene.add(ship);
+  const waves=new T.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:'varying vec2 p;void main(){vec4 v=modelMatrix*vec4(position,1.);p=v.xz;gl_Position=projectionMatrix*viewMatrix*v;}',fragmentShader:'varying vec2 p;uniform float t;void main(){float w=sin(p.y*2.+sin(p.x*.45+t*.5)+t*1.4);float a=smoothstep(.91,1.,w)*smoothstep(.2,.9,sin(p.x*.7-p.y*.3+t*.4));gl_FragColor=vec4(mix(vec3(.31,.52,.49),vec3(.62,.75,.65),a*.67),1.);}'});
+  water.material=waves;
   const textureCache=new Map();
   function tex(name,mirror=false){
     const cacheKey=name+(mirror?'#left':'');
     if(!textureCache.has(cacheKey)){
-      const file=name.includes('.')?name:name+'.png';
-      const tx=new T.TextureLoader().load('./art/'+file);tx.colorSpace=T.SRGBColorSpace;tx.minFilter=T.LinearMipmapLinearFilter;if(mirror){tx.repeat.x=-1;tx.offset.x=1;}textureCache.set(cacheKey,tx);
+      const file=name.includes('.')?'./art/'+name:portrait(name);
+      const tx=new T.TextureLoader().load(file);tx.colorSpace=T.SRGBColorSpace;tx.minFilter=T.LinearMipmapLinearFilter;if(mirror){tx.repeat.x=-1;tx.offset.x=1;}textureCache.set(cacheKey,tx);
     }
     return textureCache.get(cacheKey);
   }
@@ -55,13 +59,18 @@ export function createView(canvas){
   }
   const people=new Map(),harvest=new Map(),clickables=[];
   for(const [id,p] of Object.entries(places)){
-    const o=person(p.x,p.z,spriteFiles[p.sprite],3.1);shadow(p.x,p.z,.74,.44);o.userData.target={kind:'place',id};people.set(id,o);clickables.push(o);
+    const o=person(p.x,p.z,p.sprite,3.1);shadow(p.x,p.z,.74,.44);o.userData.target={kind:'place',id};people.set(id,o);clickables.push(o);
   }
   for(const [i,n] of nodes.entries()){
     const shape={wood:['branches',1.9,.99],flint:['outcrop',1.65,1.1],flax:['flax-plant',1.33,1.68],grain:['barley-plant',1.35,1.67]}[n.item];
     const o=cutout(n.x,n.z,shape[0]+'.webp',shape[1],shape[2],i%2===0);
     o.userData.target={kind:'node',id:n.id};harvest.set(n.id,o);clickables.push(o);
   }
+  const guests=['reaper','stonecutter','herald'].map((id,i)=>person(places.court.x-3+i*2,places.court.z+2,id,2.9));
+  const nymph=person(places.cave.x+1.8,places.cave.z-.6,'adrasteia',3);
+  const seal=new T.Mesh(new T.DodecahedronGeometry(1.9),new T.MeshBasicMaterial({color:0x957652}));seal.position.set(barrier.x,height(barrier.x,barrier.z)+.5,barrier.z);scene.add(seal);
+  const obstacles=['altar','metis','gates'].map((id,i)=>{const p=places[id],o=new T.Mesh(new T.OctahedronGeometry(1.45),new T.MeshBasicMaterial({color:[0xc38e50,0x6fadae,0x433849][i],transparent:true,opacity:.86}));o.position.set(p.x+1.8,height(p.x,p.z)+1.35,p.z);scene.add(o);return o;});
+  const wake=new T.Mesh(new T.RingGeometry(.9,1,30),new T.MeshBasicMaterial({color:0xb9d5bd,transparent:true,opacity:.6,side:T.DoubleSide}));wake.rotation.x=-Math.PI/2;scene.add(wake);
   const hero=person(0,0,'kronos-bare',3.55),heroShadow=shadow(0,0,.85,.44);
   const halo=new T.Mesh(new T.RingGeometry(.84,.90,32),new T.MeshBasicMaterial({color:0xeac879,side:T.DoubleSide,depthWrite:false}));halo.rotation.x=-Math.PI/2;scene.add(halo);
   const marker=new T.Mesh(new T.OctahedronGeometry(.33),new T.MeshBasicMaterial({color:0xffdc85}));scene.add(marker);
@@ -86,16 +95,23 @@ export function createView(canvas){
     let look=s.actor;
     if(look==='kronos'&&(s.chapter===5||s.chapter===0&&s.beat<2))look='kronos-bare';
     if(look==='kronos'&&s.chapter===0&&s.beat===2)look='kronos-young';
-    if(s.moving&&Math.floor(s.anim*6)%2)look+='-walk';
+    if(s.actor==='kronos'&&s.chapter===0&&s.beat<2)look='youth';if(s.chapter===5)look='defeated';
+    if(!['youth','defeated'].includes(look)&&s.moving&&Math.floor(s.anim*6)%2)look+='-walk';
     if(look+s.facing!==heroLook){hero.material.map=tex(look,s.facing<0);heroLook=look+s.facing;}
     hero.scale.x=3.55*.81;hero.position.set(s.x,height(s.x,s.z)+.03+(s.moving?.045*Math.abs(Math.sin(s.anim*13)):0),s.z);
+    guests.forEach(o=>o.visible=s.chapter===1&&s.beat===2);seal.visible=s.chapter===0&&s.beat<3;scene.fog.color.set(seal.visible?0x716562:0x83a19a);
+    obstacles.forEach((o,i)=>{o.visible=s.chapter===4&&s.beat>=1&&s.beat<i+2;o.rotation.y=time*.55;});
+    wake.visible=s.aboard&&s.moving;wake.position.set(s.x,.13,s.z);wake.scale.set(1.5+.5*Math.sin(time*4),2.9+.5*Math.sin(time*4),1);
+    waves.uniforms.t.value=time;const moor=docks[s.port].water;ship.visible=s.chapter>=3||s.chapter===2&&s.beat>=2;ship.position.set(s.aboard?s.x:moor.x,.31+.12*Math.sin(time*2),s.aboard?s.z:moor.z);ship.rotation.z=.045*Math.sin(time*2);if(s.aboard)hero.position.y=.62+.12*Math.sin(time*2);
+    const g=s.gesture,pulse=g?Math.sin(Math.PI*g.t):0;hero.material.rotation=g?pulse*({wood:.27,flint:-.31,flax:.14,grain:-.22}[g.item])*s.facing:0;hero.position.y-=pulse*.38;
+    for(const [id,o] of harvest)o.material.rotation=id===g?.id?pulse*.35:0;
     heroShadow.position.set(s.x,height(s.x,s.z)+.075,s.z);
     for(const {pivot,side} of gateDoors){
       const angle=s.chapter===5&&s.beat>=1?(s.beat>=2?0:.32):1.04;
       pivot.rotation.y+=(side*angle-pivot.rotation.y)*(1-Math.exp(-dt*2.5));
     }
-    const roster=s.chapter+s.actor;if(roster!==lastRoster){
-      for(const [id,o] of people){o.material.map=tex(spriteFiles[activeResident(id,s).sprite]);}
+    const roster=s.chapter+s.actor+s.beat;if(roster!==lastRoster){
+      for(const [id,o] of people){o.material.map=tex(activeResident(id,s).sprite);}
       lastRoster=roster;
     }
     for(const tree of scenerySprites){
