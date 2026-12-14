@@ -1,7 +1,7 @@
 import {portrait} from './figures.js';
 import * as T from './vendor/three.module.min.js';
 import {buildWorld,foliage} from './terrain.js';
-import {places,nodes,height,activeResident,docks,shore,barrier} from './island.js';
+import {places,nodes,height,activeResident,docks,shore,barrier,lands,coast} from './island.js';
 import {drawMap} from './map.js';
 const spriteFiles={gaia:'gaia',oracle:'oracle',ida:'rhea',stonecutter:'kronos-bare',reaper:'rhea',herald:'zeus',ferryman:'poseidon',keeper:'hades',king:'kronos',rhea:'rhea',hades:'hades',poseidon:'poseidon'};
 export function createView(canvas){
@@ -66,6 +66,8 @@ export function createView(canvas){
     const o=cutout(n.x,n.z,shape[0]+'.webp',shape[1],shape[2],i%2===0);
     o.userData.target={kind:'node',id:n.id};harvest.set(n.id,o);clickables.push(o);
   }
+  const foam=lands.map(l=>{const points=[];for(let i=0;i<180;i++){const a=i*Math.PI/90,r=coast(a);points.push(new T.Vector3(l.rx*r*Math.cos(a),0,l.rz*r*Math.sin(a)));}const ring=new T.LineLoop(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:0xe0e0b4,transparent:true,opacity:.7}));ring.position.set(l.x,.15,l.z);scene.add(ring);return ring;});
+  const actionTools={};for(const [item,file] of Object.entries({wood:'branches.webp',flint:'outcrop.webp',flax:'flax-plant.webp',grain:'kronos-young.png'})){const o=cutout(0,0,file,1.2,.85);if(item==='grain'){const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d');ctx.strokeStyle='#715435';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(18,85);ctx.lineTo(53,45);ctx.stroke();ctx.fillStyle='#cebd95';ctx.beginPath();ctx.moveTo(47,48);ctx.quadraticCurveTo(99,19,56,6);ctx.quadraticCurveTo(115,15,58,57);ctx.fill();o.material.map=new T.CanvasTexture(c);}o.visible=false;actionTools[item]=o;}
   const guests=['reaper','stonecutter','herald'].map((id,i)=>person(places.court.x-3+i*2,places.court.z+2,id,2.9));
   const nymph=person(places.cave.x+1.8,places.cave.z-.6,'adrasteia',3);
   const seal=new T.Mesh(new T.DodecahedronGeometry(1.9),new T.MeshBasicMaterial({color:0x957652}));seal.position.set(barrier.x,height(barrier.x,barrier.z)+.5,barrier.z);scene.add(seal);
@@ -104,6 +106,8 @@ export function createView(canvas){
     wake.visible=s.aboard&&s.moving;wake.position.set(s.x,.13,s.z);wake.scale.set(1.5+.5*Math.sin(time*4),2.9+.5*Math.sin(time*4),1);
     waves.uniforms.t.value=time;const moor=docks[s.port].water;ship.visible=s.chapter>=3||s.chapter===2&&s.beat>=2;ship.position.set(s.aboard?s.x:moor.x,.31+.12*Math.sin(time*2),s.aboard?s.z:moor.z);ship.rotation.z=.045*Math.sin(time*2);if(s.aboard)hero.position.y=.62+.12*Math.sin(time*2);
     const g=s.gesture,pulse=g?Math.sin(Math.PI*g.t):0;hero.material.rotation=g?pulse*({wood:.27,flint:-.31,flax:.14,grain:-.22}[g.item])*s.facing:0;hero.position.y-=pulse*.38;
+    for(const ring of foam){const swell=1.025+.021*Math.sin(time*1.6);ring.scale.set(swell,1,swell);ring.material.opacity=.45+.25*Math.cos(time*1.6);}
+    for(const [item,o] of Object.entries(actionTools)){o.visible=g?.item===item;if(!o.visible)continue;const k=g.t,reach=item==='grain'?Math.sin(k*Math.PI*2)*.75:0;o.position.set(s.x+(g.x-s.x)*.49+Math.cos(camAngle)*reach,hero.position.y+1.25+(item==='flint'?Math.cos(k*Math.PI*2)*.55:item==='flax'?k*1.1:pulse*.16),s.z+(g.z-s.z)*.49);o.material.rotation=item==='grain'?(k-.5)*3:item==='wood'?pulse*1.5:0;}
     for(const [id,o] of harvest)o.material.rotation=id===g?.id?pulse*.35:0;
     heroShadow.position.set(s.x,height(s.x,s.z)+.075,s.z);
     for(const {pivot,side} of gateDoors){
