@@ -1,8 +1,9 @@
-import {portrait} from './figures.js?v=20261213-sound2';
-import * as game from './engine.js?v=20261213-sound2';
-import {places,nodes,goods,recipes,journey,activeResident} from './island.js?v=20261213-sound2';
-import {createView} from './view.js?v=20261213-sound2';
-import {drawMap} from './map.js?v=20261213-sound2';
+import {beginBattle} from './combat.js?v=20261213-action4';
+import {portrait} from './figures.js?v=20261213-action4';
+import * as game from './engine.js?v=20261213-action4';
+import {places,nodes,goods,recipes,journey,activeResident} from './island.js?v=20261213-action4';
+import {createView} from './view.js?v=20261213-action4';
+import {drawMap} from './map.js?v=20261213-action4';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.KronosStory;
@@ -10,7 +11,7 @@ const view=createView($('#world')),world=$('#world'),stage=$('#stage'),panel=$('
 const materials=['wood','flint','flax','grain'], allPlaces=Object.entries(places);
 let state,lastNear=null,lastMap=0,toastTimer,audioEnabled=true,audioCtx,previousFocus=null,afterClose=null;
 try{audioEnabled=localStorage.getItem('kronos.sound')!=='off';}catch{}
-const interactionKey={KeyW:'up',ArrowUp:'up',KeyA:'left',ArrowLeft:'left',KeyS:'down',ArrowDown:'down',KeyD:'right',ArrowRight:'right'};
+const interactionKey={ShiftLeft:'sprint',ShiftRight:'sprint',KeyW:'up',ArrowUp:'up',KeyA:'left',ArrowLeft:'left',KeyS:'down',ArrowDown:'down',KeyD:'right',ArrowRight:'right'};
 const btn=(action,text,primary=false)=>'<button data-act="'+action+'"'+(primary?' class="primary"':'')+'>'+text+'</button>';
 const heading=(small,title)=>'<span class="panel-kicker">'+small+'</span><h2 id="panel-title">'+title+'</h2>';
 const costs=needs=>Object.entries(needs).map(([id,n])=>n+' '+goods[id].name.toLowerCase()).join(' · ');
@@ -70,9 +71,17 @@ function satchel(message=''){
 function codex(i){
   const ch=chapters[i],tabs=chapters.map((c,j)=>'<button data-entry="'+j+'" aria-label="'+c.title+'" aria-pressed="'+(j===i)+'">'+numerals[j]+'</button>').join('');
   controls.revisit=()=>dismiss(()=>game.replayChapter(i));
-  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+ch.sources.map(([label,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+label+'</a>').join(' · ')+'<p>The island routes, crafted objects and dialogue dramatize the ancient accounts.</p>'+btn('prologue','Replay the prologue')+btn('hymn','Play Persephone’s story')+(game.complete()?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
+  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+ch.sources.map(([label,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+label+'</a>').join(' · ')+'<p>The island routes, crafted objects and dialogue dramatize the ancient accounts. Animated figure poses interpret the profile silhouettes and incised details of Attic black-figure pottery.</p><a href="https://www.getty.edu/art/collection/object/103SX6" target="_blank" rel="noopener">Art reference · Attic amphora with Poseidon, Getty Museum</a>'+btn('prologue','Replay the prologue')+btn('hymn','Play Persephone’s story')+(game.complete()?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
 }
 function ending(){show('ending',heading('END OF THE CHRONICLE','The Last Sliver of Sky')+'<div class="chapter-art" style="background-image:url(./art/underworld.webp)"></div><p>Once, Kronos opened the sky wide enough for the world. From behind the bronze gates, he watches its last light.</p><div class="actions">'+btn('resume','Stay on the island',true)+btn('restart','Play again')+'</div>');}
+let battleCleanup;
+panel.addEventListener('close',()=>{battleCleanup?.();battleCleanup=null;});
+function fight(mode,done){
+ const early=mode==='ouranos',attack=early?'Sickle strike':'Cast lightning';
+ battleCleanup?.();
+ show('battle',heading(early?'EARTH AGAINST SKY':'THE TITAN WAR',early?'Kronos against Ouranos':'Zeus against Kronos')+'<p>Move with WASD or arrows. Hold Space, the arena, or the attack button. Dodge gold circles and incoming projectiles.'+(early?' Get close enough to strike with Gaia’s sickle.':' Keep moving while you cast lightning.')+'</p><p class="battle-health" role="status" aria-live="polite"></p><canvas class="battle-canvas" aria-label="Battle arena. Dodge attacks and cast lightning at Kronos."></canvas><div class="battle-controls"><button data-battle="left" aria-label="Move left">←</button><button data-battle="up" aria-label="Move up">↑</button><button data-battle="down" aria-label="Move down">↓</button><button data-battle="right" aria-label="Move right">→</button><button data-battle="fire">'+attack+'</button></div><button data-finish hidden></button>');
+ battleCleanup=beginBattle(content,{victory:()=>dismiss(done),cue,mode,retry:()=>fight(mode,done)});
+}
 function story(who,beat){const name=who.name,text=beat.text;
   const ch=chapters[state.chapter],ended=game.atEnd();
   const title=ended ? ch.title : name;const sub='CHAPTER '+numerals[state.chapter]+' · COMPLETE';
@@ -153,6 +162,11 @@ window.addEventListener('keydown',e=>{
   const fn={KeyE:()=>game.interact(),KeyF:()=>game.interact(),KeyB:()=>satchel(),KeyM:mapPanel,KeyQ:()=>game.camera(-Math.PI/4),KeyR:()=>game.camera(Math.PI/4),Escape:()=>{if($('#game').classList.contains('expanded'))$('#game').classList.remove('expanded');else if(!document.fullscreenElement)pausePanel();}}[e.code];
   if(fn){e.preventDefault();fn();}else if(/^Digit[1-3]$/.test(e.code))game.selectActor(Number(e.code.at(-1))-1);
 });window.addEventListener('keyup',e=>{if(interactionKey[e.code])game.keyMove(interactionKey[e.code],false);});
+const sprint=document.createElement('button');
+sprint.id='sprint';sprint.textContent='Sprint';sprint.ariaLabel='Hold to sprint';
+stage.append(sprint);
+sprint.onpointerdown=e=>{e.preventDefault();sprint.setPointerCapture(e.pointerId);game.keyMove('sprint',true);};
+sprint.onpointerup=sprint.onpointercancel=()=>game.keyMove('sprint',false);
 function pointer(e){const r=world.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
 world.addEventListener('pointerup',e=>{if(e.button!==0||panel.open)return;const hit=view.pick(...pointer(e));if(hit){game.goTo(hit.point,hit.target);stage.focus({preventScroll:true});}$('#hover').hidden=true;});
 world.addEventListener('pointermove',e=>{
@@ -161,7 +175,7 @@ world.addEventListener('pointermove',e=>{
   const hovered=hit.target;el.textContent=hovered.kind==='place'?activeResident(hovered.id,state).name+' · '+places[hovered.id].name:game.actionLabel(hovered);
   el.style.left=Math.min(x+12,world.clientWidth-155)+'px';el.style.top=Math.min(y+12,world.clientHeight-38)+'px';el.hidden=false;
 });world.onpointerleave=()=>{$('#hover').hidden=true;};
-game.start({change:update,notice,cue,story,missing,dialogue:(name,text)=>show('talk',heading('ISLAND ENCOUNTER',name)+'<p>'+text+'</p><div class="actions">'+btn('resume','Continue',true)+'</div>'),switcher:id=>show('switch',heading('THE WAR OF THE TITANS','Call on '+figures[id].name)+'<p>This part of the path needs '+figures[id].name+'’s power.</p><div class="actions">'+choices()+'</div>')});
+game.start({change:update,notice,cue,story,missing,fight,dialogue:(name,text)=>show('talk',heading('ISLAND ENCOUNTER',name)+'<p>'+text+'</p><div class="actions">'+btn('resume','Continue',true)+'</div>'),switcher:id=>show('switch',heading('THE WAR OF THE TITANS','Call on '+figures[id].name)+'<p>This part of the path needs '+figures[id].name+'’s power.</p><div class="actions">'+choices()+'</div>')});
 if(!state.intro)intro(0);
 let previous=performance.now(),lastLabels='',lastRegion='';
 function loop(now){

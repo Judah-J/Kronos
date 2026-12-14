@@ -1,4 +1,4 @@
-import {places,nodes,trails,coast,lands} from './island.js?v=20261213-sound2';
+import {places,nodes,trails,coast,lands} from './island.js?v=20261213-action4';
 const tau=Math.PI*2,colors={wood:'#75462c',flint:'#626965',flax:'#435f8f',grain:'#997526'};
 export function drawMap(canvas,state,target,options={}){
   const small=options.small,ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect();

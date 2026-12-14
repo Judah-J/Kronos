@@ -40,9 +40,10 @@ export function height(x,z){const e=shore(x,z);if(e<0)return 0;
  const lx=x/1.5,lz=z/1.5;
  const h=landAt(x,z)==='main'?1.05+hill(lx,lz,-6,-18,8,4.4)+hill(lx,lz,21,-11,8,2.7)+hill(lx,lz,-21,-14,7,2)+.28*Math.sin(lx*.19)*Math.cos(lz*.23):1.45+.4*Math.sin(x*.3)*Math.cos(z*.1);
  return .16+Math.min(1,e/.13)*h;}
-export const solids=[[-19.53,2.2,.46],[-16.07,2.2,.46],[-17.67,2.45,.6],[16.7,-12.5,2],[24.6,.1,1.8]].map(([x,z,r])=>({x:x*1.5,z:z*1.5,r:r*1.5}));
+export const solids=[];
+export const playerRadius=.34;
 export const barrier={x:-7.8,z:11.25,r:1.8};
-export function walkable(x,z){return shore(x,z)>.036 && !solids.some(o=>(o.x-x)**2+(o.z-z)**2<o.r*o.r);}
+export function walkable(x,z){return shore(x,z)>.036 && !solids.some(o=>(o.x-x)**2+(o.z-z)**2<(o.r+playerRadius)**2);}
 export function random(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 export const trails=[['grove','forge'],['forge','gates'],['gates','altar'],['altar','court'],['court','metis'],['metis','field'],['field','harbor'],['field','grove'],['grove','altar'],['field','court'],['grove','cleft'],['gates','threshold']];
 export const mainlandArt={places:basePlaces,nodes:baseNodes,spawn:{x:spawn.x/1.5,z:spawn.z/1.5},height:(x,z)=>height(x*1.5,z*1.5),shore:(x,z)=>edge(lands[0],x*1.5,z*1.5)};

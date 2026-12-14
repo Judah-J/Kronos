@@ -40,7 +40,7 @@ export function portrait(id){
  if(body==='many')for(let i=0;i<5;i++)svg+=path('M93 90Q'+(46-i*3)+' '+(94+i*9)+' '+(36-i*3)+' '+(57+i*22)+'l-8-8-2 13 9 6q4 36 59 44z');
  svg+='<g transform="rotate('+(frame?Math.sin(phase)*13:0)+' 94 158)">'+path('M79 154l29 5-15 41-20 27 10 7q4 4-3 5H55l-3-5 8-8 16-33z','#332821')+'</g><g transform="rotate('+(frame?-Math.sin(phase)*13:0)+' 113 158)">'+path('m102 160 25-4-1 37 11 31 15 9q3 5-4 6h-24l-7-13-16-33z')+'</g>';
  svg+=line('m57 231 14 3m-11-8 14 4m45-5 13-4m-11 9 13-4');
- svg+=path('M87 70q-16 1-21 20l-13 36-26 16-10 1 2 5 12 1 32-13 20-25z');
+ svg+='<g transform="rotate('+(frame?-Math.sin(phase)*12:0)+' 84 76)">'+path('M87 70q-16 1-21 20l-13 36-26 16-10 1 2 5 12 1 32-13 20-25z')+'</g>';
  if(['cloak','bent','sky'].includes(body))svg+=path('M89 65Q64 65 61 91l-15 88-19 28q28 3 53-15l24-97z',tint);
  svg+=path(short?'M85 65q-14 5-16 23l12 38-18 42q27 17 67 0l-16-43 8-34-14-24z':'M85 65q-17 7-16 27l9 37-27 84q38 13 88-2l-19-82 2-42-16-18z',tint);
  svg+=line(short?'M76 86l31 32m-26-23 20 22m-23 11 39-4m-40 9 40-4m-21 9-11 28m17-28-2 30m11-29 5 27m-45-1q30 10 54 0':'M73 83q21 23 43 27m-40-18 33 25m-29 11q16 6 37-4m-39 10 40-5m-30 9-17 65m26-64-9 68m16-69 4 67m2-68 14 64m-66 4q30 9 72-2');
@@ -50,7 +50,7 @@ export function portrait(id){
  svg+=path(hats[hair]||'M78 42q-8-29 16-35 24-7 34 18l-5 6q-9-6-20-1L92 47l-8 9z',hair==='grey'?'#76675b':ink);
  if(hair==='eye')svg+=path('M98 32q14-14 28 0-16 10-28 0z',cream)+path('M111 25q7 0 6 8t-8 0z');
  if(hair==='band')svg+=line('M80 31q20-18 44-10',4);
- svg+=tools[tool]+path('M112 78q9-5 14 8l7 22 15-11 7 1 4 6-3 5-7-1-19 18q-6 2-9-5l-13-29z')+line('m126 116 5 4m21-16 4-2');
+ svg+='<g transform="rotate('+(frame?Math.sin(phase)*10:0)+' 116 83)">'+tools[tool]+path('M112 78q9-5 14 8l7 22 15-11 7 1 4 6-3 5-7-1-19 18q-6 2-9-5l-13-29z')+line('m126 116 5 4m21-16 4-2')+'</g>';
  if(['bent','broad','many'].includes(body))svg+='</g>';
  const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg+'</svg>');cache.set(id,url);return url;
 }

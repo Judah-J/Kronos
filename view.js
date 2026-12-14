@@ -1,8 +1,8 @@
-import {portrait} from './figures.js?v=20261213-sound2';
+import {portrait} from './figures.js?v=20261213-action4';
 import * as T from './vendor/three.module.min.js';
-import {buildWorld,foliage} from './terrain.js?v=20261213-sound2';
-import {places,nodes,height,activeResident,residentVisible,docks,shore,barrier,lands,coast} from './island.js?v=20261213-sound2';
-import {drawMap} from './map.js?v=20261213-sound2';
+import {buildWorld,foliage} from './terrain.js?v=20261213-action4';
+import {places,nodes,height,activeResident,residentVisible,docks,shore,barrier,lands,coast} from './island.js?v=20261213-action4';
+import {drawMap} from './map.js?v=20261213-action4';
 const spriteFiles={gaia:'gaia',oracle:'oracle',ida:'rhea',stonecutter:'kronos-bare',reaper:'rhea',herald:'zeus',ferryman:'poseidon',keeper:'hades',king:'kronos',rhea:'rhea',hades:'hades',poseidon:'poseidon'};
 export function createView(canvas){
   let renderer;
@@ -26,8 +26,9 @@ export function createView(canvas){
   function tex(name,mirror=false){
     const cacheKey=name+(mirror?'#left':'');
     if(!textureCache.has(cacheKey)){
-      const file=name.includes('.')?'./art/'+name:portrait(name);
-      const tx=new T.TextureLoader().load(file);tx.colorSpace=T.SRGBColorSpace;tx.minFilter=T.LinearMipmapLinearFilter;if(mirror){tx.repeat.x=-1;tx.offset.x=1;}textureCache.set(cacheKey,tx);
+      const stride=name.match(/^(.+)-stride-([0-7])$/);
+      const file=stride?'./art/'+stride[1]+'-stride.webp':name.includes('.')?'./art/'+name:portrait(name);
+      const tx=new T.TextureLoader().load(file);tx.colorSpace=T.SRGBColorSpace;tx.minFilter=T.LinearMipmapLinearFilter;if(stride){tx.repeat.x=mirror?-.125:.125;tx.offset.x=(Number(stride[2])+(mirror?1:0))/8;}else if(mirror){tx.repeat.x=-1;tx.offset.x=1;}textureCache.set(cacheKey,tx);
     }
     return textureCache.get(cacheKey);
   }
@@ -98,7 +99,7 @@ export function createView(canvas){
     if(look==='kronos'&&s.chapter===0&&s.beat===2)look='kronos-young';
     if(s.actor==='kronos'&&s.chapter===0&&s.beat<2)look='youth';if(s.chapter===5)look='defeated';
     const walking=s.moving&&!s.aboard,phase=s.anim*Math.PI/.48;
-    if(walking){if(['youth','defeated'].includes(look))look+='-step-'+Math.floor(s.anim/.12)%8;else if(Math.floor(s.anim/.48)%2)look+='-walk';}
+    if(walking){if(['youth','defeated'].includes(look))look+='-step-'+Math.floor(s.anim/.12)%8;else look+='-stride-'+Math.floor(s.anim/.12)%8;}
     if(look+s.facing!==heroLook){hero.material.map=tex(look,s.facing<0);heroLook=look+s.facing;}
     hero.scale.x=3.55*.81;hero.position.set(s.x,height(s.x,s.z)+.03+(walking?.055*(1-Math.cos(phase*2)):0),s.z);
     seal.visible=s.chapter===0&&s.beat<3;scene.fog.color.set(seal.visible?0x716562:0x83a19a);

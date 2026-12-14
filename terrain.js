@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {mainlandArt,trails,coast,random,distance,solids,lands,docks,height as ground} from './island.js?v=20261213-sound2';
+import {mainlandArt,trails,coast,random,distance,solids,lands,docks,height as ground,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261213-action4';
 
 const {places,nodes,shore,height,spawn}=mainlandArt;
 const tau = Math.PI*2;
@@ -8,7 +8,8 @@ const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t);
 function paint(color,k=1){return new T.Color(color).multiplyScalar(k);}
 
 class Clay {
-  constructor(){this.points=[];this.colors=[];}
+  constructor(){this.points=[];this.colors=[];this.collisionScale=1.5;}
+  solid(x,z,r){solids.push({x:x*this.collisionScale,z:z*this.collisionScale,r:r*this.collisionScale});}
   tri(a,b,c,color){this.points.push(...a,...b,...c);for(let i=0;i<3;i++)this.colors.push(color.r,color.g,color.b);}
   quad(a,b,c,d,color){this.tri(a,b,c,color);this.tri(a,c,d,color);}
   finish(){
@@ -20,6 +21,7 @@ class Clay {
   }
   ring(x,y,z,low,high,h,n,color,options={}){
     const {angle=0,sx=1,sz=1,lean=0}=options;const rim=[];
+    if(h>.7&&low>.18&&y<ground(x*this.collisionScale,z*this.collisionScale)+1.1)this.solid(x,z,low*Math.max(sx,sz));
     for(let i=0;i<n;i++){
       const a=angle+i*tau/n,b=angle+(i+1)*tau/n;
       const point=(ang,r,yy)=>v(x+Math.cos(ang)*r*sx+(yy?lean:0),y+yy,z+Math.sin(ang)*r*sz);
@@ -29,15 +31,16 @@ class Clay {
     }
     for(let i=1;i<n-1;i++)this.tri(rim[0],rim[i],rim[i+1],paint(color,1.13));
   }
-  box(x,y,z,w,h,d,color){this.ring(x,y,z,1,1,h,4,color,{angle:Math.PI/4,sx:w/Math.SQRT2,sz:d/Math.SQRT2});}
+  box(x,y,z,w,h,d,color){const g=ground(x*this.collisionScale,z*this.collisionScale);if(h>.4&&y<g+1.05)this.solid(x,z,Math.hypot(w,d)/2);this.ring(x,y,z,1,1,h,4,color,{angle:Math.PI/4,sx:w/Math.SQRT2,sz:d/Math.SQRT2});}
   boulder(x,y,z,size,col,seed=0){
+    this.solid(x,z,size*1.1);
     this.ring(x,y,z,size*.86,size,size*.42,7,col,{angle:seed,sx:1.1,sz:.84});
     this.ring(x,y+size*.42,z,size,size*.52,size*.52,7,col,{angle:seed,sx:1.1,sz:.84,lean:.12*size});
   }
 }
 export const foliage=[];
-function olive(m,x,z,s,rng){foliage.push({x,z,s,kind:'olive',mirror:rng()>.5});}
-function cypress(m,x,z,s,rng){foliage.push({x,z,s,kind:'cypress',mirror:rng()>.5});}
+function olive(m,x,z,s,rng){m.solid(x,z,.34*s);foliage.push({x,z,s,kind:'olive',mirror:rng()>.5});}
+function cypress(m,x,z,s,rng){m.solid(x,z,.23*s);foliage.push({x,z,s,kind:'cypress',mirror:rng()>.5});}
 function sanctuary(m,x,z,scale=1){
   const y=height(x,z),s=scale;
   for(let i=0;i<3;i++)m.box(x,y+i*.15*s,z,(6.3-i*.35)*s,.18*s,(4.8-i*.32)*s,'#caa573');
@@ -70,6 +73,7 @@ function placeModels(m){
   m.box(gate.x,gy+3.89,gate.z-2,4,.46,.85,'#956f51');
   for(let i=0;i<10;i++){let a=i*.64;const x=24+Math.cos(a)*2.3,z=1+Math.sin(a)*1.1;if(z<1.6)m.boulder(x,height(x,z),z,1.55+i%3*.22,'#827661',a);}
   m.boulder(23.8,height(23.8,0)+1.55,.2,1.4,'#8e806a',1);
+  for(const [px,pz] of [[-8,-20],[-3,-22],[-5,-23]])m.solid(px,pz,.45);
   const q=places.forge;for(let i=0;i<7;i++)m.boulder(q.x-2+Math.cos(i)*1.8,height(q.x-2,q.z-1),q.z-1+Math.sin(i)*1.6,.65+i%3*.35,'#a09888',i);
   for(let j=0;j<3;j++)for(let i=0;i<10;i++){
     let x=9+i*.38,z=9.5+j*.60;wheat(m,x,height(x,z),z,.73, i+j,false);
@@ -112,7 +116,67 @@ function groundColor(x,z,edge){
   if(x<-12 && z<-6 || z<-16)return mix('#9c926e','#b7a681',a);
   return mix('#969868','#b2a978',a);
 }
+
+function amphora(m,x,z,s=1){
+  const y=ground(x*m.collisionScale,z*m.collisionScale);
+  m.solid(x,z,.38*s);
+  m.ring(x,y,z,.24*s,.5*s,.65*s,12,'#af663b');
+  m.ring(x,y+.65*s,z,.5*s,.22*s,.35*s,12,'#b47646');
+  m.ring(x,y+1*s,z,.22*s,.24*s,.2*s,12,'#d09b5d');
+  m.ring(x,y+.29*s,z,.43*s,.47*s,.13*s,12,'#382c28');
+  for(const side of [-1,1])m.box(x+side*.39*s,y+.65*s,z,.12*s,.37*s,.15*s,'#9c603d');
+}
+function flowers(m,x,z,r,rng){
+  const scale=m.collisionScale;
+  for(let i=0;i<28;i++){
+    const a=rng()*tau,d=Math.sqrt(rng())*r,xx=x+Math.cos(a)*d,zz=z+Math.sin(a)*d,y=ground(xx*scale,zz*scale);
+    if(y<.5)continue;
+    const h=.16+rng()*.3;
+    m.tri(v(xx-.06,y+.04,zz),v(xx+.06,y+.04,zz),v(xx+.09,y+h,zz),paint('#52674a'));
+    m.ring(xx+.09,y+h,zz,.07,.095,.04,5,i%3===0?'#d6b981':i%3===1?'#b2b7bb':'#ac765f');
+  }
+}
+function isletScenery(m,l,rng){
+  const east=l.id==='east',goal=worldPlaces[east?'cave':'smithy'],landing=docks[l.id].land;
+  // A clear, curved approach links the landing to the encounter.
+  let prev;
+  const len=distance(landing,goal),dx=(goal.x-landing.x)/len,dz=(goal.z-landing.z)/len;
+  for(let i=0;i<=40;i++){
+    const t=i/40,x=landing.x+(goal.x-landing.x)*t,z=landing.z+(goal.z-landing.z)*t;
+    const pair=[-1,1].map(side=>{const xx=x-dz*side*.85,zz=z+dx*side*.85;return v(xx,ground(xx,zz)+.075,zz);});
+    if(prev)m.quad(prev[0],prev[1],pair[1],pair[0],paint(east?'#cdb68c':'#ac916e'));prev=pair;
+  }
+  if(east){
+    // Leave the forecourt and both nymphs in front of the rock face.
+    for(const [x,z,r] of [[79,74,2.4],[81,72.8,2.5],[84,72,2.8],[87,73,2.5],[89,75,2.1]])
+      m.boulder(x,ground(x,z),z,r,'#8d927d',x);
+    const y=ground(84,76);
+    m.quad(v(81.6,y,76),v(86.4,y,76),v(86.1,y+3.1,76),v(82,y+3.1,76),paint('#262f2b'));
+    for(const side of [-1,1])m.boulder(84+side*3.1,ground(84+side*3.1,76),76,1.5,'#b1af91',side);
+    m.boulder(84,y+3.2,75,2,'#a1a58b',2);
+    for(let i=0;i<5;i++)m.box(84,y+.035+i*.06,78-i*.37,3.8-i*.3,.12,.5,'#c0b798');
+    for(const [x,z] of [[89,81],[78,80],[87,86]])flowers(m,x,z,2.1,rng);
+    amphora(m,87.8,80.8,.7);amphora(m,86.8,82,.5);
+  }else{
+    for(const [x,z,r] of [[-95,71,2.1],[-92,69,2.6],[-87,68.8,2.3],[-82,72,1.8]])m.boulder(x,ground(x,z),z,r,'#64594d',z);
+    m.box(-93,ground(-93,74),74,2.2,1.1,1.15,'#444743');
+    m.box(-93,ground(-93,74)+1.1,74,3,.3,1.6,'#62635a');
+    amphora(m,-91,79,.85);amphora(m,-89.8,80,.65);
+    for(let i=0;i<12;i++){const x=-96+i*.62,z=81;m.box(x,ground(x,z),z,.5,.45+(i%3)*.25,.6,'#9b8869');}
+  }
+  // Trees, low shrubs and flowers frame the route without sealing it.
+  for(let i=0;i<160;i++){
+    const x=l.x+(rng()-.5)*l.rx*1.8,z=l.z+(rng()-.5)*l.rz*1.8;
+    if(ground(x,z)<.8||worldNodes.some(n=>distance(n,{x,z})<2)||Object.values(worldPlaces).some(p=>distance(p,{x,z})<3.1)||solids.some(o=>distance(o,{x,z})<o.r+1.7))continue;
+    const t=Math.max(0,Math.min(1,((x-landing.x)*dx+(z-landing.z)*dz)/len));
+    if(distance({x,z},{x:landing.x+(goal.x-landing.x)*t,z:landing.z+(goal.z-landing.z)*t})<2.2)continue;
+    if(i%7===0){(east?olive:cypress)(m,x,z,.65+rng()*.4,rng);}
+    else if(i%4===0){m.ring(x,ground(x,z),z,.65,.3,.5,7,east?'#65784d':'#82734e');}
+    else flowers(m,x,z,.7,rng);
+  }
+}
 export function buildWorld(){
+  foliage.length=0;solids.length=0;
   const m=new Clay(), rng=random(1729);
   const R=22,N=108,rings=[];
   for(let j=0;j<=R;j++){
@@ -164,17 +228,25 @@ export function buildWorld(){
     const x=rng()*72-36,z=rng()*58-29,e=shore(x,z);
     if(e<.12 || paths.some(p=>(p.x-x)**2+(p.z-z)**2<2.0) || Object.values(places).some(p=>distance(p,{x,z})<4.1) || nodes.some(p=>distance(p,{x,z})<1.15) || decor.some(p=>distance(p,{x,z})<2.4) || (x>4 && x<15 && z>4 && z<16))continue;
     if(distance({x,z},spawn)<3.6 || Math.hypot(x+17.8,z-2.2)<3.3)continue;
-    decor.push({x,z});let s=.59+rng()*.67;solids.push({x:x*1.5,z:z*1.5,r:.4*s});
+    decor.push({x,z});let s=.59+rng()*.67;
     if(i%4===0)m.boulder(x,height(x,z),z,.45+s*.46,'#8c816a',x);
     else if(i%5===0 || x<-11 && z>0 && i%2===0)olive(m,x,z,s,rng);
     else cypress(m,x,z,s,rng);
   }
   placeModels(m);
+  for(const [x,z] of [[12,-11],[18,-7],[-18,7],[-15,3],[3,18]])amphora(m,x,z,.6);
+  for(const [x,z,r] of [[-23,7,2],[-12,6,2],[4,12,2],[17,-7,1.8],[20,6,2.2],[-24,-11,1.5]])flowers(m,x,z,r,rng);
+  // A planted orchard and cultivated rows give the mainland readable districts.
+  for(let row=0;row<5;row++)for(let i=0;i<16;i++){
+    const x=6.7+i*.36,z=8+row*.85;wheat(m,x,height(x,z),z,.65,(row+i)*.7,false);
+  }
+
   for(let i=0;i<m.points.length;i+=3){m.points[i]*=1.5;m.points[i+2]*=1.5;}for(const f of foliage){f.x*=1.5;f.z*=1.5;}
+  m.collisionScale=1;
   for(const l of lands.slice(1)){
     const pt=(i,r)=>{const a=i*tau/80,x=l.x+Math.cos(a)*l.rx*coast(a)*r,z=l.z+Math.sin(a)*l.rz*coast(a)*r;return v(x,ground(x,z),z);};
     for(let j=0;j<12;j++)for(let i=0;i<80;i++)m.quad(pt(i,j/12),pt(i+1,j/12),pt(i+1,(j+1)/12),pt(i,(j+1)/12),paint(j===11?'#d8bc8c':l.id==='east'?'#83915f':'#877366',.96+rng()*.08));
-    for(let i=0;i<10;i++){const x=l.x+Math.cos(i*.34)*4,z=l.z-2-Math.sin(i*.34)*2;m.boulder(x,ground(x,z),z,2+i%3*.5,l.id==='east'?'#aaa18a':'#594842',i);}
+    isletScenery(m,l,rng);
     if(l.id==='west')m.ring(l.x,ground(l.x,l.z),l.z,1.6,1.3,1.1,10,'#dd7449');
   }
   for(const d of Object.values(docks))for(let i=0;i<=10;i++){const t=i/10,x=d.land.x+(d.water.x-d.land.x)*t,z=d.land.z+(d.water.z-d.land.z)*t;m.box(x,Math.max(.35,ground(x,z)),z,1.8,.18,.7,'#9d7957');}
