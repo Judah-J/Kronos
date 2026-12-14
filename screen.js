@@ -1,8 +1,8 @@
-import {portrait} from './figures.js';
-import * as game from './engine.js';
-import {places,nodes,goods,recipes,journey,activeResident} from './island.js';
-import {createView} from './view.js';
-import {drawMap} from './map.js';
+import {portrait} from './figures.js?v=20261213-reset2';
+import * as game from './engine.js?v=20261213-reset2';
+import {places,nodes,goods,recipes,journey,activeResident} from './island.js?v=20261213-reset2';
+import {createView} from './view.js?v=20261213-reset2';
+import {drawMap} from './map.js?v=20261213-reset2';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.KronosStory;
