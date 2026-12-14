@@ -28,15 +28,17 @@ const styles={
 };
 const cache=new Map();
 export function portrait(id){
- if(!styles[id])return './art/'+({king:'kronos'}[id]||id)+'.png';
+ const frame=id.match(/^(youth|defeated)-step-([0-7])$/);
+ const base=frame?frame[1]:id,phase=frame?Number(frame[2])*Math.PI/4:0;
+ if(!styles[base])return './art/'+({king:'kronos'}[id]||id)+'.png';
  if(cache.has(id))return cache.get(id);
- const [body,tool,tint,hair]=styles[id],short=['short','broad','many'].includes(body);
+ const [body,tool,tint,hair]=styles[base],short=['short','broad','many'].includes(body);
  let svg='<svg xmlns="http://www.w3.org/2000/svg" width="306" height="378" viewBox="0 0 204 252">';
  if(body==='bent')svg+='<g transform="translate(-7 38) rotate(-6 102 170) scale(1 .84)">';
  if(['broad','many'].includes(body))svg+='<g transform="translate(-23 10) scale(1.23 .95)">';
  if(body==='sky')svg+=path('M94 66Q54 24 10 29q37 44 30 119l37-25q53-11 100-40l16-34q-42 27-99 17z',tint)+line('m34 48 5 8 7-3-5 8 2 7-8-5-6 4 3-9zm31 16 3 5 6-2-4 5 1 6-5-4-4 2 2-6z');
  if(body==='many')for(let i=0;i<5;i++)svg+=path('M93 90Q'+(46-i*3)+' '+(94+i*9)+' '+(36-i*3)+' '+(57+i*22)+'l-8-8-2 13 9 6q4 36 59 44z');
- svg+=path('M79 154l29 5-15 41-20 27 10 7q4 4-3 5H55l-3-5 8-8 16-33z','#332821')+path('m102 160 25-4-1 37 11 31 15 9q3 5-4 6h-24l-7-13-16-33z');
+ svg+='<g transform="rotate('+(frame?Math.sin(phase)*13:0)+' 94 158)">'+path('M79 154l29 5-15 41-20 27 10 7q4 4-3 5H55l-3-5 8-8 16-33z','#332821')+'</g><g transform="rotate('+(frame?-Math.sin(phase)*13:0)+' 113 158)">'+path('m102 160 25-4-1 37 11 31 15 9q3 5-4 6h-24l-7-13-16-33z')+'</g>';
  svg+=line('m57 231 14 3m-11-8 14 4m45-5 13-4m-11 9 13-4');
  svg+=path('M87 70q-16 1-21 20l-13 36-26 16-10 1 2 5 12 1 32-13 20-25z');
  if(['cloak','bent','sky'].includes(body))svg+=path('M89 65Q64 65 61 91l-15 88-19 28q28 3 53-15l24-97z',tint);

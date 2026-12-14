@@ -60,3 +60,12 @@ export function activeResident(id,s){
  return {name,sprite,visit};}
 
 export const journey=window.KronosStory.chapters.map(c=>c.beats);
+
+export function residentVisible(id,state){
+  const target=window.KronosStory.chapters[state.chapter].beats[state.beat]?.place;
+  const identity=p=>p.sprite==='king'?'kronos':p.sprite;
+  const person=identity(activeResident(id,state));
+  if(person===state.actor)return false;
+  const occurrences=Object.keys(places).filter(key=>identity(activeResident(key,state))===person);
+  return id===(occurrences.includes(target)?target:occurrences[0]);
+}

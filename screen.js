@@ -1,8 +1,8 @@
-import {portrait} from './figures.js?v=20261213-music1';
-import * as game from './engine.js?v=20261213-music1';
-import {places,nodes,goods,recipes,journey,activeResident} from './island.js?v=20261213-music1';
-import {createView} from './view.js?v=20261213-music1';
-import {drawMap} from './map.js?v=20261213-music1';
+import {portrait} from './figures.js?v=20261213-sound2';
+import * as game from './engine.js?v=20261213-sound2';
+import {places,nodes,goods,recipes,journey,activeResident} from './island.js?v=20261213-sound2';
+import {createView} from './view.js?v=20261213-sound2';
+import {drawMap} from './map.js?v=20261213-sound2';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.KronosStory;
@@ -28,6 +28,13 @@ function activateAudio(){hasAudioGesture=true;wakeAudio();}
 function wakeAudio(){if(!audioEnabled||!hasAudioGesture||document.hidden)return;if(music.paused)music.play().catch(()=>{});try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(!surf){const buff=audioCtx.createBuffer(1,audioCtx.sampleRate*4,audioCtx.sampleRate),samples=buff.getChannelData(0);let v=0;for(let i=0;i<samples.length;i++){v=.96*v+.04*(Math.random()*2-1);samples[i]=v*(.42+.28*Math.cos(i/samples.length*Math.PI*2));}surf=audioCtx.createBufferSource();surf.buffer=buff;surf.loop=true;const surfGain=audioCtx.createGain();surfGain.gain.value=.18;surf.connect(surfGain).connect(audioCtx.destination);surf.start();}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});}catch{}}
 function cue(type){
   if(!audioEnabled||!audioCtx||audioCtx.state!=='running')return;
+  if(type==='step'){
+    const duration=.09,buffer=audioCtx.createBuffer(1,Math.ceil(audioCtx.sampleRate*duration),audioCtx.sampleRate),samples=buffer.getChannelData(0);
+    for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*Math.pow(1-i/samples.length,2);
+    const foot=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+    foot.buffer=buffer;filter.type='lowpass';filter.frequency.value=650+Math.random()*220;gain.gain.value=.16;
+    foot.connect(filter).connect(gain).connect(audioCtx.destination);foot.start();return;
+  }
   const notes=({flint:[890,420],wood:[160,95],flax:[280,365],grain:[350,240],cloth:[135,104],step:[84],creak:[116,98]})[type]|| (type==='gather'?[490,625]:type==='craft'?[330,440,570]:[294,370,440]);
   notes.forEach((n,i)=>{const start=audioCtx.currentTime+i*.068,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='triangle';osc.frequency.value=n;gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.045,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+.28);osc.connect(gain).connect(audioCtx.destination);osc.start(start);osc.stop(start+.3);});
 }

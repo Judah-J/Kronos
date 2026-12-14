@@ -1,8 +1,8 @@
-import {portrait} from './figures.js?v=20261213-music1';
+import {portrait} from './figures.js?v=20261213-sound2';
 import * as T from './vendor/three.module.min.js';
-import {buildWorld,foliage} from './terrain.js?v=20261213-music1';
-import {places,nodes,height,activeResident,docks,shore,barrier,lands,coast} from './island.js?v=20261213-music1';
-import {drawMap} from './map.js?v=20261213-music1';
+import {buildWorld,foliage} from './terrain.js?v=20261213-sound2';
+import {places,nodes,height,activeResident,residentVisible,docks,shore,barrier,lands,coast} from './island.js?v=20261213-sound2';
+import {drawMap} from './map.js?v=20261213-sound2';
 const spriteFiles={gaia:'gaia',oracle:'oracle',ida:'rhea',stonecutter:'kronos-bare',reaper:'rhea',herald:'zeus',ferryman:'poseidon',keeper:'hades',king:'kronos',rhea:'rhea',hades:'hades',poseidon:'poseidon'};
 export function createView(canvas){
   let renderer;
@@ -59,7 +59,7 @@ export function createView(canvas){
   }
   const people=new Map(),harvest=new Map(),clickables=[];
   for(const [id,p] of Object.entries(places)){
-    const o=person(p.x,p.z,p.sprite,3.1);shadow(p.x,p.z,.74,.44);o.userData.target={kind:'place',id};people.set(id,o);clickables.push(o);
+    const o=person(p.x,p.z,p.sprite,3.1);o.userData.shadow=shadow(p.x,p.z,.74,.44);o.userData.target={kind:'place',id};people.set(id,o);clickables.push(o);
   }
   for(const [i,n] of nodes.entries()){
     const shape={wood:['branches',1.9,.99],flint:['outcrop',1.65,1.1],flax:['flax-plant',1.33,1.68],grain:['barley-plant',1.35,1.67]}[n.item];
@@ -68,7 +68,6 @@ export function createView(canvas){
   }
   const foam=lands.map(l=>{const points=[];for(let i=0;i<180;i++){const a=i*Math.PI/90,r=coast(a);points.push(new T.Vector3(l.rx*r*Math.cos(a),0,l.rz*r*Math.sin(a)));}const ring=new T.LineLoop(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:0xe0e0b4,transparent:true,opacity:.7}));ring.position.set(l.x,.15,l.z);scene.add(ring);return ring;});
   const actionTools={};for(const [item,file] of Object.entries({wood:'branches.webp',flint:'outcrop.webp',flax:'flax-plant.webp',grain:'kronos-young.png'})){const o=cutout(0,0,file,1.2,.85);if(item==='grain'){const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d');ctx.strokeStyle='#715435';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(18,85);ctx.lineTo(53,45);ctx.stroke();ctx.fillStyle='#cebd95';ctx.beginPath();ctx.moveTo(47,48);ctx.quadraticCurveTo(99,19,56,6);ctx.quadraticCurveTo(115,15,58,57);ctx.fill();o.material.map=new T.CanvasTexture(c);}o.visible=false;actionTools[item]=o;}
-  const guests=['reaper','stonecutter','herald'].map((id,i)=>person(places.court.x-3+i*2,places.court.z+2,id,2.9));
   const nymph=person(places.cave.x+1.8,places.cave.z-.6,'adrasteia',3);
   const seal=new T.Mesh(new T.DodecahedronGeometry(1.9),new T.MeshBasicMaterial({color:0x957652}));seal.position.set(barrier.x,height(barrier.x,barrier.z)+.5,barrier.z);scene.add(seal);
   const obstacles=['altar','metis','gates'].map((id,i)=>{const p=places[id],o=new T.Mesh(new T.OctahedronGeometry(1.45),new T.MeshBasicMaterial({color:[0xc38e50,0x6fadae,0x433849][i],transparent:true,opacity:.86}));o.position.set(p.x+1.8,height(p.x,p.z)+1.35,p.z);scene.add(o);return o;});
@@ -98,14 +97,15 @@ export function createView(canvas){
     if(look==='kronos'&&(s.chapter===5||s.chapter===0&&s.beat<2))look='kronos-bare';
     if(look==='kronos'&&s.chapter===0&&s.beat===2)look='kronos-young';
     if(s.actor==='kronos'&&s.chapter===0&&s.beat<2)look='youth';if(s.chapter===5)look='defeated';
-    if(!['youth','defeated'].includes(look)&&s.moving&&Math.floor(s.anim*6)%2)look+='-walk';
+    const walking=s.moving&&!s.aboard,phase=s.anim*Math.PI/.48;
+    if(walking){if(['youth','defeated'].includes(look))look+='-step-'+Math.floor(s.anim/.12)%8;else if(Math.floor(s.anim/.48)%2)look+='-walk';}
     if(look+s.facing!==heroLook){hero.material.map=tex(look,s.facing<0);heroLook=look+s.facing;}
-    hero.scale.x=3.55*.81;hero.position.set(s.x,height(s.x,s.z)+.03+(s.moving?.045*Math.abs(Math.sin(s.anim*13)):0),s.z);
-    guests.forEach(o=>o.visible=s.chapter===1&&s.beat===2);seal.visible=s.chapter===0&&s.beat<3;scene.fog.color.set(seal.visible?0x716562:0x83a19a);
+    hero.scale.x=3.55*.81;hero.position.set(s.x,height(s.x,s.z)+.03+(walking?.055*(1-Math.cos(phase*2)):0),s.z);
+    seal.visible=s.chapter===0&&s.beat<3;scene.fog.color.set(seal.visible?0x716562:0x83a19a);
     obstacles.forEach((o,i)=>{o.visible=s.chapter===4&&s.beat>=1&&s.beat<i+2;o.rotation.y=time*.55;});
     wake.visible=s.aboard&&s.moving;wake.position.set(s.x,.13,s.z);wake.scale.set(1.5+.5*Math.sin(time*4),2.9+.5*Math.sin(time*4),1);
     waves.uniforms.t.value=time;const moor=docks[s.port].water;ship.visible=s.chapter>=3||s.chapter===2&&s.beat>=2;ship.position.set(s.aboard?s.x:moor.x,.31+.12*Math.sin(time*2),s.aboard?s.z:moor.z);ship.rotation.z=.045*Math.sin(time*2);if(s.aboard)hero.position.y=.62+.12*Math.sin(time*2);
-    const g=s.gesture,pulse=g?Math.sin(Math.PI*g.t):0;hero.material.rotation=g?pulse*({wood:.27,flint:-.31,flax:.14,grain:-.22}[g.item])*s.facing:0;hero.position.y-=pulse*.38;
+    const g=s.gesture,pulse=g?Math.sin(Math.PI*g.t):0;const contact=g?Math.sin(Math.PI*Math.min(1,g.t/.58)):0;hero.material.rotation=g?contact*({wood:.1,flint:-.13,flax:.07,grain:-.09}[g.item])*s.facing:walking?Math.sin(phase)*.018:0;hero.position.y-=pulse*.14;
     for(const ring of foam){const swell=1.025+.021*Math.sin(time*1.6);ring.scale.set(swell,1,swell);ring.material.opacity=.45+.25*Math.cos(time*1.6);}
     for(const [item,o] of Object.entries(actionTools)){o.visible=g?.item===item;if(!o.visible)continue;const k=g.t,reach=item==='grain'?Math.sin(k*Math.PI*2)*.75:0;o.position.set(s.x+(g.x-s.x)*.49+Math.cos(camAngle)*reach,hero.position.y+1.25+(item==='flint'?Math.cos(k*Math.PI*2)*.55:item==='flax'?k*1.1:pulse*.16),s.z+(g.z-s.z)*.49);o.material.rotation=item==='grain'?(k-.5)*3:item==='wood'?pulse*1.5:0;}
     for(const [id,o] of harvest)o.material.rotation=id===g?.id?pulse*.35:0;
@@ -115,7 +115,7 @@ export function createView(canvas){
       pivot.rotation.y+=(side*angle-pivot.rotation.y)*(1-Math.exp(-dt*2.5));
     }
     const roster=s.chapter+s.actor+s.beat;if(roster!==lastRoster){
-      for(const [id,o] of people){o.material.map=tex(activeResident(id,s).sprite);}
+      for(const [id,o] of people){o.material.map=tex(activeResident(id,s).sprite);o.visible=residentVisible(id,s);o.userData.shadow.visible=o.visible;}
       lastRoster=roster;
     }
     for(const tree of scenerySprites){
@@ -146,7 +146,7 @@ export function createView(canvas){
     const list=[],s=currentState;
     for(const [id,p] of Object.entries(places)){
       const sq=(s.x-p.x)**2+(s.z-p.z)**2;
-      if(id!==dest&&sq>50||sq>475)continue;
+      if(!residentVisible(id,s)&&id!==dest||id!==dest&&sq>50||sq>475)continue;
       const q=project(p.x,height(p.x,p.z)+(id===dest?4.53:3.55),p.z);
       if(q.x>28&&q.x<w-28&&q.y>15&&q.y<h-20)list.push({...q,text:activeResident(id,s).name,kind:id===dest?'objective':'resident'});
     }

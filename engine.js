@@ -1,5 +1,5 @@
-import './story.js?v=20261213-music1';
-import {places,nodes,spawn,goods,recipes,journey,docks,landAt,barrier,distance,walkable,solids,shore,activeResident,nearestPlace} from './island.js?v=20261213-music1';
+import './story.js?v=20261213-sound2';
+import {places,nodes,spawn,goods,recipes,journey,docks,landAt,barrier,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace} from './island.js?v=20261213-sound2';
 const {chapters,figures}=window.KronosStory;
 const range=2.75, regrow=55000;
 // Keep chapter replay snapshots within the current page only.
@@ -67,7 +67,7 @@ function refreshNear(){
   const target=destination();const candidates=[];
   if(boat())for(const [id,d] of Object.entries(docks)){const dist=distance(state,state.aboard?d.water:d.land);if((state.aboard||state.port===id)&&dist<3.9)candidates.push({kind:"dock",id,dist,priority:.5});}
   if(!state.aboard)for(const [id,p] of Object.entries(places)){
-    const dist=distance(state,p);if(dist<=range)candidates.push({kind:'place',id,dist,priority:target?.place===id?0:2});
+    const dist=distance(state,p);if((residentVisible(id,state)||target?.place===id)&&dist<=range)candidates.push({kind:'place',id,dist,priority:target?.place===id?0:2});
   }
   if(!state.aboard)for(const n of nodes){
     const dist=distance(state,n);if(dist<=range&&available(n))candidates.push({kind:'node',id:n.id,dist,priority:1});
@@ -169,7 +169,7 @@ export function walkToMaterial(item){
 export function waypoint(){return route.at(-1);}
 export function tick(dt){
   if(state.paused)return;elapsed+=dt;
-  if(gesture){if(elapsed-gesture.start<.8)return;const n=gesture;gesture=null;state.inventory[n.item]=count(n.item)+1;state.depleted[n.id]=Date.now()+regrow;actionEffect={x:n.x,z:n.z,label:'+1 '+goods[n.item].name,until:elapsed+1};refreshNear();changed();save();hooks.cue?.(n.item);tell(actionEffect.label);return;}
+  if(gesture){if(!gesture.contact&&elapsed-gesture.start>=.46){gesture.contact=true;hooks.cue?.(gesture.item);}if(elapsed-gesture.start<.8)return;const n=gesture;gesture=null;state.inventory[n.item]=count(n.item)+1;state.depleted[n.id]=Date.now()+regrow;actionEffect={x:n.x,z:n.z,label:'+1 '+goods[n.item].name,until:elapsed+1};refreshNear();changed();save();tell(actionEffect.label);return;}
   if(actionEffect&&elapsed>actionEffect.until)actionEffect=null;
   for(const [id,t] of Object.entries(state.depleted))if(t<=Date.now()){delete state.depleted[id];changed();}
   let dx=0,dz=0;const prevX=state.x,prevZ=state.z;
