@@ -1,7 +1,9 @@
 import './story.js';
 import {places,nodes,spawn,goods,recipes,journey,docks,landAt,barrier,distance,walkable,solids,shore,activeResident,nearestPlace} from './island.js';
 const {chapters,figures}=window.KronosStory;
-const key='kronos.island.v1', range=2.75, regrow=55000;
+const range=2.75, regrow=55000;
+// Keep chapter replay snapshots within the current page only.
+let savedJourney=null;
 const knownItems=Object.keys(goods);
 const keys=new Set(), state={chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1,paused:false,aboard:false,port:"main",intro:false};
 let route=[],intent=null, moving=false,facing=1,elapsed=0,savedAt=0,dirty=false,anim=0,actionEffect=null,nearest=null;
@@ -22,11 +24,11 @@ export function getState(){return {...state,inventory:{...state.inventory},deple
 function changed(){const idx=solids.indexOf(barrier);if(state.chapter===0&&state.beat<3){if(idx<0)solids.push(barrier);}else if(idx>=0)solids.splice(idx,1);dirty=true;hooks.change?.(getState());}
 function tell(text){hooks.notice?.(text);}
 function save(){
-  if(!dirty||state.replay)return;try{localStorage.setItem(key,JSON.stringify({chapter:state.chapter,beat:state.beat,actor:state.actor,x:state.x,z:state.z,inventory:state.inventory,depleted:state.depleted,angle:state.angle,zoom:state.zoom,version:2,aboard:state.aboard,port:state.port,intro:state.intro}));}catch{}
+  if(!dirty||state.replay)return;savedJourney=structuredClone({chapter:state.chapter,beat:state.beat,actor:state.actor,x:state.x,z:state.z,inventory:state.inventory,depleted:state.depleted,angle:state.angle,zoom:state.zoom,version:2,aboard:state.aboard,port:state.port,intro:state.intro});
   dirty=false;savedAt=elapsed;
 }
 function restore(){
-  let data;try{data=JSON.parse(localStorage.getItem(key))||JSON.parse(localStorage.getItem('kronos.chronicle.v2'))||{};}catch{data={};}
+  const data=savedJourney?structuredClone(savedJourney):{};
   state.chapter=validInt(data.chapter,5);state.beat=validInt(data.beat,chapters[state.chapter].beats.length);
   state.actor=chapters[state.chapter].cast.includes(data.actor)?data.actor:chapters[state.chapter].cast[0];
   state.intro=data.version===2?!!data.intro:Number.isInteger(data.chapter);state.port=Object.hasOwn(docks,data.port)?data.port:'main';state.aboard=boat()&&data.aboard===true&&shore(data.x,data.z)<0;
