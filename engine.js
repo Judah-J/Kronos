@@ -1,5 +1,5 @@
-import './story.js?v=20261213-reset2';
-import {places,nodes,spawn,goods,recipes,journey,docks,landAt,barrier,distance,walkable,solids,shore,activeResident,nearestPlace} from './island.js?v=20261213-reset2';
+import './story.js?v=20261213-music1';
+import {places,nodes,spawn,goods,recipes,journey,docks,landAt,barrier,distance,walkable,solids,shore,activeResident,nearestPlace} from './island.js?v=20261213-music1';
 const {chapters,figures}=window.KronosStory;
 const range=2.75, regrow=55000;
 // Keep chapter replay snapshots within the current page only.

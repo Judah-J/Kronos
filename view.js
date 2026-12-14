@@ -1,8 +1,8 @@
-import {portrait} from './figures.js?v=20261213-reset2';
+import {portrait} from './figures.js?v=20261213-music1';
 import * as T from './vendor/three.module.min.js';
-import {buildWorld,foliage} from './terrain.js?v=20261213-reset2';
-import {places,nodes,height,activeResident,docks,shore,barrier,lands,coast} from './island.js?v=20261213-reset2';
-import {drawMap} from './map.js?v=20261213-reset2';
+import {buildWorld,foliage} from './terrain.js?v=20261213-music1';
+import {places,nodes,height,activeResident,docks,shore,barrier,lands,coast} from './island.js?v=20261213-music1';
+import {drawMap} from './map.js?v=20261213-music1';
 const spriteFiles={gaia:'gaia',oracle:'oracle',ida:'rhea',stonecutter:'kronos-bare',reaper:'rhea',herald:'zeus',ferryman:'poseidon',keeper:'hades',king:'kronos',rhea:'rhea',hades:'hades',poseidon:'poseidon'};
 export function createView(canvas){
   let renderer;

@@ -1,30 +1,40 @@
-import {portrait} from './figures.js?v=20261213-reset2';
-import * as game from './engine.js?v=20261213-reset2';
-import {places,nodes,goods,recipes,journey,activeResident} from './island.js?v=20261213-reset2';
-import {createView} from './view.js?v=20261213-reset2';
-import {drawMap} from './map.js?v=20261213-reset2';
+import {portrait} from './figures.js?v=20261213-music1';
+import * as game from './engine.js?v=20261213-music1';
+import {places,nodes,goods,recipes,journey,activeResident} from './island.js?v=20261213-music1';
+import {createView} from './view.js?v=20261213-music1';
+import {drawMap} from './map.js?v=20261213-music1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.KronosStory;
 const view=createView($('#world')),world=$('#world'),stage=$('#stage'),panel=$('#panel'),content=$('#content');
 const materials=['wood','flint','flax','grain'], allPlaces=Object.entries(places);
-let state,lastNear=null,lastMap=0,toastTimer,audioEnabled=false,audioCtx,previousFocus=null,afterClose=null;
-try{audioEnabled=localStorage.getItem('kronos.sound')==='on';}catch{}
+let state,lastNear=null,lastMap=0,toastTimer,audioEnabled=true,audioCtx,previousFocus=null,afterClose=null;
+try{audioEnabled=localStorage.getItem('kronos.sound')!=='off';}catch{}
 const interactionKey={KeyW:'up',ArrowUp:'up',KeyA:'left',ArrowLeft:'left',KeyS:'down',ArrowDown:'down',KeyD:'right',ArrowRight:'right'};
 const btn=(action,text,primary=false)=>'<button data-act="'+action+'"'+(primary?' class="primary"':'')+'>'+text+'</button>';
 const heading=(small,title)=>'<span class="panel-kicker">'+small+'</span><h2 id="panel-title">'+title+'</h2>';
 const costs=needs=>Object.entries(needs).map(([id,n])=>n+' '+goods[id].name.toLowerCase()).join(' · ');
 function notice(text){const t=$('#toast');clearTimeout(toastTimer);t.textContent=text;t.hidden=false;toastTimer=setTimeout(()=>t.hidden=true,2400);}
-let surf;
-function wakeAudio(){if(!audioEnabled)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(!surf){const buff=audioCtx.createBuffer(1,audioCtx.sampleRate*4,audioCtx.sampleRate),samples=buff.getChannelData(0);let v=0;for(let i=0;i<samples.length;i++){v=.96*v+.04*(Math.random()*2-1);samples[i]=v*(.42+.28*Math.cos(i/samples.length*Math.PI*2));}surf=audioCtx.createBufferSource();surf.buffer=buff;surf.loop=true;surf.connect(audioCtx.destination);surf.start();}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});}catch{}}
+const music=document.createElement('audio');
+music.src='./audio/ancient-greek-night.m4a';
+music.loop=true;
+music.preload='none';
+music.volume=.42;
+music.hidden=true;
+music.setAttribute('aria-hidden','true');
+document.body.append(music);
+let surf,hasAudioGesture=false;
+function activateAudio(){hasAudioGesture=true;wakeAudio();}
+function wakeAudio(){if(!audioEnabled||!hasAudioGesture||document.hidden)return;if(music.paused)music.play().catch(()=>{});try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(!surf){const buff=audioCtx.createBuffer(1,audioCtx.sampleRate*4,audioCtx.sampleRate),samples=buff.getChannelData(0);let v=0;for(let i=0;i<samples.length;i++){v=.96*v+.04*(Math.random()*2-1);samples[i]=v*(.42+.28*Math.cos(i/samples.length*Math.PI*2));}surf=audioCtx.createBufferSource();surf.buffer=buff;surf.loop=true;const surfGain=audioCtx.createGain();surfGain.gain.value=.18;surf.connect(surfGain).connect(audioCtx.destination);surf.start();}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});}catch{}}
 function cue(type){
   if(!audioEnabled||!audioCtx||audioCtx.state!=='running')return;
   const notes=({flint:[890,420],wood:[160,95],flax:[280,365],grain:[350,240],cloth:[135,104],step:[84],creak:[116,98]})[type]|| (type==='gather'?[490,625]:type==='craft'?[330,440,570]:[294,370,440]);
   notes.forEach((n,i)=>{const start=audioCtx.currentTime+i*.068,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='triangle';osc.frequency.value=n;gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.045,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+.28);osc.connect(gain).connect(audioCtx.destination);osc.start(start);osc.stop(start+.3);});
 }
 function soundButton(){const b=$('#sound');b.innerHTML=icon(audioEnabled?'sound':'mute');b.title=b.ariaLabel=audioEnabled?'Mute sound':'Enable sound';b.setAttribute('aria-pressed',audioEnabled);}
-$('#sound').onclick=()=>{audioEnabled=!audioEnabled;try{localStorage.setItem('kronos.sound',audioEnabled?'on':'off');}catch{}if(!audioEnabled)audioCtx?.suspend();wakeAudio();soundButton();cue('gather');stage.focus({preventScroll:true});};soundButton();
-document.addEventListener('pointerdown',wakeAudio);document.addEventListener('keydown',wakeAudio);
+$('#sound').onclick=()=>{audioEnabled=!audioEnabled;try{localStorage.setItem('kronos.sound',audioEnabled?'on':'off');}catch{}if(!audioEnabled){music.pause();audioCtx?.suspend();}activateAudio();soundButton();cue('gather');stage.focus({preventScroll:true});};soundButton();
+document.addEventListener('pointerdown',activateAudio);document.addEventListener('keydown',activateAudio);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){music.pause();audioCtx?.suspend();}else wakeAudio();});
 function show(type,html){
   const newPanel=!panel.open;
   if(newPanel)previousFocus=document.activeElement;
