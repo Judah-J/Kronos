@@ -1,4 +1,5 @@
-import {places,nodes,trails,coast,lands,siteOnMap} from './island.js?v=20261213-voyage8';
+import {underground,halls,fixtures} from './vaults.js?v=20261216-isle1';
+import {places,nodes,trails,coast,lands,siteOnMap} from './island.js?v=20261216-isle1';
 const tau=Math.PI*2,colors={wood:'#75462c',flint:'#626965',flax:'#435f8f',grain:'#997526'};
 export function drawMap(canvas,state,target,options={}){
   const small=options.small,ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect();
@@ -7,6 +8,21 @@ export function drawMap(canvas,state,target,options={}){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   const sc=Math.min(w/330,h/230),xy=(x,z)=>[w*.50+x*sc,h*.36+z*sc];
   ctx.fillStyle=small?'#223e3b':'#48726d';ctx.fillRect(0,0,w,h);
+  if(underground(state.z)){
+    const k=Math.min(w/64,h/24);
+    const xy=(x,z)=>[w/2+x*k,h/2+(z+170)*k];
+    const unproject=(x,y)=>({x:(x-w/2)/k,z:(y-h/2)/k-170});
+    for(const hall of halls){
+      ctx.fillStyle='#'+hall.color.toString(16).padStart(6,'0');
+      ctx.fillRect(...xy(hall.x-9.7,-180),19.4*k,20*k);
+      for(const obj of fixtures(hall,state.deeds)){
+        ctx.fillStyle=obj.key==='exit'?'#fff':'#ffcd70';
+        ctx.beginPath();ctx.arc(...xy(obj.x,obj.z),small?1.4:5,0,tau);ctx.fill();
+      }
+    }
+    ctx.fillStyle='#ff5642';ctx.beginPath();ctx.arc(...xy(state.x,state.z),small?3:6,0,tau);ctx.fill();
+    return {locations:[],project:xy,unproject};
+  }
   function outline(l,mult,col,fill){ctx.beginPath();for(let i=0;i<=136;i++){let a=i*tau/136,k=coast(a)*mult;const p=xy(l.x+Math.cos(a)*l.rx*k,l.z+Math.sin(a)*l.rz*k);if(i)ctx.lineTo(...p);else ctx.moveTo(...p);}ctx.closePath();ctx[fill?'fillStyle':'strokeStyle']=col;fill?ctx.fill():ctx.stroke();}
   ctx.lineWidth=small?.6:1;for(const l of lands){outline(l,1.07,'#87a092',false);outline(l,1,'#cfbc91',true);outline(l,.92,'#a8a275',true);}
   for(const [a,b] of trails){ctx.beginPath();ctx.moveTo(...xy(places[a].x,places[a].z));ctx.lineTo(...xy(places[b].x,places[b].z));ctx.lineWidth=small?.6:1.5;ctx.strokeStyle='#d9c499';ctx.stroke();}

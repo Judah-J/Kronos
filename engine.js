@@ -1,16 +1,91 @@
-import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261213-voyage8';
-import './story.js?v=20261213-voyage8';
-import {places,nodes,spawn,goods,recipes,journey,docks,landAt,barrier,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261213-voyage8';
+import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261216-isle1';
+import './story.js?v=20261216-isle1';
+import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261216-isle1';
+import {breakGuard,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261216-isle1';
+import {skyRing,ledges,places,nodes,spawn,goods,recipes,journey,docks,landAt,barrier,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261216-isle1';
 const {chapters,figures}=window.KronosStory;
-const newDeeds=()=>({seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
+const newDeeds=()=>({...newRooms(),seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
 const range=2.75, regrow=55000;
 // Keep chapter replay snapshots within the current page only.
 let savedJourney=null;
 const knownItems=Object.keys(goods);
 const keys=new Set(), state={chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1,paused:false,aboard:false,port:"main",intro:false,vitality:5,wildlife:[],edict:null,deeds:newDeeds()};
 let route=[],intent=null, moving=false,facing=1,elapsed=0,savedAt=0,dirty=false,anim=0,actionEffect=null,nearest=null;
-let hooks={},gesture=null,battleWon=false,attackReady=0,invulnerableUntil=0,strike=null,powerReady=0,hiddenUntil=0,windUntil=0,chargeReady=0,rush=null;
-export const maxHealth=()=>count('cloak')?7:5;
+let hooks={},gesture=null,attackReady=0,invulnerableUntil=0,strike=null,powerReady=0,hiddenUntil=0,windUntil=0,chargeReady=0,rush=null;
+let encounter=null, held=null, dodgeUntil=0, dodgeReady=0, counterUntil=0, jump=null;
+let freeze=0, shake=0, velocity=0, heading={x:1,z:0};
+const crowned=()=>state.chapter>0||state.beat>=4;
+export const maxHealth=()=>5+(count('cloak')?2:0)+(crowned()?1:0)+count('heart');
+function resetMotion(){
+  encounter=null; held=null; jump=null; rush=null; strike=null;
+  freeze=shake=velocity=dodgeUntil=dodgeReady=counterUntil=attackReady=invulnerableUntil=0;
+  keys.clear();
+}
+function stopTravel(){route=[];intent=null;}
+export function dodge(){
+  if(state.paused||state.aboard||gesture||jump||elapsed<dodgeReady)return;
+  stopTravel();
+  held=null;
+  dodgeUntil=elapsed+.31;
+  dodgeReady=elapsed+.86;
+  rush={...heading,until:elapsed+.18};
+  hooks.cue?.('cloth');
+}
+export function leap(){
+  if(state.paused||state.aboard||gesture||jump||rush)return;
+  jump={x:state.x,z:state.z,start:elapsed};
+  hooks.cue?.('creak');
+}
+function jumpHeight(){
+  if(!jump)return 0;
+  const t=Math.min(1,(elapsed-jump.start)/.51);
+  return 6*t*(1-t);
+}
+function recoil(target,source,force){
+  const d=distance(target,source)||1;
+  const dx=(target.x-source.x)/d,dz=(target.z-source.z)/d;
+  for(let i=0;i<force;i++){
+    const x=target.x+dx*.13,z=target.z+dz*.13;
+    if(!walkable(x,z))break;
+    target.x=x;target.z=z;
+  }
+}
+function impact(){
+  freeze=.062;shake=.18;hooks.cue?.('hammer');
+}
+function startFight(kind,p){
+  stopTravel();
+  encounter=beginEncounter(kind,{...p,id:kind==='boar'?'arena':step()?.place});
+  powerReady=0;
+  if(distance(state,p)<2){
+    for(let i=0;i<12;i++){
+      const x=p.x+2.6*Math.cos(i*Math.PI/6),z=p.z+2.6*Math.sin(i*Math.PI/6);
+      if(walkable(x,z)){Object.assign(state,{x,z});break;}
+    }
+  }
+  held=null;
+  hooks.cue?.('thunder');
+  changed();
+}
+function winFight(){
+  if(encounter.kind==='boar'){
+    encounter=null;
+    state.deeds.hunt=true;
+    state.inventory.crest=1;
+    state.inventory.hide=count('hide')+2;
+    reward('Bronze crest · Charge through the wall with X');
+    return;
+  }
+  if(encounter.kind==='kronos'){
+    state.deeds.fallen=true;
+    state.actor='zeus';
+    hiddenUntil=0;
+  }
+  const current=step();
+  encounter=null;
+  state.vitality=Math.min(maxHealth()+(current.event==='sky'?1:0),state.vitality+1);
+  advanceObjective(places[current.place],activeResident(current.place,state),current);
+}
 const hasGifts=()=>state.chapter>4||state.chapter===4&&state.beat>=1;
 const royalShelters=['grove','field','harbor','court'];
 export const royalChoiceAvailable=()=>state.chapter===1&&!state.edict;
@@ -26,8 +101,8 @@ export function royalChoice(edict){
  return true;
 }
 export const chargeWait=()=>Math.max(0,chargeReady-elapsed);
-export const powerName=()=>hasGifts()?{zeus:'Chain lightning',poseidon:state.aboard?'Following wind':'Surge',hades:'Vanish'}[state.actor]:null;
-export const boat=()=>state.chapter>2||state.chapter===2&&state.beat>=2;
+export const powerName=()=>state.actor==='rhea'&&!state.aboard?'Decoy':hasGifts()?{zeus:'Chain lightning',poseidon:state.aboard?'Following wind':'Surge',hades:'Vanish'}[state.actor]:null;
+export const boat=()=>state.chapter>2||state.chapter===2&&state.beat>=3;
 export function finishIntro(){state.intro=true;changed();save();}
 function validInt(value,limit){return Number.isInteger(value)?Math.max(0,Math.min(limit,value)):0;}
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -39,14 +114,22 @@ export const available=node=>!(state.depleted[node.id]>Date.now());
 export const count=id=>state.inventory[id]||0;
 export const enough=needs=>Object.entries(needs).every(([id,n])=>count(id)>=n);
 export function shortage(needs){return Object.entries(needs).filter(([id,n])=>count(id)<n).map(([id,n])=>(n-count(id))+' '+goods[id].name.toLowerCase()).join(', ');}
-export function getState(){return {...state,inventory:{...state.inventory},depleted:{...state.depleted},moving,facing,anim,effect:actionEffect,near:nearest,veiled:elapsed<hiddenUntil,powerWait:Math.max(0,powerReady-elapsed),strike:strike&&{...strike,t:Math.min(1,(elapsed-strike.start)/.3)},wildlife:state.wildlife.map(a=>({...a})),gesture:gesture&&{...gesture,t:(elapsed-gesture.start)/.55}};}
+export function getState(){return {...state,inventory:{...state.inventory},depleted:{...state.depleted},moving,facing,anim,encounter,patrol:patrol(),shake,lift:jumpHeight(),dodging:elapsed<dodgeUntil,
+  counter:elapsed<counterUntil,charging:held===null?0:clamp((elapsed-held)/.55,0,1),
+  hurt:elapsed<invulnerableUntil,effect:actionEffect&&{...actionEffect,left:actionEffect.until-elapsed},near:nearest,veiled:elapsed<hiddenUntil,decoy:state.actor==='rhea'&&elapsed<hiddenUntil?state.decoy:null,powerWait:Math.max(0,powerReady-elapsed),strike:strike&&{...strike,t:Math.min(1,(elapsed-strike.start)/.3)},wildlife:state.wildlife.map(a=>({...a})),gesture:gesture&&{...gesture,t:(elapsed-gesture.start)/.55}};}
 function setSolid(object,solid){
  const index=solids.indexOf(object);
  if(solid&&index<0)solids.push(object);
  if(!solid&&index>=0)solids.splice(index,1);
 }
+let dungeonSolids=[];
 function syncBarrier(){
- setSolid(barrier,state.chapter===0&&state.beat<3);
+ for(const o of dungeonSolids)setSolid(o,false);
+ dungeonSolids=underground(state.z)?roomBarriers(state.deeds):[];
+ solids.push(...dungeonSolids);
+ setSolid(barrier,!crowned());
+ for(const rock of skyRing)setSolid(rock,!crowned()&&(!rock.thorn||state.beat<3));
+ for(const ledge of ledges)setSolid(ledge,true);
  for(const [id,site] of passages)setSolid(site,siteAvailable(id,state)&&!state.deeds.open[id]);
 }
 function changed(){syncBarrier();dirty=true;hooks.change?.(getState());}
@@ -61,7 +144,7 @@ function restore(){
   state.actor=chapters[state.chapter].cast.includes(data.actor)?data.actor:chapters[state.chapter].cast[0];
   state.intro=data.version===2?!!data.intro:Number.isInteger(data.chapter);state.port=Object.hasOwn(docks,data.port)?data.port:'main';state.aboard=boat()&&data.aboard===true&&shore(data.x,data.z)<0;
   if(data.version!==2){data.x*=1.5;data.z*=1.5;state.beat=([ [0,1,2,3],[0,2,3,3,3,3,3,4],[0,2,3,4],[0,1,2,3],[0,2,3,4,5,6],[0,1,2] ][state.chapter][data.beat])||0;}
-  state.deeds=data.deeds??newDeeds();chargeReady=0;rush=null;
+  state.deeds=data.deeds??newDeeds();state.z=data.z??spawn.z;chargeReady=0;rush=null;
   syncBarrier();
   const islandSave=state.aboard||Number.isFinite(data.x)&&Number.isFinite(data.z)&&walkable(data.x,data.z);
   state.x=islandSave?data.x:spawn.x;state.z=islandSave?data.z:spawn.z;
@@ -74,25 +157,34 @@ function restore(){
 export function start(callbacks){
   hooks=callbacks;restore();refreshNear();changed();
   window.addEventListener('pagehide',save);
-  window.addEventListener('blur',()=>{keys.clear();save();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();save();}});
+  window.addEventListener('blur',()=>{held=null;keys.clear();save();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){held=null;keys.clear();save();}});
 }
-export function pause(value){state.paused=value;keys.clear();moving=false;if(value)save();}
-export function keyMove(key,pressed){if(pressed&&!state.paused){keys.add(key);if(!['sprint','attack'].includes(key)){route=[];intent=null;}}else keys.delete(key);}
+export function pause(value){state.paused=value;held=null;keys.clear();moving=false;if(value)save();}
+export function keyMove(key,pressed){if(key==='attack'){
+    if(pressed&&!state.paused){if(held===null)held=elapsed;}
+    else if(!pressed&&held!==null){
+      const heavy=elapsed-held>=.55;
+      held=null;
+      attack(null,heavy);
+    }
+    return;
+  }
+  if(pressed&&!state.paused){keys.add(key);if(!['sprint','attack'].includes(key)){route=[];intent=null;}}else keys.delete(key);}
 export function camera(delta,zoom=0){state.angle+=delta;state.zoom=clamp(state.zoom+zoom,.7,1.35);changed();save();}
 export function selectActor(index){
   const id=chapters[state.chapter].cast[index];if(state.chapter===3&&!atEnd()||!id||state.actor===id)return;
-  state.actor=id;hiddenUntil=0;rush=null;changed();refreshNear();save();tell(figures[id].name+' leads the way.');
+  held=null;state.actor=id;hiddenUntil=0;rush=null;changed();refreshNear();save();tell(figures[id].name+' leads the way.');
 }
 export function restart(){
-  Object.assign(state,{chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1,intro:false,aboard:false,port:"main"});gesture=null;battleWon=false;state.deeds=newDeeds();rush=null;chargeReady=0;syncBarrier();state.wildlife=makeWildlife();state.vitality=5;state.edict=null;powerReady=0;hiddenUntil=0;windUntil=0;strike=null;attackReady=0;invulnerableUntil=0;
+  Object.assign(state,{chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1,intro:false,aboard:false,port:"main"});gesture=null;resetMotion();state.deeds=newDeeds();rush=null;chargeReady=0;syncBarrier();state.wildlife=makeWildlife();state.vitality=5;state.edict=null;powerReady=0;hiddenUntil=0;windUntil=0;strike=null;attackReady=0;invulnerableUntil=0;
   route=[];intent=null;actionEffect=null;moving=false;keys.clear();refreshNear();changed();save();
 }
 function taken(id,n){state.inventory[id]=count(id)-n;}
 export function craft(id){
   const recipe=recipes[id];
   if(!recipe)return false;
-  if(['boots','cloak'].includes(id)&&count(id)){tell('You are already wearing this.');return false;}
+  if(['boots','cloak','seal'].includes(id)&&count(id)){tell('You are already wearing this.');return false;}
   if(!enough(recipe.cost)){tell('Still needed: '+shortage(recipe.cost)+'.');return false;}
   if(recipe.activity){
     const {chapter,beat}=state;
@@ -119,6 +211,8 @@ function finishRecipe(id,recipe){
 }
 export function nearbyMaterial(item) {return nodes.filter(n=>n.item===item&&available(n)&&landAt(n.x,n.z)===landAt(state.x,state.z)).sort((a,b)=>distance(a,state)-distance(b,state))[0];}
 function refreshNear(){
+  if(encounter){nearest=null;return;}
+  if(underground(state.z)){nearest=roomTarget();return;}
   const target=destination();const candidates=[];
   if(boat())for(const [id,d] of Object.entries(docks)){const dist=distance(state,state.aboard?d.water:d.land);if((state.aboard||state.port===id)&&dist<3.9)candidates.push({kind:"dock",id,dist,priority:.5});}
   if(!state.aboard)for(const [id,p] of Object.entries(places)){
@@ -134,16 +228,23 @@ function refreshNear(){
 }
 export function actionLabel(target=nearest){
   if(!target)return 'Explore';
+  if(target.kind==='room')return target.title;
+  if(target.id==='brittle'&&state.deeds.open.brittle)return 'Climb to the quarry';
+  if(target.id==='forge'&&state.deeds.open.brittle&&destination()?.place!=='forge')return 'Descend to the boar ring';
+  if(target.id==='thorn')return 'Hold Strike to cut';
   if(target.kind==='animal'){const a=state.wildlife.find(a=>a.id===target.id);return 'Strike '+animalKinds[a.kind].name.toLowerCase()+' · '+a.hp+' health';}
   if(target.kind==='dock')return state.aboard?'Moor the skiff':'Launch the skiff';
   if(target.kind==='node')return 'Gather '+goods[nodes.find(n=>n.id===target.id).item].name.toLowerCase();
+  if(exploration[target.id]?.kind==='gift'&&state.deeds.open[target.id])return 'Enter '+halls.find(h=>h.id===target.id).name;
   if(exploration[target.id])return 'Inspect '+exploration[target.id].name;
   const visitor=activeResident(target.id,state);
   if(destination()?.place===target.id)return step().label;
   return 'Speak to '+visitor.name;
 }
 export function interact(target=nearest){
-  if(state.paused||gesture||!target)return;
+  if(state.paused||gesture||!target||encounter||rush)return;
+  if(underground(state.z)){interactRoom();return;}
+  if(target.id==='thorn'){tell('Hold Strike or Space until the gold ring fills, then release.');return;}
   if(target.kind==='animal'){attack(target.id);return;}
   if(target.kind==='dock'){const d=docks[target.id];if(!boat()||distance(state,state.aboard?d.water:d.land)>4)return;state.aboard=!state.aboard;state.port=target.id;Object.assign(state,state.aboard?d.water:d.land);route=[];intent=null;refreshNear();changed();save();tell(state.aboard?'Steer with arrows or tap open water.':'Skiff moored.');return;}if(state.aboard)return;
   if(target.kind==='node'){
@@ -152,19 +253,20 @@ export function interact(target=nearest){
     if(n.item==='grain'&&state.chapter===0&&state.beat<2){tell('Receive Gaia’s sickle first.');return;}gesture={...n,start:elapsed};route=[];intent=null;moving=false;return;
   }
   const p=places[target.id];if(!p||distance(p,state)>range+.05)return;
+  if(state.deeds.open.brittle&&(target.id==='brittle'||target.id==='forge'&&destination()?.place!=='forge')){
+    const arriving=target.id==='brittle'?places.forge:places.brittle;
+    relocate(arriving);hooks.cue?.('creak');tell('Quarry passage · '+arriving.name);return;
+  }
   if(p.site){inspectSite(target.id);return;}
   const dest=destination(),current=step(),who=activeResident(target.id,state);
   if(!dest||dest.place!==target.id){hooks.dialogue?.(who.name,who.visit);return;}
   if(current.actor&&current.actor!==state.actor){hooks.switcher?.(current.actor);return;}
-  if(current.encounter&&!battleWon){hooks.fight?.(current.encounter,()=>{battleWon=true;interact(target);});return;}
-  battleWon=false;
-  if(!enough(dest.needs)){hooks.missing?.(dest.needs);return;}
-  if(current.trial){
-    hooks.trial?.(current.trial,()=>{
-      if(step()===current&&distance(p,state)<=range+.05&&enough(current.needs))advanceObjective(p,who,current);
-    });
-    return;
+  if(['bolt','tide','shade'].includes(current.event)){
+    tell('Use '+powerName()+' here · V');return;
   }
+  if(current.encounter){startFight(current.encounter,p);return;}
+  if(!enough(dest.needs)){hooks.missing?.(dest.needs);return;}
+  if(current.event==='escape'&&elapsed>=hiddenUntil){tell('Leave a decoy before you board · V');return;}
   if(current.forge){
     hooks.crafting?.(current.forge,()=>{
       if(step()!==current||state.aboard||state.actor!==current.actor||distance(p,state)>range+.05)return false;
@@ -177,14 +279,16 @@ export function interact(target=nearest){
 }
 function advanceObjective(p,who,current){
   Object.entries(current.needs).forEach(([id,n])=>taken(id,n));
+  if(current.event==='escape'||current.place==='boatyard')hiddenUntil=powerReady=0;
   state.beat++;actionEffect={x:p.x,z:p.z,label:'✦',until:elapsed+1.3};refreshNear();changed();save();hooks.cue?.('story');
   hooks.story?.(who,current);
 }
-export function replayChapter(i){if(!complete()||!chapters[i])return;state.replay=true;Object.assign(state,{chapter:i,beat:0,x:spawn.x,z:spawn.z,port:'main',aboard:false,actor:chapters[i].cast[0],inventory:{},depleted:{},vitality:5,edict:null,deeds:newDeeds()});rush=null;chargeReady=0;powerReady=0;hiddenUntil=0;windUntil=0;syncBarrier();state.wildlife=makeWildlife();route=[];intent=null;gesture=null;refreshNear();changed();}
-export function exitReplay(){if(!state.replay)return;state.replay=false;restore();route=[];intent=null;gesture=null;refreshNear();changed();}
+export function replayChapter(i){if(!complete()||!chapters[i])return;resetMotion();state.replay=true;Object.assign(state,{chapter:i,beat:0,x:spawn.x,z:spawn.z,port:'main',aboard:false,actor:chapters[i].cast[0],inventory:{},depleted:{},vitality:5,edict:null,deeds:newDeeds()});rush=null;chargeReady=0;powerReady=0;hiddenUntil=0;windUntil=0;syncBarrier();state.wildlife=makeWildlife();route=[];intent=null;gesture=null;refreshNear();changed();}
+export function exitReplay(){if(!state.replay)return;resetMotion();state.replay=false;restore();route=[];intent=null;gesture=null;refreshNear();changed();}
 export function nextChapter(){
-  if(!atEnd()||complete())return;
-  state.chapter++;state.beat=0;hiddenUntil=0;state.actor=chapters[state.chapter].cast[0];route=[];intent=null;refreshNear();changed();save();
+  if(encounter||underground(state.z)){tell('Return to the island first.');return false;}
+  if(!atEnd()||complete())return false;
+  state.chapter++;state.beat=0;powerReady=0;hiddenUntil=0;state.actor=chapters[state.chapter].cast[0];route=[];intent=null;refreshNear();changed();save();
 }
 function clearLine(a,b){
   const dx=b.x-a.x,dz=b.z-a.z,length2=dx*dx+dz*dz;
@@ -231,6 +335,10 @@ function findRoute(goal){
 const directions=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
 export function goTo(point,target=null){
   if(state.paused||gesture||!point)return false;
+  if(encounter&&landAt(point.x,point.z)!==landAt(state.x,state.z))return false;
+  if(encounter)target=null;
+  if(target?.id==='altar'&&!crowned()&&state.beat<3)return walkToPlace('thorn');
+  if(underground(state.z)!==underground(point.z)){tell('Use the stairs to leave the hall.');return false;}
   const port=landAt(point.x,point.z),here=landAt(state.x,state.z);
   if(state.aboard){if(port){point=docks[port].water;target={kind:'dock',id:port};}if(shore(point.x,point.z)>0)return false;keys.clear();route=[point];intent=target;return true;}
   if(here&&port&&port!==here){if(!boat()){tell('Repair the skiff to cross.');return false;}return goTo(docks[here].land,{kind:'dock',id:here});}
@@ -254,16 +362,50 @@ export function walkToMaterial(item){
   return goTo(n,{kind:'node',id:n.id});
 }
 export function waypoint(){return route.at(-1);}
+function patrol(){
+  if(step()?.event!=='escape')return [];
+  const p=places.harbor;
+  return [0,1].map(i=>{
+    const x=p.x+Math.sin(elapsed*1.4+i*3)*4,z=p.z-4-i*4;
+    const lure=state.decoy;
+    if(!lure||elapsed>=hiddenUntil)return {x,z};
+    const t=clamp((elapsed-hiddenUntil+4)/1.2,0,1);
+    return {x:x+(lure.x-x)*t+i,z:z+(lure.z-z)*t};
+  });
+}
 export function tick(dt){
-  if(state.paused)return;elapsed+=dt;
-  tickWildlife(state.wildlife,state,dt,elapsed,hurt,elapsed<hiddenUntil);
-  if(state.edict==='share'&&!state.aboard&&state.vitality<maxHealth()&&royalShelters.some(id=>distance(places[id],state)<2.7)){
+  if(state.paused)return;
+  shake=Math.max(0,shake-dt);
+  if(freeze>0){freeze-=dt;return;}
+  elapsed+=dt;
+  if(step()?.event==='escape'&&elapsed>=hiddenUntil&&distance(state,places.boatyard)>3&&patrol().some(p=>distance(p,state)<2.9)){
+    relocate(places.boatyard);
+    tell('Spotted · Leave a decoy in the reeds, then run for the skiff');
+  }
+  if(underground(state.z)&&state.x>10&&!state.deeds.rooms.shade&&state.z<-169&&elapsed>=hiddenUntil){
+    state.z=-166;stopTravel();rush=null;jump=null;tell('The lamps reveal you · Vanish before crossing');
+  }
+  if(jump&&elapsed-jump.start>=.51){
+    if(!walkable(state.x,state.z)){state.x=jump.x;state.z=jump.z;}
+    jump=null;
+  }
+  if(encounter){
+    if(distance(state,encounter.home)>13){
+      encounter=null;changed();tell('You withdrew. Return when ready.');
+    }else {
+      const foe=encounter,old=foe.hp;
+      tickEncounter(foe,state,dt,hurt);
+      if(foe.hp<old){impact();if(!foe.hp)winFight();}
+    }
+  }
+  tickWildlife(state.wildlife,state,dt,elapsed,hurt,!!encounter||elapsed<hiddenUntil);
+  if(!encounter&&state.edict==='share'&&!state.aboard&&state.vitality<maxHealth()&&royalShelters.some(id=>distance(places[id],state)<2.7)){
     state.vitality=maxHealth();changed();tell('The village offers you food and rest.');
   }
   if(strike&&elapsed-strike.start>.3)strike=null;
-  if(keys.has('attack'))attack();
-  if(gesture){if(!gesture.contact&&elapsed-gesture.start>=.32){gesture.contact=true;hooks.cue?.(gesture.item);}if(elapsed-gesture.start<.55)return;const n=gesture;gesture=null;state.inventory[n.item]=count(n.item)+1;state.depleted[n.id]=Date.now()+regrow;actionEffect={x:n.x,z:n.z,label:'+1 '+goods[n.item].name,until:elapsed+1};refreshNear();changed();save();tell(actionEffect.label);return;}
+
   if(actionEffect&&elapsed>actionEffect.until)actionEffect=null;
+  if(gesture){if(!gesture.contact&&elapsed-gesture.start>=.32){gesture.contact=true;hooks.cue?.(gesture.item);}if(elapsed-gesture.start<.55)return;const n=gesture;gesture=null;state.inventory[n.item]=count(n.item)+1;state.depleted[n.id]=Date.now()+regrow;actionEffect={x:n.x,z:n.z,label:'+1 '+goods[n.item].name,until:elapsed+1};refreshNear();changed();save();tell(actionEffect.label);return;}
   for(const [id,t] of Object.entries(state.depleted))if(t<=Date.now()){delete state.depleted[id];changed();}
   let dx=0,dz=0;const prevX=state.x,prevZ=state.z;
   if(['up','down','left','right'].some(key=>keys.has(key))){
@@ -277,15 +419,30 @@ export function tick(dt){
   }
   if(rush&&elapsed>=rush.until)rush=null;
   if(rush){
+    if(rush.bronze){
+      for(const a of state.wildlife)if(a.hp&&a.kind!=='bird'&&distance(state,a)<2.4&&!rush.hit.has(a.id)){
+        rush.hit.add(a.id);damageAnimal(a,2);recoil(a,state,14);a.mode='recover';a.timer=2;impact();changed();
+      }
+      if(encounter?.kind==='kronos'&&!rush.hit.has('king')&&distance(state,encounter)<3){
+        rush.hit.add('king');encounter.timer+=1.1;impact();
+      }
+    }
     dx=rush.x;dz=rush.z;
-    if(!state.deeds.open.brittle&&distance(state,exploration.brittle)<2.8)openPassage('brittle');
+    if(rush.bronze&&!state.deeds.open.brittle&&distance(state,exploration.brittle)<2.8)openPassage('brittle');
   }
-  const length=Math.hypot(dx,dz),speed=rush?22:state.aboard?(state.actor==='poseidon'&&elapsed<windUntil?12:state.edict==='keep'?8.5:6):keys.has('sprint')?(count('boots')?18:15):10,free=state.aboard?(x,z)=>shore(x,z)<.005&&Math.abs(x)<165&&z<150&&z>-85:walkable;
+  const length=Math.hypot(dx,dz);
+  if(length>.001&&!rush)heading={x:dx/length,z:dz/length};
+  velocity=length>.001?Math.min(1,velocity+dt*10):0;
+  const speed=rush?22:state.aboard?(state.actor==='poseidon'&&elapsed<windUntil?12:state.edict==='keep'?8.5:6):keys.has('sprint')?(count('boots')?18:15):encounter?7.5:10;
+  const free=state.aboard?(x,z)=>shore(x,z)<.005&&Math.abs(x)<165&&z<150&&z>-85:jump?(x,z)=>shore(x,z)>.036&&!solids.some(o=>!o.low&&distance(o,{x,z})<o.r+playerRadius):walkable;
   if(length>.001){
-    const delta=Math.min(speed*dt,route.length?distance(state,route[0]):100);
+    const delta=Math.min(speed*dt*(rush?1:velocity),route.length?distance(state,route[0]):100);
     const parts=Math.max(1,Math.ceil(delta/.16));
     for(let i=0;i<parts;i++){
     const xx=state.x+dx/length*delta/parts,zz=state.z+dz/length*delta/parts;
+    if(encounter&&encounter.kind!=='boar'&&distance({x:xx,z:zz},encounter)<1.55&&distance(state,encounter)>=distance({x:xx,z:zz},encounter)){
+      stopTravel();break;
+    }
     if(free(xx,zz)){state.x=xx;state.z=zz;}
     else if(!route.length){if(free(xx,state.z))state.x=xx;if(free(state.x,zz))state.z=zz;}
     else{if(intent?.kind==='animal'){const a=state.wildlife.find(a=>a.id===intent.id);route=a?.hp>0?findRoute(a):[];if(!route.length)intent=null;}else{route=[];intent=null;}break;}
@@ -293,20 +450,44 @@ export function tick(dt){
     const lateral=dx*Math.cos(state.angle)-dz*Math.sin(state.angle);if(Math.abs(lateral)>.07)facing=Math.sign(lateral);
   }
   moving=Math.hypot(state.x-prevX,state.z-prevZ)>.0001;
-  if(moving){dirty=true;const step=state.aboard?1.6:.48,before=Math.floor(anim/step);anim+=dt*(keys.has('sprint')&&!state.aboard?1.5:1);if(before!==Math.floor(anim/step))hooks.cue?.(state.aboard?"creak":"step");}
+  if(moving){dirty=true;const step=state.aboard?1.6:.48,before=Math.floor(anim/step);anim+=dt*(keys.has('sprint')&&!state.aboard?1.5:1);if(before!==Math.floor(anim/step))hooks.cue?.(state.aboard?'creak':shore(state.x,state.z)<.16?'sand':heightUnderfoot());}
   refreshNear();
   if(dirty&&elapsed-savedAt>1.5)save();
 }
-export function region(){if(state.aboard)return 'Cretan Sea';return places[nearestPlace(state.x,state.z)].name;}
+export function region(){if(underground(state.z))return hallAt(state.x).name;if(state.aboard)return 'Cretan Sea';return places[nearestPlace(state.x,state.z)].name;}
 
-function hurt(){
+function heightUnderfoot(){
+  if(underground(state.z))return 'stone';
+  return ['altar','court','gates','threshold','forge'].includes(nearestPlace(state.x,state.z))?'stone':'step';
+}
+
+function hurt(source){
+ if(elapsed<dodgeUntil){
+   if(count('mirror')&&elapsed>=counterUntil){state.vitality=Math.min(maxHealth(),state.vitality+1);changed();}
+   counterUntil=elapsed+2;
+   hooks.cue?.('craft');tell('Perfect dodge · Counter now');
+   return;
+ }
+ if(jumpHeight()>.52)return;
  if(rush||elapsed<invulnerableUntil||elapsed<hiddenUntil||state.aboard)return;
- state.vitality--;invulnerableUntil=elapsed+1.2;hooks.cue?.('flint');
+ if(source){recoil(state,source,8);stopTravel();}
+ impact();state.vitality--;invulnerableUntil=elapsed+1.2;hooks.cue?.('flint');
  if(state.vitality<=0){
+  if(encounter){
+    const home=encounter.home;
+    resetMotion();stopTravel();
+    state.vitality=maxHealth();
+    for(let i=0;i<12;i++){
+      const x=home.x+3*Math.sin(i*Math.PI/6),z=home.z+3*Math.cos(i*Math.PI/6);
+      if(walkable(x,z)){Object.assign(state,{x,z});break;}
+    }
+    refreshNear();changed();tell('Recovered · Interact to challenge again');
+    return;
+  }
   const port=landAt(state.x,state.z)||state.port;
   Object.assign(state,docks[port].land);state.port=port;state.vitality=maxHealth();
   route=[];intent=null;gesture=null;invulnerableUntil=elapsed+4;tell('You recover at the landing. Watch for a boar’s warning before it charges.');
- }else tell('Hit by a boar · '+state.vitality+' health remains.');
+ }else tell('Hit · '+state.vitality+' health remains.');
  changed();
 }
 export function eat(){
@@ -315,17 +496,47 @@ export function eat(){
  if(!count(item)){tell('Hunt for provisions, or craft travel rations in your satchel.');return;}
  taken(item,1);state.vitality=Math.min(maxHealth(),state.vitality+(item==='rations'?maxHealth():2));changed();save();hooks.cue?.('craft');tell('Health restored · '+state.vitality+' / '+maxHealth());
 }
-export function attack(id=null){
+export function attack(id=null,heavy=false){
  if(state.paused||state.aboard||gesture||elapsed<attackReady)return false;
+ const directional=['up','down','left','right'].some(key=>keys.has(key));
+ const ahead=p=>(p.x-state.x)*heading.x+(p.z-state.z)*heading.z>-.35;
+ const ambush=elapsed<hiddenUntil;
+ const counter=elapsed<counterUntil;
+ heavy=heavy||counter||ambush;
+ counterUntil=0;
  hiddenUntil=0;
- const divine=hasGifts(),reach=state.actor==='zeus'&&divine?11:3.5;
- const candidates=state.wildlife.filter(a=>a.hp>0&&a.kind!=='bird'&&(!id||a.id===id)&&distance(a,state)<=reach&&clearLine(state,a)).sort((a,b)=>distance(a,state)-distance(b,state)),prey=candidates[0];
- attackReady=elapsed+.45;
+ const divine=hasGifts(),reach=state.actor==='zeus'&&divine?11:heavy?4.6:3.5;
+ const candidates=state.wildlife.filter(a=>a.hp>0&&a.kind!=='bird'&&(!id||a.id===id)&&distance(a,state)<=reach&&(!directional||id||ahead(a))&&clearLine(state,a)).sort((a,b)=>distance(a,state)-distance(b,state)),prey=candidates[0];
+ attackReady=elapsed+(heavy?.48:.31);
+ const gate=state.chapter===0&&step()?.event==='cut'&&distance(state,places.thorn)<4.6;
+ const opponent=encounter|| (gate?places.thorn:prey);
+ const aimed=opponent&&distance(state,opponent)<=reach&&(!directional||gate||id||ahead(opponent));
+ if(aimed)facing=Math.sign((opponent.x-state.x)*Math.cos(state.angle)-(opponent.z-state.z)*Math.sin(state.angle))||facing;
  const kind=divine&&state.actor==='zeus'?'bolt':state.actor==='kronos'&&(state.chapter>0||state.beat>=2)?'sickle':'staff';
- strike={x:state.x,z:state.z,tx:prey?.x??state.x+facing*2,tz:prey?.z??state.z,kind,start:elapsed};
+ strike={x:state.x,z:state.z,tx:aimed?opponent.x:state.x+heading.x*3,tz:aimed?opponent.z:state.z+heading.z*3,heavy,kind,start:elapsed};
  hooks.cue?.(kind==='bolt'?'story':'wood');
- if(!prey)return false;
- damageAnimal(prey,kind==='bolt'?2:1);
+ if(gate){
+   if(!heavy){tell('Hold until fully charged, then release.');return false;}
+   impact();
+   advanceObjective(places.thorn,{name:'Gaia',sprite:'gaia'},step());
+   return true;
+ }
+ if(encounter){
+   if(!aimed){tell('Move closer');return false;}
+   if(!strikeEncounter(encounter,heavy,state,ambush))return false;
+   impact();
+   if(encounter.hp<=0)winFight();
+   return true;
+ }
+ if(!prey){
+   if(kind==='sickle'&&state.chapter!==5){
+     const crop=nodes.find(n=>n.item==='grain'&&available(n)&&distance(n,state)<3.4&&(!directional||ahead(n)));
+     if(crop){interact({kind:'node',id:crop.id});return true;}
+   }
+   return false;
+ }
+ recoil(prey,state,heavy?11:4);impact();
+ damageAnimal(prey,(kind==='bolt'?2:1)+(heavy?2+count('seal'):0)+(ambush?2:0));
  refreshNear();changed();save();return true;
 }
 function damageAnimal(prey,amount){
@@ -342,31 +553,56 @@ export function usePower(){
  const name=powerName();
  if(!name||state.paused||gesture||elapsed<powerReady)return false;
  if(state.aboard&&state.actor!=='poseidon')return false;
+ if(state.actor==='rhea'){
+   powerReady=elapsed+6/(1+count('energy')*.5);hiddenUntil=elapsed+4;
+   state.decoy={x:state.x,z:state.z};
+   hooks.cue?.('cloth');tell('A decoy draws the watch · Slip away');
+   return true;
+ }
+ if(underground(state.z))return roomPower();
+ if(encounter?.kind==='boar')return false;
+ if(encounter?.kind==='kronos'){
+   if(distance(state,encounter)>6&&state.actor!=='zeus'){tell('Get closer to Kronos');return false;}
+   if(state.actor==='zeus'){
+     if(!attack(null,true))return false;
+     powerReady=elapsed+3/(1+count('energy')*.5);return true;
+   }
+   if(!breakGuard(encounter,state.actor)){tell('Wait for the right opening');return false;}
+   powerReady=elapsed+1.4/(1+count('energy')*.5);
+   if(state.actor==='hades')hiddenUntil=elapsed+4;
+   else strike={x:state.x,z:state.z,kind:'surge',start:elapsed};
+   hooks.cue?.('craft');return true;
+ }
+ const current=step(),goal=places[current?.place];
+ if(current?.actor===state.actor&&['bolt','tide','shade'].includes(current.event)&&distance(state,goal)<3.5){
+   advanceObjective(goal,activeResident(current.place,state),current);
+   return true;
+ }
  const passage=passages.find(([id,site])=>!state.deeds.open[id]&&site.actor===state.actor&&distance(site,state)<(state.actor==='zeus'?10:4.8));
  if(passage&&!state.aboard){
    const [id,site]=passage;
-   powerReady=elapsed+6;
+   powerReady=elapsed+6/(1+count('energy')*.5);
    if(id==='shade')hiddenUntil=elapsed+5;
    if(id==='cliff')strike={x:state.x,z:state.z,kind:'chain',start:elapsed,targets:[site]};
    if(id==='tide')strike={x:site.x,z:site.z,kind:'surge',start:elapsed};
    openPassage(id);return true;
  }
  if(state.actor==='hades'){
-   powerReady=elapsed+9;hiddenUntil=elapsed+5;
+   powerReady=elapsed+9/(1+count('energy')*.5);hiddenUntil=elapsed+5;
    hooks.cue?.('cloth');tell('Unseen for five seconds. Attacking reveals you.');return true;
  }
  if(state.aboard){
-   powerReady=elapsed+8;windUntil=elapsed+5;hooks.cue?.('creak');tell('A following wind fills the skiff.');return true;
+   powerReady=elapsed+8/(1+count('energy')*.5);windUntil=elapsed+5;hooks.cue?.('creak');tell('A following wind fills the skiff.');return true;
  }
  const lightning=state.actor==='zeus',reach=lightning?12:6;
  const targets=state.wildlife.filter(a=>a.hp>0&&a.kind!=='bird'&&distance(a,state)<=reach&&clearLine(state,a))
    .sort((a,b)=>distance(a,state)-distance(b,state));
  if(lightning&&!targets.length){tell('Move within range of wildlife to chain lightning.');return false;}
- powerReady=elapsed+7;
+ powerReady=elapsed+7/(1+count('energy')*.5);
  const hit=lightning?targets.slice(0,4):targets;
  strike={x:state.x,z:state.z,kind:lightning?'chain':'surge',start:elapsed,targets:hit.map(({x,z})=>({x,z}))};
  for(const prey of hit){
-   if(!lightning){prey.mode='recover';prey.timer=2;}
+   if(!lightning){recoil(prey,state,18);prey.mode='recover';prey.timer=2;}
    damageAnimal(prey,lightning?4:2);
  }
  hooks.cue?.(lightning?'story':'wood');refreshNear();changed();save();return true;
@@ -375,15 +611,12 @@ export function usePower(){
 function inspectSite(id){
  const site=exploration[id];
  if(!siteAvailable(id,state))return;
+ if(site.kind==='gift'&&state.chapter===5){tell('The gifts have passed to the sons of Kronos.');return;}
  state.deeds.seen[id]=true;
  if(site.kind==='hunt'&&!state.deeds.hunt){
-   const journey=state.deeds;
-   hooks.trial?.('hunt',()=>{
-     if(state.deeds!==journey||state.deeds.hunt)return;
-     state.deeds.hunt=true;
-     state.inventory.crest=1;state.inventory.hide=count('hide')+2;
-     changed();save();tell('Bronze crest earned · charge with X');
-   });
+   startFight('boar',site);
+ }else if(site.kind==='gift'&&state.deeds.open[id]){
+   enterHall(id);
  }else hooks.site?.(id);
  changed();save();
 }
@@ -398,14 +631,15 @@ export function setCarving(id,symbol){
 export function claimVault(){
  if(state.deeds.vault||!state.deeds.seen.vault||distance(state,exploration.vault)>range+.05)return false;
  if(!vaultPattern.every((symbol,i)=>state.deeds.carvings[i]===symbol))return false;
- state.deeds.vault=true;state.inventory.silver=count('silver')+8;state.inventory.provisions=count('provisions')+4;
- changed();save();hooks.cue?.('craft');tell('Vault opened · 8 stamped silver and 4 provisions');
+ state.inventory.mirror=1;state.deeds.vault=true;state.inventory.silver=count('silver')+8;state.inventory.provisions=count('provisions')+4;
+ reward('Sun mirror · Perfect dodges restore health');
  return true;
 }
 
 export function tradeSupplies(){
- if(count('silver')<2)return false;
- taken('silver',2);
+ const price=state.edict==='share'?1:2;
+ if(count('silver')<price)return false;
+ taken('silver',price);
  for(const id of ['wood','flax','flint','provisions'])state.inventory[id]=count(id)+2;
  changed();save();hooks.cue?.('craft');return true;
 }
@@ -418,14 +652,99 @@ function openPassage(id){
    if(walkable(x,z)){state.x=x;state.z=z;route=[];intent=null;}
  }
  changed();save();hooks.cue?.(id==='cliff'?'story':id==='shade'?'cloth':'wood');
- tell(({cliff:'Lightning splits the crag. The quarry path is open.',tide:'The tide rolls back and reveals the cave.',shade:'Hades slips past the watch and lifts the gate.',brittle:'The bronze charge shatters the wall.'})[id]+' +2 silver');
+ tell(({cliff:'Lightning splits the crag. The quarry path is open.',tide:'The tide rolls back and reveals the cave.',shade:'Hades slips past the watch and lifts the gate.',brittle:'A stair links the ring to Flint Quarry.'})[id]+' +2 silver');
 }
 
 export function bronzeCharge(){
  if(!count('crest')||state.paused||state.aboard||gesture||elapsed<chargeReady)return false;
  const wall=exploration.brittle,aim=distance(wall,state)<7&&!state.deeds.open.brittle;
- const x=aim?wall.x-state.x:Math.cos(state.angle)*facing,z=aim?wall.z-state.z:-Math.sin(state.angle)*facing;
+ const x=aim?wall.x-state.x:heading.x,z=aim?wall.z-state.z:heading.z;
  const length=Math.hypot(x,z)||1;
- route=[];intent=null;rush={x:x/length,z:z/length,until:elapsed+.34};
+ route=[];intent=null;rush={x:x/length,z:z/length,until:elapsed+.34,bronze:true,hit:new Set()};
  chargeReady=elapsed+3;hooks.cue?.('creak');return true;
 }
+
+
+function reward(label){
+  stopTravel();
+  actionEffect={x:state.x,z:state.z,relic:true,until:elapsed+1.3};
+  hooks.cue?.('relic');
+  refreshNear();changed();save();tell(label);
+}
+function relocate(p){
+  if(!walkable(p.x,p.z)){
+    let landing=null;
+    for(let r=.35;r<4&&!landing;r+=.35){
+      for(let i=0;i<24;i++){
+        const x=p.x+Math.sin(i*Math.PI/12)*r,z=p.z+Math.cos(i*Math.PI/12)*r;
+        if(walkable(x,z)){landing={x,z};break;}
+      }
+    }
+    if(!landing){tell('The landing is blocked.');return;}
+    p=landing;
+  }
+  stopTravel();jump=null;rush=null;hiddenUntil=powerReady=0;
+  Object.assign(state,{x:p.x,z:p.z});
+  refreshNear();changed();save();
+}
+function enterHall(id){
+  const hall=halls.find(h=>h.id===id);
+  relocate(hallPosition(hall,0,6));
+  tell(clues[id]);
+}
+function roomTarget(){
+  const objects=fixtures(hallAt(state.x),state.deeds);
+  const p=objects.filter(o=>distance(o,state)<2.55).sort((a,b)=>distance(a,state)-distance(b,state))[0];
+  return p&&{...p,kind:'room',id:p.key};
+}
+function solve(hall){
+  state.deeds.rooms[hall.id]=true;
+  reward('The inner door opens · Take the treasure');
+}
+function interactRoom(){
+  const target=roomTarget();
+  if(!target)return;
+  const hall=hallAt(state.x),id=hall.id,d=state.deeds;
+  if(target.key==='exit'){
+    const entrance=exploration[id];
+    relocate(entrance);return;
+  }
+  if(target.key==='statue'){
+    d.turn=(d.turn+1)%4;
+    tell(d.turn===2?'The ray meets the disc · Charge it with Zeus':'Turn the gold ray toward the disc');
+  }else if(target.key==='block'&&d.drained){
+    d.push++;
+    if(d.push===4){solve(hall);return;}
+    tell('Stone moved · '+d.push+' / 4');
+  }else if(target.key==='lamp'&&hiddenUntil>elapsed&&state.actor==='hades'){
+    solve(hall);return;
+  }else if(target.key==='chest'&&d.rooms[id]){
+    if(d.looted[id]){tell(lore[id]);return;}
+    d.looted[id]=true;
+    const item={cliff:'ore',tide:'energy',shade:'heart'}[id];
+    state.inventory[item]=1;
+    if(item==='heart')state.vitality=maxHealth();
+    reward({cliff:'Star bronze · Craft the Seal of the Three',tide:'Storm vessel · Faster divine recovery',shade:'Earth heart · +1 health'}[id]);
+    return;
+  }else{tell(clues[id]);return;}
+  hooks.cue?.('creak');refreshNear();changed();save();
+}
+function roomPower(){
+  const hall=hallAt(state.x),d=state.deeds;
+  if(hall.id==='cliff'&&state.actor==='zeus'&&d.turn===2&&distance(state,hallPosition(hall,4,1))<3){
+    strike={x:state.x,z:state.z,kind:'chain',start:elapsed,targets:[hallPosition(hall,4,1),hallPosition(hall,-4,1)]};
+    solve(hall);
+  }else if(hall.id==='tide'&&state.actor==='poseidon'&&Math.abs(state.z+170)<5){
+    d.drained=true;strike={x:state.x,z:state.z,kind:'surge',start:elapsed};
+    changed();tell('Push the stone onto the plate');
+  }else if(state.actor==='hades'){
+    hiddenUntil=elapsed+6;powerReady=elapsed+6;hooks.cue?.('cloth');
+  }else{tell(clues[hall.id]);return false;}
+  return true;
+}
+export function buyUpgrade(){
+  if(count('boots')||count('silver')<4)return false;
+  taken('silver',4);state.inventory.boots=1;reward('Leather sandals · Faster sprint');return true;
+}
+
+export function cancelStrike(){held=null;}

@@ -1,10 +1,11 @@
-import {installLandmarks} from './landmarks.js?v=20261213-voyage8';
-import {animalPortrait,animalKinds} from './animals.js?v=20261213-voyage8';
-import {portrait} from './figures.js?v=20261213-voyage8';
+import {arenaArt} from './arena.js?v=20261216-isle1';
+import {installLandmarks} from './landmarks.js?v=20261216-isle1';
+import {animalPortrait,animalKinds} from './animals.js?v=20261216-isle1';
+import {portrait} from './figures.js?v=20261216-isle1';
 import * as T from './vendor/three.module.min.js';
-import {buildWorld,foliage} from './terrain.js?v=20261213-voyage8';
-import {places,nodes,height,mainScale,activeResident,residentVisible,docks,shore,barrier,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261213-voyage8';
-import {drawMap} from './map.js?v=20261213-voyage8';
+import {buildWorld,foliage} from './terrain.js?v=20261216-isle1';
+import {places,nodes,height,mainScale,activeResident,residentVisible,docks,shore,barrier,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261216-isle1';
+import {drawMap} from './map.js?v=20261216-isle1';
 const spriteFiles={gaia:'gaia',oracle:'oracle',ida:'rhea',stonecutter:'kronos-bare',reaper:'rhea',herald:'zeus',ferryman:'poseidon',keeper:'hades',king:'kronos',rhea:'rhea',hades:'hades',poseidon:'poseidon'};
 export function createView(canvas){
   let renderer;
@@ -86,7 +87,7 @@ export function createView(canvas){
   const updateLandmarks=installLandmarks(scene,clickables);
   const watchman=person(exploration.shade.x-1.3,exploration.shade.z+1.8,'watchman',3);
   for(const [id,p] of Object.entries(places)){
-    if(p.site)continue;
+    if(p.site||id==='thorn')continue;
     const o=person(p.x,p.z,p.sprite,3.1);o.userData.shadow=shadow(p.x,p.z,.74,.44);o.userData.target={kind:'place',id};people.set(id,o);clickables.push(o);
   }
   for(const [i,n] of nodes.entries()){
@@ -113,6 +114,7 @@ export function createView(canvas){
   const chainGeometry=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(new Float32Array(96),3));
   const chain=new T.LineSegments(chainGeometry,new T.LineBasicMaterial({color:0xffe4a2}));chain.frustumCulled=false;scene.add(chain);
   const surge=new T.Mesh(new T.RingGeometry(.92,1,48),new T.MeshBasicMaterial({color:0xbde9e2,side:T.DoubleSide,transparent:true,depthWrite:false}));surge.rotation.x=-Math.PI/2;scene.add(surge);
+  const arena=arenaArt(scene,person,tex,shadow);
   const hero=person(0,0,'kronos-bare',3.55),heroShadow=shadow(0,0,.85,.44);
   const halo=new T.Mesh(new T.RingGeometry(.84,.90,32),new T.MeshBasicMaterial({color:0xeac879,side:T.DoubleSide,depthWrite:false}));halo.rotation.x=-Math.PI/2;scene.add(halo);
   const marker=new T.Mesh(new T.OctahedronGeometry(.33),new T.MeshBasicMaterial({color:0xffdc85}));scene.add(marker);
@@ -129,23 +131,31 @@ export function createView(canvas){
   function frame(s,target,waypoint,dt,time){
     currentState=s;dest=target;
     if(!w||canvas.clientWidth!==w||canvas.clientHeight!==h)resize();
-    const view=(w<640?20:Math.max(17,Math.min(23.5,51*h/w)))/s.zoom;
+    const view=s.encounter?Math.max(23,20*h/w)/s.zoom:(w<640?20:Math.max(17,Math.min(23.5,51*h/w)))/s.zoom;
     camera.left=-view*w/h/2;camera.right=-camera.left;camera.top=view/2;camera.bottom=-camera.top;camera.updateProjectionMatrix();
+    if(s.z<-140)target=null;
     const aim=new T.Vector3(s.x,height(s.x,s.z)+.7,s.z);
-    if(first){focus.copy(aim);camAngle=s.angle;first=false;}else{focus.lerp(aim,1-Math.exp(-dt*6));camAngle+=(s.angle-camAngle)*(1-Math.exp(-dt*12));}
-    camera.position.set(focus.x+Math.sin(camAngle)*53,focus.y+46,focus.z+Math.cos(camAngle)*53);camera.lookAt(focus);camera.updateMatrixWorld();
+    if(s.encounter){
+      aim.x+=(s.encounter.x-s.x)*.4;aim.z+=(s.encounter.z-s.z)*.4;
+    }
+    if(first||Math.abs(focus.z-aim.z)>60){focus.copy(aim);camAngle=s.angle;first=false;}else{focus.lerp(aim,1-Math.exp(-dt*6));camAngle+=(s.angle-camAngle)*(1-Math.exp(-dt*12));}
+    camera.position.set(focus.x+(s.shake||0)*Math.sin(time*137)+Math.sin(camAngle)*53,focus.y+46,focus.z+Math.cos(camAngle)*53);camera.lookAt(focus);camera.updateMatrixWorld();
     let look=s.actor;
     if(look==='kronos'&&(s.chapter===5||s.chapter===0&&s.beat<2))look='kronos-bare';
-    if(look==='kronos'&&s.chapter===0&&s.beat===2)look='kronos-young';
+    if(look==='kronos'&&s.chapter===0&&s.beat>=2)look='kronos-young';
     if(s.actor==='kronos'&&s.chapter===0&&s.beat<2)look='youth';if(s.chapter===5)look='defeated';
     const walking=s.moving&&!s.aboard,phase=s.anim*Math.PI/.48;
-    if(walking){if(['youth','defeated'].includes(look))look+='-step-'+Math.floor(s.anim/.12)%8;else look+='-stride-'+Math.floor(s.anim/.12)%8;}
+    if(walking||s.strike||s.charging){
+      const frame=s.strike?Math.floor(s.strike.t*7):s.charging?Math.floor(3*s.charging):Math.floor(s.anim/.12)%8;
+      look+=(['youth','defeated'].includes(look)?'-step-':'-stride-')+frame;
+    }
     if(look+s.facing!==heroLook){hero.material.map=tex(look,s.facing<0);heroLook=look+s.facing;}
-    hero.scale.x=3.55*.81;hero.position.set(s.x,height(s.x,s.z)+.03+(walking?.055*(1-Math.cos(phase*2)):0),s.z);
+    hero.scale.x=3.55*.81;hero.position.set(s.x,height(s.x,s.z)+.03+s.lift+(walking?.055*(1-Math.cos(phase*2)):0),s.z);
     updateLandmarks(s,dt,time);
+    arena(s,time);
     watchman.visible=siteAvailable('shade',s)&&!s.deeds.open.shade;
     vendors.forEach((vendor,i)=>{vendor.visible=s.edict==='share';vendor.material.rotation=.019*Math.sin(time*1.8+i);});
-    seal.visible=s.chapter===0&&s.beat<3;scene.fog.color.set(seal.visible?0x716562:0x83a19a);
+    seal.visible=s.chapter===0&&s.beat<4;scene.fog.color.set(seal.visible?0x716562:0x83a19a);
     obstacles.forEach((o,i)=>{o.visible=s.chapter===4&&s.beat>=1&&s.beat<i+2;o.rotation.y=time*.55;});
     wake.visible=s.aboard&&s.moving;wake.position.set(s.x,.13,s.z);wake.scale.set(1.5+.5*Math.sin(time*4),2.9+.5*Math.sin(time*4),1);
     waves.uniforms.t.value=time;const moor=docks[s.port].water;regalia.visible=s.edict==='keep';ship.visible=regalia.visible||s.chapter>=3||s.chapter===2&&s.beat>=2;ship.position.set(s.aboard?s.x:moor.x,.31+.12*Math.sin(time*2),s.aboard?s.z:moor.z);ship.rotation.z=.045*Math.sin(time*2);if(s.aboard&&s.moving&&boatLast){const yaw=Math.atan2(s.x-boatLast.x,s.z-boatLast.z),diff=Math.atan2(Math.sin(yaw-boatYaw),Math.cos(yaw-boatYaw));boatYaw+=diff*(1-Math.exp(-dt*5));}boatLast={x:s.x,z:s.z};ship.rotation.y=boatYaw;wake.rotation.z=-boatYaw;if(s.aboard)hero.position.y=.62+.12*Math.sin(time*2);
@@ -158,8 +168,8 @@ export function createView(canvas){
       const angle=s.chapter===5&&s.beat>=1?(s.beat>=2?0:.32):1.04;
       pivot.rotation.y+=(side*angle-pivot.rotation.y)*(1-Math.exp(-dt*2.5));
     }
-    const roster=s.chapter+s.actor+s.beat;if(roster!==lastRoster){
-      for(const [id,o] of people){o.material.map=tex(activeResident(id,s).sprite);o.visible=residentVisible(id,s);o.userData.shadow.visible=o.visible;}
+    const roster=s.chapter+s.actor+s.beat+(s.encounter?.kind||'');if(roster!==lastRoster){
+      for(const [id,o] of people){o.material.map=tex(activeResident(id,s).sprite);o.visible=residentVisible(id,s)&&id!==s.encounter?.home.id;o.userData.shadow.visible=o.visible;}
       lastRoster=roster;
     }
     for(const a of s.wildlife||[]){
@@ -171,7 +181,10 @@ export function createView(canvas){
       const warning=o.userData.warning;warning.visible=alive&&a.mode==='windup';
       if(warning.visible){const len=Math.hypot(a.dx,a.dz)||1,attr=warning.geometry.getAttribute('position');attr.setXYZ(0,a.x,height(a.x,a.z)+.16,a.z);attr.setXYZ(1,a.x+a.dx/len*6,height(a.x+a.dx/len*6,a.z+a.dz/len*6)+.16,a.z+a.dz/len*6);attr.needsUpdate=true;}
     }
-    hero.material.opacity=s.veiled?.32:1;
+    hero.renderOrder=2;
+    hero.material.opacity=s.veiled?.32:s.hurt?.64+.3*Math.cos(time*35):1;
+    hero.material.rotation+=(s.charging*.17-(s.dodging?.38:0))*s.facing;
+    hero.scale.y=3.55+(s.dodging?-.52:.034*Math.sin(time*3));
     const strike=s.strike;
     slash.visible=['sickle','staff'].includes(strike?.kind);
     lightning.visible=strike?.kind==='bolt';
@@ -198,9 +211,12 @@ export function createView(canvas){
     }
     if(strike){
       const a=slash.visible?Math.atan2(strike.tz-strike.z,strike.tx-strike.x):0;
-      slash.position.set(strike.x,height(strike.x,strike.z)+.85,strike.z);slash.rotation.z=-a+strike.t*2;slash.material.opacity=1-strike.t;
+      slash.position.set(strike.x,height(strike.x,strike.z)+.85,strike.z);slash.rotation.z=-a-Math.PI*.4+(strike.t-.5)*1.7;
+      slash.scale.setScalar(strike.heavy?2.35:1.65);slash.material.opacity=1-strike.t;
       if(lightning.visible){const attr=lightning.geometry.getAttribute('position');for(let i=0;i<5;i++){const t=i/4;attr.setXYZ(i,strike.x+(strike.tx-strike.x)*t,height(strike.x,strike.z)+1.6+(i%2?.35:0),strike.z+(strike.tz-strike.z)*t+(i%2?.25:0));}attr.needsUpdate=true;}
-      hero.material.rotation+=Math.sin(strike.t*Math.PI)*.06*s.facing;
+      const swing=Math.sin(strike.t*Math.PI);
+      hero.material.rotation+=swing*({kronos:-.26,zeus:.12,poseidon:-.18,hades:-.34,rhea:.19})[s.actor]*s.facing;
+      slash.material.color.set(({poseidon:0x9fe8f2,hades:0xd0b5ff,rhea:0xff9766})[s.actor]||0xffda84);
     }
     for(const tree of scenerySprites){
       const dx=tree.position.x-s.x,dz=tree.position.z-s.z,front=dx*Math.sin(camAngle)+dz*Math.cos(camAngle);
@@ -208,7 +224,7 @@ export function createView(canvas){
       tree.material.opacity=(front>0&&front<6&&side<Math.abs(tree.scale.x)*.44)?.32:1;
     }
     for(const [id,o] of harvest)o.visible=!(s.depleted[id]>Date.now());
-    halo.visible=marker.visible=Boolean(target);
+    halo.visible=marker.visible=Boolean(target)&&!s.encounter;
     if(target){const p=places[target],y=height(p.x,p.z);halo.position.set(p.x,y+.095,p.z);marker.position.set(p.x,y+3.8+.12*Math.sin(time*3.3),p.z);marker.rotation.y=time;}
     goalRing.visible=Boolean(waypoint);if(waypoint)goalRing.position.set(waypoint.x,height(waypoint.x,waypoint.z)+.12,waypoint.z);
     renderer.render(scene,camera);
@@ -229,13 +245,14 @@ export function createView(canvas){
     if(!currentState)return [];
     const list=[],s=currentState;
     for(const [id,p] of Object.entries(places)){
+      if(s.z<-140||s.encounter||id==='thorn'&&dest!=='thorn')continue;
       const sq=(s.x-p.x)**2+(s.z-p.z)**2;
       if(p.site?(!siteAvailable(id,s)||sq>78):(!residentVisible(id,s)&&id!==dest||id!==dest&&sq>50||sq>475))continue;
       const q=project(p.x,height(p.x,p.z)+(p.site?2.95:id===dest?4.53:3.55),p.z);
       if(q.x>28&&q.x<w-28&&q.y>15&&q.y<h-20)list.push({...q,text:p.site?p.name:activeResident(id,s).name,kind:id===dest?'objective':'resident'});
     }
     for(const a of (s.wildlife||[]).filter(a=>a.hp>0&&a.kind!=='bird'&&Math.hypot(a.x-s.x,a.z-s.z)<(a.kind==='boar'?13:a.hp<animalKinds[a.kind].hp?10:3.8)).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z)).slice(0,2)){const q=project(a.x,height(a.x,a.z)+2.7,a.z);if(q.x>20&&q.x<w-20&&q.y>20&&q.y<h-20)list.push({...q,text:animalKinds[a.kind].name+' · '+a.hp+'/'+animalKinds[a.kind].hp,kind:a.kind==='boar'?'enemy':'resident'});}
-    if(s.effect){const q=project(s.effect.x,height(s.effect.x,s.effect.z)+2,s.effect.z);list.push({...q,text:s.effect.label,kind:'gain'});}
+    if(s.effect?.label){const q=project(s.effect.x,height(s.effect.x,s.effect.z)+2,s.effect.z);list.push({...q,text:s.effect.label,kind:'gain'});}
     return list;
   }
   return {frame,resize,pick,labels,isAtlas:false};

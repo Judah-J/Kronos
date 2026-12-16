@@ -1,97 +1,134 @@
-import {portrait} from './figures.js?v=20261213-voyage8';
-export function beginBattle(root,{victory,cue,retry,mode='kronos'}){
-  const canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d'),status=root.querySelector('[role=status]'),keys=new Set();
-  const sickle=mode==='ouranos',heroId=sickle?'kronos-young':'zeus',bossId=sickle?'ouranos':'kronos',heroName=sickle?'Kronos':'Zeus',bossName=sickle?'Ouranos':'Kronos',maxHero=sickle?6:4,maxBoss=sickle?10:24;
-  const images={};for(const id of [heroId,bossId]){const img=new Image();img.src=portrait(id);images[id]=img;}
-  const hero={x:140,y:220,hp:maxHero,hurt:0},boss={x:500,y:160,hp:maxBoss},bolts=[],rocks=[],marks=[];
-  const counter=root.querySelector('[data-counter]'),dodgeButton=root.querySelector('[data-battle=dodge]');
-  let dash=null,dodgeReady=0,dodgeRequested=false,charged=false,facing=1;
-  let time=0,last=performance.now(),shot=0,footstep=0,attack=1.2,frame,stopped=false,ended=false,firing=false;
-  const walkImage=new Image();walkImage.src='./art/'+heroId+'-stride.webp';
-  let heroWalking=false;
-  const W=680,H=370,speed=155,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  canvas.width=W;canvas.height=H;
-  const controls={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
-  function down(e){if(controls[e.code]){keys.add(controls[e.code]);e.preventDefault();}if(e.code==='Space'&&e.target?.tagName!=='BUTTON'){firing=true;e.preventDefault();}if(e.code.startsWith('Shift')&&!e.repeat){dodgeRequested=true;e.preventDefault();}}
-  function up(e){keys.delete(controls[e.code]);if(e.code==='Space')firing=false;}
-  function release(){keys.clear();firing=false;dodgeRequested=false;}
-  window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',release);
-  const controller=new AbortController();
-  for(const b of root.querySelectorAll('[data-battle]')){
-    b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);const key=b.dataset.battle;if(key==='fire')firing=true;else if(key==='dodge')dodgeRequested=true;else keys.add(key);},{signal:controller.signal});
-    const end=()=>{const key=b.dataset.battle;if(key==='fire')firing=false;else keys.delete(key);};
-    b.addEventListener('pointerup',end,{signal:controller.signal});b.addEventListener('pointercancel',end,{signal:controller.signal});
-  }
-  canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);firing=true;},{signal:controller.signal});
-  canvas.addEventListener('pointerup',()=>firing=false,{signal:controller.signal});
-  canvas.addEventListener('pointercancel',()=>firing=false,{signal:controller.signal});
-  function hurt(){
-    if(dash){
-      if(!charged){charged=true;cue('craft');}
-      return;
+import {distance, walkable} from './island.js?v=20261216-isle1';
+
+export function beginEncounter(kind, center) {
+  if(kind==='boar')return {
+    kind,home:center,x:center.x,z:center.z,hp:3,max:3,name:'Bronze Boar',
+    phase:1,mode:'arrival',timer:1.5,cycle:0,hint:'Lure its charge through a pillar',marks:[],flash:0,
+    pillars:[[-3,1],[0,-3],[3,2]].map(([x,z])=>({x:center.x+x,z:center.z+z}))
+  };
+  if(kind==='kronos')return {
+    kind,home:center,x:center.x,z:center.z,hp:15,max:15,name:'Kronos',
+    phase:1,mode:'arrival',timer:1.8,cycle:0,hint:'The king raises his sickle',marks:[],flash:0
+  };
+  return {
+    kind, x:center.x, z:center.z, home:center, hp:8, max:8,
+    name:'Ouranos', phase:1, mode:'arrival', timer:1.5, cycle:0,
+    hint:'Sky descends · Watch the ground', marks:[], flash:0
+  };
+}
+
+function warning(b, hero) {
+  b.mode = 'warning';
+  if(b.kind==='kronos'){
+    b.timer=b.duration=1.4-b.phase*.16;
+    const spin=b.cycle++%2;
+    b.marks=[{x:hero.x,z:hero.z,r:2.4}];
+    if(spin)b.marks.push({x:b.x,z:b.z,r:4.2});
+    for(let i=1;i<b.phase;i++){
+      const angle=b.cycle+i*2;
+      for(const sign of [-1,1])b.marks.push({
+        x:hero.x+sign*3.8*Math.sin(angle),z:hero.z+sign*3.8*Math.cos(angle),r:1.95
+      });
     }
-    if(time<hero.hurt)return;
-    hero.hp--;hero.hurt=time+1;cue('flint');
+    b.hint=spin?'Reaping arc · Jump clear':'Falling stone · Dodge on the flash';
+    return;
   }
-  function shoot(){const a=Math.atan2(boss.y-hero.y,boss.x-hero.x);const reach=sickle?35:0,velocity=sickle?180:420;bolts.push({x:hero.x+Math.cos(a)*reach,y:hero.y-12+Math.sin(a)*reach,vx:Math.cos(a)*velocity,vy:Math.sin(a)*velocity,life:sickle?.25:1.8,power:charged?3:1});shot=time+.32;charged=false;cue('story');}
-  function finish(won){
-    ended=true;release();status.textContent=won?bossName+' is defeated. Your story continues.':heroName+' falls. Try again and move clear of the gold attack marks.';
-    const button=root.querySelector('[data-finish]');button.hidden=false;button.textContent=won?'Claim victory':'Try again';button.onclick=()=>{cleanup();if(won)victory();else retry();};button.focus();
+  b.timer = b.phase === 1 ? 1.25 : .95;
+  b.duration = b.timer;
+  const burst = b.cycle++ % 2 === 1;
+  b.marks = burst ? [{x:b.x,z:b.z,r:4.4}] : [{x:hero.x,z:hero.z,r:2.5}];
+  if (b.phase === 2 && !burst) {
+    for (const side of [-1,1]) b.marks.push({x:hero.x+side*4,z:hero.z,r:2});
   }
-  function drawPerson(id,p,h){
-    ctx.save();if(id===heroId&&time<hero.hurt&&Math.floor(time*12)%2)ctx.globalAlpha=.4;
-    ctx.fillStyle='#362a2455';ctx.beginPath();ctx.ellipse(p.x,p.y+10,21,7,0,0,Math.PI*2);ctx.fill();
-    if(id===heroId&&facing<0){ctx.translate(2*p.x,0);ctx.scale(-1,1);}
-    const img=images[id];if(id===heroId&&heroWalking&&walkImage.complete&&walkImage.naturalWidth){const frame=Math.floor(time/.12)%8;ctx.drawImage(walkImage,frame*408,0,408,504,p.x-h*.4,p.y-h+12,h*.8,h);}else if(img.complete&&img.naturalWidth)ctx.drawImage(img,p.x-h*.4,p.y-h+12,h*.8,h);
-    ctx.restore();
-  }
-  function loop(now){
-    if(stopped)return;const dt=document.hidden?0:Math.min(.04,(now-last)/1000);last=now;
-    if(!ended){
-      time+=dt;let dx=Number(keys.has('right'))-Number(keys.has('left')),dy=Number(keys.has('down'))-Number(keys.has('up')),len=Math.hypot(dx,dy)||1;
-      if(dx)facing=Math.sign(dx);
-      if(dash&&time>=dash.until)dash=null;
-      if(dodgeRequested){
-        dodgeRequested=false;
-        if(time>=dodgeReady){
-          const awayX=hero.x-boss.x,awayY=hero.y-boss.y,away=Math.hypot(awayX,awayY)||1;
-          dash={x:dx||dy?dx/len:awayX/away,y:dx||dy?dy/len:awayY/away,until:time+.24};
-          dodgeReady=time+.95;cue('cloth');
-        }
+  b.hint = burst ? 'Skyfall · Jump or dodge the shock' : 'Starfall · Leave the red circles';
+}
+
+function advanceBoar(b,hero,dt,impact){
+  if(b.mode==='charge'){
+    for(let i=0;i<6;i++){
+      const x=b.x+b.dx*dt*2,z=b.z+b.dz*dt*2;
+      const pillar=b.pillars.find(p=>!p.broken&&distance(p,{x,z})<1.3);
+      if(pillar){
+        pillar.broken=true;b.hp--;b.phase++;b.flash=.24;
+        b.mode='recover';b.timer=1.15;b.hint='Stone breaks · Find the next pillar';
+        return;
       }
-      if((dx||dy)&&time>=footstep){cue('step');footstep=time+.4;}
-      heroWalking=!!(dash||dx||dy);
-      hero.x=clamp(hero.x+(dash?dash.x*470:dx/len*speed)*dt,35,W-35);hero.y=clamp(hero.y+(dash?dash.y*470:dy/len*speed)*dt,100,H-30);
-      if(firing&&!dash&&time>=shot)shoot();
-      const angle=Math.atan2(hero.y-boss.y,hero.x-boss.x);
-      boss.x=clamp(boss.x+Math.cos(angle)*24*dt,55,W-55);boss.y=clamp(boss.y+Math.sin(angle)*24*dt,105,H-45);
-      if(time>=attack){attack=time+1.65;marks.push({x:hero.x,y:hero.y,hit:time+1,r:52,done:false});const a=Math.atan2(hero.y-boss.y,hero.x-boss.x);rocks.push({x:boss.x,y:boss.y,vx:Math.cos(a)*135,vy:Math.sin(a)*135,life:5});}
-      for(const m of marks){if(!m.done&&time>=m.hit){m.done=true;cue('wood');if(Math.hypot(hero.x-m.x,hero.y-m.y)<m.r+10)hurt();}}
-      for(let i=marks.length-1;i>=0;i--)if(time>marks[i].hit+.35)marks.splice(i,1);
-      for(const r of rocks){r.x+=r.vx*dt;r.y+=r.vy*dt;r.life-=dt;if(Math.hypot(hero.x-r.x,hero.y-r.y)<23){hurt();r.life=0;}}
-      for(const b of bolts){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(Math.hypot(b.x-boss.x,b.y-boss.y)<34){boss.hp-=b.power;b.life=0;}}
-      for(const list of [rocks,bolts])for(let i=list.length-1;i>=0;i--)if(list[i].life<=0)list.splice(i,1);
-      if(Math.hypot(hero.x-boss.x,hero.y-boss.y)<40)hurt();
-      const health=heroName+' '+hero.hp+' / '+maxHero+' · '+bossName+' '+Math.max(0,boss.hp)+' / '+maxBoss;
-      if(status.textContent!==health)status.textContent=health;
-      const ready=time>=dodgeReady;
-      if(dodgeButton){dodgeButton.disabled=!ready;dodgeButton.textContent=ready?'Dodge · Shift':'Dodge recovering';}
-      const feedback=charged?'Counter ready · next hit deals triple damage':ready?'Dodge ready':'Dodge recovering';
-      if(counter&&counter.textContent!==feedback)counter.textContent=feedback;
-      if(boss.hp<=0)finish(true);else if(hero.hp<=0)finish(false);
+      if(!walkable(x,z)||distance({x,z},b.home)>7.2){b.timer=0;break;}
+      b.x=x;b.z=z;
+      if(distance(b,hero)<1.28)impact(b);
     }
-    ctx.fillStyle='#b68a56';ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='#372a29';ctx.fillRect(0,0,W,70);ctx.strokeStyle='#e2b97b';ctx.lineWidth=2;
-    for(let x=15;x<W;x+=36){ctx.strokeRect(x,15,24,26);ctx.strokeRect(x+7,22,10,12);}
-    ctx.strokeStyle='#684b3655';for(let y=110;y<H;y+=45){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-    for(const m of marks){ctx.fillStyle=m.done?'#b85232cc':'#f4ce6555';ctx.strokeStyle='#fbe5a3';ctx.lineWidth=3;ctx.beginPath();ctx.arc(m.x,m.y,m.r*(m.done?1:clamp(1-(m.hit-time),.12,1)),0,Math.PI*2);ctx.fill();ctx.stroke();}
-    if(dash||charged){ctx.strokeStyle=dash?'#f3da9d':'#fff0a3';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(hero.x,hero.y+5,26,11,0,0,Math.PI*2);ctx.stroke();}
-    drawPerson(bossId,boss,sickle?140:115);drawPerson(heroId,hero,86);
-    ctx.fillStyle='#4f4641';for(const r of rocks){ctx.beginPath();ctx.arc(r.x,r.y,11,0,Math.PI*2);ctx.fill();}
-    for(const b of bolts){ctx.strokeStyle=b.power>1?'#fffdf2':'#fff2a1';ctx.lineWidth=b.power>1?8:4;ctx.beginPath();if(sickle){ctx.arc(b.x,b.y,19,-1.6,1.6);}else{ctx.moveTo(b.x-14,b.y-8);ctx.lineTo(b.x+2,b.y-2);ctx.lineTo(b.x-4,b.y+5);ctx.lineTo(b.x+13,b.y+9);}ctx.stroke();}
-    frame=requestAnimationFrame(loop);
+    if(b.timer<=0){b.mode='recover';b.timer=.95;b.hint='Draw it toward the gold pillars';}
+  }else if(b.timer<=0){
+    if(b.mode==='warning'){
+      b.mode='charge';b.timer=.92;b.marks=[];
+    }else{
+      const d=distance(hero,b)||1;
+      b.dx=(hero.x-b.x)/d;b.dz=(hero.z-b.z)/d;
+      b.mode='warning';b.duration=b.timer=1.45-b.phase*.15;
+      b.marks=Array.from({length:6},(_,i)=>({x:b.x+b.dx*(i+1)*1.55,z:b.z+b.dz*(i+1)*1.55,r:.83}));
+      b.hint='Sidestep the charge';
+    }
   }
-  root.querySelector('[data-finish]').hidden=true;frame=requestAnimationFrame(loop);
-  function cleanup(){stopped=true;cancelAnimationFrame(frame);release();controller.abort();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',release);}
-  return cleanup;
+}
+
+export function breakGuard(b,actor){
+  if(b.kind!=='kronos'||b.mode!=='exposed')return false;
+  if(b.phase===2&&actor==='poseidon'||b.phase===3&&actor==='hades'){
+    b.breached=true;
+    b.timer=4;
+    b.hint=actor==='poseidon'?'The tide opens his guard · Switch to Zeus':'Ambush now with Hades';
+    return true;
+  }
+  return false;
+}
+
+export function tickEncounter(b, hero, dt, impact) {
+  b.flash = Math.max(0,b.flash-dt);
+  b.timer -= dt;
+  if(b.kind==='boar')return advanceBoar(b,hero,dt,impact);
+  if (b.timer > 0) return;
+  if (b.mode === 'warning') {
+    if (b.marks.some(m => distance(hero,m) < m.r)) impact(b);
+    b.mode = 'exposed';
+    b.timer = b.kind==='kronos'?3.6:2.25;
+    b.marks = [];
+    b.hint = b.phase === 1 ? 'Sky is open · Strike close' : 'Hold Strike, then release to break his guard';
+    if(b.kind==='kronos'){
+      b.breached=b.phase===1;
+      b.hint=['','Zeus · Cast lightning','Poseidon · Surge near the king','Hades · Vanish beside the king'][b.phase];
+    }
+  } else {
+    if(b.kind==='kronos'){
+      const angle=b.cycle*2.4;
+      const x=b.home.x+Math.cos(angle)*3,z=b.home.z+Math.sin(angle)*3;
+      if(walkable(x,z)){b.x=x;b.z=z;}
+    }
+    warning(b,hero);
+  }
+}
+
+export function strikeEncounter(b, heavy,hero,ambush=false) {
+  if(b.kind==='boar')return false;
+  if(b.kind==='kronos'){
+    if(b.mode!=='exposed'||!b.breached)return false;
+    if(hero.actor!=='zeus'&&!(b.phase===3&&hero.actor==='hades'&&ambush))return false;
+    const floor=15-b.phase*5;
+    b.hp=Math.max(floor,b.hp-(ambush?4:heavy?3+(hero.inventory.seal||0):1));
+    b.flash=.2;
+    if(b.hp===floor&&floor>0){
+      b.phase++;b.mode='arrival';b.timer=1.7;b.breached=false;
+      b.hint=b.phase===2?'Bronze guard · Call Poseidon':'Eclipse · Call Hades';
+    }else if(b.phase===3)b.hint='Finish the opening with Zeus';
+    return true;
+  }
+  if (b.mode !== 'exposed' || (b.phase === 2 && !heavy)) return false;
+  b.hp = Math.max(b.phase === 1 ? 4 : 0, b.hp - (heavy ? 2 : 1));
+  b.flash = .2;
+  if (b.hp === 4 && b.phase === 1) {
+    b.phase = 2;
+    b.mode = 'arrival';
+    b.timer = 1.4;
+    b.hint = 'Sky hardens · Charge your sickle';
+  }
+  return true;
 }
