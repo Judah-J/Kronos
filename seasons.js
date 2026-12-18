@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
-import {courtyard} from './terrain.js?v=20261217-wheel1';
-import {memories} from './lamps.js?v=20261217-wheel1';
-import {height,places,walkable} from './island.js?v=20261217-wheel1';
+import {courtyard} from './terrain.js?v=20261218-ridges1';
+import {memories} from './lamps.js?v=20261218-ridges1';
+import {height,places,walkable} from './island.js?v=20261218-ridges1';
 
 export function season(s){
   if(s.deeds.thread==='hymn'&&s.deeds.part>=3)return 'famine';
@@ -220,7 +220,7 @@ export function createSeasons(scene,canvas,person,clickables,trees){
     }
     const active=[...d.signed,d.vault,d.open.brittle,d.rooms.tide,d.rooms.shade,d.rooms.cliff,lit];
     lamps.forEach((o,j)=>{o.visible=!below&&!!active[j];o.scale.y=1.45+.3*Math.sin(t*7+j);});
-    ship.visible=!below&&age!=='earth';ship.position.set(lit?10+Math.sin(t*.085)*7:Math.sin(t*.045)*55,.1+Math.sin(t*2)*.12,lit?98:63);
+    ship.visible=!below&&age!=='earth';ship.position.set(lit?10+Math.sin(t*.085)*7:Math.sin(t*.045)*55,.1+Math.sin(t*2)*.12,lit?98:86);
     for(const [i,o] of flock.entries()){
       const a=t*.28+i*.25;
       o.visible=!below&&age!=='famine';o.position.set(places.field.x+Math.cos(a)*10,6+i*.16,places.field.z+Math.sin(a)*8);

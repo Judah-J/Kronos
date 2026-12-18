@@ -1,16 +1,17 @@
-import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261217-wheel1';
-import {makeScore} from './score.js?v=20261217-wheel1';
-import {season} from './seasons.js?v=20261217-wheel1';
-import {tales,eligible} from './tales.js?v=20261217-wheel1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261217-wheel1';
-import {scene,decisions,dawn,opening,later,epilogue} from './drama.js?v=20261217-wheel1';
-import {hallAt,clues,underground} from './vaults.js?v=20261217-wheel1';
-import {grades,playCraft} from './crafting.js?v=20261217-wheel1';
-import {appearance,lead} from './figures.js?v=20261217-wheel1';
-import * as game from './engine.js?v=20261217-wheel1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261217-wheel1';
-import {createView} from './view.js?v=20261217-wheel1';
-import {drawMap} from './map.js?v=20261217-wheel1';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261218-ridges1';
+import {makeScore} from './score.js?v=20261218-ridges1';
+import {season} from './seasons.js?v=20261218-ridges1';
+import {tales,eligible} from './tales.js?v=20261218-ridges1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261218-ridges1';
+import {scene,decisions,dawn,opening,later,epilogue} from './drama.js?v=20261218-ridges1';
+import {hallAt,clues,underground} from './vaults.js?v=20261218-ridges1';
+import {grades,playCraft} from './crafting.js?v=20261218-ridges1';
+import {appearance,lead} from './figures.js?v=20261218-ridges1';
+import * as game from './engine.js?v=20261218-ridges1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261218-ridges1';
+import {createView} from './view.js?v=20261218-ridges1';
+import {charted,bearing} from './survey.js?v=20261218-ridges1';
+import {drawMap} from './map.js?v=20261218-ridges1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.KronosStory;
@@ -105,15 +106,32 @@ function mapPanel(){
     show('map',heading('THE THREE HALLS',h.name)+'<p>'+clues[h.id]+'</p><p>Take the north chest. Return by the south stairs. Solve adjacent halls to open side passages.</p><canvas class="map-canvas" id="atlas"></canvas>'+btn('resume','Return',true));
     drawMap($('#atlas'),live);return;
   }
-  const dest=game.destination()?.place;
   const lamp=live.deeds.lamps;
-  const lights=game.boat()?'<div class="lamps-route"><h3>Isle of Lamps</h3><button data-place="'+(['refuge','lampKiln','beacon','refuge'][lamp])+'">'+errands[lamp][0]+'</button> '+errands[lamp][1]+'</div>':'';
-  const rows=allPlaces.filter(([id])=>siteOnMap(id,state)).map(([id,p])=>'<button class="map-loc '+(id===dest?'active':'')+'" data-place="'+id+'" aria-label="Walk to '+p.name+'"><strong>'+(id===dest?'◆ ':'')+p.name+'</strong>'+(residentVisible(id,state)?'<span>'+activeResident(id,state).name+'</span>':'')+'</button>').join('');
-  show('map',heading('ISLAND MAP','The island paths')+(game.destination()?'<p><strong>'+game.destination().label+'</strong> · '+game.destination().why+'</p>':'')+lights+'<canvas class="map-canvas" id="atlas" aria-label="Map of the island, with your position and the current story destination"></canvas><p class="map-key">Red dot · You &nbsp; Gold diamond · Story &nbsp; Colored dots · Materials &nbsp; Red · Boars</p><p>Choose a landmark to approach it. For an island crossing, launch the skiff and steer with the arrow keys or tap open water.</p><div class="destinations">'+rows+'</div>');
-  const canvas=$('#atlas');const info=drawMap(canvas,game.getState(),dest);canvas.onclick=e=>{
+  const dest=live.port==='lamps'&&!live.aboard&&!live.deeds.thread&&lamp<3?['refuge','lampKiln','beacon'][lamp]:game.destination()?.place;
+  const lights=game.boat()&&(live.aboard||charted(live,places.refuge)||live.port==='lamps')?'<div class="lamps-route"><h3>Isle of Lamps</h3><button data-place="'+(['refuge','lampKiln','beacon','refuge'][lamp])+'">'+errands[lamp][0]+'</button> '+errands[lamp][1]+'</div>':'';
+  const rows=allPlaces.filter(([id])=>siteOnMap(id,live)&&charted(live,places[id])).map(([id,p])=>'<button class="map-loc '+(id===dest?'active':'')+'" data-place="'+id+'" aria-label="Walk to '+p.name+'"><strong>'+(id===dest?'◆ ':'')+p.name+'</strong>'+(residentVisible(id,state)?'<span>'+activeResident(id,state).name+'</span>':'')+'</button>').join('');
+  const guidance=live.aboard?'Sail toward it':dest&&places[dest].land!==live.port?'Go to the pier':'Follow the trail';
+  const hint=dest?'<div class="chart-goal"><div><strong>'+places[dest].name+'</strong><br>'+ (charted(live,places[dest])?'On your chart':'Look '+bearing(live,places[dest]))+'</div><button data-place="'+dest+'">'+guidance+'</button></div>':'';
+  show('map',heading('THE PAINTED CHART','Island paths')+hint+
+    '<div class="chart-tabs"><button id="local-chart">Nearby</button><button id="wide-chart">All waters</button></div>'+
+    '<canvas class="map-canvas" id="atlas" aria-label="Discovered terrain and your current position"></canvas>'+
+    '<p class="map-key" id="chart-note" role="status">Gold points the way. Walk to fill the chart or climb for a wider view.</p>'+
+    lights+'<div class="destinations">'+rows+'</div>');
+  const canvas=$('#atlas');let info;
+  const redraw=local=>{
+    $('#local-chart').setAttribute('aria-pressed',local);
+    $('#wide-chart').setAttribute('aria-pressed',!local);
+    info=drawMap(canvas,live,dest,{local});
+  };
+  $('#local-chart').onclick=()=>redraw(true);$('#wide-chart').onclick=()=>redraw(false);
+  redraw(!live.aboard);
+  canvas.onclick=e=>{
     const b=canvas.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+    if(!charted(live,info.unproject(x,y))){
+      $('#chart-note').textContent='Uncharted. Follow a trail or climb to a lookout to see farther.';return;
+    }
     const nearest=info.locations.map(p=>({...p,dist:Math.hypot(p.x-x,p.y-y)})).sort((a,b)=>a.dist-b.dist)[0];
-    if(nearest?.dist<22)dismiss(()=>game.walkToPlace(nearest.id));else dismiss(()=>game.goTo(info.unproject(x,y)));
+    if(nearest?.dist<13)dismiss(()=>game.walkToPlace(nearest.id));else dismiss(()=>game.goTo(info.unproject(x,y)));
   };
 }
 function satchel(message=''){
@@ -233,6 +251,14 @@ function speak(who){
     [hero,'What do you remember most?','think','listen'],
     [person,reply,'reach','bow']
   ],[['Ask about the island',[[person,s.deeds.fallen?'At dusk we light lamps in the broken houses, so the people coming home know where to turn.':s.edict==='share'?'At court the bread is shared. Traders ask only one piece of silver for supplies.':'The potter’s jar by the court shows three signs. Look for them at the grove, the quarry and the shore.','point']]]]);
+  const roads={
+    ferryman:['Where does the water come from?',s.deeds.rooms.tide?'Drink from the lion’s mouth above the pier. I’ve seen it put the strength of a storm back into a man.':'See that dry clay channel above the pier? It runs east to a cave. We used to float little boats down it. My daughter still keeps hers ready.'],
+    weaver:['Who lit those fires?',s.deeds.rooms.shade?'There’s a moon stone just north of the grove. Take the dark road and you’ll reach Watch Gate before my shuttle gets back across the loom.':'The sentries up by the Bronze Gates. They can see a white sleeve from half a hill away. If only someone could put out their lamp.'],
+    stonecutter:['How do I climb the crag?','Follow the ridge east. We cut a flight of steps into the south face. If your hands are steady, there’s a ladder on the north.'],
+    metis:['Where do the swallows go?','South of my spring. The river bends away to the west, but the birds keep flying straight to the high cape. You can see half the lowlands from there.'],
+    reaper:['Where can I see the coast?','Cross the river east of the fields. There’s a ladder on the far side of the cape. It sways less than it looks.']
+  }[person];
+  if(roads)play.questions.push([roads[0],[[person,roads[1],'point','listen']]]);
   const seen=memories(s.deeds);
   if(seen.length){
     const witness=seen[(Number(who.id?.slice(-1))||0)%seen.length];
@@ -270,7 +296,7 @@ function explorationPanel(id,feedback=''){
      '<div class="carved-pattern">'+progress.carvings.map(name=>'<span>'+(name?carvedSymbol(name):'Unturned')+'</span>').join('')+'</div><div class="actions">'+btn('claimVault','Try the vault',true)+'</div>';
  }else if(site.kind==='hunt')body='<p>The children can take the flock out again. Charge the Crumbling Wall to open the stair for their families.</p>';
  else if(progress.open[id])body='<p>The way is open.</p>';
- else body='<p>'+({cliff:'The reapers need a warning before the fire reaches them. Use Zeus’s lightning here and turn the sun stone inside.',tide:'The harbour cistern has run dry. Bring Poseidon close and use Surge. A stone below blocks the old channel.',shade:'Families are hiding in the hills. Bring Hades close and use Vanish. Put out the lamp below to lead them through.',brittle:'Families need a path out of the quarry. Earn the boar’s crest, then charge the cracked wall.'})[id]+'</p>';
+ else body='<p>'+({cliff:'The reapers need a warning before the fire arrives. Use Zeus’s lightning here and turn the sun stone inside.',tide:'Follow the dry channel back to the harbour. Families have nothing to drink. Use Poseidon’s Surge here, then move the counterweight below to fill the cistern and restore your health and power.',shade:'The sentries can see every footfall. Use Hades’s Vanish here and again below. Put out the lamp so families can cross to the grove. Their moon stones will guide you both ways.',brittle:'Families need a path out of the quarry. Earn the boar’s crest, then charge the cracked wall.'})[id]+'</p>';
  show('explore',heading('ISLAND DISCOVERY',site.name)+body+(feedback?'<p role="status">'+feedback+'</p>':'')+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
  if(feedback)content.querySelector('[aria-pressed="true"],[data-act="resume"]')?.focus();
 }
@@ -325,8 +351,8 @@ function update(s){
     $('#cast').hidden=c.cast.length<2||s.chapter===3&&!game.atEnd();if(c.cast.length>1)$('#cast').innerHTML=choices();
     lastNear=null;lastMap=0;
   }
-  if(dest){const needs=Object.entries(dest.needs).flatMap(([id,n])=>game.count(id)>=n?[[id,n]]:Object.entries(recipes[id]?.cost||{[id]:n}));$('#destination').textContent=places[dest.place].name+(needs.length?' · '+needs.map(([id,n])=>goods[id].name+' '+Math.min(n,game.count(id))+'/'+n).join(' · '):'');$('#story-text').textContent=dest.why;}
-  if(s.port==='lamps'&&!s.aboard&&!s.deeds.thread){
+  if(dest){$('#objective').textContent=dest.label;const needs=Object.entries(dest.needs).flatMap(([id,n])=>game.count(id)>=n?[[id,n]]:Object.entries(recipes[id]?.cost||{[id]:n}));$('#destination').textContent=places[dest.place].name+(needs.length?' · '+needs.map(([id,n])=>goods[id].name+' '+Math.min(n,game.count(id))+'/'+n).join(' · '):'');$('#story-text').textContent=dest.why;}
+  if(s.port==='lamps'&&!s.aboard&&!s.deeds.thread&&s.deeds.lamps<3){
     $('#objective').textContent=errands[s.deeds.lamps][0];
     $('#destination').textContent=errands[s.deeds.lamps][1];
   }
@@ -485,7 +511,7 @@ let previous=performance.now(),lastLabels='',lastRegion='';
 function loop(now){
   const dt=Math.min(.09,Math.max(0,(now-previous)/1000));previous=now;
   if(!document.hidden){
-    game.tick(dt);const s=game.getState(),target=s.port==='lamps'&&!s.aboard&&!s.deeds.thread?['refuge','lampKiln','beacon','refuge'][s.deeds.lamps]:game.destination()?.place,power=game.powerName();
+    game.tick(dt);const s=game.getState(),target=s.port==='lamps'&&!s.aboard&&!s.deeds.thread&&s.deeds.lamps<3?['refuge','lampKiln','beacon','refuge'][s.deeds.lamps]:game.destination()?.place,power=game.powerName();
     combatHud(s);
     const task=game.destination();
     const ready=s.port==='lamps'&&s.deeds.lamps===2&&!game.count('torch')&&game.enough(recipes.torch.cost)?'torch':Object.keys(task?.needs||{}).find(k=>recipes[k]&&!game.count(k)&&game.enough(recipes[k].cost));

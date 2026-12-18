@@ -1,8 +1,8 @@
-import {installHalls} from './halls-art.js?v=20261217-wheel1';
+import {installHalls} from './halls-art.js?v=20261218-ridges1';
 import * as T from './vendor/three.module.min.js';
-import {height,skyRing,ledges,places} from './island.js?v=20261217-wheel1';
+import {height,skyRing,ledges,places} from './island.js?v=20261218-ridges1';
 
-import {appearance} from './figures.js?v=20261217-wheel1';
+import {appearance} from './figures.js?v=20261218-ridges1';
 export function arenaArt(scene,person,tex,shadow){
   function mesh(geometry,color,alpha=1){
     const o=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:alpha<1,opacity:alpha,side:T.DoubleSide}));
@@ -47,7 +47,7 @@ export function arenaArt(scene,person,tex,shadow){
   const decoy=person(0,0,'rhea',3.5);
   const pillars=Array.from({length:3},()=>mesh(new T.CylinderGeometry(.55,.75,2.6,8),0xe9ac54));
   const ruins=Array.from({length:4},(_,i)=>{
-    const x=28+Math.sin(i*1.57+.55)*5.5,z=-18+Math.cos(i*1.57+.55)*5.5;
+    const x=places.court.x+Math.sin(i*1.57+.55)*5.5,z=places.court.z+Math.cos(i*1.57+.55)*5.5;
     const o=mesh(new T.CylinderGeometry(.55,.71,3.6,10),0xd6b381);
     o.position.set(x,height(x,z)+1.7,z);return o;
   });
@@ -60,7 +60,7 @@ export function arenaArt(scene,person,tex,shadow){
   const light=ring(0xffda76,.92);
   const stairs=Array.from({length:6},(_,i)=>{
     const o=mesh(new T.BoxGeometry(1.7,.25,.4),i%2?0xd2b589:0xb7946b);
-    o.position.set(-43,height(-43,24)+i*.16,24-i*.37);return o;
+    const {x,z}=places.brittle;o.position.set(x,height(x,z)+i*.16,z-i*.37);return o;
   });
   const burst=Array.from({length:13},()=>mesh(new T.OctahedronGeometry(.13),0xffda8b));
   return (s,time)=>{

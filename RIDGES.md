@@ -1,0 +1,12 @@
+# The island beyond the grove
+
+## Design plan
+
+Give the player three reasons to go off the road. A height lets you see farther, a landmark can change how people live, and a route you find can shorten the journey home. Preserve the six chapters, the four islands and the same ending.
+
+1. Expand the mainland from a nominal 144 × 112 to 187.2 × 145.6 units. Keep the outlying islands and open shipping lanes. Move the mainland destinations, patrols, supplies, combat arenas and harbors with their roads. Keep the first handful of flax within sight of the grove. Leave stretches of open ground between the workshop clusters.
+2. Draw the chart as the player travels. Start with the ground around the player. Keep the rest unpainted, including coasts, roads, wildlife, materials, labels and hit targets. The small compass tracks the player. The main chart has local and wider views. Give a bearing to an unseen objective and retain a guided walk for players who want one. Talk about the lamp route at the water. Map each underground room only upon entry. Keep the chart through chapters and separate it from chapter replay. Refresh clears it.
+3. Build two walkable heights at Thunder Crag and an eastern lookout. Approach up stone steps from the south or climb the fast, steep northern ladder. Use the same controls on foot, with keys, touch or a destination. Prevent walking, rolling or jumping through the rock face. Let the camera follow the change of height, widen over the crest and paint a wider circle of land on the chart.
+4. Dress the land in distinct groups. Put figs and flowering shrubs in the grove, pines on high ground, poppies among grain, reeds and pink flowers beside the stream and salt-tolerant plants toward the sea. Use cut-paper profiles and incised detail. Keep open paths readable.
+5. Give the optional halls a purpose above ground. Follow a dry conduit from the harbour to Tide Cave. Drain the pool, push the counterweight and watch the sluice feed the cistern. Rest there to recover health and power. At Watch Gate, pass a line of watch fires and put out the lantern. Families reach the grove and two matching night markers become a two-way shortcut. Show the outcome in the rooms, at the entrances and at the destination. Keep existing treasures, dialogue and optional status.
+6. Test both approaches and both directions on each height, cliff collisions, discovery on both maps, fresh starts and replay, the two quest payoffs, sailing to all other islands, crafting and battles. Check the released game with desktop and emulated phone input.

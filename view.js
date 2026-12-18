@@ -1,13 +1,16 @@
-import {stationArt} from './work-art.js?v=20261217-wheel1';
-import {createSeasons} from './seasons.js?v=20261217-wheel1';
-import {arenaArt} from './arena.js?v=20261217-wheel1';
-import {installLandmarks} from './landmarks.js?v=20261217-wheel1';
-import {animalPortrait,animalKinds} from './animals.js?v=20261217-wheel1';
-import {portrait,appearance,lead} from './figures.js?v=20261217-wheel1';
+import {stationArt} from './work-art.js?v=20261218-ridges1';
+import {createSeasons} from './seasons.js?v=20261218-ridges1';
+import {arenaArt} from './arena.js?v=20261218-ridges1';
+import {installLandmarks} from './landmarks.js?v=20261218-ridges1';
+import {animalPortrait,animalKinds} from './animals.js?v=20261218-ridges1';
+import {portrait,appearance,lead} from './figures.js?v=20261218-ridges1';
 import * as T from './vendor/three.module.min.js';
-import {buildWorld,foliage,brook} from './terrain.js?v=20261217-wheel1';
-import {places,nodes,height,mainScale,activeResident,residentVisible,docks,shore,barrier,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261217-wheel1';
-import {drawMap} from './map.js?v=20261217-wheel1';
+import {ridges,footing} from './ridges.js?v=20261218-ridges1';
+import {charted} from './survey.js?v=20261218-ridges1';
+import {flora,illustration} from './flora.js?v=20261218-ridges1';
+import {buildWorld,foliage,brook,terrace} from './terrain.js?v=20261218-ridges1';
+import {places,nodes,height,mainScale,activeResident,residentVisible,docks,shore,barrier,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261218-ridges1';
+import {drawMap} from './map.js?v=20261218-ridges1';
 
 export function createView(canvas){
   let renderer;
@@ -16,13 +19,15 @@ export function createView(canvas){
     const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);canvas=replacement;
     let map,lastState,lastDest;
     return {isAtlas:true,frame(s,d){lastState=s;lastDest=d;map=drawMap(canvas,s,d);},resize(){if(lastState)map=drawMap(canvas,lastState,lastDest);},
-      pick(x,y){const point=map.unproject(x,y);const near=[...Object.entries(places).filter(([id])=>siteOnMap(id,lastState)).map(([id,p])=>({...p,id,kind:'place'})),...nodes.filter(n=>!lastState.depleted[n.id]).map(n=>({...n,kind:'node'}))].sort((a,b)=>Math.hypot(a.x-point.x,a.z-point.z)-Math.hypot(b.x-point.x,b.z-point.z))[0];return near&&Math.hypot(near.x-point.x,near.z-point.z)<1.8?{point:near,target:near}:{point};},labels(){return [];}};
+      pick(x,y){const point=map.unproject(x,y);if(!charted(lastState,point))return null;const near=[...Object.entries(places).filter(([id])=>siteOnMap(id,lastState)&&charted(lastState,places[id])).map(([id,p])=>({...p,id,kind:'place'})),...nodes.filter(n=>charted(lastState,n)&&!lastState.depleted[n.id]).map(n=>({...n,kind:'node'}))].sort((a,b)=>Math.hypot(a.x-point.x,a.z-point.z)-Math.hypot(b.x-point.x,b.z-point.z))[0];return near&&Math.hypot(near.x-point.x,near.z-point.z)<1.8?{point:near,target:near}:{point};},labels(){return [];}};
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));
   renderer.setClearColor(0x588d85);
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-20,20,15,-15,.1,240);
   scene.fog=new T.Fog(0x83a19a,103,169);
   buildWorld().forEach(o=>scene.add(o));
+  const heights=ridges.map(terrace);
+  for(const {cliff,walk} of heights)scene.add(cliff,walk);
   const water=new T.Mesh(new T.PlaneGeometry(550,550),new T.MeshBasicMaterial({color:0x598e85}));water.rotation.x=-Math.PI/2;water.position.y=-.06;scene.add(water);
   const ship=new T.Group(),hull=new T.Mesh(new T.SphereGeometry(1,14,8),new T.MeshBasicMaterial({color:0x815334}));hull.scale.set(1,.44,2.4);ship.add(hull);
   const deck=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x302b25,side:T.DoubleSide}));deck.rotation.x=-Math.PI/2;deck.scale.set(.82,2.12,1);deck.position.y=.28;ship.add(deck);
@@ -44,7 +49,7 @@ export function createView(canvas){
     if(!textureCache.has(cacheKey)){
       const stride=name.match(/^(.+)-stride-([0-7])$/);
       const animal=name.match(/^animal-(boar|goat|sheep|deer|horse|bird)-([0-5])$/);
-      const file=animal?animalPortrait(animal[1],Number(animal[2])):stride?'./art/'+stride[1]+'-stride.webp':name.includes('.')?'./art/'+name:portrait(name);
+      const file=name.startsWith('plant-')?illustration(name.slice(6)):animal?animalPortrait(animal[1],Number(animal[2])):stride?'./art/'+stride[1]+'-stride.webp':name.includes('.')?'./art/'+name:portrait(name);
       const tx=new T.TextureLoader().load(file);tx.colorSpace=T.SRGBColorSpace;tx.minFilter=T.LinearMipmapLinearFilter;if(stride){tx.repeat.x=mirror?-.125:.125;tx.offset.x=(Number(stride[2])+(mirror?1:0))/8;}else if(mirror){tx.repeat.x=-1;tx.offset.x=1;}textureCache.set(cacheKey,tx);
     }
     return textureCache.get(cacheKey);
@@ -68,6 +73,11 @@ export function createView(canvas){
     scenerySprites.push(tree);
     shadow(f.x-.1,f.z+.13,f.s*(f.kind==='olive'?1.11:.64),f.s*.51);
   }
+  for(const f of flora()){
+    const tree=cutout(f.x,f.z,'plant-'+f.kind,f.size*f.w,f.size,f.mirror);
+    scenerySprites.push(tree);
+    if(f.size>2.5)shadow(f.x,f.z,f.size*.26,f.size*.11);
+  }
   const gateDoors=[];
   for(const side of [-1,1]){
     const pivot=new T.Group();pivot.position.set(places.gates.x+1.4*side,height(places.gates.x,places.gates.z),places.gates.z-2.17);
@@ -86,8 +96,8 @@ export function createView(canvas){
   }
   const vendors=['baker','weaver'].map((id,index)=>person(places.court.x-7+index*3,places.court.z+3.67+index*2.2,id,2.85));
   const people=new Map(),harvest=new Map(),clickables=[];
-  const updateLandmarks=installLandmarks(scene,clickables);
-  const watchman=person(exploration.shade.x-1.3,exploration.shade.z+1.8,'watchman',3);
+  const updateLandmarks=installLandmarks(scene,clickables,person);
+  const watchman=person(exploration.shade.x-.74,exploration.shade.z+2.96,'watchman',3);
   for(const [id,p] of Object.entries(places)){
     if(p.work||id==='lampKiln'){
       const m=new T.TextureLoader().load(stationArt(id==='lampKiln'?'kiln':id));m.colorSpace=T.SRGBColorSpace;
@@ -162,7 +172,8 @@ export function createView(canvas){
   function frame(s,target,waypoint,dt,time){
     currentState=s;dest=target;
     if(!w||canvas.clientWidth!==w||canvas.clientHeight!==h)resize();
-    const targetView=s.working?Math.max(8,6*h/w):s.conversation?Math.max(10,7*h/w):s.encounter?Math.max(23,20*h/w)/s.zoom:(w<640?20:Math.max(17,Math.min(23.5,51*h/w)))/s.zoom;
+    const surface=footing(s.x,s.z);
+    const targetView=s.working?Math.max(8,6*h/w):s.conversation?Math.max(10,7*h/w):s.encounter?Math.max(23,20*h/w)/s.zoom:surface==='crest'?Math.max(27,21*h/w)/s.zoom:(w<640?20:Math.max(17,Math.min(23.5,51*h/w)))/s.zoom;
     lens=!lens||still.matches||s.encounter?targetView:lens+(targetView-lens)*(1-Math.exp(-dt*9));
     const view=lens;
     camera.left=-view*w/h/2;camera.right=-camera.left;camera.top=view/2;camera.bottom=-camera.top;camera.updateProjectionMatrix();
@@ -173,6 +184,17 @@ export function createView(canvas){
     }
     if(first||Math.abs(focus.z-aim.z)>60){focus.copy(aim);camAngle=s.angle;first=false;}else{focus.lerp(aim,1-Math.exp(-dt*6));camAngle+=(s.angle-camAngle)*(1-Math.exp(-dt*12));}
     camera.position.set(focus.x+(s.shake||0)*Math.sin(time*137)+Math.sin(camAngle)*53,focus.y+46,focus.z+Math.cos(camAngle)*53);camera.lookAt(focus);camera.updateMatrixWorld();
+    for(const hill of heights){
+      const dx=hill.p.x-s.x,dz=hill.p.z-s.z;
+      const near=dx*Math.sin(camAngle)+dz*Math.cos(camAngle);
+      const side=Math.abs(dx*Math.cos(camAngle)-dz*Math.sin(camAngle));
+      const fade=surface!=='crest'&&near>0&&near<16&&side<8.2;
+      if(hill.fade!==fade){
+        hill.fade=fade;
+        const m=hill.cliff.material;
+        m.transparent=fade;m.opacity=fade?.42:1;m.depthWrite=!fade;m.needsUpdate=true;
+      }
+    }
     hero.visible=heroShadow.visible=!s.conversation;
     const walking=s.moving&&!s.aboard,phase=s.anim*Math.PI/.48;
     let look=appearance(lead(s),s);
@@ -180,6 +202,8 @@ export function createView(canvas){
       const item=s.gesture.item;
       look+=':'+({wood:'axe',flint:'hammer',ore:'hammer',grain:'sickle',flax:'spindle',clay:'bowl'}[item]||'empty')+
          '-step-'+Math.min(7,Math.floor(s.gesture.t*8));
+    }else if(surface==='ladder'){
+      look+=':climb-step-'+(Math.floor(s.anim/.105)%8);
     }else if(walking||s.strike||s.charging){
       const frame=s.strike?Math.floor(s.strike.t*7):s.charging?Math.floor(3*s.charging):Math.floor(s.anim/.12)%8;
       look+='-step-'+frame;
@@ -272,8 +296,8 @@ export function createView(canvas){
       o.scale.copy(o.userData.normal);
       if(active)o.scale.y*=1-g.progress*(g.item==='flax'?-.26:.46);
     }
-    halo.visible=marker.visible=Boolean(target)&&!s.encounter;
-    if(target){const p=places[target],y=height(p.x,p.z);halo.position.set(p.x,y+.095,p.z);marker.position.set(p.x,y+3.8+.12*Math.sin(time*3.3),p.z);marker.rotation.y=time;}
+    halo.visible=marker.visible=Boolean(target)&&!s.encounter&&charted(s,places[target]);
+    if(halo.visible){const p=places[target],y=height(p.x,p.z);halo.position.set(p.x,y+.095,p.z);marker.position.set(p.x,y+3.8+.12*Math.sin(time*3.3),p.z);marker.rotation.y=time;}
     goalRing.visible=Boolean(waypoint);if(waypoint)goalRing.position.set(waypoint.x,height(waypoint.x,waypoint.z)+.12,waypoint.z);
     environment(s,time,camAngle);
     renderer.render(scene,camera);
@@ -285,6 +309,13 @@ export function createView(canvas){
     plane.constant=0;rc.ray.intersectPlane(plane,point);
     for(let i=0;i<5;i++){plane.constant=-height(point.x,point.z);rc.ray.intersectPlane(plane,point);}
     const ground={x:point.x,z:point.z};
+    for(const {p,cliff,walk,fade} of heights){
+      if(Math.abs(ground.x-p.x)>20||Math.abs(ground.z-p.z)>30)continue;
+      const top=rc.intersectObjects(fade?[walk]:[walk,cliff],false)[0];
+      if(top&&footing(top.point.x,top.point.z)!=='edge'){
+        ground.x=top.point.x;ground.z=top.point.z;
+      }
+    }
     // Let a fingertip land beside a low resource mesh.
     let best=null,min=w<640?15:10;
     for(const n of nodes){if(!harvest.get(n.id).visible)continue;const q=project(n.x,height(n.x,n.z)+.45,n.z);const delta=Math.hypot(q.x-x,q.y-y);if(delta<min){min=delta;best=n;}}
@@ -296,8 +327,9 @@ export function createView(canvas){
     for(const [id,p] of Object.entries(places)){
       if(s.z<-140||s.encounter||id==='thorn'&&dest!=='thorn')continue;
       const sq=(s.x-p.x)**2+(s.z-p.z)**2;
-      if(p.site?(!siteAvailable(id,s)||sq>78):(!residentVisible(id,s)&&id!==dest||id!==dest&&sq>50||sq>475))continue;
-      const q=project(p.x,height(p.x,p.z)+(p.site?2.95:id===dest?4.53:3.55),p.z);
+      if(sq>230||!charted(s,p))continue;
+      if(p.site?(!siteAvailable(id,s)||sq>78||sq<2&&p.landmark):(!residentVisible(id,s)&&id!==dest||id!==dest&&sq>50))continue;
+      const q=project(p.x,height(p.x,p.z)+(p.site?(['tide','shade','cliff','well'].includes(id)?5.65:3.8):id===dest?4.53:3.55),p.z);
       if(q.x>28&&q.x<w-28&&q.y>15&&q.y<h-20)list.push({...q,text:p.site?p.name:activeResident(id,s).name,kind:id===dest?'objective':'resident'});
     }
     for(const a of (s.wildlife||[]).filter(a=>a.hp>0&&a.kind!=='bird'&&Math.hypot(a.x-s.x,a.z-s.z)<(a.kind==='boar'?13:a.hp<animalKinds[a.kind].hp?10:3.8)).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z)).slice(0,2)){const q=project(a.x,height(a.x,a.z)+2.7,a.z);if(q.x>20&&q.x<w-20&&q.y>20&&q.y<h-20)list.push({...q,text:animalKinds[a.kind].name+' · '+a.hp+'/'+animalKinds[a.kind].hp,kind:a.kind==='boar'?'enemy':'resident'});}

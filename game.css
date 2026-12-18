@@ -92,3 +92,11 @@ dialog{color:var(--paper);border:1px solid #97774f;background:#231f19;padding:0;
  #team button{font-size:12px;padding:5px}
  #action{bottom:98px}
 }
+
+.chart-tabs,.chart-goal{display:flex;align-items:center;gap:8px;margin:8px 0 12px}
+.chart-goal{justify-content:space-between;color:#caa876;font-size:14px}
+.chart-goal strong{font:600 21px var(--serif);color:#f2debb}
+.chart-tabs button,.chart-goal button{font:600 14px var(--sans,system-ui);background:#30271e;border:1px solid #796243;color:#f2dbb7;padding:9px 12px}
+.chart-tabs button[aria-pressed=true]{background:#ddb271;color:#302116}
+#chart-note{display:block;line-height:1.45;margin:7px 0 14px}
+#panel .map-canvas{height:clamp(225px,37vh,365px)}

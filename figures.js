@@ -67,7 +67,8 @@ export function portrait(id,stage=false){
  if(!costume)return './art/'+({king:'kronos'}[id]||id)+'.png';
  if(!stage&&cache.has(id))return cache.get(id);
  const [body,held,tint,hair]=costume,short=['short','broad','many'].includes(body);
- const tool=gear.includes('x')?'empty':key.split(':')[2]||held;
+ const climbing=key.endsWith(':climb');
+ const tool=climbing||gear.includes('x')?'empty':key.split(':')[2]||held;
  const footwear=gear.includes('b')?(gear.includes('w')?'#ffe393':'#cc824f'):ink;
  let svg='<svg xmlns="http://www.w3.org/2000/svg" width="306" height="378" viewBox="0 0 204 252">';
  if(body==='bent')svg+='<g transform="translate(-7 38) rotate(-6 102 170) scale(1 .84)">';
@@ -77,7 +78,7 @@ export function portrait(id,stage=false){
  svg+='<g class="back-leg" transform="rotate('+(frame?Math.sin(phase)*13:0)+' 94 158)">'+path('M79 154l29 5-15 41-20 27 10 7q4 4-3 5H55l-3-5 8-8 16-33z','#332821')+path('M57 230l20-2 7 9-5 3H54z',footwear)+line('m65 219 12 5m-9-11 12 5')+'</g><g class="front-leg" transform="rotate('+(frame?-Math.sin(phase)*13:0)+' 113 158)">'+path('m102 160 25-4-1 37 11 31 15 9q3 5-4 6h-24l-7-13-16-33z')+path('M120 230l16-5 17 10-3 5h-26z',footwear)+line('M118 223l14-5m-17-1 14-5')+'</g>';
  if(stage)svg+='<g class="knees">'+path('M79 151l21 7-9 39-45 4-8-9 31-7z')+path('M105 158l47-6 5 36 13 6-1 6h-26l-6-32-33 15z')+line('M144 187l13-2m-7-4 6-1')+'</g>';
 
- svg+='<g class="body"><g class="back-arm" transform="rotate('+(frame?-Math.sin(phase)*12:0)+' 84 76)">'+path('M87 70q-16 1-21 20l-13 36-26 16-10 1 2 5 12 1 32-13 20-25z')+'</g>';
+ svg+='<g class="body"><g class="back-arm" transform="rotate('+(climbing?84+25*Math.cos(phase):frame?-Math.sin(phase)*12:0)+' 84 76)">'+path('M87 70q-16 1-21 20l-13 36-26 16-10 1 2 5 12 1 32-13 20-25z')+'</g>';
  if(gear.includes('c'))svg+=path('M101 70Q64 51 47 119L13 209Q55 217 92 181L110 90Z',gear.includes('d')?'#1e6670':gear.includes('f')?'#893c32':'#552e2b')+line('M23 200l14-2 3-11 6 1-1 5-4-1M49 195l14-3 2-10 6 1-1 5-4-1M64 94l-28 90m43-88-17 71',3);
  if(gear.includes('f'))svg+=line('M30 180l17-6-4-6-8 3 3-9 14-6m5 16 15-6-4-7-7 4',4);
  if(!gear.includes('c')&&['cloak','bent','sky'].includes(body))svg+=path('M89 65Q64 65 61 91l-15 88-19 28q28 3 53-15l24-97z',tint);
@@ -102,7 +103,7 @@ export function portrait(id,stage=false){
  if(stage){
    svg+='<g class="arm">'+path('M112 78q12-5 15 9l8 31-11 4-16-30z')+
     '<g class="hand">'+tools[tool]+path('M124 116l22-20 8-1 6 5-4 9-8-1-16 17q-8 3-8-9z')+line('m146 99 5 6m-2-8 5 6')+'</g></g>';
- }else svg+='<g transform="rotate('+(key.split(':')[2]?-12-41*Math.cos(phase):frame?Math.sin(phase)*20:0)+' 116 83)">'+tools[tool]+path('M112 78q9-5 14 8l7 22 15-11 7 1 4 6-3 5-7-1-19 18q-6 2-9-5l-13-29z')+line('m126 116 5 4m21-16 4-2')+'</g>';
+ }else svg+='<g transform="rotate('+(climbing?-85-28*Math.cos(phase):key.split(':')[2]?-12-41*Math.cos(phase):frame?Math.sin(phase)*20:0)+' 116 83)">'+tools[tool]+path('M112 78q9-5 14 8l7 22 15-11 7 1 4 6-3 5-7-1-19 18q-6 2-9-5l-13-29z')+line('m126 116 5 4m21-16 4-2')+'</g>';
  svg+='</g>';
  if(['bent','broad','many'].includes(body))svg+='</g>';
  if(stage)return svg+'</svg>';

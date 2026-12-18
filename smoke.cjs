@@ -34,6 +34,18 @@ await p.evaluate(async()=>{
   }};
   window.travel=id=>{test(g.walkToPlace(id),'travel '+id);waitFor(()=>s().paused||s().encounter||a.distance(a.places[id],s())<.1,'destination '+id)};
   window.gather=item=>{let n=g.count(item);test(g.walkToMaterial(item),'locate '+item);waitFor(()=>g.count(item)>n,'pick '+item)};
+  const {charted}=await mod('survey');
+  test(charted(s(),a.places.grove)&&!charted(s(),a.places.altar),'chart starts locally');
+  const {drawMap}=await mod('map');
+  const canvas=document.createElement('canvas');
+  canvas.style='width:360px;height:270px;position:fixed;top:-400px';
+  document.body.append(canvas);
+  for(const options of [{},{small:true},{local:true}]){
+    const chart=drawMap(canvas,s(),'grove',options);
+    test(chart.locations.every(p=>charted(s(),a.places[p.id])),'unseen map target');
+    test(!chart.locations.some(p=>p.id==='shade'||p.id==='tide'),'secret location');
+  }
+  canvas.remove();
   travel('grove');shut();test(s().beat===1,'Gaia');gather('wood');if(!g.count('flax'))gather('flax')
 });
 await p.waitForTimeout(500);
@@ -88,7 +100,7 @@ if(!fixture){
     }
     test(w.hidden,'finished work');
   };
-  shut();test(g.walkToPlace('thorn'),'thorn');advance(230);g.attack(null,true);shut();
+  shut();test(g.walkToPlace('thorn'),'thorn');waitFor(()=>a.distance(s(),a.places.thorn)<3,'walk to seal');g.attack(null,true);shut();
   test(s().beat===3,'seal');goal();
   for(let i=0;i<9&&s().encounter;i++){
     waitFor(()=>s().encounter.mode==='warning'&&s().encounter.timer<.13,'warning');
@@ -125,7 +137,8 @@ if(!fixture){
   test(s().deeds.fallen,'fallen');
   test(document.querySelector('[data-id=kronos]').dataset.look.startsWith('defeated:'),'fallen costume');
   shut();goal();g.nextChapter();goal();goal();test(g.complete(),'completed all chapters');
-  g.replayChapter(0);test(!g.count('line')&&s().beat===0,'replay');g.exitReplay();test(g.complete(),'return');
+  const chartSize=s().deeds.chart.stamps.length;test(chartSize>30,'charted during campaign');
+  g.replayChapter(0);test(s().deeds.chart.stamps.length===1,'replay chart');test(!g.count('line')&&s().beat===0,'replay');g.exitReplay();test(g.complete()&&s().deeds.chart.stamps.length===chartSize,'return');
  });console.log('All six chapters and both boss fights passed')
 }
 if(fixture){
@@ -209,9 +222,13 @@ if(fixture){
     test(g.walkToPlace('tide'),'approach tide');waitFor(()=>s().paused,'tide');await leavePanel();test(g.usePower(),'surge');test(g.walkToPlace('tide'),'enter');waitFor(()=>s().z<-140,'down the stairs');
     test(s().z<-140,'entered cave');
     window.walk=(x,z)=>{test(g.goTo({x,z}),'go '+x+','+z);waitFor(()=>a.distance({x,z},s())<.26,'approach '+x);};
+    test(s().deeds.chart.halls.tide&&!s().deeds.chart.halls.shade,'one room drawn');
     walk(0,-167);test(g.usePower(),'drain');
     for(let j=0;j<4;j++){walk(-4+j*2,-168.6);g.interact();test(s().deeds.push===j+1,'push')}
     test(s().deeds.rooms.tide,'solved');walk(0,-163);g.interact();test(s().z>-140,'left cave');
+    g.seed({vitality:1});test(g.usePower(),'surge on shore');test(s().powerWait>0,'power spent');
+    test(g.walkToPlace('well'),'go to cistern');waitFor(()=>s().vitality===g.maxHealth()&&s().powerWait===0,'drink');
+    test(a.distance(s(),a.places.well)<3,'reached the cistern');
     const {memories}=await mod('lamps');test(memories(s().deeds).length===6,'memory count');
     for(const [id,actor] of [['cliff','zeus'],['shade','hades']]){
       g.seed({actor,chapter:4,beat:1});test(g.walkToPlace(id),'approach '+id);waitFor(()=>s().paused,id);await leavePanel();
@@ -221,17 +238,39 @@ if(fixture){
       }else{test(g.usePower(),'vanish');walk(20,-174);g.interact();walk(20,-163);}
       test(s().deeds.rooms[id],'solved '+id);g.interact();test(s().z>-140,'out of '+id);
     }
+    test(g.walkToPlace('nightGate'),'follow the moon');
+    waitFor(()=>a.distance(s(),a.places.nightGrove)<2.2,'road to grove');
+    g.interact({kind:'place',id:'nightGrove'});test(a.distance(s(),a.places.nightGate)<2,'road to gate');
     g.seed({inventory:{...s().inventory,crest:1},chapter:3,beat:1});
     test(g.walkToPlace('brittle'),'wall');waitFor(()=>s().paused,'ready to charge');await leavePanel();
     test(g.bronzeCharge(),'use crest');waitFor(()=>s().deeds.open.brittle,'crumbling wall');
     test(memories(s().deeds).length===9,'opening wall');
- });console.log('Stones, vault, lamps, tide OK')
+    const {ridges,footing}=await mod('ridges');
+    for(const p of ridges){
+      g.seed({x:p.x,z:p.z+17.6,angle:0,actor:'zeus',chapter:4,beat:1,wildlife:[]});
+      const base=a.height(s().x,s().z);
+      if(p.id==='lookout'){
+        // Stop short of the plinth when climbing from either side.
+        walk(p.x,p.z+1);
+      }else walk(p.x,p.z);
+      test(a.height(s().x,s().z)>base+4&&s().deeds.chart.peaks[p.id],'climbed '+p.name);
+      walk(p.x,p.z-10.5);
+      g.keyMove('down',true);
+      waitFor(()=>footing(s().x,s().z)==='ladder','near ladder');
+      waitFor(()=>footing(s().x,s().z)==='crest','ladder ascent');
+      g.keyMove('down',false);
+      walk(p.x,p.z+17.6);
+      g.seed({x:p.x+8.7,z:p.z});g.keyMove('left',true);g.leap();
+      for(let i=0;i<40;i++)g.tick(.04);g.keyMove('left',false);
+      test(s().x>p.x+7.5,'cannot jump through the cliff');
+    }
+ });console.log('Stones, vault, lamps, tide, shortcut and both heights OK')
 }
 await p.reload();await p.locator('.skip').waitFor();
 await p.evaluate(async()=>{
   const version=new URL(document.querySelector('script[src*="screen.js"]').src).search;
   const g=await import('./engine.js'+version),s=g.getState();
-  if(s.chapter!==0||s.beat!==0||s.deeds.lamps||g.count('line')||s.deeds.vault)throw Error('reset failed');
+  if(s.chapter!==0||s.beat!==0||s.deeds.lamps||s.deeds.chart.stamps.length!==1||g.count('line')||s.deeds.vault)throw Error('reset failed');
 });
 console.log('reset OK')
 }finally{await browser.close()}

@@ -1,4 +1,4 @@
-import {mainScale,lands,places,walkable,distance} from './island.js?v=20261217-wheel1';
+import {mainScale,lands,places,walkable,distance} from './island.js?v=20261218-ridges1';
 export const animalKinds={
  boar:{name:'Wild boar',hp:4,speed:2.3,loot:{hide:2,provisions:2}},
  goat:{name:'Goat',hp:3,speed:2.1,loot:{hide:1,provisions:1}},
@@ -8,7 +8,7 @@ export const animalKinds={
  bird:{name:'Shore bird',hp:1,speed:2,loot:{}}
 };
 export function makeWildlife(saved){
- const seeds=[['boar',-27,-5],['boar',-24,-13],['boar',-9,-7],['boar',19,16],['boar',23,12],
+ const seeds=[['boar',-27,-5],['boar',-24,-13],['boar',-9,-7],['boar',26,13],['boar',23,8],
  ['goat',-26,-11],['goat',-22,-15],['goat',-19,-13],['goat',26,-5],
  ['sheep',12,17],['sheep',10,18],['sheep',14,19],['sheep',8,17],
  ['bird',-17,7],['bird',-18,7],['deer',-11,7],['deer',-13,10],['deer',-5,1],['deer',-9,0],['deer',-4,7],['bird',-9,24],['bird',-7,25],['bird',16,22],['bird',18,22],['bird',-27,9]];

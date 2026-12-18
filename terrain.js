@@ -1,5 +1,6 @@
+import {ridgeAt,footing} from './ridges.js?v=20261218-ridges1';
 import * as T from './vendor/three.module.min.js';
-import {mainScale,mainlandArt,trails,coast,random,distance,solids,lands,docks,height as ground,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261217-wheel1';
+import {mainScale,mainlandArt,trails,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261218-ridges1';
 
 const {places,nodes,shore,height,spawn}=mainlandArt;
 const tau = Math.PI*2;
@@ -145,7 +146,10 @@ function groundColor(x,z,edge){
   if(edge<.055)return mix('#dbbd87','#e4c992',edge*12);
   if(edge<.13)return mix('#d8bc89','#aaa36c',(edge-.055)/.075);
   const a=.5+.5*Math.sin(x*.17+z*.12)*Math.cos(z*.18);
-  const color=mix('#91966a','#b5ad7c',a);
+  const color=mix('#8b9668','#bbb07e',a);
+  color.lerp(mix('#657e5d','#899859',a),Math.exp(-((x+16)**2+(z-6)**2)/98));
+  color.lerp(mix('#928469','#a69776',a),Math.min(1,Math.max(0,(-z-11)/9)));
+  color.lerp(mix('#78936c','#6b8965',a),Math.exp(-((x-19)**2+(z-6)**2)/33));
   const field=Math.exp(-((x-10)**2+(z-10)**2)/85);
   const stone=Math.exp(-((x-17)**2+(z+17)**2)/120);
   const ridge=Math.exp(-((x+21)**2+(z+14)**2)/55);
@@ -164,13 +168,13 @@ function amphora(m,x,z,s=1){
   for(const side of [-1,1])m.box(x+side*.39*s,y+.65*s,z,.12*s,.37*s,.15*s,'#9c603d');
 }
 export const brook=Array.from({length:85},(_,i)=>({
-  z:4+i*.6,x:44.3-.46*Math.min(48,i)+Math.sin(i*.43)*1.6+Math.max(0,i-48)*.18
+  z:(4+i*.6)*mainScale/2,x:(44.3-.46*Math.min(48,i)+Math.sin(i*.43)*1.6+Math.max(0,i-48)*.18)*mainScale/2
 }));
 function flowers(m,x,z,r,rng){
   const scale=m.collisionScale;
   for(let i=0;i<28;i++){
     const a=rng()*tau,d=Math.sqrt(rng())*r,xx=x+Math.cos(a)*d,zz=z+Math.sin(a)*d,y=ground(xx*scale,zz*scale);
-    if(y<.5)continue;
+    if(y<.5||footing(xx*scale,zz*scale))continue;
     const h=.16+rng()*.3;
     m.tri(v(xx-.06,y+.04,zz),v(xx+.06,y+.04,zz),v(xx+.09,y+h,zz),paint('#52674a'));
     m.ring(xx+.09,y+h,zz,.07,.095,.04,5,i%3===0?'#d6b981':i%3===1?'#b2b7bb':'#ac765f');
@@ -221,7 +225,7 @@ function isletScenery(m,l,rng){
 export function buildWorld(){
   foliage.length=0;solids.length=0;
   const m=new Clay(), rng=random(1729);
-  const R=22,N=108,rings=[];
+  const R=42,N=168,rings=[];
   for(let j=0;j<=R;j++){
     const arr=[];for(let i=0;i<N;i++){
       const a=i*tau/N+((j%2)*.28)/N;
@@ -272,7 +276,7 @@ export function buildWorld(){
     if(e<.12 || paths.some(p=>(p.x-x)**2+(p.z-z)**2<2.0) || Object.values(places).some(p=>distance(p,{x,z})<4.1) || nodes.some(p=>distance(p,{x,z})<1.15) || decor.some(p=>distance(p,{x,z})<2.4) || (x>4 && x<15 && z>4 && z<16))continue;
     if(distance({x,z},spawn)<3.6 || Math.hypot(x+17.8,z-2.2)<3.3)continue;
     decor.push({x,z});let s=.59+rng()*.67;
-    if(Object.values(worldPlaces).some(p=>p.work&&distance(p,{x:x*mainScale,z:z*mainScale})<3.3)){
+    if(ridgeAt(x*mainScale,z*mainScale,2)||Object.values(worldPlaces).some(p=>distance(p,{x:x*mainScale,z:z*mainScale})<3.4)){
       if(i%4!==0)rng();
       continue;
     }
@@ -416,4 +420,57 @@ function lampShore(m,l,rng){
    const x=-20+j*2,z=125+Math.sin(j*1.9)*3;
    for(let k=0;k<4;k++)m.ring(x+k*.21,ground(x,z),z,.04,.11,.22+k*.06,5,j%2?'#bf5536':'#deb549');
  }
+}
+
+// The surface and the shaded wall are separate so the camera can cut away a
+// face in the foreground. Movement and the two approach profiles use footing().
+export function terrace(p){
+ const wall=new Clay(),deck=new Clay();
+ wall.solid=deck.solid=()=>{};
+ const {x,z,r}=p,y=ground(x,z),rng=random(p.id==='cliff'?18:43);
+ const n=36;
+ const levels=[[-1,.6],[.29,.32],[.32,.16],[.7,.15],[.74,-.04],[.95,-.08],[1,0]];
+ const rings=levels.map(([f,dr],j)=>Array.from({length:n},(_,k)=>{
+    const a=k*tau/n,rad=r+dr+.26*Math.sin(5*a)+.14*Math.sin(13*a);
+    const xx=x+rad*Math.cos(a),zz=z+rad*Math.sin(a);
+    const base=terrainHeight(xx,zz);
+    return v(xx,j?base+(y-base)*f+(f===1?0:.22*Math.sin(a*6)+rng()*.1):base-.55,zz);
+ }));
+ for(let i=0;i<n;i++){
+   const k=(i+1)%n,shade=.84+.11*Math.sin((i+1)*tau/n)+.14*rng();
+   const hues=p.id==='cliff'?['#867064','#b7956c','#ab886a','#806554','#b39770','#dfb67a']:['#9c856c','#d0b17e','#bc9f7d','#9d7857','#ccae7c','#e4c38a'];
+   for(let j=0;j<levels.length-1;j++){
+     const a=rings[j],b=rings[j+1];
+     wall.quad(a[i],a[k],b[k],b[i],paint(hues[j],shade));
+   }
+   const rim=rings.at(-1);
+   wall.tri(v(x,y,z),rim[i],rim[k],paint(p.id==='cliff'?'#b5a074':'#9c9d60',.98+.04*rng()));
+   const vertex=(l,rad,h)=>v(x+Math.cos(l*tau/n)*rad,y+h,z+Math.sin(l*tau/n)*rad);
+   wall.quad(vertex(i,5.3,.03),vertex(i,5.65,.03),vertex(k,5.65,.03),vertex(k,5.3,.03),paint(i%2?'#cdb584':'#e7cb94'));
+   if(Math.abs(Math.cos(i*tau/n))>.48&&i%2){
+     const [xx,,zz]=vertex(i,6.15,0);
+     for(let j=0;j<4;j++)wall.tri(v(xx-.22,y,zz),v(xx+.17,y,zz),v(xx+.6*Math.cos(j*2),y+.35+rng()*.5,zz+.62*Math.sin(j*2)),paint(j%2?'#516443':'#657745'));
+   }
+ }
+ // Dressed limestone treads on the south side and a lashed ladder on the north.
+ for(let i=0;i<22;i++){
+    const dz=r+10*(i+.5)/22,zz=z+dz,top=ground(x,zz),bottom=terrainHeight(x,zz)-.45;
+    deck.box(x,bottom,zz,3.86,top-bottom,.48,i%2?'#c19a69':'#ba936a');
+    deck.box(x,top,zz,3.94,.047,.46,i%3?'#e3c38c':'#d4b37e');
+    for(const side of [-1,1]){
+      deck.box(x+side*1.92,top,zz,.33,.23,.48,'#76543e');
+      if(i%5===0)deck.box(x+side*1.92,top+.21,zz,.38,.34,.44,'#bc7039');
+    }
+ }
+ for(let i=0;i<14;i++){
+   const zz=z-r-3*(i+.5)/14,h=ground(x,zz);
+   deck.box(x,h,zz,2.25,.14,.19,i%2?'#9c562b':'#ba7b42');
+   for(const side of [-1,1]){
+     deck.box(x+side*.94,h-.29,zz,.16,.62,.24,'#4b3224');
+     deck.box(x+side*.94,h+.07,zz,.205,.1,.25,'#f4bf72');
+   }
+ }
+ for(const side of [-1,1])deck.ring(x+side*.94,y-.3,z-r+.3,.132,.12,1.26,10,'#5a3421');
+ const cliff=wall.finish(),walk=deck.finish();
+ return {cliff,walk,p};
 }

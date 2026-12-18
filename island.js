@@ -1,5 +1,6 @@
-import {underground,onFloor} from './vaults.js?v=20261217-wheel1';
-import './story.js?v=20261217-wheel1';
+import {elevation,footing,ridges} from './ridges.js?v=20261218-ridges1';
+import {underground,onFloor} from './vaults.js?v=20261218-ridges1';
+import './story.js?v=20261218-ridges1';
 // Shared island geometry, gathering sites and story destinations.
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
@@ -14,8 +15,8 @@ const basePlaces = {
 basePlaces.cleft={name:"Earth Cleft",x:-19,z:3.6,npc:"Gaia",sprite:"gaia",visit:"Gaia rests one broad hand against the wall of the cleft."};
 basePlaces.threshold={name:"Cinder Path",x:-23,z:-11.8,npc:"Briareos",sprite:"giant",visit:"Countless fingers trace the seams of the bronze."};
 basePlaces.thorn={name:'Thorn seal',x:-5,z:-15.5,npc:'Thorn seal',sprite:'gaia',visit:'Gaia’s sickle can cut these roots.'};
-export const mainScale=2;
-export const lands=[{id:'main',x:0,z:0,rx:72,rz:56},{id:'east',x:112,z:108,rx:21,rz:16},{id:'west',x:-116,z:105,rx:22,rz:17},{id:'lamps',x:0,z:120,rx:27,rz:18}];
+export const mainScale=2.6;
+export const lands=[{id:'main',x:0,z:0,rx:36*mainScale,rz:28*mainScale},{id:'east',x:112,z:108,rx:21,rz:16},{id:'west',x:-116,z:105,rx:22,rz:17},{id:'lamps',x:0,z:120,rx:27,rz:18}];
 export function coast(a){return 1+.09*Math.sin(a*3+.3)+.05*Math.cos(a*5-.6)+.037*Math.sin(a*8+.9);}
 function edge(l,x,z){const dx=(x-l.x)/l.rx,dz=(z-l.z)/l.rz;return coast(Math.atan2(dz,dx))-Math.hypot(dx,dz);}
 export function shore(x,z){if(underground(z))return onFloor(x,z)?1:-1;return Math.max(...lands.map(l=>edge(l,x,z)));}
@@ -24,7 +25,7 @@ function dock(l,angle){const point=k=>({x:l.x+l.rx*Math.cos(angle)*coast(angle)*
 export const docks={main:dock(lands[0],1.52),east:dock(lands[1],-2.55),west:dock(lands[2],-.55),lamps:dock(lands[3],-Math.PI/2)};
 basePlaces.harbor.x=docks.main.land.x/mainScale;basePlaces.harbor.z=docks.main.land.z/mainScale;
 export const places=Object.fromEntries(Object.entries(basePlaces).map(([id,p])=>[id,{...p,x:p.x*mainScale,z:p.z*mainScale,land:'main'}]));
-places.boatyard={name:'Reed boatyard',x:4,z:30,land:'main',npc:'Boatbuilder',sprite:'baker',visit:'Bundles of flax dry beside the timbers.'};
+places.boatyard={name:'Reed boatyard',x:5,z:40,land:'main',npc:'Boatbuilder',sprite:'baker',visit:'Bundles of flax dry beside the timbers.'};
 places.cave={name:'Dictaean Cave',x:114,z:108,land:'east',npc:'Ida & Adrasteia',sprite:'ida',visit:'“See how his little hand closes around my finger?” Ida smiles. Adrasteia keeps watch at the mouth of the cave.'};
 places.smithy={name:'Cyclopes’ Forge',x:-119,z:105,land:'west',npc:'Brontes',sprite:'cyclops',visit:'The Cyclops holds a palm over the coals. “Hear that? Bronze sings before it bends.”'};
 export const goods={wood:{name:'Olive wood',icon:'wood'},flax:{name:'Flax',icon:'flax'},flint:{name:'Loose flint',icon:'flint'},grain:{name:'Barley',icon:'grain'},line:{name:'Handline',icon:'haft'},repair:{name:'Lashed timbers',icon:'wood'},bundle:{name:'Swaddled stone',icon:'bundle'},torch:{name:'Pitch torch',icon:'torch'}};
@@ -33,35 +34,36 @@ const deposits = {
   clay:[[20,6],[22,5],[22,1]],
   wood:[[-12,9],[-18,10],[-14,2],[-22,4],[-22,-8],[-7,-14],[8,5],[19,5],[0,17],[-15,-13],[11,-8]],
   flint:[[-12,3],[-23,-4],[-20,-8],[-25,1],[-9,-16],[15,-6],[20,6],[-14,-18],[4,18]],
-  flax:[[-10,10],[-17,12],[-6,13],[3,18],[8,20],[18,10],[4,5],[20,-3],[-13,-11]],
+  flax:[[-13,7],[-10,10],[-17,12],[-6,13],[3,18],[8,20],[16,9],[4,5],[20,-3],[-13,-11]],
   grain:[[3,10],[7,13],[10,8],[6,6],[10,14],[-7,7],[-4,-13],[15,-3]]
 };
 const baseNodes = Object.entries(deposits).flatMap(([item,coords])=>coords.map(([x,z],i)=>({id:item+i,item,x,z})));
 
 export const nodes=baseNodes.map(n=>({...n,x:n.x*mainScale,z:n.z*mainScale}));
-for(const [id,item,x,z] of [['east-stone','flint',110,106],['east-rock','flint',116,111],['east-wood','wood',110,110],['west-stone','flint',-112,105],['west-wood','wood',-115,109],['west-flax','flax',-117,109],['east-flax','flax',112,104],['east-flax2','flax',115,104],['pier-wood','wood',2,29],['pier-flax','flax',3,33],['pier-wood2','wood',11,32]])nodes.push({id,item,x,z});
+for(const [id,item,x,z] of [['east-stone','flint',110,106],['east-rock','flint',116,111],['east-wood','wood',110,110],['west-stone','flint',-112,105],['west-wood','wood',-115,109],['west-flax','flax',-117,109],['east-flax','flax',112,104],['east-flax2','flax',115,104],['pier-wood','wood',1,39],['pier-flax','flax',4,43],['pier-wood2','wood',15,42]])nodes.push({id,item,x,z});
 for(const [i,[item,x,z]] of [['clay',4,111],['clay',6,110],['flax',-5,115],['flax',11,120],['wood',-8,122],['wood',7,126],['flint',-4,125],['flint',13,115]].entries())
  nodes.push({id:'lamp'+i,item,x,z});
 for(const [id,name,x,z] of [['refuge','Lamp Landing',0,112],['lampKiln','Lamp Kiln',-13,119],['beacon','The Eastern Beacon',17,123]])
  places[id]={name,x,z,land:'lamps',npc:'Doro',sprite:'potter',lamp:true,site:id!=='refuge',visit:'The potter holds a lamp up to the sea.'};
-export const spawn={x:-27,z:13};
+export const spawn={x:-35,z:16};
 const hill=(x,z,cx,cz,width,high)=>high*Math.exp(-((x-cx)**2+(z-cz)**2)/(width*width));
-export function height(x,z){if(underground(z))return 1;const e=shore(x,z);if(e<0)return 0;
+export function height(x,z){return elevation(x,z,terrainHeight(x,z),terrainHeight);}
+export function terrainHeight(x,z){if(underground(z))return 1;const e=shore(x,z);if(e<0)return 0;
  const lx=x/mainScale,lz=z/mainScale;
  const h=landAt(x,z)==='main'?1.05+hill(lx,lz,16,-17,10,4)+hill(lx,lz,-6,-18,8,4.4)+hill(lx,lz,21,-11,8,2.7)+hill(lx,lz,-21,-14,7,2)+.28*Math.sin(lx*.19)*Math.cos(lz*.23):1.45+.4*Math.sin(x*.3)*Math.cos(z*.1);
  return .16+Math.min(1,e/.13)*h;}
 export const solids=[];
 export const skyRing=Array.from({length:28},(_,i)=>{
   const angle=i*Math.PI/14;
-  return {x:-10+7*Math.sin(angle),z:-38+7*Math.cos(angle),r:.84,thorn:i<=1||i===27};
+  return {x:places.altar.x+8*Math.sin(angle),z:places.altar.z+8*Math.cos(angle),r:.84,thorn:i<=1||i===27};
 });
-export const ledges=[{x:-30,z:9,r:.76,low:true},{x:-23,z:-4,r:.92,low:true}];
+export const ledges=[{x:-39,z:11,r:.76,low:true},{x:-30,z:-5,r:.92,low:true}];
 export const playerRadius=.34;
-export const barrier={x:-10.4,z:15,r:2.4};
-export function walkable(x,z){return shore(x,z)>.036 && !solids.some(o=>(o.x-x)**2+(o.z-z)**2<(o.r+playerRadius)**2);}
+export const barrier={x:-13.5,z:19.5,r:2.4};
+export function walkable(x,z){return footing(x,z)!=='edge'&&shore(x,z)>.036 && !solids.some(o=>(o.x-x)**2+(o.z-z)**2<(o.r+playerRadius)**2);}
 export function random(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 export const trails=[['grove','forge'],['forge','gates'],['gates','altar'],['altar','court'],['court','metis'],['metis','field'],['field','harbor'],['field','grove'],['grove','altar'],['field','court'],['grove','cleft'],['gates','threshold']];
-export const mainlandArt={places:basePlaces,nodes:baseNodes,spawn:{x:spawn.x/mainScale,z:spawn.z/mainScale},height:(x,z)=>height(x*mainScale,z*mainScale),shore:(x,z)=>edge(lands[0],x*mainScale,z*mainScale)};
+export const mainlandArt={places:basePlaces,nodes:baseNodes,spawn:{x:spawn.x/mainScale,z:spawn.z/mainScale},height:(x,z)=>terrainHeight(x*mainScale,z*mainScale),shore:(x,z)=>edge(lands[0],x*mainScale,z*mainScale)};
 export function nearestPlace(x,z){return Object.keys(places).sort((a,b)=>distance({x,z},places[a])-distance({x,z},places[b]))[0];}
 export function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
 export function activeResident(id,s){
@@ -103,36 +105,46 @@ Object.assign(recipes,{
 
 // Stations are map destinations as well as clickable objects in the landscape.
 export const shops={
-  spindle:['Grove spindle',-29,16,['line']],
-  kiln:['Pottery workshop',37,8,['vessel']],
-  loom:['Weaver’s hut',6,14,['cloak','boots','bundle']],
-  slip:['Skiff cradle',7,30,['repair']],
-  anvil:['Blacksmith’s forge',-43,-9,['seal']],
-  fire:['Campfire',-20,17,['torch','rations']]
+  spindle:['Grove spindle',-39,21,['line']],
+  kiln:['Pottery workshop',48,10,['vessel']],
+  loom:['Weaver’s hut',7,18,['cloak','boots','bundle']],
+  slip:['Skiff cradle',9,39,['repair']],
+  anvil:['Blacksmith’s forge',-56,-11,['seal']],
+  fire:['Campfire',-26,22,['torch','rations']]
 };
 for(const [id,[name,x,z,work]] of Object.entries(shops))places[id]={name,x,z,work,r:1.01,land:'main',site:true};
+// The two night markers lead to the same passage, away from the quest entrances.
+const shoreWell={x:places.harbor.x+2.25,z:places.harbor.z-9};
+for(const [id,name,x,z,need] of [
+ ['lookout',ridges[1].name,ridges[1].x,ridges[1].z],
+ ['well','Harbour cistern',shoreWell.x,shoreWell.z],
+ ['nightGate','Road to the grove',-47,-34,'shade'],
+ ['nightGrove','Road to Watch Gate',-35,10,'shade']
+])places[id]={x,z,name,land:'main',site:true,landmark:true,need};
 export const glyphs=['Goat','Crescent','Ship','Sun'];
 export const vaultPattern=['Goat','Crescent','Ship'];
 export const exploration={
- amphora:{name:'The Painted Jar',x:24,z:-14,kind:'clue',chapter:1},
- firstStone:{name:'Grove Carving',x:-36,z:18,kind:'glyph',index:0,chapter:1},
- secondStone:{name:'Quarry Carving',x:-44,z:-16,kind:'glyph',index:1,chapter:1},
- thirdStone:{name:'Shore Carving',x:-4,z:43,kind:'glyph',index:2,chapter:1},
- vault:{name:'The Sealed Vault',x:-40,z:30,kind:'vault',chapter:1},
- arena:{name:'Bronze Boar Ring',x:-48,z:24,kind:'hunt',chapter:1},
- cliff:{name:'Thunder Crag',x:-30,z:-21,kind:'gift',actor:'zeus',r:1.7,chapter:4},
- tide:{name:'Tide Cave',x:21,z:43,kind:'gift',actor:'poseidon',r:1.7,chapter:4},
- shade:{name:'Watch Gate',x:-39,z:-28,kind:'gift',actor:'hades',r:1.6,chapter:4},
- brittle:{name:'Crumbling Wall',x:-43,z:24,kind:'charge',r:1.7,chapter:1}
+ amphora:{name:'The Painted Jar',x:31,z:-18,kind:'clue',chapter:1},
+ firstStone:{name:'Grove Carving',x:-47,z:24,kind:'glyph',index:0,chapter:1},
+ secondStone:{name:'Quarry Carving',x:-58,z:-22,kind:'glyph',index:1,chapter:1},
+ thirdStone:{name:'Shore Carving',x:-6,z:56,kind:'glyph',index:2,chapter:1},
+ vault:{name:'The Sealed Vault',x:-51,z:40,kind:'vault',chapter:1},
+ arena:{name:'Bronze Boar Ring',x:-64,z:30,kind:'hunt',chapter:1},
+ cliff:{name:'Thunder Crag',x:ridges[0].x,z:ridges[0].z,kind:'gift',actor:'zeus',r:1.7,chapter:4},
+ tide:{name:'Tide Cave',x:27,z:55,kind:'gift',actor:'poseidon',r:1.7,chapter:4},
+ shade:{name:'Watch Gate',x:-53,z:-36,kind:'gift',actor:'hades',r:1.6,chapter:4},
+ brittle:{name:'Crumbling Wall',x:-55,z:31,kind:'charge',r:1.7,chapter:1}
 };
 for(const [id,site] of Object.entries(exploration))places[id]={...site,name:site.name,land:'main',site:true};
 export const passages=Object.entries(exploration).filter(([,site])=>site.r);
 export function siteAvailable(id,state){
+ if(places[id]?.need)return !!state.deeds.rooms[places[id].need];
  const site=exploration[id];
  return !site||site.kind==='gift'||state.chapter>=site.chapter;
 }
 export function siteOnMap(id,state){
-  if(places[id]?.lamp)return state.chapter>=2;
+  if(!siteAvailable(id,state))return false;
+ if(places[id]?.lamp)return state.chapter>=2;
  if(id==='boatyard')return state.chapter===2&&state.beat===1;
  if(id==='thorn')return state.chapter===0&&state.beat<3;
  const site=exploration[id];

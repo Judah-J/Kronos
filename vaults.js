@@ -43,8 +43,8 @@ export const clues={
 };
 export const lore={
   cliff:'The reapers have seen the signal. No fire will cross the harvested field.',
-  tide:'The water runs to the harbour again. Someone has left a cup by the spring.',
-  shade:'A small pair of sandals lies beside the lamp. The last family made it through.'
+  tide:'The channel runs west. Drink at the harbour cistern to restore health and power.',
+  shade:'The last family made it through. Follow the moon stones between Watch Gate and the grove.'
 };
 export function roomBarriers(d){
   const fixed=walls.filter(p=>!p.door||!d.rooms[p.x<0?'cliff':'shade']||!d.rooms.tide);

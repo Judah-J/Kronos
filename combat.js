@@ -1,4 +1,4 @@
-import {distance, walkable} from './island.js?v=20261217-wheel1';
+import {distance, walkable} from './island.js?v=20261218-ridges1';
 
 export function beginEncounter(kind, center) {
   if(kind==='boar')return {
