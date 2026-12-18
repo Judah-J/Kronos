@@ -1,5 +1,5 @@
-import {underground,onFloor} from './vaults.js?v=20261216-isle1';
-import './story.js?v=20261216-isle1';
+import {underground,onFloor} from './vaults.js?v=20261217-chorus1';
+import './story.js?v=20261217-chorus1';
 // Shared island geometry, gathering sites and story destinations.
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
@@ -38,7 +38,7 @@ const deposits = {
 const baseNodes = Object.entries(deposits).flatMap(([item,coords])=>coords.map(([x,z],i)=>({id:item+i,item,x,z})));
 
 export const nodes=baseNodes.map(n=>({...n,x:n.x*mainScale,z:n.z*mainScale}));
-for(const [id,item,x,z] of [['east-stone','flint',110,106],['east-flax','flax',112,104],['east-flax2','flax',115,104],['pier-wood','wood',5,30],['pier-flax','flax',3,33],['pier-wood2','wood',8,31]])nodes.push({id,item,x,z});
+for(const [id,item,x,z] of [['east-stone','flint',110,106],['east-rock','flint',116,111],['east-wood','wood',110,110],['west-stone','flint',-112,105],['west-wood','wood',-115,109],['west-flax','flax',-117,109],['east-flax','flax',112,104],['east-flax2','flax',115,104],['pier-wood','wood',5,30],['pier-flax','flax',3,33],['pier-wood2','wood',8,31]])nodes.push({id,item,x,z});
 export const spawn={x:-27,z:13};
 const hill=(x,z,cx,cz,width,high)=>high*Math.exp(-((x-cx)**2+(z-cz)**2)/(width*width));
 export function height(x,z){if(underground(z))return 1;const e=shore(x,z);if(e<0)return 0;

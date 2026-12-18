@@ -1,5 +1,5 @@
-import {underground,halls,fixtures} from './vaults.js?v=20261216-isle1';
-import {places,nodes,trails,coast,lands,siteOnMap} from './island.js?v=20261216-isle1';
+import {underground,halls,fixtures} from './vaults.js?v=20261217-chorus1';
+import {places,nodes,trails,coast,lands,siteOnMap} from './island.js?v=20261217-chorus1';
 const tau=Math.PI*2,colors={wood:'#75462c',flint:'#626965',flax:'#435f8f',grain:'#997526'};
 export function drawMap(canvas,state,target,options={}){
   const small=options.small,ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect();

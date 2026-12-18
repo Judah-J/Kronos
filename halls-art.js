@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {floorZ,halls,underground} from './vaults.js?v=20261216-isle1';
+import {floorZ,halls,underground} from './vaults.js?v=20261217-chorus1';
 
 export function installHalls(scene,person){
   const root=new T.Group();

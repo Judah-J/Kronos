@@ -1,11 +1,12 @@
-import {arenaArt} from './arena.js?v=20261216-isle1';
-import {installLandmarks} from './landmarks.js?v=20261216-isle1';
-import {animalPortrait,animalKinds} from './animals.js?v=20261216-isle1';
-import {portrait} from './figures.js?v=20261216-isle1';
+import {createSeasons} from './seasons.js?v=20261217-chorus1';
+import {arenaArt} from './arena.js?v=20261217-chorus1';
+import {installLandmarks} from './landmarks.js?v=20261217-chorus1';
+import {animalPortrait,animalKinds} from './animals.js?v=20261217-chorus1';
+import {portrait} from './figures.js?v=20261217-chorus1';
 import * as T from './vendor/three.module.min.js';
-import {buildWorld,foliage} from './terrain.js?v=20261216-isle1';
-import {places,nodes,height,mainScale,activeResident,residentVisible,docks,shore,barrier,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261216-isle1';
-import {drawMap} from './map.js?v=20261216-isle1';
+import {buildWorld,foliage} from './terrain.js?v=20261217-chorus1';
+import {places,nodes,height,mainScale,activeResident,residentVisible,docks,shore,barrier,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261217-chorus1';
+import {drawMap} from './map.js?v=20261217-chorus1';
 const spriteFiles={gaia:'gaia',oracle:'oracle',ida:'rhea',stonecutter:'kronos-bare',reaper:'rhea',herald:'zeus',ferryman:'poseidon',keeper:'hades',king:'kronos',rhea:'rhea',hades:'hades',poseidon:'poseidon'};
 export function createView(canvas){
   let renderer;
@@ -114,6 +115,7 @@ export function createView(canvas){
   const chainGeometry=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(new Float32Array(96),3));
   const chain=new T.LineSegments(chainGeometry,new T.LineBasicMaterial({color:0xffe4a2}));chain.frustumCulled=false;scene.add(chain);
   const surge=new T.Mesh(new T.RingGeometry(.92,1,48),new T.MeshBasicMaterial({color:0xbde9e2,side:T.DoubleSide,transparent:true,depthWrite:false}));surge.rotation.x=-Math.PI/2;scene.add(surge);
+  const environment=createSeasons(scene,canvas,person,clickables,scenerySprites);
   const arena=arenaArt(scene,person,tex,shadow);
   const hero=person(0,0,'kronos-bare',3.55),heroShadow=shadow(0,0,.85,.44);
   const halo=new T.Mesh(new T.RingGeometry(.84,.90,32),new T.MeshBasicMaterial({color:0xeac879,side:T.DoubleSide,depthWrite:false}));halo.rotation.x=-Math.PI/2;scene.add(halo);
@@ -131,15 +133,16 @@ export function createView(canvas){
   function frame(s,target,waypoint,dt,time){
     currentState=s;dest=target;
     if(!w||canvas.clientWidth!==w||canvas.clientHeight!==h)resize();
-    const view=s.encounter?Math.max(23,20*h/w)/s.zoom:(w<640?20:Math.max(17,Math.min(23.5,51*h/w)))/s.zoom;
+    const view=s.conversation?Math.max(10,7*h/w):s.encounter?Math.max(23,20*h/w)/s.zoom:(w<640?20:Math.max(17,Math.min(23.5,51*h/w)))/s.zoom;
     camera.left=-view*w/h/2;camera.right=-camera.left;camera.top=view/2;camera.bottom=-camera.top;camera.updateProjectionMatrix();
     if(s.z<-140)target=null;
-    const aim=new T.Vector3(s.x,height(s.x,s.z)+.7,s.z);
+    const aim=new T.Vector3(s.x,height(s.x,s.z)+(s.conversation?1.55:.7),s.z);
     if(s.encounter){
       aim.x+=(s.encounter.x-s.x)*.4;aim.z+=(s.encounter.z-s.z)*.4;
     }
     if(first||Math.abs(focus.z-aim.z)>60){focus.copy(aim);camAngle=s.angle;first=false;}else{focus.lerp(aim,1-Math.exp(-dt*6));camAngle+=(s.angle-camAngle)*(1-Math.exp(-dt*12));}
     camera.position.set(focus.x+(s.shake||0)*Math.sin(time*137)+Math.sin(camAngle)*53,focus.y+46,focus.z+Math.cos(camAngle)*53);camera.lookAt(focus);camera.updateMatrixWorld();
+    hero.visible=heroShadow.visible=!s.conversation;
     let look=s.actor;
     if(look==='kronos'&&(s.chapter===5||s.chapter===0&&s.beat<2))look='kronos-bare';
     if(look==='kronos'&&s.chapter===0&&s.beat>=2)look='kronos-young';
@@ -149,8 +152,10 @@ export function createView(canvas){
       const frame=s.strike?Math.floor(s.strike.t*7):s.charging?Math.floor(3*s.charging):Math.floor(s.anim/.12)%8;
       look+=(['youth','defeated'].includes(look)?'-step-':'-stride-')+frame;
     }
+    if(s.deeds.thread==='hymn')look='demeter';
     if(look+s.facing!==heroLook){hero.material.map=tex(look,s.facing<0);heroLook=look+s.facing;}
     hero.scale.x=3.55*.81;hero.position.set(s.x,height(s.x,s.z)+.03+s.lift+(walking?.055*(1-Math.cos(phase*2)):0),s.z);
+    nymph.visible=!s.conversation;
     updateLandmarks(s,dt,time);
     arena(s,time);
     watchman.visible=siteAvailable('shade',s)&&!s.deeds.open.shade;
@@ -168,8 +173,8 @@ export function createView(canvas){
       const angle=s.chapter===5&&s.beat>=1?(s.beat>=2?0:.32):1.04;
       pivot.rotation.y+=(side*angle-pivot.rotation.y)*(1-Math.exp(-dt*2.5));
     }
-    const roster=s.chapter+s.actor+s.beat+(s.encounter?.kind||'');if(roster!==lastRoster){
-      for(const [id,o] of people){o.material.map=tex(activeResident(id,s).sprite);o.visible=residentVisible(id,s)&&id!==s.encounter?.home.id;o.userData.shadow.visible=o.visible;}
+    const roster=String(s.deeds.thread)+String(!!s.conversation)+s.chapter+s.actor+s.beat+(s.encounter?.kind||'');if(roster!==lastRoster){
+      for(const [id,o] of people){o.material.map=tex(activeResident(id,s).sprite);o.visible=!(s.deeds.thread==='hymn'&&activeResident(id,s).sprite==='demeter')&&(!s.conversation||Math.hypot(s.x-places[id].x,s.z-places[id].z)>9)&&residentVisible(id,s)&&id!==s.encounter?.home.id;o.userData.shadow.visible=o.visible;}
       lastRoster=roster;
     }
     for(const a of s.wildlife||[]){
@@ -227,12 +232,13 @@ export function createView(canvas){
     halo.visible=marker.visible=Boolean(target)&&!s.encounter;
     if(target){const p=places[target],y=height(p.x,p.z);halo.position.set(p.x,y+.095,p.z);marker.position.set(p.x,y+3.8+.12*Math.sin(time*3.3),p.z);marker.rotation.y=time;}
     goalRing.visible=Boolean(waypoint);if(waypoint)goalRing.position.set(waypoint.x,height(waypoint.x,waypoint.z)+.12,waypoint.z);
+    environment(s,time);
     renderer.render(scene,camera);
   }
   function pick(x,y){
     uv.set(x/w*2-1,1-y/h*2);rc.setFromCamera(uv,camera);
     const hit=rc.intersectObjects(clickables.filter(o=>o.visible&&o.userData.clickable!==false),false)[0];
-    if(hit){const target=hit.object.userData.target;const p=target.kind==='place'?places[target.id]:target.kind==='animal'?currentState.wildlife.find(a=>a.id===target.id):nodes.find(n=>n.id===target.id);return {point:p,target};}
+    if(hit){const target=hit.object.userData.target;const p=target.kind==='villager'?currentState.locals.find(v=>v.id===target.id):target.kind==='place'?places[target.id]:target.kind==='animal'?currentState.wildlife.find(a=>a.id===target.id):nodes.find(n=>n.id===target.id);return {point:p,target};}
     plane.constant=0;rc.ray.intersectPlane(plane,point);
     for(let i=0;i<5;i++){plane.constant=-height(point.x,point.z);rc.ray.intersectPlane(plane,point);}
     const ground={x:point.x,z:point.z};
@@ -252,6 +258,11 @@ export function createView(canvas){
       if(q.x>28&&q.x<w-28&&q.y>15&&q.y<h-20)list.push({...q,text:p.site?p.name:activeResident(id,s).name,kind:id===dest?'objective':'resident'});
     }
     for(const a of (s.wildlife||[]).filter(a=>a.hp>0&&a.kind!=='bird'&&Math.hypot(a.x-s.x,a.z-s.z)<(a.kind==='boar'?13:a.hp<animalKinds[a.kind].hp?10:3.8)).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z)).slice(0,2)){const q=project(a.x,height(a.x,a.z)+2.7,a.z);if(q.x>20&&q.x<w-20&&q.y>20&&q.y<h-20)list.push({...q,text:animalKinds[a.kind].name+' · '+a.hp+'/'+animalKinds[a.kind].hp,kind:a.kind==='boar'?'enemy':'resident'});}
+    if(!s.encounter)for(const p of s.locals){
+      const d=Math.hypot(p.x-s.x,p.z-s.z);
+      if(p.remark&&d<9)list.push({...project(p.x,height(p.x,p.z)+3.6,p.z),text:p.remark,kind:'chatter'});
+      else if(d<4.5)list.push({...project(p.x,height(p.x,p.z)+3,p.z),text:p.name,kind:'visitor'});
+    }
     if(s.effect?.label){const q=project(s.effect.x,height(s.effect.x,s.effect.z)+2,s.effect.z);list.push({...q,text:s.effect.label,kind:'gain'});}
     return list;
   }

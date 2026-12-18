@@ -1,10 +1,15 @@
-import {hallAt,clues,underground} from './vaults.js?v=20261216-isle1';
-import {craftActivity,playCraft} from './crafting.js?v=20261216-isle1';
-import {portrait} from './figures.js?v=20261216-isle1';
-import * as game from './engine.js?v=20261216-isle1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261216-isle1';
-import {createView} from './view.js?v=20261216-isle1';
-import {drawMap} from './map.js?v=20261216-isle1';
+import {makeScore} from './score.js?v=20261217-chorus1';
+import {season} from './seasons.js?v=20261217-chorus1';
+import {tales,eligible} from './tales.js?v=20261217-chorus1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261217-chorus1';
+import {scene,decisions,dawn,opening,later,epilogue} from './drama.js?v=20261217-chorus1';
+import {hallAt,clues,underground} from './vaults.js?v=20261217-chorus1';
+import {craftActivity,playCraft} from './crafting.js?v=20261217-chorus1';
+import {portrait} from './figures.js?v=20261217-chorus1';
+import * as game from './engine.js?v=20261217-chorus1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261217-chorus1';
+import {createView} from './view.js?v=20261217-chorus1';
+import {drawMap} from './map.js?v=20261217-chorus1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.KronosStory;
@@ -33,11 +38,25 @@ music.volume=.42;
 music.hidden=true;
 music.setAttribute('aria-hidden','true');
 document.body.append(music);
+const score=makeScore(music);
 let surf,hasAudioGesture=false;
 function activateAudio(){hasAudioGesture=true;wakeAudio();}
 function wakeAudio(){if(!audioEnabled||!hasAudioGesture||document.hidden)return;if(music.paused)music.play().catch(()=>{});try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(!surf){const buff=audioCtx.createBuffer(1,audioCtx.sampleRate*4,audioCtx.sampleRate),samples=buff.getChannelData(0);let v=0;for(let i=0;i<samples.length;i++){v=.96*v+.04*(Math.random()*2-1);samples[i]=v*(.42+.28*Math.cos(i/samples.length*Math.PI*2));}surf=audioCtx.createBufferSource();surf.buffer=buff;surf.loop=true;const surfGain=audioCtx.createGain();surfGain.gain.value=.18;surf.connect(surfGain).connect(audioCtx.destination);surf.start();}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});}catch{}}
 function cue(type){
   if(!audioEnabled||!audioCtx||audioCtx.state!=='running')return;
+  if(type==='silence'){music.volume=.04;return;}
+  if(type.startsWith('voice-')||type==='knock'){
+    const knock=type==='knock';
+    const pitch=knock?95:165+[...type].reduce((a,b)=>a+b.charCodeAt(0)*7,0)%240;
+    for(const i of [0,1]){
+      const at=audioCtx.currentTime+i*(knock?.22:.09);
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.frequency.value=pitch*(i?1.125:1);o.type=knock?'triangle':'sine';
+      g.gain.setValueAtTime(knock?.14:.028,at);g.gain.exponentialRampToValueAtTime(.0001,at+.15);
+      o.connect(g).connect(audioCtx.destination);o.start(at);o.stop(at+.16);
+    }
+    return;
+  }
   if(['step','sand','stone'].includes(type)){
     const duration=.09,buffer=audioCtx.createBuffer(1,Math.ceil(audioCtx.sampleRate*duration),audioCtx.sampleRate),samples=buffer.getChannelData(0);
     for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*Math.pow(1-i/samples.length,2);
@@ -53,7 +72,16 @@ $('#sound').onclick=()=>{audioEnabled=!audioEnabled;try{localStorage.setItem('kr
 document.addEventListener('pointerdown',activateAudio);document.addEventListener('keydown',activateAudio);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){music.pause();audioCtx?.suspend();}else wakeAudio();});
 let craftCleanup;
+const conversation=document.createElement('section');
+conversation.id='conversation';conversation.hidden=true;stage.append(conversation);
+function leaveConversation(){
+  if(conversation.hidden)return;
+  stopScene();conversation.hidden=true;conversation.replaceChildren();
+  document.querySelectorAll('[data-suspended]').forEach(el=>{el.inert=false;delete el.dataset.suspended;});
+  game.pause(false);stage.focus({preventScroll:true});
+}
 function show(type,html){
+  leaveConversation();
   craftCleanup?.();craftCleanup=null;
 
   const newPanel=!panel.open;
@@ -61,8 +89,8 @@ function show(type,html){
   panel.dataset.view=type;content.innerHTML=html;
   if(newPanel){game.pause(true);panel.showModal();$('#close').focus();}
 }
-function dismiss(cb=null){if(!panel.open){cb?.();return;}afterClose=cb;panel.close();}
-panel.addEventListener('close',()=>{craftCleanup?.();craftCleanup=null;const task=afterClose;afterClose=null;game.pause(false);(previousFocus?.matches?.('nav button,.utilities button')?previousFocus:stage).focus({preventScroll:true});task?.();});
+function dismiss(cb=null){if(!panel.open){leaveConversation();cb?.();return;}afterClose=cb;panel.close();}
+panel.addEventListener('close',()=>{craftCleanup?.();craftCleanup=null;const task=afterClose;afterClose=null;if(!conversation.hidden)return;game.pause(false);(previousFocus?.matches?.('nav button,.utilities button')?previousFocus:stage).focus({preventScroll:true});task?.();});
 $('#close').onclick=()=>dismiss();
 panel.addEventListener('click',e=>{if(e.target===panel){const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss();}});
 function mapPanel(){
@@ -102,12 +130,112 @@ function crafting(id,finish,atForge=false){
     else satchel('Gather the ingredients to try again.');
   }});
 }
+const reading={
+  foam:'https://chs.harvard.edu/primary-source/hesiod-theogony-sb/',
+  cave:'https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0548.tlg001.perseus-eng2/section%3A1.1.7/',
+  smiths:'https://atlas.perseus.tufts.edu/library/passage/urn%3Acts%3AgreekLit%3Atlg0548.tlg001.perseus-eng2%3A1.1.6-1.2.3/',
+  atlas:'https://intertextual.bible/read/homer-odyssey-book-1',
+  fire:'https://www-current.chs.harvard.edu/primary-source/hesiod-works-and-days-sb/',
+  hymn:'https://chs.harvard.edu/primary-source/homeric-hymn-to-demeter-sb/'
+};
+function talePanel(message=''){
+  const s=game.getState(),d=s.deeds;
+  const cards=Object.entries(tales).map(([id,t])=>{
+    const done=d.tales[id],active=d.thread===id,available=eligible(t,s);
+    const reason=t.requires&&!d.tales[t.requires]?'First follow '+tales[t.requires].title:
+      t.chapter===5?'After the three lots':'Chapter '+numerals[t.chapter];
+    const action=active?'<button data-tale="leave">Abandon story</button>':
+      done?'<strong>Remembered</strong>':!available?'<small>'+reason+'</small>':
+      d.thread?'':'<button data-tale="'+id+'">Follow story</button>';
+    return '<section><h3>'+t.title+'</h3><p><a href="'+reading[id==='jar'?'fire':id]+'" target="_blank" rel="noopener">'+t.source+'</a></p><p>'+(active?game.destination().why:t.reward)+'</p>'+action+'</section>';
+  }).join('');
+  show('codex',heading('THE PAINTED CHRONICLE','Island stories')+
+   '<p>'+(message||'Follow these memories on the island. Your main journey waits. Leaving a story resets its steps and spent offerings stay spent.')+'</p><div class="tales">'+cards+'</div><div class="actions">'+btn('resume','Return to the island')+'</div>');
+}
+const kin=[
+  ['gaia','ouranos'],['kronos','rhea'],['hestia','demeter','hera','hades','poseidon','zeus'],['persephone']
+];
+const lives={
+  gaia:'Earth bears starry Sky and calls on the Titans to oppose him.',
+  ouranos:'Sky confines his children within Gaia. His youngest son strikes at him with the sickle.',
+  kronos:'Son of Gaia and Ouranos. Rhea’s brother and husband. His fear of a successor drives him to swallow his children.',
+  rhea:'Daughter of Earth and Sky. She hides her youngest in Crete and gives Kronos a stone.',
+  hestia:'First born to Rhea. Her hearth is the center of the household.',
+  demeter:'Sister of Zeus and mother of Persephone. Her grief holds back the seed.',
+  hera:'Daughter of Kronos and Rhea, sister of the three brothers.',
+  hades:'Brother of Zeus and Poseidon. His lot is the darkness below.',
+  poseidon:'The sea falls to him by lot. Earth and Olympus remain common ground.',
+  zeus:'Youngest of the six. His allies include Metis, the Cyclopes and the Hundred-Handed Ones.',
+  persephone:'Daughter of Zeus and Demeter. Taken by Hades, she returns to her mother for two thirds of the year.'
+};
+function archive(id){
+  const s=game.getState(),seen=s.deeds.discoveries;
+  const unlocked=key=>seen[key]||key==='kronos'&&(seen.young||seen.sickle||seen.defeated)||key==='zeus'&&seen.prince;
+  const tree=kin.map((row,i)=>'<div class="kin"><small>'+['Earth and Sky','Their children · Titans','Children of Kronos and Rhea','Daughter of Zeus and Demeter'][i]+'</small><div>'+
+    row.map(k=>unlocked(k)?'<button data-person="'+k+'" aria-pressed="'+(k===id)+'">'+nameOf(k)+'</button>':'<span>?</span>').join('')+'</div></div>').join('');
+  const finds=[
+    [seen.cleft,'Adamant sickle · Gaia’s blade opens the road to the sky.'],
+    [seen.cave,'Dictaean Cave · Ida and Adrasteia hide the infant.'],
+    [seen.smithy,'Cyclopes · makers of the bolt, the helm and the trident.'],
+    [seen.giant,'The Hundred-Handed Ones · the decisive stone volley.'],
+    [s.deeds.vault,'Painted Vault · the Sun mirror restores health on a perfect dodge.'],
+    [s.deeds.hunt,'Bronze Boar · the crest breaks the quarry wall.'],
+    ...Object.keys(s.deeds.tales).map(k=>[true,tales[k].title+' · '+tales[k].source])
+  ].filter(([ok])=>ok);
+  show('codex',heading('DISCOVERIES','The house of Kronos')+'<div class="tree">'+tree+'</div>'+
+    (id?'<p><b>'+nameOf(id)+'</b> · '+lives[id]+'</p>':'<p>Choose a name. Meet the others on your journey.</p>')+
+    '<h3>Places, beings and relics</h3>'+finds.map(([,text])=>'<p>'+text+'</p>').join('')+
+    '<p>Ancient traditions follow the chapter sources and the Homeric Hymn to Demeter. The families of the island, dialogue, choices and playable rewards are imagined.</p>'+
+    '<div class="actions">'+btn('tales','Island stories')+btn('resume','Continue')+'</div>');
+}
+function recordPanel(){
+ const d=game.getState().deeds;
+ const choices=Object.entries(d.answers).map(([k,id])=>{
+   const [label,quality,help]=decisions[k].options[id];
+   return '<p><b>'+quality+'</b> · '+label+'<br>'+help+'</p>';
+ }).join('');
+ show('codex',heading('YOUR JOURNEY','Words remembered')+(choices||'<p>Your answers will appear here.</p>')+
+ '<details><summary>Dialogue history</summary>'+d.history.map(({speaker,words,alias})=>'<p><b>'+(alias||nameOf(speaker))+'</b> · '+words+'</p>').join('')+'</details><div class="actions">'+btn('resume','Return to the island')+'</div>');
+}
+function speak(who){
+  const s=game.getState(),d=s.deeds.answers;
+  const hero=s.deeds.thread==='hymn'?'demeter':s.actor==='kronos'&&s.chapter===0?'young':s.actor;
+  const person=({king:'kronos'})[who.sprite]||who.sprite;
+  const reply={
+    gaia:d.promise==='rule'?'Has anyone called you king without first asking a price?':'Put a hand down. Do you hear the second knock?',
+    rhea:d.omen==='hide'?'I still wonder why a harvest needed so many guards.':'I keep six bowls. Every night I wash them whether anyone has eaten or not.',
+    hestia:'When nobody knew how to start talking, I asked them to pass the bread. That usually works.',
+    hera:'A king can order a stone cut again. I want six witnesses to every promise.',
+    demeter:'My sister kept the fire. I counted every planting we had missed.',
+    hades:d.command==='lead'?'I remember who took command. I also remember who opened the gate.':'I keep my promises. Remember our agreement in the fields.',
+    poseidon:'My brother calls the sea a boundary. Ask a sailor where the road begins.',
+    metis:'The cleverest part of a plan is often deciding whom to trust with it.',
+    ferryman:s.edict==='share'?'The bowl from the feast is still in our house.':'In this family the eldest inherits the boat. The youngest gets the debts.',
+    stonecutter:'My father put his mark beneath every lintel. This one has his thumbprint in the clay.',
+    reaper:'My daughter can tell a ripe ear of barley by its sound. She won’t tell me how.',
+    baker:'The cracks in an old bowl will tell you how often it has been saved.',
+    cyclops:'One eye is plenty when your brothers stand either side of you.',
+    giant:'Before the torch came I had forgotten what my own hands looked like.',
+    ida:'I can still hear that shield song when the cave is empty.'
+  }[person]||'There are two ways to tell a story here. The one they sing at court, and the one you hear on the walk home.';
+  const play=scene(who.name,'earth',hero+' '+person,[
+    [person,who.visit.replace(/[“”]/g,''),'speak','listen'],
+    [hero,'What do you remember most?','think','listen'],
+    [person,reply,'reach','bow']
+  ],[['Ask about the island',[[person,s.deeds.fallen?'At dusk we light lamps in the broken houses, so the people coming home know where to turn.':s.edict==='share'?'At court the bread is shared. Traders ask only one piece of silver for supplies.':'The potter’s jar by the court shows three signs. Look for them at the grove, the quarry and the shore.','point']]]]);
+  if(who.id)play.names={[person]:who.name};
+  perform(theatre,play);
+}
 function codex(i){
   const ch=chapters[i],tabs=chapters.map((c,j)=>'<button data-entry="'+j+'" aria-label="'+c.title+'" aria-pressed="'+(j===i)+'">'+numerals[j]+'</button>').join('');
   controls.revisit=()=>dismiss(()=>game.replayChapter(i));
-  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+ch.sources.map(([label,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+label+'</a>').join(' · ')+'<p>The treasury choice, island routes, puzzles, fights, hunting, crafted objects and dialogue dramatize the ancient accounts. The architecture combines classical Greek references in an imagined mythic landscape. Animated figure poses interpret the profile silhouettes and incised details of Attic black-figure pottery.</p><a href="https://www.getty.edu/art/collection/object/103SX6" target="_blank" rel="noopener">Art reference · Attic amphora with Poseidon, Getty Museum</a> · <a href="https://www.theacropolismuseum.gr/en/other-monuments-periklean-building-programme/erechtheion" target="_blank" rel="noopener">The Erechtheion · Acropolis Museum</a> · <a href="https://www.metmuseum.org/art/collection/search/247191" target="_blank" rel="noopener">Animal friezes · The Metropolitan Museum of Art</a>'+btn('prologue','Replay the prologue')+btn('hymn','Play Persephone’s story')+(game.complete()?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
+  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="actions">'+btn('archive','Discoveries & family')+btn('tales','Island stories',true)+btn('record','Your choices')+'</div><div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+ch.sources.map(([label,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+label+'</a>').join(' · ')+'<p>The treasury choice, island routes, puzzles, fights, hunting, crafted objects and dialogue dramatize the ancient accounts. The architecture combines classical Greek references in an imagined mythic landscape. Animated figure poses interpret the profile silhouettes and incised details of Attic black-figure pottery.</p><a href="https://www.getty.edu/art/collection/object/103SX6" target="_blank" rel="noopener">Art reference · Attic amphora with Poseidon, Getty Museum</a> · <a href="https://www.theacropolismuseum.gr/en/other-monuments-periklean-building-programme/erechtheion" target="_blank" rel="noopener">The Erechtheion · Acropolis Museum</a> · <a href="https://www.metmuseum.org/art/collection/search/247191" target="_blank" rel="noopener">Animal friezes · The Metropolitan Museum of Art</a>'+btn('prologue','Replay the prologue')+(game.complete()?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
 }
-function ending(){show('ending',heading('END OF THE CHRONICLE','The Last Sliver of Sky')+'<div class="chapter-art" style="background-image:url(./art/underworld.webp)"></div><p>Once, Kronos opened the sky wide enough for the world. From behind the bronze gates, he watches its last light.</p>'+(state.edict==='share'?'<p>Above him, the doors he opened in the Golden Age still shelter travelers.</p>':state.edict==='keep'?'<p>Above him, the royal wardrobe stands open. The crown could buy him no more time.</p>':'')+'<div class="actions">'+btn('resume','Stay on the island',true)+btn('restart','Play again')+'</div>');}
+function ending(){
+  perform(theatre,{...epilogue(state),curtain:true,actions:[
+    ['Explore the island',leaveConversation],['Open the chronicle',()=>codex(5)],['Play again',()=>controls.restart()]
+  ]});
+}
 const carvingArt={Goat:'♈',Crescent:'☾',Ship:'◒',Sun:'☀'};
 function carvedSymbol(name){return '<span class="carved-symbol" aria-hidden="true">'+carvingArt[name]+'</span>'+name;}
 function explorationPanel(id,feedback=''){
@@ -132,25 +260,35 @@ function explorationPanel(id,feedback=''){
  if(feedback)content.querySelector('[aria-pressed="true"],[data-act="resume"]')?.focus();
 }
 function royalTreasury(){
- if(!game.royalChoiceAvailable())return;
- show('treasury',heading('THE GOLDEN AGE','The keys to the treasury')+
- '<p>The granaries are full and the best leather and wool are yours to command. What will people remember about your reign?</p>'+
- '<div class="royal-options"><section><h3>Open the stores</h3><p>A market opens at Titan Court. Four settlements offer food and heal you on arrival.</p>'+btn('shareTreasury','Share with the island',true)+'</section>'+
- '<section><h3>Keep the royal stores</h3><p>Claim royal gear, six provisions, and a faster painted warship once the landing opens.</p>'+btn('keepTreasury','Claim the royal gear',true)+'</section></div>'+
- '<div class="actions">'+btn('resume','Decide later')+'</div>');
+  if(game.royalChoiceAvailable())decision('stores',answer=>{game.royalChoice(answer);leaveConversation();});
 }
-function story(who,beat){const name=who.name,text=beat.text;
-  const ch=chapters[state.chapter],ended=game.atEnd();
-  const title=ended ? ch.title : name;const sub='CHAPTER '+numerals[state.chapter]+' · COMPLETE';
-  let frieze='';
-  if(['vanish','return'].includes(beat.event)){
-    const missing=state.chapter===1?state.beat-2:ended?0:5;
-    const sprites=['hestia','demeter','hera','hades','poseidon'];
-    frieze='<div class="family-frieze">'+window.KronosStory.family.map((member,i)=>'<figure style="--i:'+i+'" class="'+beat.event+'"><img src="'+portrait(sprites[i])+'" alt=""><figcaption>'+member+'</figcaption></figure>').join('')+'</div>';
+const theatre={
+  content:conversation,close:leaveConversation,cue,remember:game.remember,
+  mount(play){
+    if(panel.open){afterClose=null;panel.close();}
+    conversation.hidden=false;
+    conversation.setAttribute('aria-label',play.title);
+    game.pause(true);
+    for(const section of document.querySelectorAll('.below,.controls,nav,.utilities button:not(#sound)')){
+      section.inert=true;section.dataset.suspended='yes';
+    }
+    if(stage.getBoundingClientRect().bottom>innerHeight)stage.scrollIntoView({block:'center'});
   }
-  show('story',heading(ended?sub:'THE CHRONICLE · '+numerals[state.chapter],title)+'<img class="speaker-art" alt="" src="'+portrait(who.sprite)+'"><p>'+text+'</p>'+frieze+powerFrieze(beat.event)+(beat.reward?'<strong class="reward">'+beat.reward+'</strong>':'')+'<div class="actions">'+(ended?(game.complete()?btn('ending','Read the ending',true):btn('next',state.replay?'Return to completed chronicle':'Begin '+chapters[state.chapter+1].title,true)):'')+btn('resume',ended?'Stay here':'Continue',!ended)+'</div>');
+};
+function decision(key,choose){
+  const choice=decisions[key],play=choice.scene(game.getState());
+  const actions=Object.entries(choice.options).map(([answer,[label,trait,help]])=>[label,()=>choose(answer),help]);
+  perform(theatre,{...play,kicker:'Speak as '+figures[state.actor].name,decision:true,actions});
 }
-function powerFrieze(event){const entry={sky:['earth','youth','☀'],bolt:['olympus','zeus','ϟ'],tide:['aegean','poseidon','≈'],shade:['underworld','hades','◒'],stones:['underworld','giant','●'],ending:['earth','defeated','☾']}[event];if(!entry)return '';return '<div class="power-scene '+event+'" style="background-image:url(./art/'+entry[0]+'.webp)"><img alt="" src="'+portrait(entry[1])+'"><b aria-hidden="true">'+entry[2]+'</b></div>';}
+function story(who,beat){
+  const play=opening(state)||later(state);
+  if(play){
+    const actions=game.atEnd()?[[game.complete()?'Read the ending':state.replay?'Return to the chronicle':'Begin '+chapters[state.chapter+1].title,game.complete()?ending:handoff],['Stay here',()=>dismiss()]]:undefined;
+    perform(theatre,{...play,curtain:game.atEnd(),kicker:chapters[state.chapter].title,reward:beat.reward,actions});
+    return;
+  }
+  speak(who);
+}
 function missing(needs){
   const id=Object.keys(needs).find(id=>game.count(id)<needs[id]),r=recipes[id];
   const message=r?'Craft a '+goods[id].name.toLowerCase()+' for this part of the story.':'Gather '+game.shortage(needs)+' for this part of the story.';
@@ -159,7 +297,8 @@ function missing(needs){
 function choices(){return chapters[state.chapter].cast.map((id,i)=>'<button data-actor="'+i+'" aria-pressed="'+(id===state.actor)+'">'+figures[id].name+'</button>').join('');}
 function update(s){
   const old=state;state=s;const c=chapters[s.chapter],dest=game.destination();
-  if(old?.chapter!==s.chapter||old?.beat!==s.beat||old?.actor!==s.actor){
+  if(s.deeds.thread||$('#chapter-title').dataset.thread||old?.chapter!==s.chapter||old?.beat!==s.beat||old?.actor!==s.actor){
+    $('#chapter-title').dataset.thread=s.deeds.thread||'';
     $('#chapter').textContent='Chapter '+numerals[s.chapter];$('#chapter-title').textContent=c.title;
     $('#actor').textContent=figures[s.actor].name;$('#actor-icon').setAttribute('href','#i-'+figures[s.actor].sign);
     $('#objective').textContent=c.beats[s.beat]?.label||(game.complete()?'Read the ending':'Begin the next chapter');
@@ -170,30 +309,41 @@ function update(s){
     lastNear=null;lastMap=0;
   }
   if(dest){const needs=Object.entries(dest.needs).flatMap(([id,n])=>game.count(id)>=n?[[id,n]]:Object.entries(recipes[id]?.cost||{[id]:n}));$('#destination').textContent=places[dest.place].name+(needs.length?' · '+needs.map(([id,n])=>goods[id].name+' '+Math.min(n,game.count(id))+'/'+n).join(' · '):'');$('#story-text').textContent=dest.why;}
+  if(s.deeds.thread){
+    $('#cast').hidden=true;
+    $('#chapter-title').textContent=tales[s.deeds.thread].title;
+    $('#objective').textContent=dest.label;
+    if(s.deeds.thread==='hymn')$('#actor').textContent='Demeter';
+  }
   decree.hidden=!game.royalChoiceAvailable();
   $('#vitality-count').textContent='Health '+s.vitality+' / '+game.maxHealth();
   $('#eat').disabled=s.vitality>=game.maxHealth();
   $('#quick-counts').innerHTML=materials.slice(0,4).map(id=>'<span class="quick" title="'+goods[id].name+'" aria-label="'+goods[id].name+' '+game.count(id)+'">'+icon(id)+game.count(id)+'</span>').join('');
 }
-let reelTimer;
-function still(art,actor){return '<div class="tableau" style="background-image:url(./art/'+art+'.webp)"><img alt="" src="'+portrait(actor)+'"><i></i><b></b></div>';}
 function intro(i){
- const scene=window.KronosStory.prologue[i];if(!scene){game.finishIntro();dismiss();return;}
- const [title,text,art,figure]=scene;show('prologue',heading('THE PROLOGUE · '+(i+1)+' / 4',title)+still(art,figure==='sky-band'?'ouranos':figure)+'<p>'+text+'</p><div class="actions">'+btn('sceneNext','Continue',true)+btn('skip','Skip prologue')+'</div>');
- const advanceScene=()=>{cue("cloth");clearTimeout(reelTimer);if(matchMedia('(prefers-reduced-motion: reduce)').matches){intro(i+1);return;}content.querySelector('.tableau')?.classList.add('closing');controls.sceneNext=()=>{};reelTimer=setTimeout(()=>intro(i+1),500);};controls.sceneNext=advanceScene;controls.skip=()=>{game.finishIntro();dismiss();};clearTimeout(reelTimer);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)reelTimer=setTimeout(()=>{if(panel.open&&panel.dataset.view==='prologue')advanceScene();},12200);
+  const finish=()=>{game.finishIntro();dismiss();};
+  const play=dawn[i];
+  perform(theatre,{...play,curtain:true,kicker:'Prologue · '+(i+1)+' / '+dawn.length,skip:'Skip prologue',onSkip:finish,
+    actions:[[i===dawn.length-1?'Enter the grove':'Continue',i===dawn.length-1?finish:()=>intro(i+1)]]});
 }
-panel.addEventListener('close',()=>{clearTimeout(reelTimer);if(panel.dataset.view==='prologue')game.finishIntro();});
-function handoff(){if(state.replay){game.exitReplay();dismiss();return;}if(game.nextChapter()===false)return;const c=chapters[state.chapter];show('handoff',heading('CHAPTER '+numerals[state.chapter],c.title)+still(c.art,state.actor)+'<p>'+c.opening+'</p>'+btn('resume','Enter the chapter',true));}
-const verses=[
- ['The meadow','Persephone reaches for a narcissus. Earth opens. With Zeus’s assent, Hades takes her away against her will. Demeter hears her daughter cry.','earth','persephone','Follow Demeter’s torches'],
- ['The witness','For nine days Demeter searches. Hekate heard the cry but saw no abductor. Together they seek the god who sees from high above.','olympus','demeter','Ask Helios'],
- ['The empty furrow','Helios tells Demeter what Zeus allowed. At Eleusis she keeps the seed beneath the soil. Mortals face starvation. Zeus must act.','harvest','demeter','Send Hermes below'],
- ['The pomegranate','Hermes carries Zeus’s summons. Hades gives Persephone a pomegranate seed before she leaves. Later she tells her mother he compelled her to eat it.','underworld','hades','Return to Demeter'],
- ['Mother and daughter','They embrace. Rhea brings the settlement. Persephone will spend one third of each year below and two thirds with her mother and the other immortals. Demeter lets the earth bear fruit again.','harvest','rhea','Return to the Codex']
-];
-function hymn(i){const [title,text,art,actor,act]=verses[i];show('hymn',heading('HOMERIC HYMN TO DEMETER · '+(i+1)+' / 5',title)+still(art,actor)+'<p>'+text+'</p><a target="_blank" rel="noopener" href="https://chs.harvard.edu/primary-source/homeric-hymn-to-demeter-sb/">Read the ancient hymn</a><div class="actions">'+btn('verse',act,true)+'</div>');controls.verse=()=>i===4?codex(state.chapter):hymn(i+1);}
+function handoff(){
+  if(state.replay){game.exitReplay();dismiss();return;}
+  if(game.nextChapter()===false){leaveConversation();return;}
+  const c=chapters[state.chapter];
+  const play=state.chapter===3?scene('In the cave','aegean','ida prince',[
+    ['ida','You once slept through twenty spears beating on bronze. Look how tall you are now.','reach','joy'],
+    ['prince','Why did the guards have to drown out my voice?','think'],
+    ['ida','Your father is Kronos. Your mother brought you here and left me these words.','bow','shock'],
+    ['ida',state.deeds.answers.message==='love'?'Tell him I walked all night to keep him.':'Teach him the names of the five. Hestia, Demeter, Hera, Hades and Poseidon.','reach','listen'],
+    ['prince','Then it’s time he heard me. Where is Metis?','point','bow','rise']
+  ]):scene(c.title,c.art,[state.actor==='zeus'?'zeus':state.chapter===5?'defeated':state.actor].join(' '),[
+    ['chorus',c.opening,'speak',state.chapter===5?'bow':'listen']
+  ]);
+  perform(theatre,{...play,curtain:true,actions:[['Enter '+c.title,leaveConversation]]});
+}
 const controls={
-  prologue:()=>intro(0),hymn:()=>hymn(0),map:mapPanel,bag:()=>satchel(),resume:()=>dismiss(),ending,
+  archive:()=>archive(),record:recordPanel,tales:talePanel,
+  prologue:()=>intro(0),map:mapPanel,bag:()=>satchel(),resume:()=>dismiss(),ending,
   next:()=>state.replay?dismiss(()=>game.exitReplay()):handoff(),exitReplay:()=>dismiss(()=>game.exitReplay()),
   restart:()=>show('confirm',heading('NEW JOURNEY','Start again?')+'<p>This clears the island inventory and chapter progress in this browser.</p><div class="actions">'+btn('resume','Keep my journey',true)+btn('reset','Start again')+'</div>'),
   claimVault:()=>explorationPanel('vault',game.claimVault()?'Sun mirror acquired. Perfect dodges heal you. You also take 8 silver and 4 provisions.':'The door holds. Read the painted jar and check the three stones.'),
@@ -205,6 +355,14 @@ const controls={
 };
 content.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tale){
+    const id=b.dataset.tale;
+    if(id==='leave'){game.followTale(null);dismiss();}
+    else if(game.followTale(id))dismiss();
+    else talePanel('Finish the encounter or leave the hall first.');
+    return;
+  }
+  if(b.dataset.person){archive(b.dataset.person);return;}
   if(b.dataset.glyph){controls.turnCarving?.(b.dataset.glyph);return;}
   if(b.dataset.act){controls[b.dataset.act]?.();return;}
   if(b.dataset.place){dismiss(()=>game.walkToPlace(b.dataset.place));return;}
@@ -235,6 +393,10 @@ $('#pause').onclick=pausePanel;$('#action').onclick=()=>{game.interact();if(!pan
 $('#turn-left').onclick=()=>game.camera(-Math.PI/4);$('#turn-right').onclick=()=>game.camera(Math.PI/4);$('#zoom-out').onclick=()=>game.camera(0,-.15);$('#zoom-in').onclick=()=>game.camera(0,.15);
 $('#expand').onclick=async()=>{const main=$('#game');if(document.fullscreenElement)await document.exitFullscreen();else if(main.classList.contains('expanded'))main.classList.remove('expanded');else try{await main.requestFullscreen();}catch{main.classList.add('expanded');}stage.focus({preventScroll:true});};
 window.addEventListener('keydown',e=>{
+  if(!conversation.hidden){
+    if(e.code==='Escape'){e.preventDefault();leaveConversation();}
+    return;
+  }
   if(e.ctrlKey||e.metaKey||e.altKey||panel.open)return;
   if(interactionKey[e.code]){e.preventDefault();game.keyMove(interactionKey[e.code],true);return;}
   if(e.repeat)return;
@@ -304,7 +466,8 @@ world.addEventListener('pointermove',e=>{
   const hovered=hit.target;el.textContent=hovered.kind==='place'&&!places[hovered.id].site?activeResident(hovered.id,state).name+' · '+places[hovered.id].name:game.actionLabel(hovered);
   el.style.left=Math.min(x+12,world.clientWidth-155)+'px';el.style.top=Math.min(y+12,world.clientHeight-38)+'px';el.hidden=false;
 });world.onpointerleave=()=>{$('#hover').hidden=true;};
-game.start({change:update,notice,cue,story,missing,crafting,site:explorationPanel,dialogue:(name,text)=>show('talk',heading('ISLAND ENCOUNTER',name)+'<p>'+text+'</p><div class="actions">'+btn('resume','Continue',true)+'</div>'),switcher:id=>show('switch',heading('THE WAR OF THE TITANS','Call on '+figures[id].name)+'<p>This part of the path needs '+figures[id].name+'’s power.</p><div class="actions">'+choices()+'</div>')});
+game.start({memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
+ actions:[['Lead with '+nameOf(id),()=>{game.selectActor(chapters[state.chapter].cast.indexOf(id));leaveConversation();}],['Stay here',leaveConversation]]} )});
 if(!state.intro)intro(0);
 let previous=performance.now(),lastLabels='',lastRegion='';
 function loop(now){
@@ -312,12 +475,15 @@ function loop(now){
   if(!document.hidden){
     game.tick(dt);const s=game.getState(),target=game.destination()?.place,power=game.powerName();
     combatHud(s);
+    if(audioEnabled)score(audioCtx,s,season(s),lastRegion,conversation.querySelector('[data-effect=silence]'));
     charge.hidden=!game.count('crest')||s.aboard;
     const wait=Math.ceil(game.chargeWait());
     charge.disabled=wait>0;const label=wait?'Charge · '+wait+'s':'Charge · X';if(charge.textContent!==label)charge.textContent=label;
     gift.hidden=!power;gift.disabled=s.powerWait>0||s.aboard&&s.actor!=='poseidon';
     if(power){const label=power+(s.powerWait>0?' · '+Math.ceil(s.powerWait)+'s':' · V');if(gift.textContent!==label)gift.textContent=label;}
-    if(!s.paused||lastMap===0){view.frame(s,target,game.waypoint(),dt,now/1000);
+    if(!conversation.hidden){
+      view.frame({...s,conversation:true},null,null,dt,now/1000);
+    }else if(!s.paused||lastMap===0){view.frame(s,target,game.waypoint(),dt,now/1000);
       const next=view.labels().map(l=>'<span class="world-label '+l.kind+'" style="left:'+Math.round(l.x)+'px;top:'+Math.round(l.y)+'px">'+l.text+'</span>').join('');
       if(lastLabels!==next){$('#labels').innerHTML=next;lastLabels=next;}
       if(now-lastMap>140||lastMap===0){drawMap($('#mini-map'),s,target,{small:true});lastMap=now;}

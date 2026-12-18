@@ -1,4 +1,4 @@
-import {distance, walkable} from './island.js?v=20261216-isle1';
+import {distance, walkable} from './island.js?v=20261217-chorus1';
 
 export function beginEncounter(kind, center) {
   if(kind==='boar')return {
@@ -90,7 +90,7 @@ export function tickEncounter(b, hero, dt, impact) {
   if (b.mode === 'warning') {
     if (b.marks.some(m => distance(hero,m) < m.r)) impact(b);
     b.mode = 'exposed';
-    b.timer = b.kind==='kronos'?3.6:2.25;
+    b.timer = b.kind==='kronos'?(hero.deeds.answers.command==='council'?5:3.6):2.25;
     b.marks = [];
     b.hint = b.phase === 1 ? 'Sky is open · Strike close' : 'Hold Strike, then release to break his guard';
     if(b.kind==='kronos'){
@@ -113,7 +113,8 @@ export function strikeEncounter(b, heavy,hero,ambush=false) {
     if(b.mode!=='exposed'||!b.breached)return false;
     if(hero.actor!=='zeus'&&!(b.phase===3&&hero.actor==='hades'&&ambush))return false;
     const floor=15-b.phase*5;
-    b.hp=Math.max(floor,b.hp-(ambush?4:heavy?3+(hero.inventory.seal||0):1));
+    const lead=b.phase===1&&hero.deeds.answers.command==='lead'?1:0;
+    b.hp=Math.max(floor,b.hp-lead-(ambush?4:heavy?3+(hero.inventory.seal||0):1));
     b.flash=.2;
     if(b.hp===floor&&floor>0){
       b.phase++;b.mode='arrival';b.timer=1.7;b.breached=false;
@@ -122,7 +123,7 @@ export function strikeEncounter(b, heavy,hero,ambush=false) {
     return true;
   }
   if (b.mode !== 'exposed' || (b.phase === 2 && !heavy)) return false;
-  b.hp = Math.max(b.phase === 1 ? 4 : 0, b.hp - (heavy ? 2 : 1));
+  b.hp = Math.max(b.phase === 1 ? 4 : 0, b.hp - (heavy ? (hero.deeds.answers.promise==='strike'?3:2) : 1));
   b.flash = .2;
   if (b.hp === 4 && b.phase === 1) {
     b.phase = 2;
