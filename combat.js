@@ -1,4 +1,4 @@
-import {walkable} from './island.js?v=20261218-olive1';
+import {walkable} from './island.js?v=20261218-valley1';
 
 export function beginEncounter(kind, center) {
   const transient={trail:[],pattern:0,stun:0,pulse:0,glow:0,impacts:[],sample:0};
@@ -31,7 +31,7 @@ function aim(b,p,length,width){
 }
 function shift(b,p,amount){
  const to=along(b,p,clamp(amount/(gap(b,p)||1)));
- if(gap(to,b.home)<6.6&&walkable(to.x,to.z))Object.assign(b,to);
+ if(gap(to,b.home)<(b.kind==='kronos'?12:6.6)&&walkable(to.x,to.z))Object.assign(b,to);
 }
 function clear(b){
  b.marks=[];b.lane=null;b.wave=0;b.blade=null;b.air=0;b.impacts=[];b.hit=false;b.shaft=null;
@@ -90,7 +90,7 @@ function opening(b,hero,extra=0){
  b.hint=b.phase===1?'Sky is open · Strike close':'Charge the sickle · Hold Strike';
  if(b.kind==='kronos'){
    b.breached=b.phase===1;
-   b.hint=b.rampart?'Hold Strike · Break the wall':['','Zeus · Cast lightning','Poseidon · Surge near the king','Hades · Vanish beside the king'][b.phase];
+   b.hint=['','Zeus · Cast lightning','Poseidon · Surge near the king','Hades · Vanish beside the king'][b.phase];
  }
  if(b.kind==='boar'){
    b.mode='recover';b.timer=b.duration=1.08;
@@ -152,7 +152,7 @@ function advanceAttack(b,hero,dt,impact,cue){
          obstacle.broken=true;b.hp--;b.phase=Math.min(3,b.phase+1);b.flash=.32;b.pulse=.38;
          cue('duel-crash');opening(b,hero);return;
        }
-       if(!walkable(p.x,p.z)||gap(p,b.home)>(b.kind==='boar'?7.4:6.6)){b.timer=0;break;}
+       if(!walkable(p.x,p.z)||gap(p,b.home)>(b.kind==='boar'?7.4:b.kind==='kronos'?12:6.6)){b.timer=0;break;}
        Object.assign(b,p);
        if(gap(hero,p)<width&&contact(b,hero,impact,cue))return;
      }
@@ -236,12 +236,6 @@ export function strikeEncounter(b,heavy,hero,ambush=false,bonus=0,plunge=false){
   if(b.kind==='kronos'){
     if(b.mode!=='exposed'||!b.breached)return false;
     if(hero.actor!=='zeus'&&!(b.phase===3&&hero.actor==='hades'&&ambush))return false;
-    if(b.rampart){
-      if(!heavy)return false;
-      b.rampart--;b.flash=.2;
-      b.hint=b.rampart?'Cracks spread · Another heavy bolt':'The wall falls · Strike the king';
-      return true;
-    }
     const floor=15-b.phase*5;
     const lead=b.phase===1&&hero.deeds.answers.command==='lead'?1:0;
     b.hp=Math.max(floor,b.hp-lead-bonus-(ambush?4:heavy?3+(hero.inventory.seal||0)+(hero.deeds.quality.seal?1:0):1));

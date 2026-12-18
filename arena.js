@@ -1,9 +1,9 @@
-import {makeTells} from './duel-art.js?v=20261218-olive1';
-import {installHalls} from './halls-art.js?v=20261218-olive1';
+import {makeTells} from './duel-art.js?v=20261218-valley1';
+import {installHalls} from './halls-art.js?v=20261218-valley1';
 import * as T from './vendor/three.module.min.js';
-import {height,skyRing,ledges,places} from './island.js?v=20261218-olive1';
+import {height,skyRing,places} from './island.js?v=20261218-valley1';
 
-import {appearance} from './figures.js?v=20261218-olive1';
+import {appearance} from './figures.js?v=20261218-valley1';
 export function arenaArt(scene,person,tex,shadow){
   function mesh(geometry,color,alpha=1){
     const o=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:alpha<1,opacity:alpha,side:T.DoubleSide}));
@@ -26,10 +26,6 @@ export function arenaArt(scene,person,tex,shadow){
     }
     return {p,rock,cap};
   });
-  for(const p of ledges){
-    const ruin=mesh(new T.CylinderGeometry(.45,.45,p.r*2,10),0xd2b587);
-    ruin.rotation.z=Math.PI/2;ruin.position.set(p.x,height(p.x,p.z)+.32,p.z);
-  }
   function ring(color,opacity){
     const o=mesh(new T.RingGeometry(.86,1,54),color,opacity);
     o.rotation.x=-Math.PI/2;o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=3;
@@ -48,11 +44,6 @@ export function arenaArt(scene,person,tex,shadow){
   });
   const decoy=person(0,0,'rhea',3.5);
   const pillars=Array.from({length:3},()=>mesh(new T.CylinderGeometry(.55,.75,2.6,8),0xe9ac54));
-  const ruins=Array.from({length:4},(_,i)=>{
-    const x=places.court.x+Math.sin(i*1.57+.55)*5.5,z=places.court.z+Math.cos(i*1.57+.55)*5.5;
-    const o=mesh(new T.CylinderGeometry(.55,.71,3.6,10),0xd6b381);
-    o.position.set(x,height(x,z)+1.7,z);return o;
-  });
   const shade=shadow(0,0,1.55,.78);
   const charge=ring(0xffda74,.85);
   const crown=ring(0xffcf67,.9);
@@ -97,13 +88,8 @@ export function arenaArt(scene,person,tex,shadow){
       o.visible=!!p&&!p.broken;
       if(o.visible)o.position.set(p.x,height(p.x,p.z)+1.25,p.z);
     });
-    ruins.forEach((o,i)=>{
-      const broken=s.deeds.fallen||b?.kind==='kronos'&&i<2*(b.phase-1);
-      o.rotation.z=broken?1.46:0;
-      o.position.y=height(o.position.x,o.position.z)+(broken?.42:1.7);
-    });
     for(const {p,rock,cap} of rocks){
-      rock.visible=cap.visible=s.chapter===0&&s.beat<(p.thorn?3:4);
+      rock.visible=cap.visible=!b&&s.chapter===0&&s.beat<(p.thorn?3:4);
     }
     boss.visible=shade.visible=crown.visible=!!b;
     if(b){

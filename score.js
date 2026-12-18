@@ -1,4 +1,4 @@
-import {barStep} from './duel-audio.js?v=20261218-olive1';
+import {barStep} from './duel-audio.js?v=20261218-valley1';
 // Original motifs. D anchors the changing intervals of each age.
 const motifs={
   earth:[0,3,5,7], gold:[0,4,7,12,9,7], fear:[5,3,0,-5], war:[0,7,3,0],

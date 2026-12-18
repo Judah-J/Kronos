@@ -9,7 +9,7 @@ export const hints={
  vault:'Tablet west · Balance three tiles · Door north',
  treasury:'Choose an inlay for your equipment. Change it whenever you return.',
  house:'Look in the oven, then talk to the baker about the war.',
- fall:'Dive into the blue pool to find a buried coin.',
+ fall:'Dive at the north end to clear the millrace. The exposed passage leads to the spring.',
  ruin:'Dive under the hull and search the cargo. The current carries you back to the harbour.',
  den:'Wait for the footprints to turn gold. Search the hidden cache.',
  landslip:'Inspect the old rope. Open a passage to the quarry.'
@@ -37,6 +37,7 @@ export function depthSites(r){
    add('door',0,-8,'Enter treasury');break;
  case 'treasury':
    add('gold',-5,-4,'Inlay with gold · Relic pulse');add('sea',5,-4,'Inlay with sea glass · Wave step');break;
+ case 'fall':add('cache',0,-6,done?'Climb to the spring':'Clear millrace · Dive');break;
  case 'house':add('oven',-5,0,'Share bread');add('baker',4,-3,'Speak to the baker');break;
  default:add('cache',0,-6,done?'Read the carving':'Search the cache');
  }

@@ -1,4 +1,6 @@
-import {mainScale,lands,places,walkable,distance} from './island.js?v=20261218-olive1';
+import {inArena,plots} from './districts.js?v=20261218-valley1';
+const roam=(x,z)=>walkable(x,z)&&!inArena(x,z)&&!(x<-60&&z<-20)&&!(x<-40&&x>-64&&z<-58)&&!(x>-15&&x<22&&z>8&&z<24)&&!(x>-13&&x<16&&z>38&&z<60)&&!(z<-38&&x>30&&x<67)&&!(x>49&&x<78&&z>9&&z<39)&&!plots.some(p=>Math.hypot(x-p.x,z-p.z)<4.5);
+import {mainScale,lands,places,walkable,distance} from './island.js?v=20261218-valley1';
 export const animalKinds={
  wolf:{name:'Grey wolf',hp:3,speed:4,loot:{hide:1,provisions:1}},
  boar:{name:'Wild boar',hp:4,speed:2.3,loot:{hide:2,provisions:2}},
@@ -22,15 +24,15 @@ export function makeWildlife(saved){
    animals.push({id:'herd-'+i,kind,x,z,homeX:x,homeZ:z,hp:animalKinds[kind].hp,phase:i*.94,mode:'roam',timer:2+i%4,downUntil:0,facing:1,anim:0});
  }
  for(const side of [-1,1]){
-   const x=places.caravan.x+side*3,z=places.caravan.z+.7;
+   const x=places.caravan.x+side*2.2,z=places.caravan.z+.6;
    animals.push({id:'wolf-'+side,kind:'wolf',x,z,homeX:x,homeZ:z,hp:0,phase:0,mode:'roam',timer:0,downUntil:0,facing:-side,anim:0});
  }
- for(const a of animals)if(!walkable(a.x,a.z)){let found=false;for(let r=.6;r<=5&&!found;r+=.6)for(let i=0;i<16;i++){const x=a.homeX+Math.cos(i*Math.PI/8)*r,z=a.homeZ+Math.sin(i*Math.PI/8)*r;if(walkable(x,z)){Object.assign(a,{x,z,homeX:x,homeZ:z});found=true;break;}}}
- return animals.map(a=>{const old=saved?.find(s=>s.id===a.id);if(old&&Number.isFinite(old.x)&&Number.isFinite(old.z)&&Number.isFinite(old.hp)&&walkable(old.x,old.z))return {...a,...old};return a;});
+ for(const a of animals)if(!roam(a.x,a.z)){let found=false;for(let r=.6;r<=18&&!found;r+=.6)for(let i=0;i<16;i++){const x=a.homeX+Math.cos(i*Math.PI/8)*r,z=a.homeZ+Math.sin(i*Math.PI/8)*r;if(roam(x,z)){Object.assign(a,{x,z,homeX:x,homeZ:z});found=true;break;}}}
+ return animals.map(a=>{const old=saved?.find(s=>s.id===a.id);if(old&&Number.isFinite(old.x)&&Number.isFinite(old.z)&&Number.isFinite(old.hp)&&roam(old.x,old.z))return {...a,...old};return a;});
 }
 function move(a,dx,dz,speed,dt){
  const len=Math.hypot(dx,dz)||1,steps=Math.max(1,Math.ceil(speed*dt/.15));let moved=false;
- for(let i=0;i<steps;i++){const x=a.x+dx/len*speed*dt/steps,z=a.z+dz/len*speed*dt/steps;if(!walkable(x,z)){a.phase+=1.7;break;}a.x=x;a.z=z;moved=true;}
+ for(let i=0;i<steps;i++){const x=a.x+dx/len*speed*dt/steps,z=a.z+dz/len*speed*dt/steps;if(!roam(x,z)){a.phase+=1.7;break;}a.x=x;a.z=z;moved=true;}
  if(moved){a.facing=dx<0?-1:1;a.anim+=dt;}return moved;
 }
 export function tickWildlife(animals,hero,dt,time,hurt,veiled=false){

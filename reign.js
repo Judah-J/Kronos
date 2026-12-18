@@ -17,24 +17,28 @@ export const ventures={
  charter:['A parcel of land',27,30,1,'Decide the field’s future'],
  kid:['A cry in the roots',-37,15,0,'Free the trapped kid'],
  lamb:['Lamb with a red cord',23,32,1,'Lead the lamb home'],
- herd:['A broken fence',13,35,1,'Find the lost lamb'],
- caravan:['The wool cart',-54,-3,1,'Defend the merchant'],
- blaze:['Fire in the olives',-26,12,1,'Help the weaver'],
- house:['The baker’s house',23,26,1,'Step inside'],
- ropeWest:['Ravine · west bank',33,39,0,'Swing east'],
- ropeEast:['Ravine · east bank',45,39,0,'Swing west'],
- fall:['Behind the waterfall',57,19,0,'Enter the grotto'],
- tower:['Signal tower',24,-33,2,'Cut the signal rope'],
+ herd:['A broken fence',-12,22,1,'Find the lost lamb'],
+ caravan:['The wool cart',-63,3,1,'Defend the merchant'],
+ blaze:['Fire in the olives',20,9,1,'Help the weaver'],
+ house:['The baker’s house',-5,11,1,'Step inside'],
+ ropeWest:['Ravine · west bank',51,34,0,'Swing east'],
+ ropeEast:['Ravine · east bank',72,34,0,'Swing west'],
+ fall:['Behind the waterfall',60,-6,0,'Enter the grotto'],
+ tower:['Signal tower',27,-49,2,'Cut the signal rope'],
  sail:['The broken mast',-7,62,2,'Help the castaway'],
  reeds:['The reed cutter',-3,49,2,'Hide in reeds'],
- springboard:['Swallows’ ledge',56,33,0,'Slide down the rock'],
- track:['Old fig tree',-27,5,0,'Climb the fig tree'],
- ruin:['Sunken colonnade',35,54,1,'Swim to the wreck'],
- den:['Wolf den',-63,8,1,'Search the den'],
- landslip:['Fallen ridge',-56,-27,1,'Break the rocks'],
- ford:['Rope bridge',44,18,0,'Cross the bridge'],
- camp:['The hidden family',5,50,2,'Divert the patrol'],
- monument:['The king’s works',51,-21,1,'Visit the works']
+ springboard:['Swallows’ ledge',78,37,0,'Descend to the beach'],
+ track:['Old fig tree',-54,6,0,'Climb the fig tree'],
+ ruin:['Sunken colonnade',85,49,1,'Swim to the wreck'],
+ den:['Wolf den',-72,11,1,'Search the den'],
+ landslip:['Fallen ridge',-79,-15,1,'Break the rocks'],
+ ford:['Rope bridge',53,13,0,'Catch the messenger cord'],
+ camp:['The hidden family',-3,52,2,'Divert the patrol'],
+ monument:['The king’s works',59,-42,1,'Visit the works'],
+ beach:['Cove counterweight',78,44,0,'Lower the ladder'],
+ shop:['Jar merchant',10,17,0,'Collect a storage jar'],
+ sideGate:['Palace service lane',31,-46,1,'Enter by the kitchen'],
+ springPath:['Spring passage',63,-14,0,'Go down to the millrace']
 };
 export const incidents={
  kid:['The hillside gives way. A little goat is caught under a branch.','Lift it free','Keep the bronze bell','A shepherd will remember the sound of your footsteps.'],
@@ -48,14 +52,17 @@ export const incidents={
 export function availableVenture(id,s){
  const d=s.deeds,r=d.reign;
  if(s.chapter<ventures[id][3])return false;
+ if(id==='shop')return !!r.bridge;
+ if(id==='springPath')return !!r.chambers.fall;
+ if(id==='sideGate')return s.chapter!==4||s.beat!==5||!!r.chambers.shade||!!r.breach;
  if(id==='charter')return s.chapter===1||!!r.parcel;
  if(id==='lamb')return r.active==='herd';
  if(id==='kid')return s.chapter===0&&s.beat>0&&!r.resolved.kid;
- if(id==='tower')return !r.chambers.shade&&d.answers.guard==='watch'&&!r.resolved.tower&&s.chapter<5;
+ if(id==='tower')return d.answers.guard==='watch'&&!r.chambers.shade&&!r.resolved.tower&&s.chapter<5;
  if(id==='reeds')return s.chapter===2;
  if(id==='monument')return !!d.answers.works;
  if(id==='camp'&&!r.resolved.camp)return ['rhea','hades'].includes(s.actor);
- if(id==='den')return r.resolved.caravan==='help';
+ if(id==='den')return r.found.track||r.resolved.caravan==='help';
  if(id==='ruin')return !!r.chambers.tide;
  if(id==='track')return !r.found.track;
  return true;
@@ -80,7 +87,7 @@ export function legacyLines(play,s){
  }
  if(b==='2.1'&&r.parcel)add('rhea',r.parcel==='road'?'My husband had a road laid for the army. Tonight it carries his son away from him.':'The farmers left bread between the reeds for me. I never told them I was leaving.');
  if(b==='2.1'&&d.answers.guard==='watch')add('ferryman','The tower can see the pier. Borrow the reed cutter’s coat west of the boatyard, or draw the watch away.');
- if(b==='3.3')add('hades',d.answers.works==='wall'?'Your father put the crown behind a wall. Break his stones before you try his guard.':'His own water flows under the court. Wet the paving and give it a spark.');
+ if(b==='3.3')add('hades',d.answers.works==='wall'?'The wall follows the slope. When the time comes, look for the hinges by the gate.':'I heard water through the paving. I used to wonder what that sound was.');
  if(b==='4.6'){
    add('kronos',d.answers.guard==='watch'?(r.resolved.tower||r.chambers.shade?'I waited for the signal. I thought they had forgotten me.':'That bell used to call the children in for supper.'):'The little shrine is still standing. I can see the lamp from here.');
    if(r.resolved.herd)add('zeus',r.resolved.herd==='help'?'A woman with a red thread on her wrist asked me to spare you.':'A shepherd watched us fight. He went home before I struck.');
@@ -93,6 +100,6 @@ export function legacyLines(play,s){
 }
 
 // The road follows the field down to Trident Cove. Both it and the crop belong to the village.
-export const road=t=>({x:27-22*t,z:30+31*t});
+export const road=t=>({x:3+.96*t,z:30+31*t});
 export const onRoad=(x,z)=>z>=28&&z<=63&&Math.abs(x-road((z-30)/31).x)<2.2;
 export const rainAt=s=>s.z>-140&&(s.chapter===4&&!s.deeds.fallen||Math.sin(s.clock*.077)<-.78);

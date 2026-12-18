@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {exploration,siteAvailable,places,height,solids,glyphs} from './island.js?v=20261218-olive1';
+import {exploration,siteAvailable,places,height,solids,glyphs} from './island.js?v=20261218-valley1';
 
 const clay=0xc28455,stone=0xb4a080,bronze=0xb0874a,ink=0x41332c;
 const color=value=>new T.MeshBasicMaterial({color:value});
@@ -107,7 +107,7 @@ export function installLandmarks(scene,clickables,person){
        join(access,block(1.65,.17,2.2,ink),0,.14,.17);
        for(let i=0;i<4;i++)join(access,block(1.38,.12,.34,clay),0,.23+i*.045,.8-i*.42);
      }else if(id==='shade'){
-       base.rotation.y=.41;
+       base.rotation.y=0;
        for(const side of [-1,1]){
          const x=side*2.16;
          join(base,block(1.32,.47,1.65,stone),x,.23,0);
@@ -144,20 +144,18 @@ export function installLandmarks(scene,clickables,person){
      // The cache makes the passage worth finding even off the story route.
      join(access,cylinder(.21,.28,.18,bronze),1.86,.15,.57);
    }
-   const pin=join(base,new T.Mesh(new T.OctahedronGeometry(.18),color(0xdfba75)),0,2.6,0);
-   activate(pin);
    if(site.kind==='gift'){
-     for(const o of base.children)if(o.isMesh&&o!==pin){
+     for(const o of base.children)if(o.isMesh){
        o.userData.target={kind:'place',id};clickables.push(o);
      }
      for(const o of access.children)if(o.isMesh){
        o.userData.target={kind:'place',id};clickables.push(o);
      }
    }
-   features[id]={base,access,partList,mark,obstacle,treasure,gate,pin};
+   features[id]={base,access,partList,mark,obstacle,treasure,gate};
  }
  const exterior=buildRoutes(scene,clickables,person);
- const market=new T.Group(),court=places.court;
+ const market=new T.Group(),court={x:17,z:20};
  market.position.set(court.x-4,height(court.x-4,court.z+3),court.z+3);scene.add(market);
  const stands=[[-3,1],[0,3.2],[3,1.4]];
  for(const [x,z] of stands){
@@ -170,17 +168,10 @@ export function installLandmarks(scene,clickables,person){
    for(let i=0;i<6;i++)join(stand,block(.42,.07,1.43,i%2?0xd9c08d:0x8f4e3b),-1.04+i*.42,2.03,-.04).rotation.x=-.13;
    for(let i=0;i<4;i++)join(stand,cylinder(.13,.17,.27,i%2?bronze:clay),-.74+i*.47,1,.16);
  }
- const royalBanner=new T.Group();royalBanner.position.set(court.x-1.3,height(court.x-1.3,court.z-2),court.z-2);scene.add(royalBanner);
- for(const side of [-1,1]){
-   join(royalBanner,block(.08,3.6,.09,ink),side*1.15,1.8,0);
-   join(royalBanner,block(.7,1.45,.09,0x904230),side*1.15,2.54,.08);
-   join(royalBanner,block(.48,.11,.12,bronze),side*1.15,2.06,.11);
- }
  const marketSolids=stands.map(([x,z])=>({x:market.position.x+x,z:market.position.z+z,r:.7}));
  function update(s,dt,time){
    exterior(s,time);
    market.visible=s.edict==='share'||s.deeds.vault;
-   royalBanner.visible=s.edict==='keep'&&s.chapter<4;
    for(const o of marketSolids){
      const index=solids.indexOf(o);
      if(market.visible&&index<0&&Math.hypot(o.x-s.x,o.z-s.z)>1.1)solids.push(o);
@@ -188,10 +179,8 @@ export function installLandmarks(scene,clickables,person){
    }
    for(const [id,f] of Object.entries(features)){
      const site=exploration[id],open=s.deeds.open[id],available=siteAvailable(id,s);
-     f.base.visible=available;
+     f.base.visible=available&&!(id==='arena'&&s.encounter);
      f.access.visible=!!open;
-     f.pin.position.y=2.58+Math.sin(time*2)*.14;
-     f.pin.rotation.y=time;
      if(id==='vault'){
        f.obstacle.visible=!s.deeds.vault;f.treasure.visible=s.deeds.vault;
      }else if(f.obstacle){
@@ -202,7 +191,7 @@ export function installLandmarks(scene,clickables,person){
      if(f.gate)f.gate.position.y+=((open?-4.1:0)-f.gate.position.y)*Math.min(1,dt*7);
      if(f.mark){const symbol=s.deeds.carvings[site.index];f.mark.material.map=glyphMaps[symbol]||glyphMaps.Sun;f.mark.material.opacity=symbol?1:.45;}
      for(const part of f.partList) {
-       part.userData.clickable=available&&(!open||part===f.pin)&&!(id==='vault'&&part===f.obstacle&&s.deeds.vault);
+       part.userData.clickable=available&&!open&&!(id==='vault'&&part===f.obstacle&&s.deeds.vault);
      }
    }
  }
@@ -237,14 +226,6 @@ function buildRoutes(scene,clickables,person){
  join(water,new T.Mesh(new T.TubeGeometry(spout,10,.095,6),color(0x99e0ca)),0,0,0);
  const ripple=join(water,new T.Mesh(new T.TorusGeometry(.38,.031,6,24),color(0xd6efd7)),0,1.013,.31);ripple.rotation.x=Math.PI/2;
  for(const o of well.children)if(o.isMesh)clickable(o,'well');
- const a=places.tide,b=places.well,dx=b.x-a.x,dz=b.z-a.z,length=Math.hypot(dx,dz)-2.6;
- const channel=join(root,new T.Group(),(a.x+b.x)*.5,1.28,(a.z+b.z)*.5);
- channel.rotation.y=-Math.atan2(dz,dx);
- join(channel,block(length,.24,.79,0x6e4330),0,0,0);
- for(const side of [-1,1])join(channel,block(length,.36,.13,clay),0,.035,.4*side);
- const flow=join(channel,block(length,.02,.64,wet),0,.16,0);
- const flecks=Array.from({length:14},(_,i)=>join(channel,block(.33,.025,.045,0xb1e6d2),0,.18,Math.sin(i*18)*.25));
-
  // Following either moon marker returns to its twin. Leave the main doors usable.
  const doors=['nightGate','nightGrove'].map(id=>{
    const marker=site(id);
@@ -261,7 +242,7 @@ function buildRoutes(scene,clickables,person){
    const y=height(x,z);
    join(root,cylinder(.15,.28,1.9,ink),x,y+.92,z);
    join(root,cylinder(.6,.22,.46,bronze),x,y+2.01,z);
-   lamps.push(join(root,new T.Mesh(new T.OctahedronGeometry(.4),color(0xffb352)),x,y+2.66,z));
+   lamps.push(join(root,new T.Mesh(new T.ConeGeometry(.22,.68,8),color(0xffb352)),x,y+2.56,z));
  }
  const refuge=[person(-37,8,'weaver',2.8),person(-36,8,'reaper',1.83)];
  const cape=site('lookout');
@@ -277,9 +258,8 @@ function buildRoutes(scene,clickables,person){
    root.visible=s.z>-140;
    if(!root.visible)return;
    const d=s.deeds.rooms;
-   flow.visible=water.visible=!!d.tide;
+   water.visible=!!d.tide;
    ripple.scale.setScalar(.84+.55*Math.sin(t*4));
-   flecks.forEach((o,i)=>{o.visible=!!d.tide;o.position.x=((i*.07143+t*.15)%1-.5)*length;});
    for(const door of doors)door.visible=!!d.shade;
    for(const o of refuge)o.visible=!!d.shade&&!s.conversation;
    lamps.forEach((o,i)=>{o.visible=!d.shade;o.scale.y=1.5+Math.sin(t*6+i)*.27;});

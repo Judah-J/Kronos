@@ -1,12 +1,22 @@
-# The island beyond the grove
+# Island paths and the palace
 
-## Design plan
+The six chapters can be finished without solving any side quest. The mainland extends farther north, west and east. The harbour, southern shipping lanes and the opening near Gaia remain close to their original positions.
 
-Give the player three reasons to go off the road. A height lets you see farther, a landmark can change how people live, and a route you find can shorten the journey home. Preserve the six chapters, the four islands and the same ending.
+## Travelling east
 
-1. Expand the mainland from a nominal 144 × 112 to 187.2 × 145.6 units. Keep the outlying islands and open shipping lanes. Move the mainland destinations, patrols, supplies, combat arenas and harbors with their roads. Keep the first handful of flax within sight of the grove. Leave stretches of open ground between the workshop clusters.
-2. Draw the chart as the player travels. Start with the ground around the player. Keep the rest unpainted, including coasts, roads, wildlife, materials, labels and hit targets. The small compass tracks the player. The main chart has local and wider views. Give a bearing to an unseen objective and retain a guided walk for players who want one. Talk about the lamp route at the water. Map each underground room only upon entry. Keep the chart through chapters and separate it from chapter replay. Refresh clears it.
-3. Build two walkable heights at Thunder Crag and an eastern lookout. Approach up stone steps from the south or climb the fast, steep northern ladder. Use the same controls on foot, with keys, touch or a destination. Prevent walking, rolling or jumping through the rock face. Let the camera follow the change of height, widen over the crest and paint a wider circle of land on the chart.
-4. Dress the land in distinct groups. Put figs and flowering shrubs in the grove, pines on high ground, poppies among grain, reeds and pink flowers beside the stream and salt-tolerant plants toward the sea. Use cut-paper profiles and incised detail. Keep open paths readable.
-5. Give the optional halls a purpose above ground. Follow a dry conduit from the harbour to Tide Cave. Drain the pool, push the counterweight and watch the sluice feed the cistern. Rest there to recover health and power. At Watch Gate, pass a line of watch fires and put out the lantern. Families reach the grove and two matching night markers become a two-way shortcut. Show the outcome in the rooms, at the entrances and at the destination. Keep existing treasures, dialogue and optional status.
-6. Test both approaches and both directions on each height, cliff collisions, discovery on both maps, fresh starts and replay, the two quest payoffs, sailing to all other islands, crafting and battles. Check the released game with desktop and emulated phone input.
+- Walk above Metis’s Spring to reach the potters on foot. At the west bridgehead use the handline, catch the cord by the reeds, haul the deck and bind the two planks. Cross normally in either direction. A cart brings storage jars to the field market.
+- Take the south path to the gorge. Release the line on the upswing with Interact, or choose assisted release. The net maker secures the return line. At the cape follow the eastern track down or slide from Swallows’ Ledge. Release the counterweight on the beach to open the ladder.
+- Dive in the waterfall grotto to clear the millrace. One sheaf makes two rations at the water mill. The rear passage leads back to the spring. The lower Tide Cave rescue opens a skiff landing at the cove.
+- The Watch Gate stands in the quarry prison wall. Freeing the prisoner silences the signal and provides a service entrance during the siege. The Bronze Gates farther north lead to the Cinder Path.
+
+## Palace and settlements
+
+At a doorway press Interact. Each house has a host or workbench and a south exit. In the palace, Map shows the rooms already explored, the current story stop and a route back to the entrance. For the feast visit the stores, gate court, gallery and courtyard. Return to the family rooms after hearing the oracle. Later audiences and the drawing of lots take place in the throne hall.
+
+If the palace was fortified, break both hinges with charged strikes as Zeus or use the unlocked kitchen entrance. The courtyard clears before the challenge begins. Walls stay outside even after a defeat. The court is a separate playable floor with the same movement, conversation and combat controls as the island.
+
+## Maintenance
+
+- `ridges.js` defines the river channel and terrain relief. `districts.js` owns streets, building plots, palace fixtures and collision. Reserve lanes and doorways there before adding scenery.
+- `terrain.js` paints paths into the ground. `paper-world.js` draws the crossings, villages, gate assemblies, palace and indoor furnishings. `survey.js` and `map.js` track discoveries for this page session only.
+- Run `node smoke.cjs` and `node smoke.cjs fixture` against a local HTTP server. Add `mobile` to each command for touch layouts. Set `KRONOS_URL` to the server URL and `BROWSER_CHANNEL` to the installed Playwright browser channel if needed. The fixture suite injects test state in the browser only.

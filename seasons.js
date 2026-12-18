@@ -1,8 +1,8 @@
-import {testimony,rainAt} from './reign.js?v=20261218-olive1';
+import {testimony,rainAt} from './reign.js?v=20261218-valley1';
 import * as T from './vendor/three.module.min.js';
-import {courtyard} from './terrain.js?v=20261218-olive1';
-import {memories} from './lamps.js?v=20261218-olive1';
-import {height,places,walkable} from './island.js?v=20261218-olive1';
+import {courtyard} from './terrain.js?v=20261218-valley1';
+import {memories} from './lamps.js?v=20261218-valley1';
+import {height,places,walkable} from './island.js?v=20261218-valley1';
 
 export function season(s){
   if(s.deeds.thread==='hymn'&&s.deeds.part>=3)return 'famine';
@@ -12,12 +12,12 @@ export function season(s){
   if(s.chapter===0&&s.beat<4)return 'earth';
   return 'gold';
 }
-export const homeSites=[['field',-5,5],['court',8,2],['harbor',7,-5],['grove',-8,6],['refuge',-6,1],['refuge',9,5],['lampKiln',-2,6],['beacon',-13,7]].map(([id,dx,dz])=>({
+export const homeSites=[['refuge',-6,1],['refuge',9,5],['lampKiln',-2,6],['beacon',-13,7]].map(([id,dx,dz])=>({
   x:places[id].x+dx,z:places[id].z+dz,r:1.97
 }));
 export const households=[
   ['field','reaper','Doros','Kleon','Our children take turns scaring the birds. Look at that one. He’s feeding them.','My grandfather cut the first sheaf for Rhea. I keep the straw over my door.'],
-  ['court','baker','Myrine','Melitta','I brought a bowl that holds just enough for one child. The king noticed.','I still serve broth from the feast bowl. My son will have it one day.'],
+  ['field','baker','Myrine','Melitta','I brought a bowl that holds just enough for one child. The king noticed.','I still serve broth from the feast bowl. My son will have it one day.'],
   ['grove','weaver','Thaleia','Ione','This red thread tells you which end of the rope is yours.','The women of our house have kept a line ready since the first king came down the hill.'],
   ['forge','stonecutter','Meles','Pherekles','The potter needs white stone for his slip. My hands stay white for days.','My grandfather taught me to hear which stones were already broken.'],
   ['harbor','ferryman','Nereus','Kymon','I find the fish by watching the birds. Then the birds find my lunch.','A boat can feed a family. Once, one carried a whole family’s future.'],
@@ -42,7 +42,7 @@ export function inhabitants(s,t){
     const displaced=age==='war'&&i%2===0&&!protectedHome(s.deeds,[0,1,3,1,2,0][i]);
     const village=places[displaced?'grove':home];
     const phase=t*.23+i*2.12;
-    const origin={x:village.x+(i%2?4:-4),z:village.z+(displaced?5:2)};
+    const origin={x:village.x+(i===1?-9:i%2?4:-4),z:village.z+(displaced?5:i===1?-.3:2)};
     const hour=t%32, duet=(i===0||i===5)&&age!=='war';
     const visitTime=duet?Math.min(1,Math.max(0,(hour-4)/5),Math.max(0,(21-hour)/5)):0;
     const x=origin.x+Math.sin(phase)*1.8*(1-visitTime)+(i===5?-2.4:2.4)*visitTime;
@@ -154,7 +154,7 @@ export function createSeasons(scene,canvas,person,clickables,trees){
   const rain=new Float32Array(180*6);
   const drops=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xb6dad8,opacity:.5,transparent:true}));
   drops.geometry.setAttribute('position',new T.BufferAttribute(rain,3));drops.frustumCulled=false;scene.add(drops);
-  const flock=Array.from({length:5},()=>{const o=person(0,0,'animal-bird-0',1.5);o.scale.x=2.25;return o;});
+  const flock=Array.from({length:3},()=>{const o=person(0,0,'animal-bird-0',.99);o.scale.x=1.46;return o;});
   const overlay=document.createElement('div');overlay.id='weather';canvas.after(overlay);
   const dusk=document.createElement('div');dusk.id='duel-light';canvas.after(dusk);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -236,8 +236,8 @@ export function createSeasons(scene,canvas,person,clickables,trees){
     lamps.forEach((o,j)=>{o.visible=!below&&!!active[j];o.scale.y=1.45+.3*Math.sin(t*7+j);});
     ship.visible=!below&&age!=='earth';ship.position.set(lit?10+Math.sin(t*.085)*7:Math.sin(t*.045)*55,.1+Math.sin(t*2)*.12,lit?98:86);
     for(const [i,o] of flock.entries()){
-      const a=t*.28+i*.25;
-      o.visible=!below&&age!=='famine';o.position.set(places.field.x+Math.cos(a)*10,6+i*.16,places.field.z+Math.sin(a)*8);
+      const a=t*.11+i*.65;
+      o.visible=!below&&!s.encounter&&age!=='famine';o.position.set(places.field.x+Math.cos(a)*10,1.81+i*.16,places.field.z+14+Math.sin(a)*3);
       o.material.rotation=.13*Math.sin(t*6+i);
     }
     if(reduced.matches)return;

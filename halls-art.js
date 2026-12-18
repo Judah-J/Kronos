@@ -1,6 +1,6 @@
-import {band,moon} from './landmarks.js?v=20261218-olive1';
+import {band,moon} from './landmarks.js?v=20261218-valley1';
 import * as T from './vendor/three.module.min.js';
-import {floorZ,halls,underground} from './vaults.js?v=20261218-olive1';
+import {floorZ,halls,underground} from './vaults.js?v=20261218-valley1';
 
 export function installHalls(scene,person){
   const root=new T.Group();

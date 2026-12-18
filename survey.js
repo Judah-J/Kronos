@@ -1,11 +1,20 @@
-import {deep} from './depth.js?v=20261218-olive1';
-import {footing,ridgeAt} from './ridges.js?v=20261218-olive1';
-import {underground,hallAt} from './vaults.js?v=20261218-olive1';
+import {indoors,palace} from './districts.js?v=20261218-valley1';
+import {deep} from './depth.js?v=20261218-valley1';
+import {footing,ridgeAt} from './ridges.js?v=20261218-valley1';
+import {underground,hallAt} from './vaults.js?v=20261218-valley1';
 
 // Plain records travel with the in-memory chapter snapshot. Never store this chart on disk.
-export const freshChart=()=>({stamps:[],cells:{},halls:{},peaks:{}});
+export const freshChart=()=>({stamps:[],cells:{},halls:{},peaks:{},rooms:{}});
+export function interiorZone(p){
+ if(!palace(p.x,p.z))return 'home';
+ if(p.z<240)return 'north';
+ if(p.z>280)return 'south';
+ if(Math.abs(p.x)<20)return 'centre';
+ return (p.x<0?'west':'east')+(p.z<260?'Upper':'Lower');
+}
 export function survey(s){
  const chart=s.deeds.chart;
+ if(indoors(s.z)){chart.rooms[interiorZone(s)]=true;return;}
  if(deep(s.z))return;
  if(underground(s.z)){chart.halls[hallAt(s.x).id]=true;return;}
  const x=Math.round(s.x/3)*3,z=Math.round(s.z/3)*3;
@@ -21,8 +30,11 @@ export function survey(s){
  }
 }
 export function charted(s,p){
+ if(!p)return false;
  const chart=s.deeds.chart;
+ if(indoors(p.z))return !!chart.rooms[interiorZone(p)];
  if(underground(p.z))return !!chart.halls[hallAt(p.x).id];
+ if(p.x>64&&p.z>42&&p.z<61)return chart.stamps.some(c=>c.z>40&&c.x>62&&(c.x-p.x)**2+(c.z-p.z)**2<=c.radius*c.radius);
  return chart.stamps.some(c=>(c.x-p.x)**2+(c.z-p.z)**2<=c.radius*c.radius);
 }
 export function bearing(s,p){

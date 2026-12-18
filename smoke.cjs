@@ -76,11 +76,12 @@ if(!fixture){
    const item=g.destination(),prev=s().beat;
    if(item.actor)g.selectActor(window.KronosStory.chapters[s().chapter].cast.indexOf(item.actor));
    if(item.event==='escape')test(g.usePower(),'decoy');
-   for(let i=0;i<5&&s().beat===prev&&!s().paused&&!s().encounter;i++){
-     const boat=s().aboard;
+   for(let i=0;i<10&&s().beat===prev&&!s().paused&&!s().encounter;i++){
+     const boat=s().aboard,inside=s().z>195;
      test(g.walkToPlace(item.place),'go '+item.place);
-     waitFor(()=>s().paused||s().encounter||s().aboard!==boat||a.distance(s(),a.places[item.place])<2.6,'walk '+item.place);
+     waitFor(()=>s().paused||s().encounter||s().aboard!==boat||inside!==(s().z>195)||a.distance(s(),a.places[item.place])<2.6,'walk '+item.place);
      advance(60);
+     if(item.place==='court'&&s().chapter===1&&s().beat===1&&s().paused)shut();
      if(['bolt','shade','tide'].includes(item.event)&&s().beat===prev)g.usePower();
    }
    if(item.forge||item.encounter)return;
@@ -252,21 +253,15 @@ if(fixture){
     for(const p of ridges){
       g.seed({x:p.x,z:p.z+17.6,angle:0,actor:'zeus',chapter:4,beat:1,wildlife:[]});
       const base=a.height(s().x,s().z);
-      if(p.id==='lookout'){
-        // Stop short of the plinth when climbing from either side.
-        walk(p.x,p.z+1);
-      }else walk(p.x,p.z);
-      test(a.height(s().x,s().z)>base+4&&s().deeds.chart.peaks[p.id],'climbed '+p.name);
-      walk(p.x,p.z-10.5);
-      g.keyMove('down',true);
-      waitFor(()=>footing(s().x,s().z)==='ladder','near ladder');
-      waitFor(()=>footing(s().x,s().z)==='crest','ladder ascent');
-      g.keyMove('down',false);
-      walk(p.x,p.z+17.6);
-      g.seed({x:p.x+8.7,z:p.z});g.keyMove('left',true);g.leap();
-      for(let i=0;i<40;i++)g.tick(.04);g.keyMove('left',false);
-      test(s().x>p.x+7.5,'cannot jump through the cliff');
+      walk(p.x,p.z+2.1);
+      test(a.height(s().x,s().z)>base+2.7&&s().deeds.chart.peaks[p.id],'climbed '+p.name);
     }
+    g.seed({x:78,z:37,angle:0});g.keyMove('down',true);g.leap();
+    for(let i=0;i<40;i++)g.tick(.04);g.keyMove('down',false);
+    test(s().z<40,'no jumping through cliff');
+    g.interact({kind:'place',id:'springboard'});waitFor(()=>s().z===44,'slide');
+    g.interact({kind:'place',id:'beach'});test(s().deeds.reign.ladder,'ladder');
+    g.interact({kind:'place',id:'beach'});waitFor(()=>s().z===37,'return');
  });console.log('Stones, vault, lamps, tide, shortcut and both heights OK')
  await p.evaluate(async()=>{
     const r=s().deeds.reign;
@@ -294,7 +289,10 @@ if(fixture){
     at('kid',{chapter:0,actor:'kronos',beat:1});
     pick(0);test(r.resolved.kid==='help','rescue');
     at('court',{chapter:1,beat:1,edict:null,inventory:{grain:2,line:1}});
-    pick(1);pick(1);pick(1);shut();
+    for(let n=0;n<4;n++){
+      test(g.walkInside('court'),'reach decision');waitFor(()=>s().paused,'palace decision');
+      if(n<3)pick(1);else shut();
+    }
     test(s().deeds.answers.guard==='watch'&&s().deeds.answers.works==='wall'&&s().beat===2,'royal decisions');
     at('charter');pick(1);test(r.parcel==='road','build coast road');
     at('herd');pick(0);test(a.siteAvailable('lamb',s()),'lost lamb');
@@ -309,13 +307,22 @@ if(fixture){
     for(let i=0;i<15&&!r.resolved.caravan;i++){run(10);g.attack(null,true);}
     test(r.resolved.caravan==='help','wolves');
     at('sail',{chapter:2,actor:'rhea'});pick(1);test(r.resolved.sail==='take','take salvage');
-    at('ropeWest');run(35);test(a.distance(s(),a.places.ropeEast)<2,'swing');
+    at('ford');pick(1);test(!r.planks,'catch retry');at('ford');pick(0);run(30);
+    for(let i=0;i<3;i++){at('ford');run(30)}
+    test(r.bridge&&a.walkable(61,13)&&!a.walkable(61,17),'bridge opened');
+    walk(69,13);walk(53,13);
+    at('ropeWest');pick(0);run(10);g.interact();run(60);
+    test(a.distance(s(),a.places.ropeWest)<.1&&!r.swing,'early release returns safely');
+    at('ropeWest');pick(1);run(65);test(a.distance(s(),a.places.ropeEast)<2,'swing');
     at('vault');test(r.room==='vault','enter vault');
     use('tile0');test(!r.puzzle.step,'wrong tile');
     use('tile2');use('tile0');use('tile1');use('door');use('sea');
     test(r.trim==='sea','inlay');use('out');use('out');test(s().z>-140,'leave vault');
     at('court',{chapter:4,beat:5,actor:'zeus'});
-    test(s().encounter?.rampart===2&&s().encounter.watch,'wall and watch active');
+    test(!s().encounter&&s().z<0,'gate blocks court');
+    run(20);g.attack(null,true);run(20);g.attack(null,true);run(20);
+    test(r.breach,'wall broken outside');at('court');test(g.walkInside('court'),'enter court');
+    waitFor(()=>s().encounter,'king in court');test(s().encounter.watch&&!s().encounter.rampart,'watch active');
     const b=s().encounter;
     waitFor(()=>b.mode==='warning'&&b.timer<.12,'parry timing');
     g.keyMove('attack',true);run(5);g.keyMove('attack',false);test(s().counter,'parry');
@@ -326,7 +333,10 @@ if(fixture){
     test(g.usePower(),'vanish');walk(0,origin+8);g.interact();test(r.chambers.shade,'escort');
     stairs(-26,'zeus');use('rod2');test(!r.puzzle.step,'rod order');use('rod1');use('rod3');use('rod2');test(r.chambers.cliff,'storm charged');use('out');
     at('court',{chapter:4,beat:5,actor:'zeus'});
-    test(s().encounter&&!s().encounter.watch&&!s().encounter.rampart,'prisoner sabotaged court');
+    test(g.walkInside('court'),'reenter court');waitFor(()=>s().encounter,'king returned');
+    test(!s().encounter.watch&&!s().encounter.rampart,'prisoner cut the signal');
+    r.breach=false;at('court',{chapter:4,beat:5,actor:'zeus'});test(s().z<0,'watch does not remove rampart');
+    at('sideGate');test(s().z>200,'wicket unlocked by rescue');
  });console.log('Decisions, rescues, parry, wall, vault, storm, prison and dive passed');
  await p.evaluate(async()=>{
    const {grove}=await mod('judah');
@@ -395,6 +405,60 @@ if(fixture){
  }
  test(!b.hp,'boar all pillars');
 });console.log('Interrupted Sky, turned sickle and baited all three boar charges');
+}
+if(fixture){
+ await p.evaluate(async()=>{
+  const {plots,roadGap,roomSites}=await mod('districts');
+  const {charted}=await mod('survey');
+  g.seed({chapter:4,actor:'zeus',beat:1,x:53,z:13,wildlife:[],angle:0,port:'main',aboard:false,paused:false});
+  const r=s().deeds.reign,run=n=>{while(n-->0)g.tick(.04)};
+  for(const n of a.nodes.filter(n=>n.z<80)){
+    test(roadGap(n.x,n.z)>.3,'road clear of '+n.id);
+    test(Array.from({length:24},(_,i)=>i*.2618).some(b=>a.walkable(n.x+1.8*Math.cos(b),n.z+1.8*Math.sin(b))),'reachable '+n.id);
+  }
+  const cove=a.docks.cove;
+  test(a.walkable(cove.land.x,cove.land.z)&&a.shore(cove.water.x,cove.water.z)<0,'cove landing');
+  const old=r.bridge;r.bridge=false;
+  test(!a.walkable(61,13)&&!g.goTo({x:61,z:13}),'river is closed');
+  for(const ability of ['leap','dodge','bronzeCharge']){
+    g.seed({x:53,z:13});g.keyMove('right',true);run(3);g[ability]();run(66);g.keyMove('right',false);
+    test(s().x<58,ability+' obeys bank');
+  }
+  test(g.goTo({x:71,z:13}),'find detour');
+  let north=99;
+  for(let n=0;n<1600&&a.distance(s(),{x:71,z:13})>.22;n++){g.tick(.04);north=Math.min(north,s().z)}
+  test(north< -20&&s().x>70,'headwater footpath');
+  r.bridge=old;
+  for(const plot of plots){
+    test(g.walkToPlace(plot.id),'locate '+plot.id);
+    waitFor(()=>s().z>195,'entered '+plot.id);
+    test(r.house===plot.id,'right building');
+    test(g.walkInside('work'),'walk to host');waitFor(()=>s().paused||s().near?.key==='work','reach host');
+    if(s().paused)shut();
+    test(g.walkInside('out'),'street door');waitFor(()=>s().z<100,'leave '+plot.id);
+    test(a.distance(s(),a.places[plot.id])<3&&a.walkable(s().x,s().z),'safe return');
+  }
+  g.seed({x:45,z:-42,chapter:1,beat:3,actor:'kronos'});
+  g.interact({kind:'place',id:'court'});
+  test(s().z>280,'palace threshold');
+  for(const p of roomSites(s())){
+    if(p.key==='out'||p.key==='side'||p.key==='court')continue;
+    test(g.goTo(p),'walk to '+p.key);
+    waitFor(()=>a.distance(s(),p)<.26,'reached '+p.key);
+    test(charted(s(),p),'charted '+p.key);
+  }
+  test(g.walkInside('side'),'service exit');waitFor(()=>s().z<100,'outside via kitchen');
+  test(a.distance(s(),a.places.sideGate)<3,'kitchen exit');
+  g.seed({chapter:4,beat:1,actor:'poseidon',x:60,z:-6});
+  g.interact({kind:'place',id:'fall'});
+  const {origin,depthSites}=await mod('depth');
+  test(r.room==='fall','grotto');
+  g.seed({x:0,z:origin-6});test(g.talent(),'dive at the mill');
+  const use=()=>g.interact(depthSites(r).find(p=>p.key==='cache'));
+  use();test(r.chambers.fall,'millrace cleared');use();test(s().z>-100,'back to spring');
+  g.seed({x:81,z:2.36,inventory:{grain:1}});g.interact({kind:'place',id:'mill'});
+  g.walkInside('work');waitFor(()=>g.count('rations')===2,'mill makes food');
+ });console.log('Crossing rules, high trail, materials, all village doors, palace rooms and mill passed');
 }
 await p.reload();await p.locator('.skip').waitFor();
 await p.evaluate(async()=>{

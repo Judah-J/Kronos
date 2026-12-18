@@ -1,56 +1,53 @@
-// Local coordinates in world units. Walkable interiors, narrow edges and two approaches.
+// The same height field is sampled by the ground, doors, chart and movement.
 export const ridges=[
- {x:-36,z:-25,r:7,rise:5.8,id:'cliff',name:'Thunder Crag'},
- {x:51,z:32,r:7,rise:5,id:'lookout',name:'Cape of Swallows'}
+ {x:-28,z:-29,r:7,rise:6,id:'cliff',name:'Thunder Crag'},
+ {x:84,z:31,r:7,rise:5,id:'lookout',name:'Cape of Swallows'}
 ];
+export const smooth=t=>(t=Math.max(0,Math.min(1,t)),t*t*(3-2*t));
+export function channel(z){
+ return 61+Math.max(0,13-z)*.34+1.55*Math.sin((z-13)*Math.PI/21)-Math.max(0,z-42)*.37;
+}
+export const widthAt=z=>(3.65+3.1*smooth((z-19)/12)+1.4*Math.exp(-((z+4)**2)/10))*smooth((z+21)/4);
+export const lip=x=>40+1.1*Math.sin((x-79)*.31);
+export const course=(x,z)=>z>=-20.8&&z<69&&Math.abs(x-channel(z))<widthAt(z)+.45;
+export const deck=(x,z)=>x>=53&&x<=69&&Math.abs(z-13)<=1.57;
+export const brook=Array.from({length:168},(_,i)=>({x:channel(i*.5-20),z:i*.5-20}));
+export const surface=z=>.26+4.85*smooth((-z-7.6)/1.3)-.21*smooth((z-41)/17);
 export function ridgeAt(x,z,margin=0){
- return ridges.find(p=>Math.abs(x-p.x)<p.r+margin+1&&z>=p.z-p.r-4-margin&&z<=p.z+p.r+11+margin);
+ return ridges.find(p=>Math.abs(x-p.x)<p.r+margin+4&&Math.abs(z-p.z)<p.r+margin+8);
 }
 export function footing(x,z){
+ if(course(x,z)&&!deck(x,z))return 'edge';
+ if(z>-42&&z<-34&&Math.abs(x+28)<2)return 'ladder';
+ if(x>=68&&x<89&&Math.abs(z-lip(x))<1.55)return 'edge';
+ if(x>89&&x<96&&z>35&&z<47)return 'steps';
  const p=ridgeAt(x,z);
- if(!p)return;
- const dx=Math.abs(x-p.x),dz=z-p.z,r=Math.hypot(dx,dz);
- if(r<p.r-.6)return 'crest';
- if(dz>=p.r-1&&dz<=p.r+10){
-   if(dx<=1.75)return 'steps';
-   if(dx<2.32&&dz<p.r+9.7)return 'edge';
- }
- if(dz<=1-p.r&&dz>=-p.r-3){
-   if(dx<=1.12)return 'ladder';
-   if(dx<1.69)return 'edge';
- }
- if(r<p.r+.7)return 'edge';
+ if(p&&Math.hypot(x-p.x,z-p.z)<5.3)return 'crest';
 }
-export function elevation(x,z,base,terrain){
- const part=footing(x,z);
- if(!part||part==='edge')return base;
- const p=ridgeAt(x,z),peak=terrain(p.x,p.z)+p.rise;
- if(part==='crest')return peak;
- const length=part==='steps'?10:3,f=Math.min(1,Math.max(0,(Math.abs(z-p.z)-p.r)/length));
- return peak+(terrain(x,p.z+(part==='steps'?1:-1)*(p.r+length))-peak)*f;
+export function relief(x,z,h){
+ const mound=(a,b,w,d)=>Math.exp(-(((x-a)/w)**2+((z-b)/d)**2));
+ // Tilted limestone spine, a gentler south approach and a high northern saddle.
+ h+=6.2*mound(-28+.34*(z+29),-29,9,13)+1.7*mound(-15,-46,25,8);
+ h+=4.5*mound(-63,-58,7,12)+5*mound(-41,-59,7,14);
+ h+=2.3*mound(-94,11,11,9)-.76*mound(-49,37,21,5);
+ const dx=Math.abs(x-channel(z)),w=widthAt(z);
+ if(x>25&&z<75){
+   const upper=smooth((z+42)/12)*smooth((x-37)/20)*smooth((111-x)/21);
+   const face=smooth((-z-7.5)/(.95+Math.max(0,dx-4)*1.06));
+   h+=(6.2-h)*upper*face;
+   const gorge=smooth((z-17)/15)*smooth((x-28)/23)*smooth((111-x)/16);
+   const ramp=smooth((x-85)/7),drop=smooth((z-lip(x)+1.5+ramp*8)/(3+ramp*16));
+   h+=(6.65+.26*Math.cos(x*.38)-h)*gorge*(1-drop);
+   const bridge=smooth((11-dx)/5)*smooth((8-Math.abs(z-13))/5);
+   h+=(2.1-h)*bridge;
+   // Cut a deep bed out of the land. The river is drawn below the banks.
+   const cut=smooth((w+.15-dx)/1.45)*smooth((z+21)/2);
+   h+=(surface(z)-.52-h)*cut;
+ }
+ return h;
 }
-
-// Test the exact intervals cut by a segment through the rims and stair sides.
-// A single point sample can miss a thin slice of rock near a tread corner.
 export function crossesRim(a,b){
- const dx=b.x-a.x,dz=b.z-a.z;
- for(const p of ridges){
-   if(Math.min(a.x,b.x)>p.x+8||Math.max(a.x,b.x)<p.x-8||
-      Math.min(a.z,b.z)>p.z+17||Math.max(a.z,b.z)<p.z-10)continue;
-   const x=a.x-p.x,z=a.z-p.z,ts=[0,1];
-   const add=t=>{if(t>0&&t<1)ts.push(t);};
-   if(dx)for(const w of [1.12,1.69,1.75,2.32]){add((w-x)/dx);add((-w-x)/dx);}
-   if(dz)for(const w of [-p.r-3,1-p.r,p.r-1,p.r+9.7,p.r+10])add((w-z)/dz);
-   const aa=dx*dx+dz*dz,bb=x*dx+z*dz;
-   for(const r of [p.r-.6,p.r+.7]){
-     const disc=bb*bb-aa*(x*x+z*z-r*r);
-     if(disc>=0&&aa){add((-bb+Math.sqrt(disc))/aa);add((-bb-Math.sqrt(disc))/aa);}
-   }
-   ts.sort((u,v)=>u-v);
-   for(let i=1;i<ts.length;i++){
-     const t=(ts[i]+ts[i-1])*.5;
-     if(footing(a.x+dx*t,a.z+dz*t)==='edge')return true;
-   }
- }
+ const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.28);
+ for(let i=1;i<=n;i++)if(footing(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n)==='edge')return true;
  return false;
 }

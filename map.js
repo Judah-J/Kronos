@@ -1,9 +1,12 @@
-import {deep,depthSites,origin} from './depth.js?v=20261218-olive1';
-import {brook,foliage} from './terrain.js?v=20261218-olive1';
-import {charted} from './survey.js?v=20261218-olive1';
-import {ridges} from './ridges.js?v=20261218-olive1';
-import {underground,halls,fixtures} from './vaults.js?v=20261218-olive1';
-import {places,nodes,trails,coast,lands,siteOnMap} from './island.js?v=20261218-olive1';
+import {deep,depthSites,origin} from './depth.js?v=20261218-valley1';
+import {indoors,palace,roomSites,plots,roomWalls,roads} from './districts.js?v=20261218-valley1';
+import {coastX,coastZ} from './island.js?v=20261218-valley1';
+import {brook,widthAt} from './ridges.js?v=20261218-valley1';
+import {foliage} from './terrain.js?v=20261218-valley1';
+import {charted} from './survey.js?v=20261218-valley1';
+import {ridges} from './ridges.js?v=20261218-valley1';
+import {underground,halls,fixtures} from './vaults.js?v=20261218-valley1';
+import {places,nodes,coast,lands,siteOnMap} from './island.js?v=20261218-valley1';
 const tau=Math.PI*2,colors={clay:'#bb4e22',wood:'#75462c',flint:'#626965',flax:'#435f8f',grain:'#997526'};
 export function drawMap(canvas,state,target,options={}){
   const small=options.small,ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect();
@@ -19,6 +22,31 @@ export function drawMap(canvas,state,target,options={}){
   ctx.strokeStyle='#a7865c25';ctx.lineWidth=.8;
   if(!small)for(let x=10;x<w+20;x+=22)for(let y=10;y<h;y+=22){
     ctx.beginPath();ctx.moveTo(x-4,y);ctx.lineTo(x+4,y);ctx.moveTo(x,y-4);ctx.lineTo(x,y+4);ctx.stroke();
+  }
+  if(indoors(state.z)){
+    const big=palace(state.x,state.z),k=Math.min(w,h)/(big?78:20),ox=big?0:103;
+    const project=(x,z)=>[w/2+(x-ox)*k,h/2+(z-260)*k];
+    const unproject=(x,y)=>({x:(x-w/2)/k+ox,z:(y-h/2)/k+260});
+    const rect=(x,z,a,b)=>ctx.fillRect(...project(x-a/2,z+260-b/2),a*k,b*k);
+    ctx.fillStyle='#b59067';
+    if(big){
+      ctx.save();ctx.beginPath();
+      for(const [room,x,z,a,b] of [['north',0,-27,40,14],['south',0,27,40,14],['centre',0,0,40,40],['westLower',-28,10,16,20],['westUpper',-28,-10,16,20],['eastLower',28,10,16,20],['eastUpper',28,-10,16,20]]){
+        if(state.deeds.chart.rooms[room])ctx.rect(...project(x-a/2,260+z-b/2),a*k,b*k);
+      }
+      ctx.clip();rect(0,0,72,40);rect(0,-27,40,14);rect(0,27,40,14);
+    }
+    else rect(103,0,16,16);
+    ctx.fillStyle='#462c24';if(big)for(const p of roomWalls)rect(...p);
+    if(big)ctx.restore();
+    for(const o of [...roomSites(state),state]){
+      if(o!==state&&o.key!=='court'&&!charted(state,o))continue;
+      const [x,y]=project(o.x,o.z);
+      ctx.fillStyle=o===state?'#f96136':o.key==='court'?'#ffe68b':'#40261d';
+      ctx.beginPath();ctx.arc(x,y,small?2:5,0,tau);ctx.fill();
+      if(!small&&o.title){ctx.font='bold 14px Georgia';ctx.textAlign='center';ctx.fillText(o.title,x,y-9,Math.min(146,18*k));}
+    }
+    return {locations:[],project,unproject};
   }
   if(deep(state.z)){
     const k=Math.min(w,h)/23,project=(x,z)=>[w/2+x*k,h/2+(z-origin)*k];
@@ -60,7 +88,7 @@ export function drawMap(canvas,state,target,options={}){
     ctx.fillStyle=color;ctx.fill();
   }
   paintChart(2.5,'#6e4e32');paintChart(1.1,'#ebba72');paintChart(0,'#366c70');ctx.clip();
-  function outline(l,mult,col,fill){ctx.beginPath();for(let i=0;i<=136;i++){let a=i*tau/136,k=coast(a)*mult;const p=xy(l.x+Math.cos(a)*l.rx*k,l.z+Math.sin(a)*l.rz*k);if(i)ctx.lineTo(...p);else ctx.moveTo(...p);}ctx.closePath();ctx[fill?'fillStyle':'strokeStyle']=col;fill?ctx.fill():ctx.stroke();}
+  function outline(l,mult,col,fill){ctx.beginPath();for(let i=0;i<=136;i++){let a=i*tau/136,k=coast(a)*mult;const u=Math.cos(a)*l.rx*k,v=Math.sin(a)*l.rz*k,p=xy(l.x+(l.id==='main'?coastX(u):u),l.z+(l.id==='main'?coastZ(v):v));if(i)ctx.lineTo(...p);else ctx.moveTo(...p);}ctx.closePath();ctx[fill?'fillStyle':'strokeStyle']=col;fill?ctx.fill():ctx.stroke();}
   ctx.lineWidth=small?.6:1;for(const l of lands){outline(l,1.07,'#87a092',false);outline(l,1,'#cfbc91',true);outline(l,.92,'#a8a275',true);}
   if(!small&&local){
     // Fine ink marks distinguish the wooded slopes and grain fields.
@@ -79,22 +107,22 @@ export function drawMap(canvas,state,target,options={}){
       ctx.beginPath();ctx.moveTo(x-sc,y+2.3*i);ctx.lineTo(x+12*sc,y+2.3*i-sc*2);ctx.stroke();
     }
   }
-  for(const [a,b] of trails){ctx.beginPath();ctx.moveTo(...xy(places[a].x,places[a].z));ctx.lineTo(...xy(places[b].x,places[b].z));ctx.lineWidth=small?.6:1.5;ctx.strokeStyle='#d9c499';ctx.stroke();}
-  ctx.strokeStyle='#427e80';ctx.lineWidth=1.3*sc;
-  ctx.beginPath();
-  for(const p of brook)ctx.lineTo(...xy(p.x,p.z));
-  ctx.stroke();
-  if(state.deeds.rooms.tide){
-    ctx.beginPath();ctx.moveTo(...xy(places.tide.x,places.tide.z));ctx.lineTo(...xy(places.well.x,places.well.z));ctx.stroke();
+  for(const line of roads){
+    ctx.beginPath();for(const [x,z] of line)ctx.lineTo(...xy(x,z));
+    ctx.lineWidth=small?.85:1.6;ctx.strokeStyle='#e0ce9c';ctx.stroke();
+  }
+  for(const p of plots){ctx.fillStyle='#9b5337';ctx.fillRect(...xy(p.x-2,p.z-1.7),4*sc,3.4*sc);}
+  ctx.fillStyle='#427e80';ctx.beginPath();
+  for(const p of brook)ctx.lineTo(...xy(p.x-widthAt(p.z),p.z));
+  for(const p of brook.slice().reverse())ctx.lineTo(...xy(p.x+widthAt(p.z),p.z));
+  ctx.closePath();ctx.fill();
+  const r=state.deeds.reign;
+  for(const [ok,x,z,w,d] of [[r.bridge,53,11.5,16,3],[r.swing,51,34,21,.7],[r.ladder,77.5,37,1,7]])if(ok){
+    ctx.fillStyle='#6c422c';ctx.fillRect(...xy(x,z),w*sc,d*sc);
   }
   for(const p of ridges){
-    const [x,y]=xy(p.x,p.z);
-    ctx.strokeStyle='#61452d';ctx.lineWidth=small?.7:1.4;
-    for(const r of [7,5,3]){
-      ctx.beginPath();ctx.arc(x,y,r*sc,0,tau);ctx.stroke();
-    }
-    ctx.fillStyle='#825335';for(let i=-10;i<-6;i+=1)ctx.fillRect(x-sc, y+i*sc,2*sc,.55*sc);
-    ctx.fillStyle='#f2da98';for(let i=7;i<17;i+=1.7)ctx.fillRect(x-sc*1.6,y+i*sc,3.2*sc,sc);
+    const [x,y]=xy(p.x,p.z);ctx.strokeStyle='#826845';ctx.lineWidth=.8;
+    for(const r of [7,4]){ctx.beginPath();ctx.ellipse(x,y,r*sc,r*sc*1.38,.42,0,tau);ctx.stroke();}
   }
   if(!small)for(const n of nodes){if(!charted(state,n)||state.depleted[n.id]>Date.now())continue;const [x,y]=xy(n.x,n.z);ctx.fillStyle=colors[n.item];ctx.beginPath();ctx.arc(x,y,2.5,0,tau);ctx.fill();}
   for(const a of state.wildlife||[]){if(a.hp<=0||a.kind==='bird'||small&&Math.hypot(a.x-state.x,a.z-state.z)>25||!charted(state,a))continue;const [x,y]=xy(a.x,a.z);ctx.fillStyle=a.kind==='boar'?'#9b3e29':'#5e6851';ctx.beginPath();ctx.arc(x,y,small?1.3:2.5,0,tau);ctx.fill();}

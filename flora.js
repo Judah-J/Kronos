@@ -1,5 +1,6 @@
-import {random,height,distance,shore,places,nodes,solids,walkable,trails} from './island.js?v=20261218-olive1';
-import {ridgeAt} from './ridges.js?v=20261218-olive1';
+import {random,height,distance,shore,places,nodes,solids,walkable} from './island.js?v=20261218-valley1';
+import {reserved} from './districts.js?v=20261218-valley1';
+import {ridgeAt} from './ridges.js?v=20261218-valley1';
 
 // Cut paper flora. Each cluster shares a texture, including fine ochre incisions.
 const art={};
@@ -48,22 +49,19 @@ export function illustration(kind){
 
 export function flora(){
  const rng=random(774),plants=[],sites=Object.values(places);
- const nearRoad=(x,z)=>trails.some(([a,b])=>{
-   const p=places[a],q=places[b],dx=q.x-p.x,dz=q.z-p.z;
-   const t=Math.max(0,Math.min(1,((x-p.x)*dx+(z-p.z)*dz)/(dx*dx+dz*dz)));
-   return Math.hypot(x-p.x-t*dx,z-p.z-t*dz)<3.25;
- });
  function plant(kind,x,z){
    const tree=kind==='fig'||kind==='pine',space=tree?4:1.5;
    const p={x,z};
-   if(!walkable(x,z)||height(x,z)<.39||ridgeAt(x,z,1)||sites.some(o=>distance(o,p)<space)||
+   if(!walkable(x,z)||reserved(x,z,tree?2:.42)||height(x,z)<.39||ridgeAt(x,z,1)||sites.some(o=>distance(o,p)<space)||
      nodes.some(o=>distance(o,p)<space*.73)||plants.some(o=>distance(p,o)<space*.8)||
-     tree&&(nearRoad(x,z)||solids.some(o=>distance(p,o)<o.r+2.2)))return;
+     tree&&(solids.some(o=>distance(p,o)<o.r+2.2)))return;
    const size=(tree?4.6:kind==='reed'?1.67:1.06)*(.77+rng()*.51);
    plants.push({x,z,size,kind,w:tree?1.04:kind==='reed'?.77:1.55,mirror:rng()>.5});
    if(tree)solids.push({x,z,r:.39});
  }
  for(const [kind,x,z,rx,rz,n] of [
+   ['pine',-91,-5,12,26,26],['fig',99,14,25,20,33],['rose',90,8,26,21,35],['reed',72,20,8,30,29],
+   ['poppy',-73,32,25,16,30],['salt',83,46,15,8,32],['pine',39,-62,20,13,25],
    ['fig',-43,20,20,14,22],['fig',-24,2,10,10,6],['pine',-42,-30,26,16,28],
    ['pine',14,-45,12,12,12],['pine',62,30,10,11,7],['rose',-44,18,18,12,26],
    ['poppy',20,28,15,12,26],['poppy',-17,24,14,10,11],['salt',30,54,15,6,16],

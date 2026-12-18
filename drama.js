@@ -49,8 +49,8 @@ export const decisions={
      ['rhea','Myrine’s family hauled the grain here. Her boy is waiting outside with a bowl. You can explain winter to him.','point','think']
    ]),
    options:{
-     share:['Open the stores. Sit the boy beside me.','Compassion','Market, shelters, cheaper trade and help for Rhea.'],
-     keep:['Keep the reserve for the fleet.','Ambition','Sandals, cloak, six provisions and a faster ship.']
+     share:['Open the stores. Sit the boy beside me.','Compassion','Feed the upper street today.'],
+     keep:['Keep the reserve for the fleet.','Ambition','Set aside enough for the winter crossing.']
    }
  },
  works:{
@@ -60,8 +60,8 @@ export const decisions={
     ['stonecutter','My children’s. So tell me what they’ll have to defend.','point']
    ]),
    options:{
-     canal:['Give the hill running water.','Care','Irrigate the farms. Poseidon can flood the court.'],
-     wall:['Build a wall around my throne.','Power','Gain silver and a royal guard. Your sons must breach the wall.']
+     canal:['Cut a channel. They carry water uphill every day.','Care','Fill the well and irrigate the fields.'],
+     wall:['Close the gap. I want the watchmen home by dark.','Power','Finish the gate before the rains.']
    }
  },
  guard:{
@@ -71,7 +71,7 @@ export const decisions={
    ]),
    options:{
      shrine:['Build a roadside shrine.','Mercy','Light a refuge and give the family shelter.'],
-     watch:['Raise a tower. Muster the watch.','Order','Receive armour. More guards watch Rhea and the tower targets Zeus.']
+     watch:['Raise a tower. Muster the watch.','Order','Give the watch a post above the road.']
    }
  },
  omen:{
@@ -82,9 +82,9 @@ export const decisions={
      ['kronos','Rhea is waiting for me. She knows when I lie.','think','leave']
    ]),
    options:{
-     trust:['Tell Rhea everything.','Loyalty','She will prepare the timbers in advance.'],
-     hide:['Tell her the harvest will be good.','Fear','Double the watch. Keep the royal reserve.'],
-     seek:['Ask Gaia how to hear a child in the dark.','Wisdom','Learn a signal that prolongs Rhea’s decoy.']
+     trust:['Tell Rhea everything.','Loyalty','We have carried hard news together before.'],
+     hide:['Tell her the harvest will be good.','Fear','Let the household sleep tonight.'],
+     seek:['Ask Gaia how to hear a child in the dark.','Wisdom','There must be some sign I could hear.']
    }
  }
 };

@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
-import {places,height} from './island.js?v=20261218-olive1';
-import {ventures,availableVenture,incidents,road} from './reign.js?v=20261218-olive1';
-import {depthSites,origin,radar,deep} from './depth.js?v=20261218-olive1';
+import {places,height} from './island.js?v=20261218-valley1';
+import {ventures,availableVenture,incidents,road} from './reign.js?v=20261218-valley1';
+import {depthSites,origin,radar,deep} from './depth.js?v=20261218-valley1';
 
 const ink=0x281f21,bronze=0xc66b36,cream=0xe1c38d,red=0xaf3b25,gold=0xffc864,sea=0x54cfca;
 const group=parent=>{const g=new T.Group();parent.add(g);return g;};
@@ -55,9 +55,6 @@ function chest(g,c=gold){
  box(g,c,0,.83,.52,1.88,.14,.1);
  box(g,c,0,.69,.55,.35,.41,.09);
 }
-function spring(g){
- for(let i=-2;i<=2;i++)shape(g,stone,0x817066,i*1.1,1.15,-.85,2.2,3.8-Math.abs(i)*.5,2.25);
-}
 function sapling(g){
  shape(g,pillar,0x613520,0,1.7,0,.66,3.4,.66);
  for(let i=0;i<5;i++){
@@ -67,7 +64,7 @@ function sapling(g){
  }
 }
 export function installReign(scene,person,clickables){
- const sites=[],fires=[],liquid=[],world=group(scene),lower=group(scene);
+ const sites=[],fires=[],world=group(scene),lower=group(scene);
  const actor=(parent,name,h,x,z)=>{
    const o=person(0,0,name,h);parent.add(o);o.position.set(x,.08,z);
    if(name.startsWith('animal-'))o.scale.x=h*1.5;
@@ -75,13 +72,13 @@ export function installReign(scene,person,clickables){
  };
  function bind(o,target){o.userData.target=target;clickables.push(o);}
  for(const id of Object.keys(ventures)){
+   if(['house','ropeWest','ropeEast','fall','springboard','beach','ford','sideGate','springPath','shop'].includes(id))continue;
    const p=places[id],g=group(world);
    g.position.set(p.x,height(p.x,p.z),p.z);
    const target={kind:'place',id};
    const circleMark=circle(g,gold,0,0,1.05,.11,false,.7);
-   const sign=shape(g,stone,gold,0,3.3,0,.34,.57,.34);
-   sites.push({id,g,sign,circleMark});
-   if(incidents[id])actor(g,({blaze:'weaver',caravan:'herald',sail:'ferryman',camp:'baker'})[id]||'reaper',2.85,-1,0);
+   sites.push({id,g,circleMark});
+   if(incidents[id])actor(g,({blaze:'weaver',caravan:'herald',sail:'ferryman',camp:'baker'})[id]||'reaper',2.85,id==='landslip'?2.9:-1,id==='landslip'?1.65:0);
    if(id==='charter'){
      actor(g,'reaper',2.95,-1.25,0);box(g,bronze,0,.75,0,.26,1.5,.27);
      box(g,cream,0,1.44,0,2.25,.61,.25);box(g,red,0,1.44,.14,1.73,.1,.12);
@@ -97,8 +94,8 @@ export function installReign(scene,person,clickables){
    }else if(id==='blaze'){
      sapling(g);
      for(const x of [-.68,0,.68])fires.push(shape(g,stone,x?0xff5a1b:gold,x,1,.7,.74,2,1,.92));
-   }else if(id==='house'||id==='tower'){
-     const h=id==='tower'?5:3;
+   }else if(id==='tower'){
+     const h=5;
      box(g,cream,0,h/2,-1.26,4.6,h,2.4);
      box(g,ink,0,1.2,.05,1.53,2.4,.2);
      for(const side of [-1,1]){
@@ -106,24 +103,13 @@ export function installReign(scene,person,clickables){
        box(g,red,side*1.24,h+1.13,-.85,3,.32,4.85).rotation.z=-side*.28;
      }
      lintel(g,0,h,.5,5);
-     if(id==='tower')actor(g,'watchman',2.72,1,1);
+     actor(g,'watchman',2.72,1,1);
    }else if(id==='monument'||id==='camp'){
      for(const k of [-1,1])column(g,k*1.44,-1);
      lintel(g,0,3,-1,4.1);box(g,bronze,0,.45,-1,1.9,.86,.8);
      shape(g,stone,gold,0,1.27,-1,.4,.91,.42);
-   }else if(id==='ropeWest'||id==='ropeEast'||id==='ford'){
-     for(const side of [-1,1]){
-       shape(g,pillar,bronze,0,1,side,.39,2,.39);
-       for(const y of [1.5,1.76])box(g,cream,0,y,side,.48,.12,.48);
-     }
-     if(id==='ropeWest'){
-       box(g,cream,6,2.4,0,12,.1,.1);
-       box(g,cream,0,1.5,0,.09,2,.1);
-     }
-     if(id==='ford')for(let i=1;i<=11;i++)box(g,bronze,i*.68,.22+.43*Math.sin(i*Math.PI/12),i*.26,.6,.15,1.87).rotation.y=-.35;
-   }else if(id==='fall'||id==='den'||id==='landslip'||id==='springboard'){
-     spring(g);
-     if(id==='fall')for(let j=-2;j<=2;j++)liquid.push(box(g,j%2?sea:0xc3ffeb,j*.4,1.65,.27,.42,3.4,.25,.72));
+   }else if(id==='den'||id==='landslip'){
+     for(let i=0;i<5;i++)shape(g,stone,0x97785b,i-2,.69,-1,1.4,1.4,1.4);
      if(id==='den')shape(g,stone,ink,0,.32,.12,2.5,3,1.6);
    }else if(id==='track')sapling(g);
    else if(id==='reeds')for(let i=0;i<13;i++)shape(g,pillar,0x888240,Math.sin(i),.97,Math.cos(i),.13,1.7+.07*i,.14).rotation.z=.1*Math.sin(i);
@@ -135,30 +121,22 @@ export function installReign(scene,person,clickables){
    }
    for(const o of g.children)bind(o,target);
  }
- // Structures around the court change with the decrees and take damage during the siege.
- const works=group(world),ramparts=[],canal=group(works),watch=group(works),shrine=group(works);
- const court=places.court;
- works.position.set(court.x,height(court.x,court.z),court.z);
+ // Both works have plots beyond the gate. The courtyard stays clear.
+ const works=group(world),canal=group(works),shrine=group(works);
+ works.position.set(55,height(55,-36),-36);
  for(const side of [-1,1]){
-   const g=group(works);ramparts.push(g);
-   for(let i=0;i<4;i++){
-     box(g,i%2?0x9c7356:0xb99165,side*5.21,i*.68+.35,2.5,5.42,.63,.91);
-     box(g,cream,side*(3+i*1.39),2.94,2.5,.84,.56,.91);
-   }
-   column(g,side*2.7,2.5,3.25);
    column(canal,side*2.55,-4,3.7);
    column(shrine,side*1.18,0,2.3);
  }
  lintel(canal,0,3.7,-4,7);
  box(canal,sea,0,4.66,-4,7,.22,.65,.85);
  circle(canal,sea,0,1,3,.15,true,.48);
- for(const x of [-2.1,2.1])liquid.push(box(canal,sea,x,2.28,-3.46,.45,4.66,.44,.77));
- watch.position.set(-5,0,-4);actor(watch,'watchman',3,0,0);
+ for(const x of [-2.1,2.1])column(canal,x,-3.46,3.75);
  shrine.position.set(-6,0,1);lintel(shrine,0,2.3,0,3.5);shape(shrine,stone,gold,0,1,0,.7,1.55,.76);
  const paved=group(world),farm=group(world);
  for(let i=0;i<44;i++){
    const {x,z}=road(i/43);
-   box(paved,i%2?0xccac79:0xd5b98c,x,height(x,z)+.045,z,2.88,.12,.92).rotation.y=-.62;
+   box(paved,i%2?0xccac79:0xd5b98c,x,height(x,z)+.045,z,2.88,.12,.92).rotation.y=.024;
  }
  for(let i=0;i<5;i++)for(let j=0;j<7;j++){
    const x=places.charter.x-3+i*1.31,z=places.charter.z-2-j*.63,y=height(x,z);
@@ -260,22 +238,19 @@ export function installReign(scene,person,clickables){
    const d=s.deeds,r=d.reign,t=s.clock,below=deep(s.z),a=d.answers;
    lower.visible=below;world.visible=s.z>-140;
    paved.visible=r.parcel==='road';farm.visible=r.parcel==='farm';
-   for(const {id,g,sign,circleMark} of sites){
+   for(const {id,g,circleMark} of sites){
      g.visible=world.visible&&(!s.encounter||!incidents[id])&&availableVenture(id,s)&&Math.hypot(s.x-g.position.x,s.z-g.position.z)<35;
      if(!g.visible)continue;
-     for(const o of g.children)if(o.isSprite)o.visible=!s.conversation;
-     sign.visible=circleMark.visible=!r.resolved[id]&&!(id==='charter'&&r.parcel);
-     sign.position.y=3.37+.21*Math.sin(t*3);sign.rotation.y=t;
+     for(const o of g.children)if(o.isSprite)o.visible=!s.conversation&&!r.resolved[id];
+     if(id==='landslip'&&r.resolved[id])g.visible=false;
+     circleMark.visible=!r.resolved[id]&&!(id==='charter'&&r.parcel);
    }
    for(const [i,o] of fires.entries()){
      o.visible=!r.resolved.blaze&&i>=(r.fire||0);
      o.scale.y=2.3+.5*Math.sin(t*13+i*3);o.rotation.z=Math.cos(i+t*6)*.14;
    }
-   const b=s.encounter;
-   ramparts.forEach((g,i)=>{g.visible=a.works==='wall';g.rotation.z=d.fallen||b?.kind==='kronos'&&b.rampart<=i?(i?1:-1)*.52:0;});
-   canal.visible=a.works==='canal';watch.visible=a.guard==='watch'&&!r.resolved.tower&&!r.chambers.shade&&!d.fallen;
+   canal.visible=a.works==='canal';
    shrine.visible=a.guard==='shrine';
-   liquid.forEach((o,i)=>o.position.y=(i<5?1.61:2.26)+.12*Math.sin(8*t+i));
    field.visible=!!r.field&&!below;
    if(field.visible){field.position.set(r.field.x,height(r.field.x,r.field.z)+.2,r.field.z);field.scale.setScalar(r.field.radius*(.97+.03*Math.cos(t*5)));}
    for(const g of props.values())g.visible=false;
