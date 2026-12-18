@@ -1,19 +1,21 @@
-import {deep,deepHint,titles} from './depth.js?v=20261218-reign1';
-import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261218-reign1';
-import {makeScore} from './score.js?v=20261218-reign1';
-import {season} from './seasons.js?v=20261218-reign1';
-import {tales,eligible} from './tales.js?v=20261218-reign1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261218-reign1';
-import {scene,decisions,dawn,opening,later,epilogue} from './drama.js?v=20261218-reign1';
-import {hallAt,clues,underground} from './vaults.js?v=20261218-reign1';
-import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261218-reign1';
-import {grades,playCraft} from './crafting.js?v=20261218-reign1';
-import {appearance,lead} from './figures.js?v=20261218-reign1';
-import * as game from './engine.js?v=20261218-reign1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261218-reign1';
-import {createView} from './view.js?v=20261218-reign1';
-import {charted,bearing} from './survey.js?v=20261218-reign1';
-import {drawMap} from './map.js?v=20261218-reign1';
+import {heading as pondering,grove,nextStop} from './judah.js?v=20261218-olive1';
+import {duelCue} from './duel-audio.js?v=20261218-olive1';
+import {deep,deepHint,titles} from './depth.js?v=20261218-olive1';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261218-olive1';
+import {makeScore} from './score.js?v=20261218-olive1';
+import {season} from './seasons.js?v=20261218-olive1';
+import {tales,eligible} from './tales.js?v=20261218-olive1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261218-olive1';
+import {scene,decisions,dawn,opening,later,epilogue} from './drama.js?v=20261218-olive1';
+import {hallAt,clues,underground} from './vaults.js?v=20261218-olive1';
+import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261218-olive1';
+import {grades,playCraft} from './crafting.js?v=20261218-olive1';
+import {appearance,lead} from './figures.js?v=20261218-olive1';
+import * as game from './engine.js?v=20261218-olive1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261218-olive1';
+import {createView} from './view.js?v=20261218-olive1';
+import {charted,bearing} from './survey.js?v=20261218-olive1';
+import {drawMap} from './map.js?v=20261218-olive1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.KronosStory;
@@ -51,6 +53,7 @@ function wakeAudio(){if(!audioEnabled||!hasAudioGesture||document.hidden)return;
 function cue(type){
   // Short, spatially timed sounds follow contact with the material.
   if(!audioEnabled||!audioCtx||audioCtx.state!=='running')return;
+  if(type.startsWith('duel-'))return duelCue(audioCtx,type.slice(5));
   if(type==='silence'){music.volume=.04;return;}
   if(type.startsWith('voice-')||type==='knock'){
     const knock=type==='knock';
@@ -442,7 +445,7 @@ content.addEventListener('click',e=>{
 });
 $('#cast').onclick=e=>{const b=e.target.closest('[data-actor]');if(b)game.selectActor(Number(b.dataset.actor));};
 $('#advance').onclick=()=>game.complete()?ending():handoff();
-$('#quest').onclick=()=>game.atEnd()?$('#advance').click():mapPanel();
+$('#quest').onclick=()=>stage.dataset.quiet==='true'?game.walkToPlace(nextStop(game.getState().deeds.thought)||'judah'):game.atEnd()?$('#advance').click():mapPanel();
 $('#mini').onclick=mapPanel;$('#map-button').onclick=mapPanel;$('#bag-button').onclick=()=>satchel();$('#inventory-strip').onclick=()=>satchel();$('#codex').onclick=()=>codex(state.chapter);
 function pausePanel(){show('pause',heading('JOURNEY PAUSED',chapters[state.chapter].title)+'<p>Your journey continues while this page is open. Refreshing starts a new game.</p><div class="actions">'+btn('resume','Resume',true)+btn('map','Island map')+(state.replay?btn('exitReplay','Leave chapter replay'):btn('restart','Start over'))+'</div>');}
 $('#pause').onclick=pausePanel;$('#action').onclick=()=>{game.interact();if(!panel.open)stage.focus({preventScroll:true});};
@@ -493,18 +496,27 @@ function combatHud(s){
     const room=hallAt(s.x);
     $('#objective').textContent=room.name;
     $('#destination').textContent=s.deeds.rooms[room.id]?'Lower stairs NW · Chest N · Exit S':({cliff:'Turn statue · Charge disc',tide:'Drain pool · Push stone',shade:'Vanish · Extinguish lamp'})[room.id];
-  }else if(stage.dataset.below==='true'){
+  }else if(!s.encounter&&s.deeds.thought.met&&s.deeds.thought.part<8&&Math.hypot(s.x-grove.judah.x,s.z-grove.judah.z)<14){
+    const j=s.deeds.thought;
+    stage.dataset.quiet='true';
+    $('#objective').textContent=j.waiting?'Notice your breath':'Under the olive';
+    $('#destination').textContent=j.waiting?'You’re alive.':pondering(j);
+  }else if(stage.dataset.below==='true'||stage.dataset.quiet==='true'){
+    stage.dataset.quiet='false';
     $('#objective').textContent=game.destination()?.label||'Chapter complete';
     update(s);
   }
   stage.dataset.below=String(below);
   const b=s.encounter;
+  stage.dataset.contemplating=String(s.deeds.thought.waiting);
   $('#mini').hidden=!!b&&innerWidth<500;
   foe.hidden=!b;
   $('#quest').hidden=!!b;
   decree.hidden=!!b||!game.royalChoiceAvailable();
   if(b){
-    const title=b.name+' · '+b.phase;
+    const title=b.name+' · '+['','I','II','III'][b.phase];
+    foe.dataset.move=b.mode;foe.dataset.enemy=b.kind;
+    foe.style.setProperty('--windup',b.duration?Math.min(1,Math.max(0,b.timer/b.duration)):0);
     if(foe.querySelector('strong').textContent!==title)foe.querySelector('strong').textContent=title;
     const bar=foe.querySelector('meter');bar.max=b.max;bar.value=b.hp;
     if(foe.querySelector('span').textContent!==b.hint)foe.querySelector('span').textContent=b.hint;
@@ -530,7 +542,11 @@ function promptIsland(who,words,options,choose){
   const play=scene('On the road','earth',who+' '+game.getState().actor,[[who,words,'reach','think']]);
   perform(theatre,{...play,decision:true,actions:options.map((label,i)=>[label,()=>{leaveConversation();choose(i); }])});
 }
-game.start({prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
+function reflect(cast,lines,actions){
+  const play=scene('Under the olive','earth',cast,lines);
+  perform(theatre,{...play,decision:true,actions:actions.map(([label,act])=>[label,()=>{leaveConversation();act?.();}])});
+}
+game.start({reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
  actions:[['Lead with '+nameOf(id),()=>{game.selectActor(chapters[state.chapter].cast.indexOf(id));leaveConversation();}],['Stay here',leaveConversation]]} )});
 if(!state.intro)intro(0);
 let previous=performance.now(),lastLabels='',lastRegion='';

@@ -1,6 +1,6 @@
-import {ridgeAt,footing} from './ridges.js?v=20261218-reign1';
+import {ridgeAt,footing} from './ridges.js?v=20261218-olive1';
 import * as T from './vendor/three.module.min.js';
-import {mainScale,mainlandArt,trails,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261218-reign1';
+import {mainScale,mainlandArt,trails,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261218-olive1';
 
 const {places,nodes,shore,height,spawn}=mainlandArt;
 const tau = Math.PI*2;

@@ -1,4 +1,4 @@
-import {mainScale,lands,places,walkable,distance} from './island.js?v=20261218-reign1';
+import {mainScale,lands,places,walkable,distance} from './island.js?v=20261218-olive1';
 export const animalKinds={
  wolf:{name:'Grey wolf',hp:3,speed:4,loot:{hide:1,provisions:1}},
  boar:{name:'Wild boar',hp:4,speed:2.3,loot:{hide:2,provisions:2}},

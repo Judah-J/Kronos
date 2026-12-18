@@ -104,7 +104,8 @@ if(!fixture){
   test(s().beat===3,'seal');goal();
   for(let i=0;i<9&&s().encounter;i++){
     waitFor(()=>s().encounter.mode==='warning'&&s().encounter.timer<.13,'warning');
-    g.dodge();advance(10);g.goTo(a.places.altar);advance(20);g.attack(null,true);
+    g.dodge();advance(10);const sky=s().encounter;
+     waitFor(()=>sky.mode==='exposed','sky opening',70);g.goTo(sky);advance(20);g.attack(null,true);
   }
   test(g.atEnd(),'first fight');
   test(document.querySelector('[data-id=sickle]').dataset.look.startsWith('kronos:'),'crown in scene');
@@ -127,7 +128,9 @@ if(!fixture){
   for(let i=0;i<10&&s().encounter;i++){
     const b=s().encounter;
     waitFor(()=>b.mode==='warning'&&b.timer<.13,'watch');
-    g.dodge();advance(10);g.goTo(b);advance(25);
+    g.dodge();advance(10);
+    waitFor(()=>b.mode==='exposed','wait for sickle to return',70);
+    g.goTo(b);advance(20);
     if(b.phase>1){
       g.selectActor(b.phase-1);if(s().powerWait)advance(Math.ceil(s().powerWait/.04)+1);
       test(g.usePower(),'break guard');g.selectActor(0);
@@ -325,12 +328,79 @@ if(fixture){
     at('court',{chapter:4,beat:5,actor:'zeus'});
     test(s().encounter&&!s().encounter.watch&&!s().encounter.rampart,'prisoner sabotaged court');
  });console.log('Decisions, rescues, parry, wall, vault, storm, prison and dive passed');
+ await p.evaluate(async()=>{
+   const {grove}=await mod('judah');
+   const j=s().deeds.thought;
+   g.seed({chapter:0,beat:0,actor:'kronos',x:a.spawn.x,z:a.spawn.z,port:'main',aboard:false});
+   const run=n=>{for(let i=0;i<n;i++)g.tick(.04)};
+   const choose=i=>{
+     for(let i=0;i<12&&!document.querySelector('.answers .answer');i++)document.querySelector('.read:not([hidden])')?.click();
+     const button=document.querySelectorAll('.answers .answer')[i];
+     test(button,'Judah answer '+i);button.click();
+   };
+   const meet=()=>{test(g.walkToPlace('judah'),'path to olive');waitFor(()=>s().paused,'sit by olive');};
+   const stop=(id,condition)=>{
+     test(g.walkToPlace(id),'walk to '+id);waitFor(condition,id);
+   };
+   test(!a.siteOnMap('judah',s()),'hidden easter egg');
+   meet();choose(0);test(j.part===1&&a.siteOnMap('judah',s()),'met Judah');
+   for(let i=1;i<=3;i++){
+     stop('cairn',()=>j.stones===i);run(12);
+   }
+   run(40);meet();choose(0);choose(0);test(j.part===3,'meaning');
+   stop('bowl',()=>j.water);stop('shoot',()=>j.part===5);meet();choose(1);choose(0);choose(0);
+   test(j.part===6&&j.answers[1]===true&&j.revised===1,'change an answer');
+   stop('stillness',()=>j.waiting);run(240);test(j.waiting&&j.part===6,'reflection lasts until player is ready');
+   g.interact();test(j.part===7,'end silence');meet();choose(2);choose(0);
+   test(j.part===8&&!s().paused&&s().beat===0,'complete without altering campaign');
+   test(s().deeds.history.some(h=>h.words.includes('five minutes ago')),'Judah remembers');
+   const {beginEncounter,tickEncounter}=await mod('combat');
+   const sounds=new Set();
+   for(const [kind,id,expected] of [['ouranos','altar',['stars','tide','wind']],['kronos','court',['reap','rush','hook','echo']],['boar','arena',['charge','stomp']]]){
+     const b=beginEncounter(kind,a.places[id]),moves=new Set();
+     const hero={...s(),x:b.x+2,z:b.z};
+     for(let k=0;k<1100;k++){
+       if(k===455)b.phase=kind==='kronos'?3:2;
+       if(k===455)b.pattern=0;
+       tickEncounter(b,hero,.04,()=>{},id=>sounds.add(id));
+       if(b.mode==='warning')moves.add(b.move);
+       test(Number.isFinite(b.timer+b.x+b.z),'finite boss position');
+     }
+     test(expected.every(m=>moves.has(m)),'moves for '+kind);
+   }
+   const {duelCue,barStep}=await mod('duel-audio');
+   const ctx=new OfflineAudioContext(1,44100,44100);
+   for(const id of sounds)duelCue(ctx,id.slice(5));
+   for(const kind of ['boar','ouranos','kronos'])barStep(ctx,{kind,phase:2},0,0);
+   const mix=await ctx.startRendering();
+   test(mix.getChannelData(0).some(x=>Math.abs(x)>.02),'combat audio');
+ });console.log('Judah, boss moves and combat audio passed');
+ await p.evaluate(async()=>{
+ const {beginEncounter,tickEncounter,strikeEncounter,breakGuard}=await mod('combat');
+ const hero={...s(),actor:'kronos',x:a.places.altar.x+2,z:a.places.altar.z};
+ const runUntil=(b,predicate)=>{for(let i=0;i<360&&!predicate();i++)tickEncounter(b,hero,1/60,()=>{});test(predicate(),'timing '+b.mode+' '+b.move)};
+ const sky=beginEncounter('ouranos',a.places.altar);runUntil(sky,()=>sky.mode==='warning');
+ test(strikeEncounter(sky,true,hero)&&sky.mode==='exposed'&&sky.hp<8,'interrupt sky attack');
+ const king=beginEncounter('kronos',a.places.court);
+ hero.actor='zeus';hero.x=king.x+3;hero.z=king.z;king.phase=2;king.hp=10;
+ runUntil(king,()=>king.mode==='attack'&&king.returning);
+ test(strikeEncounter(king,true,hero)&&king.mode==='exposed'&&breakGuard(king,'poseidon'),'turn sickle');
+ const b=beginEncounter('boar',a.places.arena);
+ for(let i=0;i<3;i++){
+   const goal=b.pillars.find(o=>!o.broken);
+   hero.x=goal.x;hero.z=goal.z;
+   const hp=b.hp;
+   for(let n=0;n<540&&hp===b.hp;n++)tickEncounter(b,hero,1/60,()=>{});
+   test(b.hp===hp-1,'pillar '+i+' '+b.hint);
+ }
+ test(!b.hp,'boar all pillars');
+});console.log('Interrupted Sky, turned sickle and baited all three boar charges');
 }
 await p.reload();await p.locator('.skip').waitFor();
 await p.evaluate(async()=>{
   const version=new URL(document.querySelector('script[src*="screen.js"]').src).search;
   const g=await import('./engine.js'+version),s=g.getState();
-  if(s.chapter!==0||s.beat!==0||s.deeds.lamps||Object.keys(s.deeds.reign.resolved).length||s.deeds.reign.room||s.deeds.chart.stamps.length!==1||g.count('line')||s.deeds.vault)throw Error('reset failed');
+  if(s.chapter!==0||s.beat!==0||s.deeds.lamps||Object.keys(s.deeds.reign.resolved).length||s.deeds.reign.room||s.deeds.thought.met||s.deeds.chart.stamps.length!==1||g.count('line')||s.deeds.vault)throw Error('reset failed');
 });
 console.log('reset OK')
 }finally{await browser.close()}

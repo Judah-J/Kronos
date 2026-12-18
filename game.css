@@ -112,3 +112,19 @@ dialog{color:var(--paper);border:1px solid #97774f;background:#231f19;padding:0;
  #stage[data-below=true] #quest strong{font-size:16px}
  #stage[data-below=true] #toast{pointer-events:none}
 }
+
+#duel-light{position:absolute;inset:0;pointer-events:none;transition:opacity .24s;background:radial-gradient(ellipse at center,transparent 16%,#66231522 45%,#410b09e6 100%)}
+#duel-light[data-tone=ouranos]{background:radial-gradient(ellipse at center,transparent 16%,#273a7a38 48%,#0c102df5)}
+#duel-light[data-tone=boar]{background:radial-gradient(ellipse,transparent 18%,#af610e24 52%,#361604e6)}
+#duel-light[data-tone=eclipse]{background:radial-gradient(ellipse,transparent 14%,#300e5840 51%,#150529fa)}
+#foe:after{content:'';display:block;height:3px;margin-top:4px;background:#ffac54;transform:scaleX(var(--windup,0));transform-origin:left}
+#foe:not([data-move=warning]):not([data-move=exposed]):after{visibility:hidden}
+#foe[data-move=exposed]:after{background:#8fe6d3}
+#foe[data-enemy=ouranos]{border-color:#b4d7f3}
+#foe[data-enemy=kronos]{border-color:#f99576}
+@media(prefers-reduced-motion:reduce){#duel-light{transition:none}}
+
+#stage[data-contemplating=true] > :not(#world,#weather,.grain-layer,#action,#quest,#toast,#conversation){visibility:hidden}
+#stage[data-contemplating=true] #quest{pointer-events:none}
+#stage[data-contemplating=true] #quest small,#stage[data-contemplating=true] #quest .icon{display:none}
+#stage[data-contemplating=true] #action{bottom:1rem}

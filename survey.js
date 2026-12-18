@@ -1,6 +1,6 @@
-import {deep} from './depth.js?v=20261218-reign1';
-import {footing,ridgeAt} from './ridges.js?v=20261218-reign1';
-import {underground,hallAt} from './vaults.js?v=20261218-reign1';
+import {deep} from './depth.js?v=20261218-olive1';
+import {footing,ridgeAt} from './ridges.js?v=20261218-olive1';
+import {underground,hallAt} from './vaults.js?v=20261218-olive1';
 
 // Plain records travel with the in-memory chapter snapshot. Never store this chart on disk.
 export const freshChart=()=>({stamps:[],cells:{},halls:{},peaks:{}});

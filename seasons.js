@@ -1,8 +1,8 @@
-import {testimony,rainAt} from './reign.js?v=20261218-reign1';
+import {testimony,rainAt} from './reign.js?v=20261218-olive1';
 import * as T from './vendor/three.module.min.js';
-import {courtyard} from './terrain.js?v=20261218-reign1';
-import {memories} from './lamps.js?v=20261218-reign1';
-import {height,places,walkable} from './island.js?v=20261218-reign1';
+import {courtyard} from './terrain.js?v=20261218-olive1';
+import {memories} from './lamps.js?v=20261218-olive1';
+import {height,places,walkable} from './island.js?v=20261218-olive1';
 
 export function season(s){
   if(s.deeds.thread==='hymn'&&s.deeds.part>=3)return 'famine';
@@ -156,6 +156,7 @@ export function createSeasons(scene,canvas,person,clickables,trees){
   drops.geometry.setAttribute('position',new T.BufferAttribute(rain,3));drops.frustumCulled=false;scene.add(drops);
   const flock=Array.from({length:5},()=>{const o=person(0,0,'animal-bird-0',1.5);o.scale.x=2.25;return o;});
   const overlay=document.createElement('div');overlay.id='weather';canvas.after(overlay);
+  const dusk=document.createElement('div');dusk.id='duel-light';canvas.after(dusk);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let tint='';
   return function environment(s,t,angle){
@@ -163,7 +164,15 @@ export function createSeasons(scene,canvas,person,clickables,trees){
     const night=(1-Math.cos(s.clock*.031))/2;
     const shower=rainAt(s);
     const color={war:'sepia(.28) saturate(.86)',fear:'saturate(.65)',earth:'sepia(.28)',gold:'saturate(1.12)',dawn:'saturate(1.06)',famine:'grayscale(.82)'}[age];
-    const filter=below?'none':color+' brightness('+(1-.29*night-(s.encounter?.kind==='ouranos'&&s.encounter.mode==='warning'?.27:0)-(age==='fear'||shower?.12:0)).toFixed(2)+')';
+    const boss=s.encounter;
+    dusk.hidden=!boss;
+    if(boss){
+      const tone=boss.kind==='kronos'&&boss.phase===3?'eclipse':boss.kind;
+      if(dusk.dataset.tone!==tone)dusk.dataset.tone=tone;
+      dusk.style.opacity=boss.mode==='warning'?'.91':boss.mode==='exposed'?'.54':'.75';
+    }
+    const filter=boss?(boss.kind==='ouranos'?'saturate(.8) hue-rotate(12deg)':boss.kind==='boar'?'sepia(.24)':'saturate(1.19)')+
+      ' brightness('+(boss.mode==='warning'?.86:boss.pulse&&!reduced.matches?1.13:1)+')':below?'none':color+' brightness('+(1-.29*night-(s.encounter?.kind==='ouranos'&&s.encounter.mode==='warning'?.27:0)-(age==='fear'||shower?.12:0)).toFixed(2)+')';
     if(filter!==tint){canvas.style.filter=filter;tint=filter;}
     overlay.hidden=below;
     overlay.style.opacity=(night*.36+(age==='war'?.38:.1)).toFixed(2);

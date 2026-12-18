@@ -1,8 +1,9 @@
-import {installHalls} from './halls-art.js?v=20261218-reign1';
+import {makeTells} from './duel-art.js?v=20261218-olive1';
+import {installHalls} from './halls-art.js?v=20261218-olive1';
 import * as T from './vendor/three.module.min.js';
-import {height,skyRing,ledges,places} from './island.js?v=20261218-reign1';
+import {height,skyRing,ledges,places} from './island.js?v=20261218-olive1';
 
-import {appearance} from './figures.js?v=20261218-reign1';
+import {appearance} from './figures.js?v=20261218-olive1';
 export function arenaArt(scene,person,tex,shadow){
   function mesh(geometry,color,alpha=1){
     const o=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:alpha<1,opacity:alpha,side:T.DoubleSide}));
@@ -36,6 +37,7 @@ export function arenaArt(scene,person,tex,shadow){
   }
   const danger=Array.from({length:7},()=>[ring(0xff401a,.86),ring(0xffca6c,.93)]);
   const boss=person(0,0,'ouranos',5);
+  const tells=makeTells(scene,person),motion=matchMedia('(prefers-reduced-motion: reduce)');
   const updateHalls=installHalls(scene,person);
   const guards=Array.from({length:4},()=>({soldier:person(0,0,'watchman',3.4),field:ring(0xffb450,.7)}));
   const reeds=Array.from({length:24},(_,i)=>{
@@ -64,7 +66,7 @@ export function arenaArt(scene,person,tex,shadow){
   });
   const burst=Array.from({length:13},()=>mesh(new T.OctahedronGeometry(.13),0xffda8b));
   return (s,time)=>{
-    updateHalls(s,time);
+    updateHalls(s,time);tells(s,motion.matches);
     for(const o of stairs)o.visible=!!s.deeds.open.brittle;
     treasure.visible=light.visible=!!s.effect?.relic;
     if(treasure.visible){
@@ -106,11 +108,15 @@ export function arenaArt(scene,person,tex,shadow){
     boss.visible=shade.visible=crown.visible=!!b;
     if(b){
       const y=height(b.x,b.z);
-      boss.position.set(b.x,y+.15+(b.mode==='arrival'?b.timer*1.5:0)+Math.sin(time*3)*.1,b.z);
+      boss.position.set(b.x,y+.15+(motion.matches?0:(b.air||0)+(b.mode==='arrival'?b.timer*1.5:0)+Math.sin(time*3)*.1),b.z);
       const boar=b.kind==='boar';
       boss.scale.set(boar?5.1:4.1,boar?3.4:5,1);
-      boss.material.map=tex(boar?'animal-boar-'+Math.floor(time*9)%4:appearance(b.kind,s),s.x<b.x);
-      boss.material.rotation=b.flash?-.19:b.mode==='warning'?.07*Math.sin(14*time):0;
+      const wind=b.mode==='warning',swing=!!b.pulse&&b.mode!=='warning';
+      const frame=wind?Math.min(3,Math.floor((1-b.timer/b.duration)*4)):swing?6:b.mode==='approach'?Math.floor(s.clock*10)%8:0;
+      const left=(b.lane?.to.x??s.x)<b.x;
+      boss.material.map=tex(boar?'animal-boar-'+(wind?4:Math.floor(time*9)%4):appearance(b.kind,s)+'-step-'+frame,left);
+      boss.material.depthTest=false;boss.renderOrder=1;
+      boss.material.rotation=(left?-1:1)*(b.stun?.32:b.flash?.2:wind?.16:swing?-.22:0);
       boss.material.color.set(b.flash?0xff7144:b.mode==='exposed'?0xffffff:0xd0b897);
       shade.position.set(b.x,y+.09,b.z);
       crown.position.set(b.x,y+.21,b.z);
@@ -124,6 +130,7 @@ export function arenaArt(scene,person,tex,shadow){
         if(!m)continue;
         o.position.set(m.x,height(m.x,m.z)+.13,m.z);
         o.scale.setScalar(m.r*(j?1-b.timer/b.duration:1));
+        o.material.color.set(j?0xffef93:b.move==='echo'?0xb581ff:0xff401a);
       }
     }
     charge.visible=s.charging>0||s.counter||s.dodging;

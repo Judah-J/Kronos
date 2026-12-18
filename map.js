@@ -1,9 +1,9 @@
-import {deep,depthSites,origin} from './depth.js?v=20261218-reign1';
-import {brook,foliage} from './terrain.js?v=20261218-reign1';
-import {charted} from './survey.js?v=20261218-reign1';
-import {ridges} from './ridges.js?v=20261218-reign1';
-import {underground,halls,fixtures} from './vaults.js?v=20261218-reign1';
-import {places,nodes,trails,coast,lands,siteOnMap} from './island.js?v=20261218-reign1';
+import {deep,depthSites,origin} from './depth.js?v=20261218-olive1';
+import {brook,foliage} from './terrain.js?v=20261218-olive1';
+import {charted} from './survey.js?v=20261218-olive1';
+import {ridges} from './ridges.js?v=20261218-olive1';
+import {underground,halls,fixtures} from './vaults.js?v=20261218-olive1';
+import {places,nodes,trails,coast,lands,siteOnMap} from './island.js?v=20261218-olive1';
 const tau=Math.PI*2,colors={clay:'#bb4e22',wood:'#75462c',flint:'#626965',flax:'#435f8f',grain:'#997526'};
 export function drawMap(canvas,state,target,options={}){
   const small=options.small,ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect();
