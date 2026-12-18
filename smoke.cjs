@@ -1,0 +1,238 @@
+// With Playwright and Chromium installed, serve this folder over HTTP.
+// KRONOS_URL defaults to http://localhost:8000/.
+// node smoke.cjs [mobile] [fixture]
+// The default plays the campaign. The fixture suite injects a local test save
+// into the browser response to test rare combinations. No files are rewritten.
+const {chromium}=require('playwright');
+(async()=>{
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||undefined,args:['--enable-unsafe-swiftshader']});
+try{
+const mobile=process.argv.includes('mobile');
+const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:850},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
+p.setDefaultTimeout(15000);
+p.on('pageerror',e=>{console.log('ERROR',e.stack);process.exitCode=1});
+p.on('console',e=>{if(e.type()==='error')console.log('ERR',e.text().slice(0,170))});
+p.on('response',r=>{if(r.status()>=400){console.log('HTTP error',r.status(),r.url());process.exitCode=1}});
+const fixture=process.argv.includes('fixture');
+if(fixture)await p.route('**/engine.js?*',async route=>{
+ const resp=await route.fetch();
+ await route.fulfill({response:resp,body:await resp.text()+'\nexport function seed(part){Object.assign(state,part);resetMotion();stopTravel();refreshNear();changed();}\n'});
+});
+await p.goto(process.env.KRONOS_URL||'http://localhost:8000/');
+await p.locator('.skip').click();
+await p.waitForTimeout(550);
+await p.evaluate(async()=>{
+  const version=new URL(document.querySelector('script[src*="screen.js"]').src).search;
+  const mod=window.mod=id=>import('./'+id+'.js'+version);
+  window.g=await mod('engine');window.a=await mod('island');
+  window.s=g.getState;
+  window.test=(value,msg)=>{if(!value)throw Error(msg+' '+JSON.stringify([s().actor,s().x,s().z,s().paused,s().chapter,s().beat,s().inventory,document.querySelector('#toast').textContent]))};
+  window.waitFor=(predicate,msg,max=2000)=>{for(let i=0;i<max&&!predicate();i++)g.tick(.04);test(predicate(),msg)};
+  window.shut=()=>{for(let i=0;i<6&&!document.querySelector('#conversation').hidden;i++){
+    document.querySelector('.skip:not([hidden])')?.click();
+    (document.querySelector('.answer')||document.querySelector('.answers button:not(.main):not(.ask)')||document.querySelector('.answers button'))?.click()
+  }};
+  window.travel=id=>{test(g.walkToPlace(id),'travel '+id);waitFor(()=>s().paused||s().encounter||a.distance(a.places[id],s())<.1,'destination '+id)};
+  window.gather=item=>{let n=g.count(item);test(g.walkToMaterial(item),'locate '+item);waitFor(()=>g.count(item)>n,'pick '+item)};
+  travel('grove');shut();test(s().beat===1,'Gaia');gather('wood');if(!g.count('flax'))gather('flax')
+});
+await p.waitForTimeout(500);
+await p.locator('#make').click();
+await p.waitForTimeout(500);
+async function drag(){
+ const [a,b]=await Promise.all(['.handle','.socket'].map(c=>p.locator('#work '+c).boundingBox()));
+ if(!a||!b)throw Error('no drag');
+ if(mobile){
+   const c=await p.context().newCDPSession(p);
+   const fire=(type,x,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+   await fire('touchStart',a.x+a.width/2,a.y+a.height/2);
+   await fire('touchMove',b.x+b.width/2,b.y+b.height/2);
+   await fire('touchEnd');await c.detach();return;
+ }
+ await p.mouse.move(a.x+a.width/2,a.y+a.height/2);await p.mouse.down();await p.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:4});await p.mouse.up();
+}
+for(let i=0;i<3;i++){await p.locator('#work[data-step="'+i+'"]').waitFor();await drag()}
+await p.locator('#work.inspecting').waitFor();
+await p.locator('.steady').click();
+await p.evaluate(()=>{test(g.count('line')===1&&s().deeds.quality.line===2,'line');travel('cleft')});
+await p.waitForTimeout(500);
+console.log('Line, Cleft OK',mobile);
+if(!fixture){
+ await p.evaluate(async()=>{
+  window.advance=n=>{for(let i=0;i<n;i++)g.tick(.04)};
+  window.goal=()=>{
+   const item=g.destination(),prev=s().beat;
+   if(item.actor)g.selectActor(window.KronosStory.chapters[s().chapter].cast.indexOf(item.actor));
+   if(item.event==='escape')test(g.usePower(),'decoy');
+   for(let i=0;i<5&&s().beat===prev&&!s().paused&&!s().encounter;i++){
+     const boat=s().aboard;
+     test(g.walkToPlace(item.place),'go '+item.place);
+     waitFor(()=>s().paused||s().encounter||s().aboard!==boat||a.distance(s(),a.places[item.place])<2.6,'walk '+item.place);
+     advance(60);
+     if(['bolt','shade','tide'].includes(item.event)&&s().beat===prev)g.usePower();
+   }
+   if(item.forge||item.encounter)return;
+   shut();test(s().beat!==prev,'complete '+item.label);
+  };
+  window.makeItem=async(id)=>{
+    for(let [k,n] of Object.entries(a.recipes[id].cost))while(g.count(k)<n)gather(k);
+    test(g.craft(id),'craft '+id);waitFor(()=>s().paused,'bench '+id);
+    await guided();test(g.count(id)>0,'made '+id)
+  };
+  window.guided=async()=>{
+    const w=document.querySelector('#work');
+    test(!w.hidden,'expected a workbench');
+    for(let n=0;n<12&&!w.hidden;n++){
+      w.querySelector('.steady').click();
+      await new Promise(r=>setTimeout(r,150));
+    }
+    test(w.hidden,'finished work');
+  };
+  shut();test(g.walkToPlace('thorn'),'thorn');advance(230);g.attack(null,true);shut();
+  test(s().beat===3,'seal');goal();
+  for(let i=0;i<9&&s().encounter;i++){
+    waitFor(()=>s().encounter.mode==='warning'&&s().encounter.timer<.13,'warning');
+    g.dodge();advance(10);g.goTo(a.places.altar);advance(20);g.attack(null,true);
+  }
+  test(g.atEnd(),'first fight');
+  test(document.querySelector('[data-id=sickle]').dataset.look.startsWith('kronos:'),'crown in scene');
+  shut();g.nextChapter();goal();gather('grain');gather('grain');goal();goal();goal();
+  g.nextChapter();goal();
+  await makeItem('repair');goal();goal();goal();
+  test(g.walkToPlace('court'),'start return');waitFor(()=>s().aboard,'launch');
+  test(g.walkToPlace('court'),'crossing');waitFor(()=>!s().aboard,'land');
+  await makeItem('bundle');goal();g.nextChapter();goal();goal();goal();
+  g.nextChapter();goal();await guided();test(s().beat===1,'gifts');shut();
+  window.cross=id=>{
+    if(!s().aboard){test(g.walkToPlace(id),'launch to '+id);waitFor(()=>s().aboard,'leaving for '+id)}
+    test(g.walkToPlace(id),'steer to '+id);waitFor(()=>!s().aboard,'sailing '+id);
+  };
+  cross('refuge');travel('refuge');shut();test(s().deeds.lamps===1,'arrived');
+  gather('clay');travel('lampKiln');shut();test(s().deeds.lamps===2,'kiln');
+  await makeItem('torch');travel('beacon');shut();test(s().deeds.lamps===3,'lit');cross('altar');
+  goal();goal();goal();await makeItem('torch');goal();goal();
+  test(s().encounter?.kind==='kronos','king fight');
+  for(let i=0;i<10&&s().encounter;i++){
+    const b=s().encounter;
+    waitFor(()=>b.mode==='warning'&&b.timer<.13,'watch');
+    g.dodge();advance(10);g.goTo(b);advance(25);
+    if(b.phase>1){
+      g.selectActor(b.phase-1);if(s().powerWait)advance(Math.ceil(s().powerWait/.04)+1);
+      test(g.usePower(),'break guard');g.selectActor(0);
+    }
+    for(let j=0;j<3&&b.mode==='exposed'&&s().encounter;j++){g.attack(null,true);advance(15)}
+  }
+  test(s().deeds.fallen,'fallen');
+  test(document.querySelector('[data-id=kronos]').dataset.look.startsWith('defeated:'),'fallen costume');
+  shut();goal();g.nextChapter();goal();goal();test(g.complete(),'completed all chapters');
+  g.replayChapter(0);test(!g.count('line')&&s().beat===0,'replay');g.exitReplay();test(g.complete(),'return');
+ });console.log('All six chapters and both boss fights passed')
+}
+if(fixture){
+ await p.evaluate(()=>{
+   shut();test(!s().paused,'cleft closed');
+   g.seed({inventory:{wood:24,flax:24,grain:8,hide:6,wool:5,provisions:5,flint:9,ore:1},actor:'kronos',chapter:1,beat:0});
+   gather('clay');gather('clay');gather('flint');gather('grain');
+   test(s().inventory.clay===2,'clay');
+   g.craft('bundle');
+ });
+ await p.locator('.quit-work').click();
+ await p.evaluate(()=>{test(g.count('bundle')===0&&g.count('flax')===24,'cancel');});
+ for(const id of ['vessel','boots','cloak','seal','rations','torch','bundle','repair','thunderbolt']){
+   await p.evaluate(id=>{
+     if(id==='thunderbolt'){
+       g.seed({actor:'zeus',chapter:4,beat:0,port:'west',...a.docks.west.land});travel('smithy');
+     }else{
+       if(id==='bundle')g.seed({actor:'rhea',chapter:2,beat:1});
+       test(g.craft(id),'start '+id);waitFor(()=>s().paused,'arrive '+id);
+     }
+     test(!document.querySelector('#work').hidden,'work open '+id);
+   },id);
+   await p.waitForTimeout(150);
+   if(id==='cloak')await p.locator('.dye').click();
+
+   await p.evaluate(async id=>{
+      const work=document.querySelector('#work'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+      for(let i=0;i<9&&!work.classList.contains('inspecting');i++){
+        const step=work.dataset.step;
+        if(id==='torch'){document.querySelector('.steady').click();}
+        else {
+          const svg=work.querySelector('svg'),grip=work.querySelector('.handle'),socket=work.querySelector('.socket');
+          const box=socket.getBoundingClientRect(),source=grip.getBoundingClientRect();
+          svg.setPointerCapture=()=>{};
+          const fire=(evt,b,x=0)=>svg.dispatchEvent(new PointerEvent(evt,{pointerId:5,clientX:b.x+b.width/2+x,clientY:b.y+b.height/2,button:0}));
+          fire('pointerdown',source);fire('pointerup',box,id==='bundle'?16*svg.getScreenCTM().a:0);
+        }
+        for(let k=0;k<50&&step===work.dataset.step&&!work.classList.contains('inspecting');k++)await sleep(25);
+        test(step!==work.dataset.step||work.classList.contains('inspecting'),'motion '+step+' '+id);
+      }
+      test(work.classList.contains('inspecting'),'inspect '+id);
+   },id);
+
+
+   await p.locator('.steady').click();
+   console.log(id,await p.evaluate(id=>{
+     test(s().deeds.quality[id]===(id==='torch'?0:id==='bundle'?1:2),'grade '+id);
+     if(id==='thunderbolt'){test(s().beat===1,'bolt');shut();}
+     else test(g.count(id)>0,'own '+id);
+     return s().deeds.quality[id]
+   },id));
+ }
+ await p.evaluate(async()=>{
+   const {appearance}=await mod('figures');
+   const f=(id,chapter,beat,fallen=false)=>appearance(id,{...s(),chapter,beat,deeds:{...s().deeds,fallen}}).split(':')[0];
+   for(const [id,c,b,k] of [['kronos',0,1,'young'],['young',0,2,'sickle'],['sickle',0,4,'kronos'],['king',5,0,'defeated'],['prince',4,1,'zeus'],['zeus',4,0,'prince'],['hades',3,3,'brother'],['hades',4,1,'hades'],['poseidon',4,1,'poseidon']])test(f(id,c,b)===k,'stage '+k);
+   test(f('kronos',4,6,true)==='defeated','fallen');test(s().deeds.quality.line===2,'preserved');test(s().deeds.dye==='sea'&&appearance('zeus',s()).includes('d'),'dye');
+   test(!s().deeds.vein,'vein');
+   s().deeds.drained=true;g.seed({x:6,z:-173,actor:'poseidon'});const ore=g.count('ore');g.interact();
+   waitFor(()=>g.count('ore')===ore+1,'mine');test(s().deeds.vein,'harvested');
+ }); console.log('Costumes OK');
+ await p.evaluate(()=>{
+  g.seed({chapter:4,beat:1,actor:'zeus',x:0,z:113,port:'lamps'});
+  travel('refuge');shut();gather('clay');travel('lampKiln');shut();travel('beacon');shut();
+  test(s().deeds.lamps===3,'beacon from land');
+  g.goTo({x:11,z:119});for(let i=0;i<80;i++)g.tick(.04);
+ });
+ await p.waitForTimeout(650);
+ await p.evaluate(()=>{g.seed({chapter:3,beat:1,x:12,z:24,port:'main'});});
+ await p.waitForTimeout(700);
+ await p.evaluate(async()=>{
+    window.leavePanel=async()=>{const p=document.querySelector('dialog');if(p.open){p.close();await new Promise(r=>setTimeout(r,120))}};
+    for(const id of ['amphora','firstStone','secondStone','thirdStone','vault']){
+      travel(id);const site=a.exploration[id];
+      if(site.kind==='glyph')test(g.setCarving(id,a.vaultPattern[site.index]),'carve');
+      if(id==='vault')test(g.claimVault(),'open vault');
+      await leavePanel();
+    }
+    test(s().deeds.signed.every(Boolean),'all signs');
+    g.seed({chapter:4,beat:1,x:12,z:24,actor:'poseidon'});
+    test(g.walkToPlace('tide'),'approach tide');waitFor(()=>s().paused,'tide');await leavePanel();test(g.usePower(),'surge');test(g.walkToPlace('tide'),'enter');waitFor(()=>s().z<-140,'down the stairs');
+    test(s().z<-140,'entered cave');
+    window.walk=(x,z)=>{test(g.goTo({x,z}),'go '+x+','+z);waitFor(()=>a.distance({x,z},s())<.26,'approach '+x);};
+    walk(0,-167);test(g.usePower(),'drain');
+    for(let j=0;j<4;j++){walk(-4+j*2,-168.6);g.interact();test(s().deeds.push===j+1,'push')}
+    test(s().deeds.rooms.tide,'solved');walk(0,-163);g.interact();test(s().z>-140,'left cave');
+    const {memories}=await mod('lamps');test(memories(s().deeds).length===6,'memory count');
+    for(const [id,actor] of [['cliff','zeus'],['shade','hades']]){
+      g.seed({actor,chapter:4,beat:1});test(g.walkToPlace(id),'approach '+id);waitFor(()=>s().paused,id);await leavePanel();
+      test(g.usePower(),'open '+id);test(g.walkToPlace(id),'enter '+id);waitFor(()=>s().z<-140,'reach '+id);
+      if(id==='cliff'){
+        walk(-24,-169);g.interact();g.interact();walk(-16,-169);test(g.usePower(),'ray');walk(-20,-163);
+      }else{test(g.usePower(),'vanish');walk(20,-174);g.interact();walk(20,-163);}
+      test(s().deeds.rooms[id],'solved '+id);g.interact();test(s().z>-140,'out of '+id);
+    }
+    g.seed({inventory:{...s().inventory,crest:1},chapter:3,beat:1});
+    test(g.walkToPlace('brittle'),'wall');waitFor(()=>s().paused,'ready to charge');await leavePanel();
+    test(g.bronzeCharge(),'use crest');waitFor(()=>s().deeds.open.brittle,'crumbling wall');
+    test(memories(s().deeds).length===9,'opening wall');
+ });console.log('Stones, vault, lamps, tide OK')
+}
+await p.reload();await p.locator('.skip').waitFor();
+await p.evaluate(async()=>{
+  const version=new URL(document.querySelector('script[src*="screen.js"]').src).search;
+  const g=await import('./engine.js'+version),s=g.getState();
+  if(s.chapter!==0||s.beat!==0||s.deeds.lamps||g.count('line')||s.deeds.vault)throw Error('reset failed');
+});
+console.log('reset OK')
+}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

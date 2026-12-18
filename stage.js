@@ -1,7 +1,7 @@
-import {portrait} from './figures.js?v=20261217-chorus1';
+import {portrait} from './figures.js?v=20261217-wheel1';
 
 export const names={
-  young:'Kronos',sickle:'Kronos',defeated:'Kronos',prince:'Zeus',chorus:'The Chorus',
+  potter:'Doro',young:'Kronos',sickle:'Kronos',defeated:'Kronos',prince:'Zeus',chorus:'The Chorus',
   cyclops:'Brontes',giant:'Briareos',baker:'Myrine',weaver:'Thaleia',reaper:'Doros',
   ferryman:'Philon',stonecutter:'Meles',herald:'The herald',keeper:'The keeper',
   watchman:'The watch',oracle:'The oracle',ida:'Ida',adrasteia:'Adrasteia'
@@ -97,8 +97,9 @@ export function perform(ui,scene){
     cast.forEach((id,i)=>{
       let o=company.children[i];
       if(o?.dataset.id!==id){
-        const holder=document.createElement('div');holder.innerHTML=actor(id,i);
-        const part=holder.firstChild;part.dataset.id=id;
+        const holder=document.createElement('div');const look=scene.onSkip?id:ui.look(id);
+        holder.innerHTML=actor(look,i);
+        const part=holder.firstChild;part.dataset.id=id;part.dataset.look=look;
         if(o)o.replaceWith(part);else company.append(part);
         o=part;
       }

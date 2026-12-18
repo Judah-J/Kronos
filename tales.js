@@ -1,10 +1,10 @@
-import {scene} from './drama.js?v=20261217-chorus1';
+import {scene} from './drama.js?v=20261217-wheel1';
 const stop=(place,label,why,cast,lines,needs={})=>({
   place,label,why,cast,lines,needs,
   play:()=>scene(label,'earth',cast,lines)
 });
 export const tales={
- foam:{title:'A garland on the tide',chapter:1,source:'Theogony 188–206',reward:'Three silver',stops:[
+ foam:{title:'A garland on the tide',chapter:1,reward:'Three silver',stops:[
    stop('harbor','Follow the white wake','Listen to the fisher at the cove.','ferryman aphrodite',[
     ['ferryman','After Sky fell back I saw foam moving against the wind. It passed Kythera, bound for Cyprus.','point'],
     ['aphrodite','The tide laid me down and grass came up under my heels. Would you weave me a wreath?','reach','bow']
@@ -15,7 +15,7 @@ export const tales={
     ['chorus','The weaver painted the foam on the lip of a jar. Her children carried the pattern inland.','speak','bow','rise']
    ],{flax:2})
  ]},
- cave:{title:'The sound of shields',chapter:3,source:'Library 1.1.6–7',reward:'Two travel rations',stops:[
+ cave:{title:'The sound of shields',chapter:3,reward:'Two travel rations',stops:[
    stop('cave','Return to Ida','Sail east to hear how the infant survived.','ida prince',[
      ['ida','Amaltheia’s milk fed you. When you cried the Curetes struck bronze so the king would hear a dance.','reach'],
      ['prince','I used to think the whole mountain had a heartbeat.','think','joy','knock']
@@ -25,7 +25,7 @@ export const tales={
      ['prince','I remember falling asleep to that. A whole company of men keeping one small secret.','reach','listen']
    ],{flint:1})
  ]},
- smiths:{title:'The first smiths',chapter:4,source:'Library 1.1.2–5 and 1.2.1',reward:'Star bronze for the Seal',stops:[
+ smiths:{title:'The first smiths',chapter:4,reward:'Star bronze for the Seal',stops:[
    stop('gates','Read the old chains','Find three names underneath the bronze gate.','keeper cyclops',[
      ['keeper','Brontes. Steropes. Arges. The first king put them here. The next king sent them back.','point'],
      ['cyclops','A chain is a lesson in how metal bends. Bring me a torch and I’ll show you.','reach']
@@ -35,7 +35,7 @@ export const tales={
      ['zeus','Then leave one on the new work. I want to remember what we used.','bow','reach','flash']
    ],{torch:1})
  ]},
- atlas:{title:'The edge of evening',chapter:5,source:'Theogony 517–520 · Odyssey 1.52–54',reward:'A stronger heart',stops:[
+ atlas:{title:'The edge of evening',chapter:5,reward:'A stronger heart',stops:[
    stop('forge','Trace the fault','Find the line where the quarry splits.','stonecutter atlas',[
      ['stonecutter','I can read a mountain by the way it cracks. Whatever is pressing down here is bigger than the hill.','kneel','bow'],
      ['atlas','Come up to the high altar. Bring wood enough for a brace.','reach','fear']
@@ -46,7 +46,7 @@ export const tales={
      ['atlas','Stay, then. Tell me what the sea looks like tonight.','bow','listen']
    ],{wood:2})
  ]},
- fire:{title:'Fire in the fennel',chapter:5,source:'Works and Days 42–58',reward:'Four silver',stops:[
+ fire:{title:'Fire in the fennel',chapter:5,reward:'Four silver',stops:[
    stop('altar','Find the stolen flame','Bring a dry flax stem up the hill.','prometheus zeus',[
      ['zeus','Let them eat what they can grow without my fire.','anger','think'],
      ['prometheus','A hollow fennel stalk. An ember in the pith. Even the sky will see only a man walking home.','bow','leave']
@@ -56,7 +56,7 @@ export const tales={
      ['prometheus','First take the coal. Then show your neighbor how to keep it alive.','reach','joy','rise']
    ],{torch:1})
  ]},
- jar:{title:'What stayed in the jar',chapter:5,requires:'fire',source:'Works and Days 59–105',reward:'A Storm vessel',stops:[
+ jar:{title:'What stayed in the jar',chapter:5,requires:'fire',reward:'A Storm vessel',stops:[
    stop('court','Receive the gift','Listen as Hermes delivers Zeus’s answer.','hermes pandora',[
      ['hermes','Each of the gods has given you something. Now Epimetheus will welcome you.','bow','think'],
      ['pandora','You gave me words. Will you let me ask a question before you go?','reach','leave']
@@ -67,13 +67,13 @@ export const tales={
      ['pandora','Hope. I still wonder whether I kept her safe or shut her in.','think','bow']
    ],{flax:2})
  ]},
- hymn:{title:'Demeter’s search',chapter:5,source:'Homeric Hymn to Demeter',reward:'Fields renewed · four rations',stops:[
+ hymn:{title:'Demeter’s search',chapter:5,reward:'Fields renewed · four rations',stops:[
    stop('field','Find the broken narcissus','Follow Persephone into the meadow.','persephone hades',[
      ['persephone','Look at the flowers on one stem! Mother, come and see.','joy','listen'],
      ['chorus','The ground opened. With Zeus’s consent Hades took Persephone against her will.','speak','fear','dark'],
      ['demeter','I heard my daughter calling me. Which way did the horses turn?','reach','leave']
    ]),
-   stop('grove','Carry the search fire','Make a torch in the satchel. Seek Hekate at the grove.','demeter hekate',[
+   stop('grove','Carry the search fire','Bind a torch and strike the flint. Seek Hekate at the grove.','demeter hekate',[
      ['demeter','Nine days with a torch in each hand. All I have is the sound of her voice.','bow'],
      ['hekate','I heard it too. I saw no face. Come, the sun saw where we could not.','reach','listen']
    ],{torch:1}),

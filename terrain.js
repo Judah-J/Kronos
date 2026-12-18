@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {mainScale,mainlandArt,trails,coast,random,distance,solids,lands,docks,height as ground,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261217-chorus1';
+import {mainScale,mainlandArt,trails,coast,random,distance,solids,lands,docks,height as ground,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261217-wheel1';
 
 const {places,nodes,shore,height,spawn}=mainlandArt;
 const tau = Math.PI*2;
@@ -163,6 +163,9 @@ function amphora(m,x,z,s=1){
   m.ring(x,y+.29*s,z,.43*s,.47*s,.13*s,12,'#382c28');
   for(const side of [-1,1])m.box(x+side*.39*s,y+.65*s,z,.12*s,.37*s,.15*s,'#9c603d');
 }
+export const brook=Array.from({length:85},(_,i)=>({
+  z:4+i*.6,x:44.3-.46*Math.min(48,i)+Math.sin(i*.43)*1.6+Math.max(0,i-48)*.18
+}));
 function flowers(m,x,z,r,rng){
   const scale=m.collisionScale;
   for(let i=0;i<28;i++){
@@ -269,6 +272,10 @@ export function buildWorld(){
     if(e<.12 || paths.some(p=>(p.x-x)**2+(p.z-z)**2<2.0) || Object.values(places).some(p=>distance(p,{x,z})<4.1) || nodes.some(p=>distance(p,{x,z})<1.15) || decor.some(p=>distance(p,{x,z})<2.4) || (x>4 && x<15 && z>4 && z<16))continue;
     if(distance({x,z},spawn)<3.6 || Math.hypot(x+17.8,z-2.2)<3.3)continue;
     decor.push({x,z});let s=.59+rng()*.67;
+    if(Object.values(worldPlaces).some(p=>p.work&&distance(p,{x:x*mainScale,z:z*mainScale})<3.3)){
+      if(i%4!==0)rng();
+      continue;
+    }
     if(i%4===0)m.boulder(x,height(x,z),z,.45+s*.46,'#8c816a',x);
     else if(i%5===0 || x<-11 && z>0 && i%2===0)olive(m,x,z,s,rng);
     else cypress(m,x,z,s,rng);
@@ -291,10 +298,25 @@ export function buildWorld(){
 
   for(let i=0;i<m.points.length;i+=3){m.points[i]*=mainScale;m.points[i+2]*=mainScale;}for(const f of foliage){f.x*=mainScale;f.z*=mainScale;}
   m.collisionScale=1;
+  const garden=random(883);
+  for(let i=2;i<brook.length;i+=4){
+    const {x,z}=brook[i],side=i%8===2?1:-1;
+    flowers(m,x+side*1.55,z,.86,garden);
+    for(let j=0;j<6;j++){
+      const a=x+side*(.65+garden()*.28),b=z+garden()*.9,y=ground(a,b);
+      if(y>.25)m.ring(a,y,b,.045,.012,.22+garden()*.54,4,j%2?'#706c30':'#526541');
+    }
+  }
+  for(let i=7;i<paths.length;i+=25){
+    const {x,z}=paths[i];
+    flowers(m,x*mainScale+(i%2?2:-2),z*mainScale+1,1.12,garden);
+  }
+  for(const [x,z] of [[-3,111],[-9,116],[3,122],[14,119],[1,128],[-14,127],[-19,117],[14,125]])flowers(m,x,z,1.5,garden);
   for(const l of lands.slice(1)){
     const pt=(i,r)=>{const a=i*tau/80,x=l.x+Math.cos(a)*l.rx*coast(a)*r,z=l.z+Math.sin(a)*l.rz*coast(a)*r;return v(x,ground(x,z),z);};
-    for(let j=0;j<12;j++)for(let i=0;i<80;i++)m.quad(pt(i,j/12),pt(i+1,j/12),pt(i+1,(j+1)/12),pt(i,(j+1)/12),paint(j===11?'#d8bc8c':l.id==='east'?'#83915f':'#877366',.96+rng()*.08));
-    isletScenery(m,l,rng);
+    for(let j=0;j<12;j++)for(let i=0;i<80;i++)m.quad(pt(i,j/12),pt(i+1,j/12),pt(i+1,(j+1)/12),pt(i,(j+1)/12),paint(j===11?'#d8bc8c':l.id!=='west'?'#83915f':'#877366',.96+rng()*.08));
+    if(l.id==='lamps')lampShore(m,l,rng);
+    else isletScenery(m,l,rng);
     if(l.id==='west')m.ring(l.x,ground(l.x,l.z),l.z,1.6,1.3,1.1,10,'#dd7449');
   }
   for(const d of Object.values(docks))for(let i=0;i<=10;i++){const t=i/10,x=d.land.x+(d.water.x-d.land.x)*t,z=d.land.z+(d.water.z-d.land.z)*t;m.box(x,Math.max(.35,ground(x,z)),z,1.8,.18,.7,'#9d7957');}
@@ -309,4 +331,89 @@ export function buildWorld(){
   for(let i=0;i<58;i++){const x=rng()*192,y=rng()*192;ctx.strokeStyle='rgba(98,74,43,.12)';ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2+rng()*5,y-1.6);ctx.stroke();}
   const texture=new T.CanvasTexture(paper);texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.colorSpace=T.SRGBColorSpace;land.material.map=texture;
   return [land,sea.finish()];
+}
+
+// A single vertex-coloured draw per shell keeps the tile courses and masonry inexpensive.
+export function courtyard(variant){
+ const shell=new Clay(),tiles=new Clay();
+ shell.solid=tiles.solid=()=>{};
+ const plaster=['#e3c391','#ebd6ae','#d4b483','#efe0b8'][variant%4],timber='#65402c';
+ const glaze=['#94452d','#384f56','#883c28','#495f54'][variant%4];
+ const box=(x,y,z,w,h,d,c)=>shell.box(x,y,z,w,h,d,c);
+ const wall=(x,z,w,d,h)=>{
+   box(x,-.32,z,w,.68,d,'#89735d');box(x,.36,z,w,h-.36,d,plaster);
+   for(let j=0;j<2;j++)for(let i=0;i<7;i++)box(x+w*((i+.5)/7-.5),j*.18,z+d/2,w/7-.022,.16,.045,(i+j)%3?'#b5a285':'#897c6b');
+   box(x,h-.29,z,w+.04,.105,d+.048,glaze);
+   box(x,h-.12,z,w+.15,.14,d+.13,timber);
+ };
+ wall(0,-.95,3.82,1.47,2.27);
+ wall(-1.43,.72,.96,1.98,1.9);
+ if(variant%2)wall(1.56,.57,.73,1.65,1.89);
+ const roof=(x,z,w,d,y,rise)=>{
+   const count=Math.round(w/.23);
+   for(const side of [-1,1]){
+     for(let i=0;i<count;i++)for(let j=0;j<4;j++){
+       const vertex=(a,b,h=0)=>v(x+w*((i+a)/count-.5),y+rise*(1-(j+b)/4)+h,z+side*d*(j+b)/8);
+       tiles.quad(vertex(0,0),vertex(1,0),vertex(1,1),vertex(0,1),paint(['#ad5334','#c07047','#a24c34','#cc7649'][(i*7+j+variant)%4],side>0?1:.84));
+       tiles.quad(vertex(0,0,.04),vertex(.17,0),vertex(.17,1),vertex(0,1,.04),paint('#e4a16d'));
+       tiles.quad(vertex(0,1),vertex(1,1),vertex(1,1,-.035),vertex(0,1,-.035),paint('#6c3023'));
+     }
+     const xx=x+w*.49*side;
+     tiles.tri(v(xx,y,z-d/2),v(xx,y+rise,z),v(xx,y,z+d/2),paint(plaster));
+   }
+   tiles.box(x,y+rise-.02,z,w+.07,.09,.13,'#d18b5d');
+ };
+ roof(0,-.56,4.3,2.95,2.27,.61);
+ roof(-1.46,.88,1.35,2.26,1.9,.33);
+ if(variant%2)roof(1.56,.72,1.03,1.98,1.9,.34);
+ box(.17,-.06,.87,2.93,.17,2.05,'#bba383');
+ box(.2,.11,.12,2.78,.17,.98,'#d9c398');
+ box(.17,.28,-.19,.84,1.5,.1,'#33231c');
+ box(.17,1.77,-.14,1.04,.12,.15,timber);
+ for(const x of [-.83,.26,1.32]){
+   shell.ring(x,.28,.65,.135,.1,1.72,10,'#e9d1a2');
+   shell.ring(x,1.98,.65,.11,.2,.12,10,'#e5c293');box(x,2.1,.65,.38,.09,.36,'#f7dfab');
+ }
+ box(.22,2.17,.69,2.93,.12,.29,glaze);
+ for(let i=0;i<14;i++)box(-1+i*.194,2.18,.845,.075,.083,.025,'#f7d8a4');
+ box(-1.43,.67,1.725,.56,.68,.05,timber);
+ for(let i=0;i<5;i++)box(-1.68+.12*i,.7,1.756,.035,.61,.04,'#af8257');
+ for(const x of [-.72,1.17]){
+   const z=x<0?1.66:1.16;
+   shell.ring(x,.11,z,.12,.23,.35,11,'#b96539');
+   shell.ring(x,.46,z,.235,.09,.13,11,'#3a2520');
+   shell.ring(x,.59,z,.08,.13,.15,11,'#cb783f');
+ }
+ box(0,.1,1.85,1.28,.025,.42,glaze);
+ for(let i=0;i<7;i++)box(-.52+.17*i,.126,1.85,.1,.01,.16,'#e6c997');
+ return {walls:shell.finish(),roof:tiles.finish()};
+}
+function lampShore(m,l,rng){
+ const route=(a,b)=>{
+   let last;
+   const length=distance(a,b);
+   for(let i=0;i<=32;i++){
+     const pair=[-1,1].map(side=>{
+       const x=a.x+(b.x-a.x)*i/32+(a.z-b.z)*side*.82/length;
+       const z=a.z+(b.z-a.z)*i/32+(b.x-a.x)*side*.82/length;
+       return v(x,ground(x,z)+.045,z);
+     });
+     if(last)m.quad(last[0],pair[0],pair[1],last[1],paint('#d7b282',1-.06*(i%3)));
+     last=pair;
+   }
+ };
+ const {refuge,lampKiln,beacon}=worldPlaces;
+ route(docks.lamps.land,refuge);route(refuge,lampKiln);route(lampKiln,beacon);
+ for(const [x,z] of [[-21,119],[-15,112],[-7,110],[-18,126],[10,113],[11,129],[17,118],[0,132],[-11,129],[9,134]]){
+   if(ground(x,z)>.9)(x%2?olive:cypress)(m,x,z,.88+rng()*.24,rng);
+ }
+ for(let i=0;i<5;i++){
+   const x=12+i*1.6,z=127,y=ground(x,z);
+   m.ring(x,y,z,.32,.23,i===2?1.25:3.4,12,'#e4ca95');
+   if(i!==2)m.box(x,y+3.4,z,.79,.22,.8,'#f2d399');
+ }
+ for(let j=0;j<16;j++){
+   const x=-20+j*2,z=125+Math.sin(j*1.9)*3;
+   for(let k=0;k<4;k++)m.ring(x+k*.21,ground(x,z),z,.04,.11,.22+k*.06,5,j%2?'#bf5536':'#deb549');
+ }
 }

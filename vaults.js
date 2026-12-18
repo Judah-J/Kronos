@@ -17,6 +17,7 @@ export function fixtures(hall,d){
   const things=[];
   function add(key,dx,dz,title){things.push({...hallPosition(hall,dx,dz),key,title});}
   const open=d.rooms[hall.id];
+  if(hall.id==='tide'&&d.drained&&!d.vein)add('vein',6,-3,'Mine star bronze');
   add('exit',0,7,'Climb to the island');
   if(!open){
     if(hall.id==='cliff'){
@@ -41,9 +42,9 @@ export const clues={
   shade:'The beams send intruders back. Use Hades’s Vanish, cross the light and extinguish the lamp.'
 };
 export const lore={
-  cliff:'The Cyclopes gave Zeus thunder and lightning. · Hesiod, Theogony 501–506',
-  tide:'Poseidon tells how the brothers cast lots and the gray sea fell to him. · Iliad 15.187–193',
-  shade:'Hades received the helm from the Cyclopes. · Library 1.2.1'
+  cliff:'The reapers have seen the signal. No fire will cross the harvested field.',
+  tide:'The water runs to the harbour again. Someone has left a cup by the spring.',
+  shade:'A small pair of sandals lies beside the lamp. The last family made it through.'
 };
 export function roomBarriers(d){
   const fixed=walls.filter(p=>!p.door||!d.rooms[p.x<0?'cliff':'shade']||!d.rooms.tide);

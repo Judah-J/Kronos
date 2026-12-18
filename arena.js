@@ -1,7 +1,8 @@
-import {installHalls} from './halls-art.js?v=20261217-chorus1';
+import {installHalls} from './halls-art.js?v=20261217-wheel1';
 import * as T from './vendor/three.module.min.js';
-import {height,skyRing,ledges,places} from './island.js?v=20261217-chorus1';
+import {height,skyRing,ledges,places} from './island.js?v=20261217-wheel1';
 
+import {appearance} from './figures.js?v=20261217-wheel1';
 export function arenaArt(scene,person,tex,shadow){
   function mesh(geometry,color,alpha=1){
     const o=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:alpha<1,opacity:alpha,side:T.DoubleSide}));
@@ -108,7 +109,7 @@ export function arenaArt(scene,person,tex,shadow){
       boss.position.set(b.x,y+.15+(b.mode==='arrival'?b.timer*1.5:0)+Math.sin(time*3)*.1,b.z);
       const boar=b.kind==='boar';
       boss.scale.set(boar?5.1:4.1,boar?3.4:5,1);
-      boss.material.map=tex(boar?'animal-boar-'+Math.floor(time*9)%4:b.kind,s.x<b.x);
+      boss.material.map=tex(boar?'animal-boar-'+Math.floor(time*9)%4:appearance(b.kind,s),s.x<b.x);
       boss.material.rotation=b.flash?-.19:b.mode==='warning'?.07*Math.sin(14*time):0;
       boss.material.color.set(b.flash?0xff7144:b.mode==='exposed'?0xffffff:0xd0b897);
       shade.position.set(b.x,y+.09,b.z);

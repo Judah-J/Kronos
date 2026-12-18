@@ -1,13 +1,14 @@
-import {inhabitants,homeSites,season} from './seasons.js?v=20261217-chorus1';
-import {tales,eligible,award} from './tales.js?v=20261217-chorus1';
-import {decisions} from './drama.js?v=20261217-chorus1';
-import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261217-chorus1';
-import './story.js?v=20261217-chorus1';
-import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261217-chorus1';
-import {breakGuard,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261217-chorus1';
-import {skyRing,ledges,places,nodes,spawn,goods,recipes,journey,docks,landAt,barrier,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261217-chorus1';
+import {lampScene} from './lamps.js?v=20261217-wheel1';
+import {inhabitants,homeSites,season} from './seasons.js?v=20261217-wheel1';
+import {tales,eligible,award} from './tales.js?v=20261217-wheel1';
+import {decisions} from './drama.js?v=20261217-wheel1';
+import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261217-wheel1';
+import './story.js?v=20261217-wheel1';
+import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261217-wheel1';
+import {breakGuard,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261217-wheel1';
+import {shops,skyRing,ledges,places,nodes,spawn,goods,recipes,journey,docks,landAt,barrier,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261217-wheel1';
 const {chapters,figures}=window.KronosStory;
-const newDeeds=()=>({...newRooms(),answers:{},traits:{},discoveries:{},tales:{},history:[],seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
+const newDeeds=()=>({...newRooms(),signed:[false,false,false],lamps:0,quality:{},answers:{},traits:{},discoveries:{},tales:{},history:[],seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
 const range=2.75, regrow=55000;
 // Keep chapter replay snapshots within the current page only.
 let savedJourney=null;
@@ -18,7 +19,8 @@ let hooks={},gesture=null,attackReady=0,invulnerableUntil=0,strike=null,powerRea
 let encounter=null, held=null, dodgeUntil=0, dodgeReady=0, counterUntil=0, jump=null;
 let freeze=0, shake=0, velocity=0, heading={x:1,z:0};
 const crowned=()=>state.chapter>0||state.beat>=4;
-export const maxHealth=()=>5+(count('cloak')?2:0)+(crowned()?1:0)+count('heart');
+const quality=id=>state.deeds.quality[id]||0;
+export const maxHealth=()=>5+(count('cloak')?2+(quality('cloak')?1:0):0)+(crowned()?1:0)+count('heart');
 function resetMotion(){
   encounter=null; held=null; jump=null; rush=null; strike=null;
   freeze=shake=velocity=dodgeUntil=dodgeReady=counterUntil=attackReady=invulnerableUntil=0;
@@ -30,7 +32,7 @@ export function dodge(){
   stopTravel();
   held=null;
   dodgeUntil=elapsed+.31;
-  dodgeReady=elapsed+.86;
+  dodgeReady=elapsed+(quality('boots')===2?.57:.86);
   rush={...heading,until:elapsed+.18};
   hooks.cue?.('cloth');
 }
@@ -121,18 +123,21 @@ export const enough=needs=>Object.entries(needs).every(([id,n])=>count(id)>=n);
 export function shortage(needs){return Object.entries(needs).filter(([id,n])=>count(id)<n).map(([id,n])=>(n-count(id))+' '+goods[id].name.toLowerCase()).join(', ');}
 export function getState(){return {...state,inventory:{...state.inventory},depleted:{...state.depleted},moving,facing,anim,encounter,clock:elapsed,locals:inhabitants(state,elapsed),patrol:patrol(),shake,lift:jumpHeight(),dodging:elapsed<dodgeUntil,
   counter:elapsed<counterUntil,charging:held===null?0:clamp((elapsed-held)/.55,0,1),
-  hurt:elapsed<invulnerableUntil,effect:actionEffect&&{...actionEffect,left:actionEffect.until-elapsed},near:nearest,veiled:elapsed<hiddenUntil,decoy:state.actor==='rhea'&&elapsed<hiddenUntil?state.decoy:null,powerWait:Math.max(0,powerReady-elapsed),strike:strike&&{...strike,t:Math.min(1,(elapsed-strike.start)/.3)},wildlife:state.wildlife.map(a=>({...a})),gesture:gesture&&{...gesture,t:(elapsed-gesture.start)/.55}};}
+  hurt:elapsed<invulnerableUntil,effect:actionEffect&&{...actionEffect,left:actionEffect.until-elapsed},near:nearest,veiled:elapsed<hiddenUntil,decoy:state.actor==='rhea'&&elapsed<hiddenUntil?state.decoy:null,powerWait:Math.max(0,powerReady-elapsed),strike:strike&&{...strike,t:Math.min(1,(elapsed-strike.start)/.3)},wildlife:state.wildlife.map(a=>({...a})),gesture:gesture&&{...gesture,t:((elapsed-gesture.start)/gesture.period)%1,progress:(elapsed-gesture.start)/gesture.period/gesture.repeats}};}
 function setSolid(object,solid){
  const index=solids.indexOf(object);
  if(solid&&index<0)solids.push(object);
  if(!solid&&index>=0)solids.splice(index,1);
 }
+const beaconSolids=[{x:17,z:123,r:1.3},{x:-2.6,z:112,r:1.05},{x:-13,z:119,r:1}];
 let dungeonSolids=[];
 function syncBarrier(){
  for(const o of dungeonSolids)setSolid(o,false);
  dungeonSolids=underground(state.z)?roomBarriers(state.deeds):[];
  solids.push(...dungeonSolids);
  setSolid(barrier,!crowned());
+ for(const mark of beaconSolids)setSolid(mark,true);
+ for(const id of Object.keys(shops))setSolid(places[id],true);
  for(const home of homeSites)setSolid(home,season(state)!=='earth');
  for(const rock of skyRing)setSolid(rock,!crowned()&&(!rock.thorn||state.beat<3));
  for(const ledge of ledges)setSolid(ledge,true);
@@ -188,33 +193,42 @@ export function restart(){
   route=[];intent=null;actionEffect=null;moving=false;keys.clear();refreshNear();changed();save();
 }
 function taken(id,n){state.inventory[id]=count(id)-n;}
+export const unique=id=>['boots','cloak','seal','vessel','line','repair','bundle'].includes(id);
+export const owned=id=>unique(id)&&(count(id)>0||['line','repair','bundle'].includes(id)&&Object.hasOwn(state.deeds.quality,id));
 export function craft(id){
-  const recipe=recipes[id];
-  if(!recipe)return false;
-  if(['boots','cloak','seal'].includes(id)&&count(id)){tell('You are already wearing this.');return false;}
-  if(!enough(recipe.cost)){tell('Still needed: '+shortage(recipe.cost)+'.');return false;}
-  if(recipe.activity){
-    const {chapter,beat}=state;
-    let claimed=false;
-    hooks.crafting?.(id,()=>{
-      if(claimed||state.chapter!==chapter||state.beat!==beat||!enough(recipe.cost))return false;
-      claimed=true;
-      finishRecipe(id,recipe);
-      return true;
-    });
-    return false;
-  }
-  finishRecipe(id,recipe);
-  return true;
-}
-function finishRecipe(id,recipe){
-  Object.entries(recipe.cost).forEach(([item,n])=>taken(item,n));
-  state.inventory[id]=count(id)+1;
-  if(id==='cloak')state.vitality=Math.min(maxHealth(),state.vitality+2);
-  changed();
-  save();
-  hooks.cue?.('craft');
-  tell(goods[id].name+' crafted.');
+ const recipe=recipes[id];
+ if(!recipe||state.paused)return false;
+ if(state.aboard||gesture||encounter||jump||rush||underground(state.z)){
+   tell('Find steady ground on the island to work.');return false;
+ }
+ if(owned(id)){tell('Already made on this journey.');return false;}
+ if(!enough(recipe.cost)){tell('Still needed · '+shortage(recipe.cost));return false;}
+ if(['repair','cloak','boots','vessel','seal'].includes(id)){
+   const station=places[recipe.station];
+   if(distance(state,station)>range+.05&&!(id==='repair'&&distance(state,places.boatyard)<=range+.05)){
+     if(landAt(state.x,state.z)!=='main'){tell('Sail to the mainland for the '+station.name+'.');return false;}
+     return goTo(station,{kind:'place',id:recipe.station,recipe:id});
+   }
+ }
+ const {chapter,beat,deeds}=state;
+ let claimed=false;
+ stopTravel();
+ hooks.crafting(id,(grade,dye)=>{
+   if(claimed||deeds!==state.deeds||chapter!==state.chapter||beat!==state.beat||owned(id)||!enough(recipe.cost))return false;
+   claimed=true;
+   if(id==='cloak')deeds.dye=dye;
+   const q=deeds.quality;
+   q[id]=Math.max(q[id]||0,grade);
+   for(const [item,n] of Object.entries(recipe.cost))taken(item,n);
+   if(grade&&['line','repair','bundle','torch'].includes(id))state.inventory.flax=count('flax')+1;
+   state.inventory[id]=count(id)+(id==='rations'?grade+1:1);
+   if(id==='cloak'||id==='torch'&&grade===2)state.vitality=Math.min(maxHealth(),state.vitality+(id==='cloak'?(grade?3:2):1));
+   if(id==='bundle'&&grade===2)state.inventory.rations=count('rations')+2;
+   if(id==='seal'&&grade===2)state.inventory.energy=count('energy')+1;
+   changed();save();hooks.cue?.('craft');tell(goods[id].name+' crafted.');
+   return true;
+ });
+ return true;
 }
 export function nearbyMaterial(item) {return nodes.filter(n=>n.item===item&&available(n)&&landAt(n.x,n.z)===landAt(state.x,state.z)).sort((a,b)=>distance(a,state)-distance(b,state))[0];}
 function refreshNear(){
@@ -248,10 +262,19 @@ export function actionLabel(target=nearest){
   if(target.kind==='dock')return state.aboard?'Moor the skiff':'Launch the skiff';
   if(target.kind==='node')return 'Gather '+goods[nodes.find(n=>n.id===target.id).item].name.toLowerCase();
   if(exploration[target.id]?.kind==='gift'&&state.deeds.open[target.id])return 'Enter '+halls.find(h=>h.id===target.id).name;
+  if(places[target.id]?.lamp)return target.id==='beacon'?'Tend the beacon':target.id==='lampKiln'?'Work the lamp kiln':'Talk to Doro';
+  if(places[target.id]?.work)return 'Work at '+places[target.id].name;
   if(exploration[target.id])return 'Inspect '+exploration[target.id].name;
   const visitor=activeResident(target.id,state);
   if(destination()?.place===target.id)return destination().label;
   return 'Speak to '+visitor.name;
+}
+function beginGather(n){
+  const repeats={wood:3,flint:2,ore:3,flax:2}[n.item]||1;
+  const turn=(n.x-state.x)*Math.cos(state.angle)-(n.z-state.z)*Math.sin(state.angle);
+  facing=Math.sign(turn)||facing;
+  gesture={...n,start:elapsed,repeats,hit:0,period:repeats>1?.41:.6};
+  stopTravel();moving=false;
 }
 export function interact(target=nearest){
   if(state.paused||gesture||!target||encounter||rush)return;
@@ -267,12 +290,18 @@ export function interact(target=nearest){
   if(target.kind==='node'){
     const n=nodes.find(v=>v.id===target.id);if(!n||distance(n,state)>range+.05)return;
     if(!available(n)){tell('This patch is growing back.');return;}
-    if(n.item==='grain'&&state.chapter===0&&state.beat<2){tell('Receive Gaia’s sickle first.');return;}gesture={...n,start:elapsed};route=[];intent=null;moving=false;return;
+    if(n.item==='grain'&&state.chapter===0&&state.beat<2){tell('Receive Gaia’s sickle first.');return;}beginGather(n);return;
   }
   const p=places[target.id];if(!p||distance(p,state)>range+.05)return;
   if(state.deeds.open.brittle&&(target.id==='brittle'||target.id==='forge'&&destination()?.place!=='forge')){
     const arriving=target.id==='brittle'?places.forge:places.brittle;
     relocate(arriving);hooks.cue?.('creak');tell('Quarry passage · '+arriving.name);return;
+  }
+  if(p.lamp){visitLamp(target.id);return;}
+  if(p.work){
+    const id=target.recipe||p.work.find(k=>destination()?.needs[k]&&!count(k))||p.work.find(k=>!owned(k)&&enough(recipes[k].cost));
+    if(id)craft(id);else hooks.station?.(p);
+    return;
   }
   if(p.site){inspectSite(target.id);return;}
   const dest=destination(),current=step(),who=activeResident(target.id,state);
@@ -300,8 +329,9 @@ export function interact(target=nearest){
   if(!enough(dest.needs)){hooks.missing?.(dest.needs);return;}
   if(current.event==='escape'&&elapsed>=hiddenUntil){tell('Leave a decoy before you board · V');return;}
   if(current.forge){
-    hooks.crafting?.(current.forge,()=>{
+    hooks.crafting?.(current.forge,grade=>{
       if(step()!==current||state.aboard||state.actor!==current.actor||distance(p,state)>range+.05)return false;
+      state.deeds.quality.thunderbolt=grade;
       advanceObjective(p,who,current);
       return true;
     },true);
@@ -467,13 +497,26 @@ export function tick(dt){
     }
   }
   tickWildlife(state.wildlife,state,dt,elapsed,hurt,!!encounter||elapsed<hiddenUntil);
-  if(!encounter&&state.edict==='share'&&!state.aboard&&state.vitality<maxHealth()&&royalShelters.some(id=>distance(places[id],state)<2.7)){
+  if(!encounter&&(state.edict==='share'||state.deeds.vault)&&!state.aboard&&state.vitality<maxHealth()&&royalShelters.some(id=>distance(places[id],state)<2.7)){
     state.vitality=maxHealth();changed();tell('The village offers you food and rest.');
   }
   if(strike&&elapsed-strike.start>.3)strike=null;
 
   if(actionEffect&&elapsed>actionEffect.until)actionEffect=null;
-  if(gesture){if(!gesture.contact&&elapsed-gesture.start>=.32){gesture.contact=true;hooks.cue?.(gesture.item);}if(elapsed-gesture.start<.55)return;const n=gesture;gesture=null;state.inventory[n.item]=count(n.item)+1;state.depleted[n.id]=Date.now()+regrow;actionEffect={x:n.x,z:n.z,label:'+1 '+goods[n.item].name,until:elapsed+1};refreshNear();changed();save();tell(actionEffect.label);return;}
+  if(gesture){
+    const n=gesture,cycles=(elapsed-n.start)/n.period;
+    if(cycles>=n.hit+.55&&n.hit<n.repeats){
+      n.hit++;hooks.cue?.(n.item==='ore'?'hammer':n.item);
+    }
+    if(cycles<n.repeats)return;
+    gesture=null;
+    const amount=n.item==='flax'&&quality('line')===2?2:1;
+    state.inventory[n.item]=count(n.item)+amount;
+    if(n.item==='ore')state.deeds.vein=true;
+    else state.depleted[n.id]=Date.now()+regrow;
+    actionEffect={x:n.x,z:n.z,label:'+'+amount+' '+goods[n.item].name,until:elapsed+1};
+    refreshNear();changed();save();return;
+  }
   for(const [id,t] of Object.entries(state.depleted))if(t<=Date.now()){delete state.depleted[id];changed();}
   let dx=0,dz=0;const prevX=state.x,prevZ=state.z;
   if(['up','down','left','right'].some(key=>keys.has(key))){
@@ -509,7 +552,7 @@ export function tick(dt){
   const length=Math.hypot(dx,dz);
   if(length>.001&&!rush)heading={x:dx/length,z:dz/length};
   velocity=length>.001?Math.min(1,velocity+dt*10):0;
-  const speed=rush?22:state.aboard?(state.actor==='poseidon'&&elapsed<windUntil?12:state.edict==='keep'?8.5:6):keys.has('sprint')?(count('boots')?18:15):encounter?7.5:10;
+  const speed=rush?22:state.aboard?(state.actor==='poseidon'&&elapsed<windUntil?12:(state.edict==='keep'?8.5:6)+(quality('repair')===2?2:0)):keys.has('sprint')?(count('boots')?18+(quality('boots')?2:0):15):encounter?7.5:10;
   const free=state.aboard?(x,z)=>shore(x,z)<.005&&Math.abs(x)<165&&z<150&&z>-85:jump?(x,z)=>shore(x,z)>.036&&!solids.some(o=>!o.low&&distance(o,{x,z})<o.r+playerRadius):walkable;
   if(length>.001){
     const delta=Math.min(speed*dt*(rush?1:velocity),route.length?distance(state,route[0]):100);
@@ -550,7 +593,7 @@ function hurt(source){
  }
  if(rush||elapsed<invulnerableUntil||elapsed<hiddenUntil||state.aboard)return;
  if(source){recoil(state,source,8);stopTravel();}
- impact();state.vitality--;invulnerableUntil=elapsed+1.2;hooks.cue?.('flint');
+ impact();state.vitality--;invulnerableUntil=elapsed+(quality('cloak')===2?2:1.2);hooks.cue?.('flint');
  if(state.vitality<=0){
   if(encounter){
     const home=encounter.home;
@@ -572,7 +615,7 @@ function hurt(source){
 export function eat(){
  const item=count('rations')?'rations':'provisions';
  if(state.vitality>=maxHealth()){tell('Your health is full.');return;}
- if(!count(item)){tell('Hunt for provisions, or craft travel rations in your satchel.');return;}
+ if(!count(item)){tell('Hunt for provisions, or make travel rations.');return;}
  taken(item,1);state.vitality=Math.min(maxHealth(),state.vitality+(item==='rations'?maxHealth():2));changed();save();hooks.cue?.('craft');tell('Health restored · '+state.vitality+' / '+maxHealth());
 }
 export function attack(id=null,heavy=false){
@@ -615,13 +658,15 @@ export function attack(id=null,heavy=false){
    return false;
  }
  recoil(prey,state,heavy?11:4);impact();
- damageAnimal(prey,(kind==='bolt'?2:1)+(heavy?2+count('seal'):0)+(ambush?2:0));
+ damageAnimal(prey,(kind==='bolt'?2+(quality('thunderbolt')===2?1:0):1)+(heavy?2+count('seal')+(quality('seal')?1:0):0)+(ambush?2:0));
  refreshNear();changed();save();return true;
 }
 function damageAnimal(prey,amount){
  prey.hp-=amount;
  if(prey.kind!=='boar'){prey.mode='recover';prey.timer=.3;}
- if(prey.hp<=0){prey.hp=0;prey.downUntil=elapsed+65;const loot=animalKinds[prey.kind].loot;
+ if(prey.hp<=0){prey.hp=0;prey.downUntil=elapsed+65;const loot={...animalKinds[prey.kind].loot};
+  if(count('vessel')&&loot.provisions)loot.provisions+=quality('vessel')?2:1;
+  if(quality('vessel')===2&&loot.hide)loot.hide++;
   for(const [item,n] of Object.entries(loot))state.inventory[item]=count(item)+n;
   const label=Object.entries(loot).map(([item,n])=>'+'+n+' '+goods[item].name).join(' · ');
   actionEffect={x:prey.x,z:prey.z,label,until:elapsed+1.8};tell(label);
@@ -633,7 +678,7 @@ export function usePower(){
  if(!name||state.paused||gesture||elapsed<powerReady)return false;
  if(state.aboard&&state.actor!=='poseidon')return false;
  if(state.actor==='rhea'){
-   powerReady=elapsed+6/(1+count('energy')*.5);hiddenUntil=elapsed+(state.deeds.answers.omen==='seek'?7:4);
+   powerReady=elapsed+6/(1+count('energy')*.5);hiddenUntil=elapsed+(state.deeds.answers.omen==='seek'?7:4)+(state.deeds.open.brittle?3:0);
    state.decoy={x:state.x,z:state.z};
    hooks.cue?.('cloth');tell('A decoy draws the watch · Slip away');
    return true;
@@ -644,7 +689,7 @@ export function usePower(){
    if(distance(state,encounter)>6&&state.actor!=='zeus'){tell('Get closer to Kronos');return false;}
    if(state.actor==='zeus'){
      if(!attack(null,true))return false;
-     powerReady=elapsed+3/(1+count('energy')*.5);return true;
+     powerReady=elapsed+3/(1+count('energy')*.5+quality('thunderbolt')*.25);return true;
    }
    if(!breakGuard(encounter,state.actor)){tell('Wait for the right opening');return false;}
    powerReady=elapsed+1.4/(1+count('energy')*.5);
@@ -677,7 +722,7 @@ export function usePower(){
  const targets=state.wildlife.filter(a=>a.hp>0&&a.kind!=='bird'&&distance(a,state)<=reach&&clearLine(state,a))
    .sort((a,b)=>distance(a,state)-distance(b,state));
  if(lightning&&!targets.length){tell('Move within range of wildlife to chain lightning.');return false;}
- powerReady=elapsed+7/(1+count('energy')*.5);
+ powerReady=elapsed+7/(1+count('energy')*.5+quality('thunderbolt')*.25);
  const hit=lightning?targets.slice(0,4):targets;
  strike={x:state.x,z:state.z,kind:lightning?'chain':'surge',start:elapsed,targets:hit.map(({x,z})=>({x,z}))};
  for(const prey of hit){
@@ -687,6 +732,27 @@ export function usePower(){
  hooks.cue?.(lightning?'story':'wood');refreshNear();changed();save();return true;
 }
 
+function visitLamp(id){
+ const d=state.deeds;
+ const say=(lines,reward)=>{changed();save();hooks.memory(lampScene(state,lines),reward);};
+ if(d.lamps===0){
+   d.lamps=1;
+   say(['My daughter knows every rock between here and the harbour. In daylight.','And after sunset?','She counts the lights on this shore. The storm took our last one. Bring a handful of river clay to my kiln, west of the landing.']);return;
+ }
+ if(d.lamps===1&&id==='lampKiln'){
+   if(!count('clay')){hooks.missing({clay:1});return;}
+   taken('clay',1);d.lamps=2;
+   say(['Put your thumb here. Pinch the lip. There.','A lamp this small?','A single flame is enough if the night is dark. Carry a pitch torch to the eastern beacon.']);return;
+ }
+ if(d.lamps===2&&id==='beacon'){
+   if(!count('torch')){hooks.missing({torch:1});return;}
+   taken('torch',1);d.lamps=3;state.inventory.silver=count('silver')+4;
+   say(['Look past your hand. There, below the star.','A light on the water.','She’s answering me. My daughter’s coming home.'], 'Four silver · The beacon guides boats home');return;
+ }
+ say(d.lamps===1?['Look east of the landing for red clay. My kiln stands to the west.']:
+  d.lamps===2?['Flax, flint and olive wood. Bind the torch, then come east to the beacon.']:
+  ['My daughter paints the little figures along the rim now.','I know some of those faces.','Turn the jar. Tell me whose story you want to hear.']);
+}
 function inspectSite(id){
  const site=exploration[id];
  if(!siteAvailable(id,state))return;
@@ -704,6 +770,7 @@ export function setCarving(id,symbol){
  const site=exploration[id];
  if(site?.kind!=='glyph'||!state.deeds.seen[id]||distance(state,site)>range+.05||!glyphs.includes(symbol))return false;
  state.deeds.carvings[site.index]=symbol;
+ if(symbol===vaultPattern[site.index])state.deeds.signed[site.index]=true;
  changed();save();hooks.cue?.('craft');return true;
 }
 
@@ -716,7 +783,7 @@ export function claimVault(){
 }
 
 export function tradeSupplies(){
- const price=state.edict==='share'?1:2;
+ const price=state.edict==='share'||state.deeds.vault?1:2;
  if(count('silver')<price)return false;
  taken('silver',price);
  for(const id of ['wood','flax','flint','provisions'])state.inventory[id]=count(id)+2;
@@ -731,7 +798,7 @@ function openPassage(id){
    if(walkable(x,z)){state.x=x;state.z=z;route=[];intent=null;}
  }
  changed();save();hooks.cue?.(id==='cliff'?'story':id==='shade'?'cloth':'wood');
- tell(({cliff:'Lightning splits the crag. The quarry path is open.',tide:'The tide rolls back and reveals the cave.',shade:'Hades slips past the watch and lifts the gate.',brittle:'A stair links the ring to Flint Quarry.'})[id]+' +2 silver');
+ tell(({cliff:'Lightning splits the crag. The quarry path is open.',tide:'The tide rolls back and reveals the cave.',shade:'Hades slips past the watch and lifts the gate.',brittle:'Families cross the quarry stair. Rhea has three extra seconds of cover.'})[id]+' +2 silver');
 }
 
 export function bronzeCharge(){
@@ -778,12 +845,13 @@ function roomTarget(){
 }
 function solve(hall){
   state.deeds.rooms[hall.id]=true;
-  reward('The inner door opens · Take the treasure');
+  reward(lore[hall.id]+' · Take the treasure');
 }
 function interactRoom(){
   const target=roomTarget();
   if(!target)return;
   const hall=hallAt(state.x),id=hall.id,d=state.deeds;
+  if(target.key==='vein'){beginGather({...target,item:'ore'});return;}
   if(target.key==='exit'){
     const entrance=exploration[id];
     relocate(entrance);return;

@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {floorZ,halls,underground} from './vaults.js?v=20261217-chorus1';
+import {floorZ,halls,underground} from './vaults.js?v=20261217-wheel1';
 
 export function installHalls(scene,person){
   const root=new T.Group();
@@ -49,6 +49,10 @@ export function installHalls(scene,person){
     links.push(box(x,1.93,0,.7,1.86,3.6,stone));
   }
   const pool=box(0,1.13,0,12,.22,3,0x63bfc2);
+  const ore=Array.from({length:5},(_,i)=>{
+    const o=box(5.5+i*.29,1.43,-3+Math.sin(i)*.3,.51,1+i%3*.4,.54,0xffad4f);
+    o.rotation.z=.6-i*.3;return o;
+  });
   const plate=box(4,1.09,0,1.85,.15,1.85,gold);
   const cube=box(-4,1.79,0,1.5,1.6,1.5,stone);
   const goddess=person(-24,floorZ+1,'caryatid.svg',4);
@@ -70,6 +74,7 @@ export function installHalls(scene,person){
     });
     links[0].visible=!(d.rooms.cliff&&d.rooms.tide);
     links[1].visible=!(d.rooms.shade&&d.rooms.tide);
+    ore.forEach((o,i)=>{o.visible=d.drained&&!d.vein;o.scale.y=s.gesture?.item==='ore'?1-s.gesture.progress*.7:1;o.rotation.y=t+i;});
     pool.visible=!d.drained;
     pool.position.y=1.23+.06*Math.sin(t*3);
     cube.position.x=-4+2*d.push;

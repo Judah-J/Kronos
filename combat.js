@@ -1,4 +1,4 @@
-import {distance, walkable} from './island.js?v=20261217-chorus1';
+import {distance, walkable} from './island.js?v=20261217-wheel1';
 
 export function beginEncounter(kind, center) {
   if(kind==='boar')return {
@@ -114,7 +114,7 @@ export function strikeEncounter(b, heavy,hero,ambush=false) {
     if(hero.actor!=='zeus'&&!(b.phase===3&&hero.actor==='hades'&&ambush))return false;
     const floor=15-b.phase*5;
     const lead=b.phase===1&&hero.deeds.answers.command==='lead'?1:0;
-    b.hp=Math.max(floor,b.hp-lead-(ambush?4:heavy?3+(hero.inventory.seal||0):1));
+    b.hp=Math.max(floor,b.hp-lead-(ambush?4:heavy?3+(hero.inventory.seal||0)+(hero.deeds.quality.seal?1:0):1));
     b.flash=.2;
     if(b.hp===floor&&floor>0){
       b.phase++;b.mode='arrival';b.timer=1.7;b.breached=false;

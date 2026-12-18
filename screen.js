@@ -1,15 +1,16 @@
-import {makeScore} from './score.js?v=20261217-chorus1';
-import {season} from './seasons.js?v=20261217-chorus1';
-import {tales,eligible} from './tales.js?v=20261217-chorus1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261217-chorus2';
-import {scene,decisions,dawn,opening,later,epilogue} from './drama.js?v=20261217-chorus1';
-import {hallAt,clues,underground} from './vaults.js?v=20261217-chorus1';
-import {craftActivity,playCraft} from './crafting.js?v=20261217-chorus1';
-import {portrait} from './figures.js?v=20261217-chorus1';
-import * as game from './engine.js?v=20261217-chorus1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261217-chorus1';
-import {createView} from './view.js?v=20261217-chorus1';
-import {drawMap} from './map.js?v=20261217-chorus1';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261217-wheel1';
+import {makeScore} from './score.js?v=20261217-wheel1';
+import {season} from './seasons.js?v=20261217-wheel1';
+import {tales,eligible} from './tales.js?v=20261217-wheel1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261217-wheel1';
+import {scene,decisions,dawn,opening,later,epilogue} from './drama.js?v=20261217-wheel1';
+import {hallAt,clues,underground} from './vaults.js?v=20261217-wheel1';
+import {grades,playCraft} from './crafting.js?v=20261217-wheel1';
+import {appearance,lead} from './figures.js?v=20261217-wheel1';
+import * as game from './engine.js?v=20261217-wheel1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261217-wheel1';
+import {createView} from './view.js?v=20261217-wheel1';
+import {drawMap} from './map.js?v=20261217-wheel1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.KronosStory;
@@ -22,7 +23,7 @@ const decree=document.createElement('button');
 decree.id='decree';decree.hidden=true;decree.textContent='Royal treasury';decree.onclick=royalTreasury;
 $('#stage').append(gift,decree);
 const view=createView($('#world')),world=$('#world'),stage=$('#stage'),panel=$('#panel'),content=$('#content');
-const materials=['wood','flint','flax','grain','hide','wool','provisions'], allPlaces=Object.entries(places);
+const materials=['wood','flint','flax','grain','hide','wool','provisions','clay'], allPlaces=Object.entries(places);
 let state,lastNear=null,lastMap=0,toastTimer,audioEnabled=true,audioCtx,previousFocus=null,afterClose=null;
 try{audioEnabled=localStorage.getItem('kronos.sound')!=='off';}catch{}
 const interactionKey={ShiftLeft:'sprint',ShiftRight:'sprint',Space:'attack',KeyW:'up',ArrowUp:'up',KeyA:'left',ArrowLeft:'left',KeyS:'down',ArrowDown:'down',KeyD:'right',ArrowRight:'right'};
@@ -43,6 +44,7 @@ let surf,hasAudioGesture=false;
 function activateAudio(){hasAudioGesture=true;wakeAudio();}
 function wakeAudio(){if(!audioEnabled||!hasAudioGesture||document.hidden)return;if(music.paused)music.play().catch(()=>{});try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(!surf){const buff=audioCtx.createBuffer(1,audioCtx.sampleRate*4,audioCtx.sampleRate),samples=buff.getChannelData(0);let v=0;for(let i=0;i<samples.length;i++){v=.96*v+.04*(Math.random()*2-1);samples[i]=v*(.42+.28*Math.cos(i/samples.length*Math.PI*2));}surf=audioCtx.createBufferSource();surf.buffer=buff;surf.loop=true;const surfGain=audioCtx.createGain();surfGain.gain.value=.18;surf.connect(surfGain).connect(audioCtx.destination);surf.start();}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});}catch{}}
 function cue(type){
+  // Short, spatially timed sounds follow contact with the material.
   if(!audioEnabled||!audioCtx||audioCtx.state!=='running')return;
   if(type==='silence'){music.volume=.04;return;}
   if(type.startsWith('voice-')||type==='knock'){
@@ -64,14 +66,17 @@ function cue(type){
     foot.buffer=buffer;filter.type='lowpass';filter.frequency.value=({sand:330,stone:1540,step:650})[type]+Math.random()*220;gain.gain.value=.16;
     foot.connect(filter).connect(gain).connect(audioCtx.destination);foot.start();return;
   }
-  const notes=({thunder:[96,64,55,42],relic:[294,440,587,740,880],hammer:[180,510,760],flint:[890,420],wood:[160,95],flax:[280,365],grain:[350,240],cloth:[135,104],step:[84],creak:[116,98]})[type]|| (type==='gather'?[490,625]:type==='craft'?[330,440,570]:[294,370,440]);
+  const notes=({clay:[165,118,210],awakening:[147,220,294,370,440,587,740,880,1175],thunder:[96,64,55,42],relic:[294,440,587,740,880],hammer:[180,510,760],flint:[890,420],wood:[160,95],flax:[280,365],grain:[350,240],cloth:[135,104],step:[84],creak:[116,98]})[type]|| (type==='gather'?[490,625]:type==='craft'?[330,440,570]:[294,370,440]);
   notes.forEach((n,i)=>{const start=audioCtx.currentTime+i*.068,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='triangle';osc.frequency.value=n;gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.045,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+.28);osc.connect(gain).connect(audioCtx.destination);osc.start(start);osc.stop(start+.3);});
 }
 function soundButton(){const b=$('#sound');b.innerHTML=icon(audioEnabled?'sound':'mute');b.title=b.ariaLabel=audioEnabled?'Mute sound':'Enable sound';b.setAttribute('aria-pressed',audioEnabled);}
 $('#sound').onclick=()=>{audioEnabled=!audioEnabled;try{localStorage.setItem('kronos.sound',audioEnabled?'on':'off');}catch{}if(!audioEnabled){music.pause();audioCtx?.suspend();}activateAudio();soundButton();cue('gather');stage.focus({preventScroll:true});};soundButton();
 document.addEventListener('pointerdown',activateAudio);document.addEventListener('keydown',activateAudio);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){music.pause();audioCtx?.suspend();}else wakeAudio();});
-let craftCleanup;
+const work=document.createElement('section');
+work.id='work';work.hidden=true;work.setAttribute('aria-label','Work by hand');stage.append(work);
+const make=document.createElement('button');make.id='make';make.hidden=true;stage.append(make);
+make.onclick=()=>game.craft(make.dataset.recipe);
 const conversation=document.createElement('section');
 conversation.id='conversation';conversation.hidden=true;stage.append(conversation);
 function leaveConversation(){
@@ -82,7 +87,7 @@ function leaveConversation(){
 }
 function show(type,html){
   leaveConversation();
-  craftCleanup?.();craftCleanup=null;
+  if(!work.hidden)return;
 
   const newPanel=!panel.open;
   if(newPanel)previousFocus=document.activeElement;
@@ -90,7 +95,7 @@ function show(type,html){
   if(newPanel){game.pause(true);panel.showModal();$('#close').focus();}
 }
 function dismiss(cb=null){if(!panel.open){leaveConversation();cb?.();return;}afterClose=cb;panel.close();}
-panel.addEventListener('close',()=>{craftCleanup?.();craftCleanup=null;const task=afterClose;afterClose=null;if(!conversation.hidden)return;game.pause(false);(previousFocus?.matches?.('nav button,.utilities button')?previousFocus:stage).focus({preventScroll:true});task?.();});
+panel.addEventListener('close',()=>{const task=afterClose;afterClose=null;if(!conversation.hidden)return;game.pause(false);(previousFocus?.matches?.('nav button,.utilities button')?previousFocus:stage).focus({preventScroll:true});task?.();});
 $('#close').onclick=()=>dismiss();
 panel.addEventListener('click',e=>{if(e.target===panel){const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss();}});
 function mapPanel(){
@@ -101,8 +106,10 @@ function mapPanel(){
     drawMap($('#atlas'),live);return;
   }
   const dest=game.destination()?.place;
+  const lamp=live.deeds.lamps;
+  const lights=game.boat()?'<div class="lamps-route"><h3>Isle of Lamps</h3><button data-place="'+(['refuge','lampKiln','beacon','refuge'][lamp])+'">'+errands[lamp][0]+'</button> '+errands[lamp][1]+'</div>':'';
   const rows=allPlaces.filter(([id])=>siteOnMap(id,state)).map(([id,p])=>'<button class="map-loc '+(id===dest?'active':'')+'" data-place="'+id+'" aria-label="Walk to '+p.name+'"><strong>'+(id===dest?'◆ ':'')+p.name+'</strong>'+(residentVisible(id,state)?'<span>'+activeResident(id,state).name+'</span>':'')+'</button>').join('');
-  show('map',heading('ISLAND MAP','The island paths')+(game.destination()?'<p><strong>'+game.destination().label+'</strong> · '+game.destination().why+'</p>':'')+'<canvas class="map-canvas" id="atlas" aria-label="Map of the island, with your position and the current story destination"></canvas><p class="map-key">Red dot · You &nbsp; Gold diamond · Story &nbsp; Colored dots · Materials &nbsp; Red · Boars</p><p>Choose a landmark to approach it. For an island crossing, launch the skiff and steer with the arrow keys or tap open water.</p><div class="destinations">'+rows+'</div>');
+  show('map',heading('ISLAND MAP','The island paths')+(game.destination()?'<p><strong>'+game.destination().label+'</strong> · '+game.destination().why+'</p>':'')+lights+'<canvas class="map-canvas" id="atlas" aria-label="Map of the island, with your position and the current story destination"></canvas><p class="map-key">Red dot · You &nbsp; Gold diamond · Story &nbsp; Colored dots · Materials &nbsp; Red · Boars</p><p>Choose a landmark to approach it. For an island crossing, launch the skiff and steer with the arrow keys or tap open water.</p><div class="destinations">'+rows+'</div>');
   const canvas=$('#atlas');const info=drawMap(canvas,game.getState(),dest);canvas.onclick=e=>{
     const b=canvas.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
     const nearest=info.locations.map(p=>({...p,dist:Math.hypot(p.x-x,p.y-y)})).sort((a,b)=>a.dist-b.dist)[0];
@@ -111,33 +118,36 @@ function mapPanel(){
 }
 function satchel(message=''){
   const items=materials.map(id=>'<div class="item">'+icon(goods[id].icon)+'<span>'+goods[id].name+'</span><strong>'+game.count(id)+'</strong><button class="find-material" data-find="'+id+'" aria-label="Find '+goods[id].name+'">Find</button></div>').join('');
-  const craft=Object.entries(recipes).sort(([a],[b])=>Number(!!game.destination()?.needs[b])-Number(!!game.destination()?.needs[a])).map(([id,r])=>'<div class="recipe">'+icon(goods[id].icon)+'<div><strong>'+goods[id].name+' × '+game.count(id)+'</strong><small>'+r.note+'</small><small>'+costs(r.cost)+'</small></div><button data-craft="'+id+'" '+(game.enough(r.cost)&&(!['boots','cloak','seal'].includes(id)||!game.count(id))?'':'disabled')+' aria-label="Craft '+goods[id].name+'">'+(r.activity?'Play recipe':'Craft')+'</button></div>').join('');
+  const craft=Object.entries(recipes).sort(([a],[b])=>Number(!!game.destination()?.needs[b])-Number(!!game.destination()?.needs[a])).map(([id,r])=>{
+    const q=state.deeds.quality[id],where=places[r.station].name;
+    const ready=game.enough(r.cost)&&!game.owned(id);
+    const travel=['repair','boots','cloak','seal','vessel'].includes(id);
+    return '<div class="recipe">'+icon(goods[id].icon)+'<div><strong>'+goods[id].name+' × '+game.count(id)+(q===undefined?'':' · '+grades[q])+'</strong><small>'+r.note+'</small><small>'+(travel?where:'Anywhere · '+where)+' · '+costs(r.cost)+'</small></div><button data-craft="'+id+'" '+(ready?'':'disabled')+' aria-label="Make '+goods[id].name+'">'+(game.owned(id)?'Made':travel?'Walk to site':'Make here')+'</button></div>';
+  }).join('');
   const treasure=game.count('silver'),crest=game.count('crest');
-  const relics=['mirror','ore','seal','heart','energy'].filter(game.count).map(id=>'<p>'+goods[id].name+' · '+({mirror:'perfect dodges heal',ore:'craft at the work mat',seal:'stronger charged strikes',heart:'one extra health point',energy:'faster divine recovery'})[id]+'</p>').join('');
+  const relics=['mirror','ore','seal','heart','energy'].filter(game.count).map(id=>'<p>'+goods[id].name+' · '+({mirror:'perfect dodges heal',ore:'shape at the blacksmith’s forge',seal:'stronger charged strikes',heart:'one extra health point',energy:'faster divine recovery'})[id]+'</p>').join('');
   const valuables=(treasure||crest||relics)?'<div class="royal-options"><section><h3>Valuables</h3>'+relics+
-    (treasure?'<p>'+treasure+' stamped silver</p>'+btn('tradeSupplies','Trade '+(state.edict==='share'?1:2)+' silver for supplies')+(treasure>=4&&!game.count('boots')?btn('buyBoots','Sandals · 4 silver'):''):'')+
+    (treasure?'<p>'+treasure+' stamped silver</p>'+btn('tradeSupplies','Trade '+(state.edict==='share'||state.deeds.vault?1:2)+' silver for supplies')+(treasure>=4&&!game.count('boots')?btn('buyBoots','Sandals · 4 silver'):''):'')+
     (crest?'<p>Bronze crest · charge with X or the Charge button.</p>':'')+'</section></div>':'';
-  show('bag',heading('GATHERING & CRAFTING','Your satchel')+'<p>Tap Strike or Space to attack. Hold until the ring fills, then release for a heavy blow. Dodge through an impact with C for a counter. Jump over fallen columns with J. Boars warn before charging. Turn hides and wool into travel gear, and eat provisions to recover health.</p>'+(message?'<p role="status">'+message+'</p>':'')+'<div class="items">'+items+'</div>'+valuables+'<h3>At the work mat</h3>'+craft+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
+  show('bag',heading('GATHERING & CRAFTING','Your satchel')+'<p>Tap Strike or Space to attack. Hold until the ring fills, then release for a heavy blow. Dodge through an impact with C for a counter. Jump over fallen columns with J. Boars warn before charging. Turn hides and wool into travel gear, and eat provisions to recover health.</p>'+(message?'<p role="status">'+message+'</p>':'')+'<div class="items">'+items+'</div>'+valuables+'<h3>Recipes</h3>'+craft+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
 }
-function crafting(id,finish,atForge=false){
-  const activity=craftActivity(id);
-  show('crafting',heading(activity.subtitle,activity.title)+'<div id="workbench"></div><div class="actions">'+
-    btn(atForge?'resume':'bag',atForge?'Leave the forge':'Back to satchel')+'</div>');
-  craftCleanup=playCraft($('#workbench'),activity,{cue,finish:()=>{
-    if(finish()){
-      if(!atForge)satchel(goods[id].name+' added to your satchel.');
-    }else if(atForge)dismiss();
-    else satchel('Gather the ingredients to try again.');
+function crafting(id,finish){
+  if(!work.hidden)return;
+  work.hidden=false;
+  game.pause(true);
+  const sections=document.querySelectorAll('.below,.controls,nav,.utilities button:not(#sound)');
+  sections.forEach(el=>el.inert=true);
+  function leave(){
+    sections.forEach(el=>el.inert=false);
+    work.hidden=true;work.className='';work.replaceChildren();game.pause(false);
+    stage.focus({preventScroll:true});
+  }
+  playCraft(work,id,game.getState(),{cue,leave,finish:(grade,dye)=>{
+    leave();
+    if(!finish(grade,dye))notice('The materials were returned.');
   }});
+  if(stage.getBoundingClientRect().bottom>innerHeight||stage.getBoundingClientRect().top<0)stage.scrollIntoView({block:'center'});
 }
-const reading={
-  foam:'https://chs.harvard.edu/primary-source/hesiod-theogony-sb/',
-  cave:'https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0548.tlg001.perseus-eng2/section%3A1.1.7/',
-  smiths:'https://atlas.perseus.tufts.edu/library/passage/urn%3Acts%3AgreekLit%3Atlg0548.tlg001.perseus-eng2%3A1.1.6-1.2.3/',
-  atlas:'https://intertextual.bible/read/homer-odyssey-book-1',
-  fire:'https://www-current.chs.harvard.edu/primary-source/hesiod-works-and-days-sb/',
-  hymn:'https://chs.harvard.edu/primary-source/homeric-hymn-to-demeter-sb/'
-};
 function talePanel(message=''){
   const s=game.getState(),d=s.deeds;
   const cards=Object.entries(tales).map(([id,t])=>{
@@ -147,7 +157,7 @@ function talePanel(message=''){
     const action=active?'<button data-tale="leave">Abandon story</button>':
       done?'<strong>Remembered</strong>':!available?'<small>'+reason+'</small>':
       d.thread?'':'<button data-tale="'+id+'">Follow story</button>';
-    return '<section><h3>'+t.title+'</h3><p><a href="'+reading[id==='jar'?'fire':id]+'" target="_blank" rel="noopener">'+t.source+'</a></p><p>'+(active?game.destination().why:t.reward)+'</p>'+action+'</section>';
+    return '<section><h3>'+t.title+'</h3><p>'+(active?game.destination().why:t.reward)+'</p>'+action+'</section>';
   }).join('');
   show('codex',heading('THE PAINTED CHRONICLE','Island stories')+
    '<p>'+(message||'Follow these memories on the island. Your main journey waits. Leaving a story resets its steps and spent offerings stay spent.')+'</p><div class="tales">'+cards+'</div><div class="actions">'+btn('resume','Return to the island')+'</div>');
@@ -180,12 +190,12 @@ function archive(id){
     [seen.giant,'The Hundred-Handed Ones · the decisive stone volley.'],
     [s.deeds.vault,'Painted Vault · the Sun mirror restores health on a perfect dodge.'],
     [s.deeds.hunt,'Bronze Boar · the crest breaks the quarry wall.'],
-    ...Object.keys(s.deeds.tales).map(k=>[true,tales[k].title+' · '+tales[k].source])
+    ...Object.keys(s.deeds.tales).map(k=>[true,tales[k].title])
   ].filter(([ok])=>ok);
   show('codex',heading('DISCOVERIES','The house of Kronos')+'<div class="tree">'+tree+'</div>'+
     (id?'<p><b>'+nameOf(id)+'</b> · '+lives[id]+'</p>':'<p>Choose a name. Meet the others on your journey.</p>')+
     '<h3>Places, beings and relics</h3>'+finds.map(([,text])=>'<p>'+text+'</p>').join('')+
-    '<p>Ancient traditions follow the chapter sources and the Homeric Hymn to Demeter. The families of the island, dialogue, choices and playable rewards are imagined.</p>'+
+    '<h3>Painted on the rim</h3>'+memories(s.deeds).map(([name,words])=>'<p><b>'+name+'</b> · '+words+'</p>').join('')+
     '<div class="actions">'+btn('tales','Island stories')+btn('resume','Continue')+'</div>');
 }
 function recordPanel(){
@@ -223,16 +233,21 @@ function speak(who){
     [hero,'What do you remember most?','think','listen'],
     [person,reply,'reach','bow']
   ],[['Ask about the island',[[person,s.deeds.fallen?'At dusk we light lamps in the broken houses, so the people coming home know where to turn.':s.edict==='share'?'At court the bread is shared. Traders ask only one piece of silver for supplies.':'The potter’s jar by the court shows three signs. Look for them at the grove, the quarry and the shore.','point']]]]);
+  const seen=memories(s.deeds);
+  if(seen.length){
+    const witness=seen[(Number(who.id?.slice(-1))||0)%seen.length];
+    play.questions.push([witness[0],[[person,witness[1],'reach','think']]]);
+  }
   if(who.id)play.names={[person]:who.name};
   perform(theatre,play);
 }
 function codex(i){
   const ch=chapters[i],tabs=chapters.map((c,j)=>'<button data-entry="'+j+'" aria-label="'+c.title+'" aria-pressed="'+(j===i)+'">'+numerals[j]+'</button>').join('');
   controls.revisit=()=>dismiss(()=>game.replayChapter(i));
-  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="actions">'+btn('archive','Discoveries & family')+btn('tales','Island stories',true)+btn('record','Your choices')+'</div><div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+ch.sources.map(([label,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+label+'</a>').join(' · ')+'<p>The treasury choice, island routes, puzzles, fights, hunting, crafted objects and dialogue dramatize the ancient accounts. The architecture combines classical Greek references in an imagined mythic landscape. Animated figure poses interpret the profile silhouettes and incised details of Attic black-figure pottery.</p><a href="https://www.getty.edu/art/collection/object/103SX6" target="_blank" rel="noopener">Art reference · Attic amphora with Poseidon, Getty Museum</a> · <a href="https://www.theacropolismuseum.gr/en/other-monuments-periklean-building-programme/erechtheion" target="_blank" rel="noopener">The Erechtheion · Acropolis Museum</a> · <a href="https://www.metmuseum.org/art/collection/search/247191" target="_blank" rel="noopener">Animal friezes · The Metropolitan Museum of Art</a>'+btn('prologue','Replay the prologue')+(game.complete()?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
+  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="actions">'+btn('archive','Discoveries & family')+btn('tales','Island stories',true)+btn('record','Your choices')+'</div><div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+btn('prologue','Replay the prologue')+(game.complete()?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
 }
 function ending(){
-  perform(theatre,{...epilogue(state),curtain:true,actions:[
+  perform(theatre,{...lastLamp(epilogue(state),state.deeds),curtain:true,actions:[
     ['Explore the island',leaveConversation],['Open the chronicle',()=>codex(5)],['Play again',()=>controls.restart()]
   ]});
 }
@@ -241,21 +256,21 @@ function carvedSymbol(name){return '<span class="carved-symbol" aria-hidden="tru
 function explorationPanel(id,feedback=''){
  const site=exploration[id],progress=game.getState().deeds;
  let body='';
- if(site.kind==='clue')body='<p>Three figures circle the jar from the handle. Their order is carved again outside the vault.</p><div class="carved-pattern">'+
+ if(site.kind==='clue')body='<p>Three households signed the pot. A shepherd, a mason and a boatman. When the doors of the vault shut, they left a mark for their children.</p><div class="carved-pattern">'+
    vaultPattern.map(name=>'<span>'+carvedSymbol(name)+'</span>').join('')+'</div>'+
    '<p>The grove, quarry and shore each have a turning stone. Read them in that order. The vault stands south of the grove.</p>';
  else if(site.kind==='glyph'){
    const selected=progress.carvings[site.index];
-   body='<p>Turn this stone to the figure that belongs in the '+['first','second','third'][site.index]+' position.</p>'+
+   body=(progress.signed[site.index]?'<p>'+marks[site.index][1]+'</p>':'')+'<p>Turn this stone to the figure that belongs in the '+['first','second','third'][site.index]+' position.</p>'+
      '<div class="carved-pattern">'+glyphs.map(name=>'<button type="button" data-glyph="'+name+'" aria-pressed="'+(selected===name)+'">'+carvedSymbol(name)+'</button>').join('')+'</div>';
    controls.turnCarving=name=>{if(game.setCarving(id,name))explorationPanel(id,name+' faces outward.');};
  }else if(site.kind==='vault'){
-   body=progress.vault?'<p>The chest is empty. Its silver is in your satchel.</p>':
+   body=progress.vault?'<p>The jars are back in the market. The bakers sell at the old price again.</p>':
      '<p>The vault listens for the three stones. A painted jar near Titan Court shows the figures in order.</p>'+
      '<div class="carved-pattern">'+progress.carvings.map(name=>'<span>'+(name?carvedSymbol(name):'Unturned')+'</span>').join('')+'</div><div class="actions">'+btn('claimVault','Try the vault',true)+'</div>';
- }else if(site.kind==='hunt')body='<p>The bronze boar yielded its crest. Use Charge or X to break old stone.</p>';
+ }else if(site.kind==='hunt')body='<p>The children can take the flock out again. Charge the Crumbling Wall to open the stair for their families.</p>';
  else if(progress.open[id])body='<p>The way is open.</p>';
- else body='<p>'+({cliff:'A crack runs through the cliff. Bring Zeus within reach and use Chain lightning.',tide:'Sea water covers the cave mouth. Bring Poseidon close and use Surge.',shade:'The bronze watch guards the gate. Bring Hades close and use Vanish.',brittle:'The old wall is crumbling. Earn the bronze boar’s crest and charge into it.'})[id]+'</p>';
+ else body='<p>'+({cliff:'The reapers need a warning before the fire reaches them. Use Zeus’s lightning here and turn the sun stone inside.',tide:'The harbour cistern has run dry. Bring Poseidon close and use Surge. A stone below blocks the old channel.',shade:'Families are hiding in the hills. Bring Hades close and use Vanish. Put out the lamp below to lead them through.',brittle:'Families need a path out of the quarry. Earn the boar’s crest, then charge the cracked wall.'})[id]+'</p>';
  show('explore',heading('ISLAND DISCOVERY',site.name)+body+(feedback?'<p role="status">'+feedback+'</p>':'')+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
  if(feedback)content.querySelector('[aria-pressed="true"],[data-act="resume"]')?.focus();
 }
@@ -263,7 +278,7 @@ function royalTreasury(){
   if(game.royalChoiceAvailable())decision('stores',answer=>{game.royalChoice(answer);leaveConversation();});
 }
 const theatre={
-  content:conversation,close:leaveConversation,cue,remember:game.remember,
+  look:id=>appearance(id,game.getState()),content:conversation,close:leaveConversation,cue,remember:game.remember,
   mount(play){
     if(panel.open){afterClose=null;panel.close();}
     conversation.hidden=false;
@@ -284,6 +299,7 @@ function story(who,beat){
   const play=opening(state)||later(state);
   if(play){
     const actions=game.atEnd()?[[game.complete()?'Read the ending':state.replay?'Return to the chronicle':'Begin '+chapters[state.chapter+1].title,game.complete()?ending:handoff],['Stay here',()=>dismiss()]]:undefined;
+    correspondence(play,state);
     perform(theatre,{...play,curtain:game.atEnd(),kicker:chapters[state.chapter].title,reward:beat.reward,actions});
     return;
   }
@@ -291,13 +307,14 @@ function story(who,beat){
 }
 function missing(needs){
   const id=Object.keys(needs).find(id=>game.count(id)<needs[id]),r=recipes[id];
+  if(r&&game.enough(r.cost)){game.craft(id);return;}
   const message=r?'Craft a '+goods[id].name.toLowerCase()+' for this part of the story.':'Gather '+game.shortage(needs)+' for this part of the story.';
   show('missing',heading('STORY OFFERING',goods[id].name)+'<p>'+message+'</p>'+(r?'<p>'+costs(r.cost)+'</p>':'')+'<div class="actions">'+btn('bag','Open satchel',true)+btn('resume','Explore')+'</div>');
 }
 function choices(){return chapters[state.chapter].cast.map((id,i)=>'<button data-actor="'+i+'" aria-pressed="'+(id===state.actor)+'">'+figures[id].name+'</button>').join('');}
 function update(s){
   const old=state;state=s;const c=chapters[s.chapter],dest=game.destination();
-  if(s.deeds.thread||$('#chapter-title').dataset.thread||old?.chapter!==s.chapter||old?.beat!==s.beat||old?.actor!==s.actor){
+  if(old?.port!==s.port||old?.aboard!==s.aboard||s.deeds.thread||$('#chapter-title').dataset.thread||old?.chapter!==s.chapter||old?.beat!==s.beat||old?.actor!==s.actor){
     $('#chapter-title').dataset.thread=s.deeds.thread||'';
     $('#chapter').textContent='Chapter '+numerals[s.chapter];$('#chapter-title').textContent=c.title;
     $('#actor').textContent=figures[s.actor].name;$('#actor-icon').setAttribute('href','#i-'+figures[s.actor].sign);
@@ -309,6 +326,10 @@ function update(s){
     lastNear=null;lastMap=0;
   }
   if(dest){const needs=Object.entries(dest.needs).flatMap(([id,n])=>game.count(id)>=n?[[id,n]]:Object.entries(recipes[id]?.cost||{[id]:n}));$('#destination').textContent=places[dest.place].name+(needs.length?' · '+needs.map(([id,n])=>goods[id].name+' '+Math.min(n,game.count(id))+'/'+n).join(' · '):'');$('#story-text').textContent=dest.why;}
+  if(s.port==='lamps'&&!s.aboard&&!s.deeds.thread){
+    $('#objective').textContent=errands[s.deeds.lamps][0];
+    $('#destination').textContent=errands[s.deeds.lamps][1];
+  }
   if(s.deeds.thread){
     $('#cast').hidden=true;
     $('#chapter-title').textContent=tales[s.deeds.thread].title;
@@ -346,7 +367,7 @@ const controls={
   prologue:()=>intro(0),map:mapPanel,bag:()=>satchel(),resume:()=>dismiss(),ending,
   next:()=>state.replay?dismiss(()=>game.exitReplay()):handoff(),exitReplay:()=>dismiss(()=>game.exitReplay()),
   restart:()=>show('confirm',heading('NEW JOURNEY','Start again?')+'<p>This clears the island inventory and chapter progress in this browser.</p><div class="actions">'+btn('resume','Keep my journey',true)+btn('reset','Start again')+'</div>'),
-  claimVault:()=>explorationPanel('vault',game.claimVault()?'Sun mirror acquired. Perfect dodges heal you. You also take 8 silver and 4 provisions.':'The door holds. Read the painted jar and check the three stones.'),
+  claimVault:()=>explorationPanel('vault',game.claimVault()?'The bakers carry seed grain home. Market stalls and shelters open. Eight silver, four provisions and the Sun mirror are yours.':'The door holds. Read the painted jar and check the three stones.'),
   buyBoots:()=>{if(game.buyUpgrade())satchel('Leather sandals equipped.');},
   tradeSupplies:()=>{if(game.tradeSupplies())satchel('You trade for wood, flax, flint and provisions.');},
   shareTreasury:()=>dismiss(()=>game.royalChoice('share')),
@@ -368,17 +389,7 @@ content.addEventListener('click',e=>{
   if(b.dataset.place){dismiss(()=>game.walkToPlace(b.dataset.place));return;}
   if(b.dataset.find){dismiss(()=>game.walkToMaterial(b.dataset.find));return;}
   if(b.dataset.craft){
-    if(b.disabled)return;
-    const id=b.dataset.craft;
-    if(recipes[id].activity){game.craft(id);return;}
-    b.disabled=true;
-    const row=b.closest('.recipe');row.classList.add('binding');
-    setTimeout(()=>{
-      if(panel.open&&panel.dataset.view==='bag'&&row.isConnected&&game.craft(id)){
-        satchel(goods[id].name+' added to your satchel.');
-        content.querySelector('button[data-craft="'+id+'"]:not(:disabled)')?.focus();
-      }
-    },550);
+    if(!b.disabled)dismiss(()=>game.craft(b.dataset.craft));
     return;
   }
   if(b.dataset.entry!==undefined){codex(Number(b.dataset.entry));content.querySelector('[data-entry="'+b.dataset.entry+'"]').focus();return;}
@@ -393,6 +404,7 @@ $('#pause').onclick=pausePanel;$('#action').onclick=()=>{game.interact();if(!pan
 $('#turn-left').onclick=()=>game.camera(-Math.PI/4);$('#turn-right').onclick=()=>game.camera(Math.PI/4);$('#zoom-out').onclick=()=>game.camera(0,-.15);$('#zoom-in').onclick=()=>game.camera(0,.15);
 $('#expand').onclick=async()=>{const main=$('#game');if(document.fullscreenElement)await document.exitFullscreen();else if(main.classList.contains('expanded'))main.classList.remove('expanded');else try{await main.requestFullscreen();}catch{main.classList.add('expanded');}stage.focus({preventScroll:true});};
 window.addEventListener('keydown',e=>{
+  if(!work.hidden)return;
   if(!conversation.hidden){
     if(e.code==='Escape'){e.preventDefault();leaveConversation();}
     return;
@@ -466,22 +478,30 @@ world.addEventListener('pointermove',e=>{
   const hovered=hit.target;el.textContent=hovered.kind==='place'&&!places[hovered.id].site?activeResident(hovered.id,state).name+' · '+places[hovered.id].name:game.actionLabel(hovered);
   el.style.left=Math.min(x+12,world.clientWidth-155)+'px';el.style.top=Math.min(y+12,world.clientHeight-38)+'px';el.hidden=false;
 });world.onpointerleave=()=>{$('#hover').hidden=true;};
-game.start({memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
+game.start({station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
  actions:[['Lead with '+nameOf(id),()=>{game.selectActor(chapters[state.chapter].cast.indexOf(id));leaveConversation();}],['Stay here',leaveConversation]]} )});
 if(!state.intro)intro(0);
 let previous=performance.now(),lastLabels='',lastRegion='';
 function loop(now){
   const dt=Math.min(.09,Math.max(0,(now-previous)/1000));previous=now;
   if(!document.hidden){
-    game.tick(dt);const s=game.getState(),target=game.destination()?.place,power=game.powerName();
+    game.tick(dt);const s=game.getState(),target=s.port==='lamps'&&!s.aboard&&!s.deeds.thread?['refuge','lampKiln','beacon','refuge'][s.deeds.lamps]:game.destination()?.place,power=game.powerName();
     combatHud(s);
+    const task=game.destination();
+    const ready=s.port==='lamps'&&s.deeds.lamps===2&&!game.count('torch')&&game.enough(recipes.torch.cost)?'torch':Object.keys(task?.needs||{}).find(k=>recipes[k]&&!game.count(k)&&game.enough(recipes[k].cost));
+    make.hidden=!ready||s.aboard||!!s.encounter||underground(s.z);
+    if(ready&&make.dataset.recipe!==ready){
+      make.dataset.recipe=ready;make.textContent=(ready==='repair'?'Go to skiff':'Make '+goods[ready].name);
+    }
     if(audioEnabled)score(audioCtx,s,season(s),lastRegion,conversation.querySelector('[data-effect=silence]'));
     charge.hidden=!game.count('crest')||s.aboard;
     const wait=Math.ceil(game.chargeWait());
     charge.disabled=wait>0;const label=wait?'Charge · '+wait+'s':'Charge · X';if(charge.textContent!==label)charge.textContent=label;
     gift.hidden=!power;gift.disabled=s.powerWait>0||s.aboard&&s.actor!=='poseidon';
     if(power){const label=power+(s.powerWait>0?' · '+Math.ceil(s.powerWait)+'s':' · V');if(gift.textContent!==label)gift.textContent=label;}
-    if(!conversation.hidden){
+    if(!work.hidden){
+      view.frame({...s,conversation:true,working:true},null,null,dt,now/1000);
+    }else if(!conversation.hidden){
       view.frame({...s,conversation:true},null,null,dt,now/1000);
     }else if(!s.paused||lastMap===0){view.frame(s,target,game.waypoint(),dt,now/1000);
       const next=view.labels().map(l=>'<span class="world-label '+l.kind+'" style="left:'+Math.round(l.x)+'px;top:'+Math.round(l.y)+'px">'+l.text+'</span>').join('');

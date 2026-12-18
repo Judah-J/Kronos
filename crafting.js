@@ -1,140 +1,162 @@
-const games={
-  line:{
-    title:'Bind the handline',icon:'haft',subtitle:'Gaia’s Grove',
-    instructions:'Follow the knot pattern from left to right. A wrong pass loosens the last loop.',
-    sequence:['Over','Under','Pull tight']
-  },
-  repair:{
-    title:'Lash the skiff timbers',icon:'wood',subtitle:'The ferryman’s skiff',
-    instructions:'Cross the lashings in the order shown, then cinch them around the stay.',
-    sequence:['Left lashing','Right lashing','Left lashing','Cinch']
-  },
-  bundle:{
-    title:'Swaddle the stone',icon:'bundle',subtitle:'Rhea’s work mat',
-    instructions:'Fold the flax in the order shown so the stone stays hidden.',
-    sequence:['Fold the ends','Wrap the sides','Tuck the seam']
-  },
-  torch:{
-    title:'Spark the torch',icon:'torch',subtitle:'The cinder path',
-    stages:[{label:'Catch the spark',instruction:'Strike the flint when the marker crosses the gold band. Land two sparks to light the torch.',action:'Strike flint',hits:2,band:[.29,.71],seconds:1.8}]
-  },
-  thunderbolt:{
-    title:'Forge Zeus’s thunderbolt',icon:'bolt',subtitle:'The Cyclopes’ Forge',
-    stages:[
-      {label:'Heat the blank',instruction:'Brontes sets the blank in the coals. Work the bellows three times to bring it up to heat.',action:'Pump bellows',hits:3},
-      {label:'Shape the thunderbolt',instruction:'Strike when the marker crosses the gold band. Shape all three points of the bolt.',action:'Hammer strike',hits:3,band:[.31,.69],seconds:1.65},
-      {label:'Catch the storm',instruction:'Brontes holds the finished bolt to the sky. Seal it as the charge passes through the gold band.',action:'Seal the charge',hits:1,band:[.34,.66],seconds:1.6}
-    ]
-  }
-};
+import {appearance,lead,portrait} from './figures.js?v=20261217-wheel1';
+import {projects,paint,platform,arm,grip,finished} from './work-art.js?v=20261217-wheel1';
 
-export function craftActivity(id){return games[id];}
-
-function craftIcon(id){
-  return '<svg class="icon craft-piece" aria-hidden="true"><use href="#i-'+id+'"></use></svg>';
-}
-
-export function playCraft(root,game,{finish,cue}){
-  root.innerHTML='<div class="craft-work" data-material="'+game.icon+'">'+craftIcon(game.icon)+'<span class="craft-spark" aria-hidden="true"></span></div>'+
-    '<h3 class="craft-task"></h3><p class="craft-help"></p><div class="craft-pattern" aria-hidden="true"></div>'+
-    '<div class="craft-meter" aria-hidden="true" hidden><div class="craft-band"></div><i></i></div>'+
-    '<p class="craft-result" role="status"></p><div class="craft-buttons"></div>';
-  const work=root.querySelector('.craft-work'),title=root.querySelector('.craft-task'),help=root.querySelector('.craft-help');
-  const pattern=root.querySelector('.craft-pattern'),meter=root.querySelector('.craft-meter'),marker=meter.querySelector('i');
-  const message=root.querySelector('.craft-result'),buttons=root.querySelector('.craft-buttons');
-  const controller=new AbortController(),events={signal:controller.signal};
-  let frame=0,stage=0,progress=0,position=0,started=0,done=false,assist=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function stop(){cancelAnimationFrame(frame);controller.abort();}
-  function button(label,action,className=''){
-    const control=document.createElement('button');
-    control.type='button';control.textContent=label;control.className=className;
-    control.addEventListener('click',action,events);buttons.append(control);
-    return control;
+// A stroke starts on a physical handle. The final distance to the join determines the fit.
+export const grades=['Standard','Fine','Masterwork'];
+export function playCraft(root,id,s,{cue,finish,leave}){
+  const {title,steps}=projects[id],sky=id==='thunderbolt';
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const look=appearance(lead(s),s,true);
+  const controller=new AbortController();
+  const on=(el,name,fn)=>el.addEventListener(name,fn,{signal:controller.signal});
+  const $=q=>root.querySelector(q);
+  const figure=portrait(look,true);
+  root.dataset.recipe=id;
+  root.innerHTML='<div class="haze"></div><div class="cloud-bank"></div><div class="work-head"><small></small><h2></h2><div class="stitches"></div></div>'+
+    '<svg class="craft-floor" viewBox="0 0 460 320" role="img" aria-label="'+title+'">'+
+    '<ellipse cx="178" cy="291" rx="115" ry="10" fill="#25150f55"/>'+
+    (sky?'<g class="smith" transform="translate(465 39) scale(-.91 .91)">'+portrait('cyclops',true).replace('width="306" height="378"','width="204" height="252"')+'</g>':'')+
+    '<g class="worker" data-look="'+look+'">'+figure.replace('width="306" height="378"','width="204" height="252"')+'</g>'+
+    '<g class="base">'+platform(id)+'</g><g class="support"></g><g class="material"></g><g class="grasp"></g><g class="guides"></g><g class="flecks"></g></svg>'+
+    '<div class="work-foot">'+(id==='cloak'?'<button class="dye" aria-label="Switch cloak dye">Dye · Madder</button>':'')+'<div class="work-tip" role="status"></div><div><button class="quit-work">Leave</button><button class="steady"></button></div></div>';
+  const floor=$('svg'),worker=$('.worker'),head=$('.work-head'),help=$('.work-tip'),steady=$('.steady');
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  let index=0,score=0,held=null,start,end,pt,busy=false,done=false,raf,timer,grade=0,dye='madder';
+  const stop=()=>{controller.abort();cancelAnimationFrame(raf);clearTimeout(timer);};
+  const exit=()=>{stop();leave();};
+  const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(floor.getScreenCTM().inverse());
+  function draw(p){
+    pt=p;
+    const dx=end.x-start.x,dy=end.y-start.y;
+    const t=Math.max(0,Math.min(1,((p.x-start.x)*dx+(p.y-start.y)*dy)/(dx*dx+dy*dy)));
+    const tool=steps[index][6];
+    const x=Math.max(-30,Math.min(126,p.x-231));
+    worker.setAttribute('transform','translate('+x+' 25) scale(1.1)');
+    const shoulder={x:x+124,y:115};
+    const anchor={x:x+99,y:112};
+    $('.support').innerHTML=arm(anchor,{x:Math.min(x+211,221),y:188},true);
+    $('.material').innerHTML=paint(id,index,t,p,dye);
+    $('.grasp').innerHTML=arm(shoulder,p)+grip(p,tool,t);
+    const accurate=distance(p,end)<14;
+    $('.guides').innerHTML='<path d="M'+p.x+' '+p.y+' L'+end.x+' '+end.y+'" stroke="#fff4cd" stroke-width="3" stroke-dasharray="5 8" fill="none"/>'+
+      '<g class="socket" transform="translate('+end.x+' '+end.y+')"><circle r="21" fill="#30201ecc" stroke="'+(accurate?'#aaffc8':'#fff1c5')+'" stroke-width="3"/><path d="M-10 0H10M0 -10V10" stroke="#fff3c5" stroke-width="3"/></g>'+
+      '<circle class="handle" cx="'+p.x+'" cy="'+p.y+'" r="16" stroke="#ffc55b" fill="#ffd17033" stroke-width="4"/>';
   }
-  function award(){
-    if(done)return;
-    done=true;cancelAnimationFrame(frame);work.classList.add('crafted');
-    title.textContent='Ready to take';help.textContent='';pattern.replaceChildren();meter.hidden=true;
-    message.textContent='';buttons.replaceChildren();
-    button('Take '+(game.icon==='bolt'?'the thunderbolt':'the finished item'),()=>{
-      stop();finish();
-    },'primary').focus({preventScroll:true});
+  function ready(){
+    busy=false;
+    const [instruction,x,y,u,v]=steps[index];
+    root.dataset.step=index;
+    if(sky&&index===5)cue('thunder');
+    root.classList.toggle('storm',sky&&index>=5);
+    start={x,y};end={x:u,y:v};
+    head.querySelector('small').textContent=title+'  ·  '+(index+1)+' / '+steps.length;
+    head.querySelector('h2').textContent=instruction;
+    $('.stitches').innerHTML=steps.map((_,i)=>'<i class="'+(i<index?'made':i===index?'now':'')+'"></i>').join('');
+    const calls=['Let the leather fill with air.','Feed the fire!','Strike while the core is white.','Give it a second edge.','One more blow.','Raise it where the forks meet!','Hold the tip to the sky!'];
+    help.textContent=sky&&index?'Brontes  ·  “'+calls[index]+'”':'Drag the gold ring to the cross. Aim for the center.';
+    steady.textContent='Guide my hand';
+    draw(start);
   }
-  function feedback(success,text){
-    message.textContent=text;
-    work.classList.remove('craft-hit','craft-miss');
-    void work.offsetWidth;
-    work.classList.add(success?'craft-hit':'craft-miss');
-    cue(success?(game.icon==='bolt'?'hammer':'craft'):'wood');
+  function burst(p,sound){
+    const hot=['hammer','thunder','flint'].includes(sound);
+    cue(sound);
+    if(reduced)return;
+    $('.flecks').innerHTML=Array.from({length:hot?18:8},(_,i)=>{
+      const a=i*2.4,r=20+(i%7)*8;
+      return '<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(i%3+1)+'" fill="'+(hot?'#ffda71':'#ffedb8')+'" style="--dx:'+Math.cos(a)*r+'px;--dy:'+(Math.sin(a)*r-25)+'px"/>';
+    }).join('');
+    if(hot)floor.animate([{translate:'0 0'},{translate:'-3px 3px'},{translate:'3px -2px'},{translate:'0 0'}],{duration:165});
   }
-  function showPattern(reveal){
-    pattern.replaceChildren(...game.sequence.map((value,index)=>{
-      const step=document.createElement('span');
-      step.textContent=reveal||index<progress?value:String(index+1);step.classList.toggle('passed',index<progress);step.classList.toggle('current',index===progress);
-      return step;
-    }));
-    help.textContent=reveal?'Pattern: '+game.sequence.join(' → ')+'.':game.instructions;
+  function inspect(){
+    grade=score>=steps.length*1.75?2:score>=steps.length*.82?1:0;
+    const p={x:226,y:96};
+    worker.setAttribute('transform','translate(1 25) scale(1.1)');
+    $('.support').innerHTML=arm({x:100,y:111},{x:193,y:152},true);
+    $('.grasp').innerHTML=arm({x:126,y:116},p);
+    $('.guides').innerHTML='';
+    $('.material').innerHTML=finished(id,grade,dye);
+    if($('.dye'))$('.dye').hidden=true;
+    root.classList.add('inspecting');
+    $('.stitches').innerHTML='';
+    head.querySelector('small').textContent=grades[grade]+'  ·  '+title;
+    head.querySelector('h2').textContent=sky?'The sky answers your hand.':'Your work is complete.';
+    help.textContent=projects[id].perks[grade];
+    steady.textContent=sky?'Throw lightning':'Take '+title.toLowerCase();
+    $('.quit-work').hidden=true;done=true;busy=false;
+    burst(p,sky?'thunder':'relic');
+    if(sky)cue('awakening');
+    steady.focus({preventScroll:true});
   }
-  function arrange(){
-    title.textContent='Follow the pattern';
-    let reveal=true;
-    showPattern(reveal);
-    const options=[...new Set(game.sequence)];
-    // Keep the buttons still as a longer pattern progresses.
-    options.sort((a,b)=>a.localeCompare(b));
-    for(const option of options)button(option,()=>{
-      reveal=false;
-      if(option!==game.sequence[progress]){
-        progress=Math.max(0,progress-1);
-        work.style.setProperty('--craft-progress',progress/game.sequence.length);
-        showPattern(false);
-        feedback(false,'The work loosens. You can check the pattern and try again.');
-        return;
-      }
-      progress++;work.style.setProperty('--craft-progress',progress/game.sequence.length);
-      feedback(true,'Step '+progress+' of '+game.sequence.length+' complete.');
-      if(progress===game.sequence.length)award();
-      else showPattern(false);
-    });
-    button('Check pattern',()=>{reveal=!reveal;showPattern(reveal);},'craft-mode');
-    buttons.firstElementChild.focus({preventScroll:true});
+  function commit(){
+    if(busy)return;
+    busy=true;
+    const receive=()=>{stop();finish(grade,dye);};
+    if(!sky){receive();return;}
+    if(reduced){cue('thunder');receive();return;}
+    $('.grasp').innerHTML=arm({x:126,y:116},{x:255,y:70});
+    $('.material').innerHTML='<path d="M245 70l75 -29-14 17 122 -46-56 44 21 -8Z" fill="#fff7ba" stroke="#ffb343" stroke-width="4"/>';
+    burst({x:414,y:31},'thunder');
+    root.classList.add('unleashed');
+    timer=setTimeout(receive,630);
   }
-  function moveMarker(now){
-    const step=game.stages[stage],cycle=((now-started)/(step.seconds*1000))%2;
-    position=cycle<=1?cycle:2-cycle;
-    marker.style.left=position*100+'%';
-    frame=requestAnimationFrame(moveMarker);
-  }
-  function showStage(){
-    cancelAnimationFrame(frame);
-    const step=game.stages[stage];
-    title.textContent=step.label;
-    help.textContent=step.band&&assist
-      ? 'Work one stroke at a time. Press '+step.action.toLowerCase()+' when you are ready.'
-      : step.instruction;
-    pattern.replaceChildren();buttons.replaceChildren();
-    work.style.setProperty('--craft-progress',(stage+.2)/game.stages.length);
-    meter.hidden=!step.band||assist;
-    if(!meter.hidden){
-      const band=meter.querySelector('.craft-band');
-      band.style.left=step.band[0]*100+'%';band.style.width=(step.band[1]-step.band[0])*100+'%';
-      started=performance.now();marker.style.left='0%';position=0;frame=requestAnimationFrame(moveMarker);
+  function place(guided=false){
+    if(busy||held!==null)return;
+    if(done){commit();return;}
+    const error=distance(pt,end);
+    if(!guided&&error>34){
+      help.textContent='Almost. Hold the ring and release over the cross. No materials lost.';
+      draw(start);return;
     }
-    button(step.action,()=>{
-      if(step.band&&!assist&&(position<step.band[0]||position>step.band[1])){
-        feedback(false,'Off the gold band. Try the next pass.');return;
-      }
-      progress++;
-      work.style.setProperty('--craft-progress',(stage+progress/step.hits)/game.stages.length);
-      feedback(true,progress+' of '+step.hits+' for '+step.label.toLowerCase()+'.');
-      if(progress<step.hits)return;
-      stage++;progress=0;
-      if(stage===game.stages.length)award();
-      else showStage();
-    },'primary').focus({preventScroll:true});
-    if(step.band)button(assist?'Use timed mode':'Use untimed mode',()=>{assist=!assist;showStage();},'craft-mode');
+    const fit=guided?0:error<=12?2:error<=23?1:0;
+    busy=true;score+=fit;
+    const from=pt,begin=performance.now(),duration=reduced?0:guided?490:100;
+    function move(now){
+      const f=duration?Math.min(1,(now-begin)/duration):1;
+      draw({x:from.x+(end.x-from.x)*f,y:from.y+(end.y-from.y)*f});
+      if(f<1){raf=requestAnimationFrame(move);return;}
+      const sound=steps[index][5];
+      burst(end,sound);
+      $('.guides').innerHTML='';
+      help.textContent=['Fitted','Good fit','Perfect fit'][fit];
+      timer=setTimeout(()=>{if(index+1===steps.length)inspect();else{index++;ready();}},reduced?90:390);
+    }
+    move(begin);
   }
-  if(game.sequence)arrange();
-  else showStage();
+  on(floor,'pointerdown',e=>{
+    if(busy||done||held!==null||e.button!==0)return;
+    if(distance(point(e),pt)>39){help.textContent='Start on the gold ring, then drag to the cross.';return;}
+    held=e.pointerId;floor.setPointerCapture(held);e.preventDefault();
+  });
+  function drag(e){
+    const p=point(e);
+    draw({x:Math.max(130,Math.min(410,p.x)),y:Math.max(30,Math.min(266,p.y))});
+  }
+  on(floor,'pointermove',e=>{if(e.pointerId===held)drag(e);});
+  on(floor,'pointerup',e=>{if(e.pointerId===held){held=null;drag(e);place();}});
+  on(floor,'lostpointercapture',e=>{if(e.pointerId===held){held=null;draw(start);}});
+  if($('.dye'))on($('.dye'),'click',()=>{
+    if(busy||done||held!==null)return;
+    dye=dye==='sea'?'madder':'sea';
+    $('.dye').textContent=dye==='sea'?'Dye · Aegean':'Dye · Madder';
+    draw(pt);cue('cloth');
+  });
+  on($('.quit-work'),'click',exit);
+  on(steady,'click',()=>place(true));
+  on(window,'keydown',e=>{
+    if(e.code==='Escape'&&!done){exit();return;}
+    if(held!==null||busy||e.altKey||e.metaKey||e.ctrlKey)return;
+    if(!done&&e.key.startsWith('Arrow')){
+      e.preventDefault();
+      const delta=e.shiftKey?3:10;
+      draw({x:Math.max(130,Math.min(410,pt.x+delta*((e.key==='ArrowRight')-(e.key==='ArrowLeft')))),
+        y:Math.max(30,Math.min(266,pt.y+delta*((e.key==='ArrowDown')-(e.key==='ArrowUp'))))});
+      help.textContent='Arrow keys to position · Shift for fine steps · Space to fit';
+      floor.focus({preventScroll:true});
+    }else if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){
+      e.preventDefault();if(!e.repeat)place();
+    }
+  });
+  floor.setAttribute('tabindex','0');
+  floor.focus({preventScroll:true});ready();
   return stop;
 }

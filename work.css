@@ -1,0 +1,55 @@
+#stage:has(#work:not([hidden])){height:clamp(475px,74dvh,850px);container-type:size}
+#stage:has(#work:not([hidden]))>:not(#world,#work,.grain-layer,#weather){visibility:hidden}
+#work{position:absolute;inset:0;z-index:10;isolation:isolate;overflow:hidden;background:linear-gradient(#25140ea6,transparent 34% 69%,#231711a6);color:#ffedcb}
+#work .haze{position:absolute;inset:0;pointer-events:none;transition:background .6s}
+#work .craft-floor{position:absolute;inset:16% 0 17%;width:100%;height:67%;overflow:visible;touch-action:none;user-select:none;cursor:grab;filter:drop-shadow(0 5px 2px #23120e40)}
+#work .craft-floor:active{cursor:grabbing}
+#work .craft-floor:focus{outline:none}
+#work .worker .arm,#work .worker .back-arm,#work .knees,#work .tear{display:none}
+#work .worker .head{transform-origin:102px 70px;transform:rotate(10deg)}
+#work .worker .body{transform-origin:95px 152px;transform:rotate(6deg)}
+#work.inspecting .worker .head{transform:rotate(-9deg)}
+.work-head,.work-foot{position:absolute;left:50%;transform:translateX(-50%);text-align:center;width:min(96%,640px);text-shadow:0 2px 4px #241510}
+.work-head{top:3%;pointer-events:none}
+.work-head h2{font:700 clamp(21px,4.6cqh,37px)/1.05 var(--serif);margin:4px auto 10px;color:#fff0d3}
+.work-head small{font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.16em;color:#ffe0a2}
+.stitches{display:flex;gap:8px;justify-content:center}
+.stitches i{width:9px;height:9px;background:#412818;border:1px solid #e8c68b;transform:rotate(45deg)}
+.stitches i.now{background:#fff2c9;box-shadow:0 0 10px #fff}.stitches i.made{background:#dc8c43}
+.work-foot{bottom:3%}
+.work-tip{font:600 clamp(15px,2.8cqh,21px)/1.17 var(--serif);background:#271a14e5;border:1px solid #cd9859;display:inline-block;border-radius:9px;padding:7px 14px;margin-bottom:8px}
+.work-foot button{border-radius:6px;padding:10px 16px;background:#291b14;color:#ffdda5;border:1px solid #dbaf71;font-weight:650;font-size:14px;margin-inline:3px}
+.work-foot .steady{background:#ffd18b;color:#301f18}
+.work-foot button:hover{filter:brightness(1.2)}
+#work .flecks circle{animation:fleck .46s ease-out both}
+#work .handle{filter:drop-shadow(0 0 4px #612609)}
+#work .guides{filter:drop-shadow(0 1px 2px #25170a)}
+#work.storm .haze{background:radial-gradient(ellipse at top,#292a48ef 3%,#1b2436bb 48%,#35445b52)}
+#work.storm.inspecting .haze{background:radial-gradient(circle at 52% 40%,#fff6b889,#212639af 50%)}
+#work.unleashed{animation:awakening .55s both}
+@keyframes fleck{to{translate:var(--dx) var(--dy);opacity:0}}
+@keyframes awakening{0%,45%{background:#fff3bb}100%{background:#bc642446}}
+@media(max-width:560px){#stage:has(#work:not([hidden])){height:clamp(455px,71dvh,685px)}.work-head{top:6%}.work-foot{bottom:5%}.work-tip{max-width:92%}}
+@media(max-height:490px) and (orientation:landscape){#stage:has(#work:not([hidden])){height:100dvh;min-height:295px}.work-head{top:1%}.work-head h2{font-size:18px;margin:1px auto 5px}.work-tip{font-size:14px;padding:4px 7px;margin-bottom:2px}.work-foot button{padding:6px}.work-foot{bottom:1%}}
+
+#make{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);background:#ffdc91;border:2px solid #482c17;color:#381d12;font-weight:700;border-radius:5px;padding:9px 14px;box-shadow:0 2px 8px #25140961}
+@media(max-width:700px){#make{bottom:75px;max-width:48%}}
+
+#stage:has(#make:not([hidden])) #toast{bottom:68px}
+.work-foot .dye{display:block;font-size:12px;padding:6px 14px;margin:0 auto 5px;background:linear-gradient(115deg,#853722 50%,#1d5c64 51%);color:#ffedcb}
+.work-foot .dye[hidden]{display:none}
+#work .cloud-bank{display:none}
+#work.storm .cloud-bank{display:block;position:absolute;inset:0 0 52%;background:radial-gradient(ellipse at 21% 0%,#151a2e 10%,transparent 50%),radial-gradient(ellipse at 69% 0%,#32374e 23%,transparent 55%),radial-gradient(ellipse at 95% 3%,#171a28 14%,transparent 60%);background-size:125% 105%;animation:squall 3s ease-in-out infinite alternate}
+#work .smith .arm{transform-origin:116px 83px;animation:smith 1.3s ease-in-out infinite alternate}
+#work .smith .head{transform-origin:97px 76px;animation:nod 2s ease-in-out infinite alternate}
+#work .worker .head{transition:transform .48s}
+#work.inspecting .material{transform-origin:250px 128px;animation:lift .42s ease-out}
+@keyframes lift{from{transform:translateY(34px) rotate(12deg)}}
+@keyframes smith{to{transform:rotate(-42deg)}}
+@keyframes nod{to{transform:rotate(7deg)}}
+@keyframes squall{to{background-position:100% 20%}}
+@media(max-width:700px){#make{bottom:112px;padding:7px 11px;font-size:13px}#stage:has(#make:not([hidden])) #toast{bottom:auto;top:27%}}
+@media (prefers-reduced-motion:reduce){#work *{animation:none!important;transition:none!important}}
+
+.lamps-route{padding:12px 14px;border:1px solid #996736;background:#382618;margin:10px 0;font:16px/1.4 var(--serif)}
+.lamps-route h3{margin:0 0 4px}.lamps-route button{background:#eab36d;color:#23180f;font-weight:bold;padding:7px 10px;border-radius:4px}

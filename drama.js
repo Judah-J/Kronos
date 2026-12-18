@@ -246,8 +246,8 @@ export function later(s){
     ['defeated','Could you wait until the sun clears the hill?','think','listen'],
     ['keeper','I can make the hinges take a little longer.','bow','listen']
   ]);
-  case '5.2':return scene('The last sliver of sky','underworld','defeated young',[
-    ['young',vows[d.promise]||'I will.','reach','kneel','knock'],
+  case '5.2':return scene('The last sliver of sky','underworld','defeated',[
+    ['defeated',vows[d.promise]||'I will.','reach','kneel','knock'],
     ['defeated','I was so sure I knew what a father ought to do.','cry','listen'],
     ['chorus',shared?'Above him, a family sets an extra bowl at supper.':'Above him, a fisher mends a net beneath a sail that still bears his mark.','speak','bow','dark']
   ]);

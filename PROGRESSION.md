@@ -18,4 +18,6 @@ Each run begins at Gaia’s grove. Discoveries, cleared paths and equipment belo
 * Thunder Crag → lightning → turn the statue to direct light → energize its receiver. Tide Cave → surge → lower the pool and move a stone onto a plate. Watch Gate → vanish → cross the light unseen. The rooms join through shortcuts, with star bronze for the Seal of the Three, a Storm vessel for faster power recovery and an Earth heart for extra health.
 * Wildlife supplies hides for sandals, wool for a cloak, provisions for rations. Silver buys supplies and upgrades. Exploration rewards aid the final battle while the main path remains completable on its own.
 
-The chapter Codex cites the ancient texts. The geography, equipment economy, puzzles, confrontations, powers in play and dialogue are dramatizations.
+The Codex gathers the memories of the people who lived through the player's choices. See [The lamps across the water](WORLD.md) for island routes, consequences and research.
+
+Work by hand in the field or follow a recipe to its station. Drag the working point to its mark, use the keyboard or choose Guide my hand. Finish the object to spend the materials. Accuracy improves quality. The basic version always works for story purposes.
