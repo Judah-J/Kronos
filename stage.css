@@ -58,7 +58,7 @@
 .script{--anchor:50%;pointer-events:none}
 #conversation[data-solo=false][data-speaker="0"] .script{--anchor:calc(50% - min(19cqw,16cqh))}
 #conversation[data-speaker="1"] .script{--anchor:calc(50% + min(19cqw,16cqh))}
-.bubble,.play-controls,.answers,.transcript{position:absolute;pointer-events:auto}
+.bubble,.play-controls,.answers{position:absolute;pointer-events:auto}
 .bubble{box-sizing:border-box;--size:min(490px,94cqw);--center:clamp(calc(var(--size)/2 + 6px),var(--anchor),calc(100% - var(--size)/2 - 6px));left:var(--center);transform:translateX(-50%);bottom:74%;width:var(--size);padding:12px 20px;background:#fff0cc;border:2px solid #432d20;border-radius:18px;box-shadow:inset 0 0 0 3px #e5ba80,0 5px 12px #1f120e55;color:#321f17;cursor:pointer}
 .bubble:before{position:absolute;content:'';bottom:-10px;left:50%;border:solid #432d20;border-width:0 2px 2px 0;width:16px;height:16px;background:#fff0cc;transform:translateX(-50%) rotate(45deg)}
 .speaker{font:800 11px var(--sans);letter-spacing:.13em;text-transform:uppercase;color:#8c4022}
@@ -66,15 +66,13 @@
 .answers,.play-controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
 .answers{bottom:50px;left:50%;transform:translateX(-50%);width:min(770px,98%);max-height:calc(36cqh - 52px);overflow:auto;overscroll-behavior:contain}
 .play-controls{bottom:5px;left:0;right:0}
-.script button,.script select,.tales button,.tree button{background:#302118f5;border:1px solid #d09961;border-radius:5px;padding:8px 13px;color:#ffe4b7;font-size:14px}
+.script button,.tales button,.tree button{background:#302118f5;border:1px solid #d09961;border-radius:5px;padding:8px 13px;color:#ffe4b7;font-size:14px}
 .answers .answer{flex:1 1 43%;text-align:left;font:700 18px/1.1 var(--serif);align-self:stretch;border-radius:12px}
 .answer span{display:block;font:12px/1.25 var(--sans);margin-top:3px;color:#ebca9f}
 .script button:hover,.script button:focus-visible,.tales button:hover,.tree button:hover{background:#693821;border-color:#edb471}
 .script .main,.script .read{background:#f1c386;color:#261b17;font-weight:700}
 .script .main:hover,.script .read:hover{background:#f6c993}
-.play-controls label{font-size:12px;color:#ffe9bf;background:#2b1b14ed;padding-left:8px;border-radius:5px}
 .answers .reward{padding:7px 12px;background:#302118f5;color:#fbe4b1;margin:0;border-radius:5px}
-.transcript{bottom:52px;left:5%;width:90%;background:#251a13f5;color:#ffebc8;white-space:pre-line;max-height:60%;overflow:auto;padding:1em;line-height:1.4}
 .theatre[data-effect=knock] .puppet{animation:rumble .28s 2}
 @keyframes skyFlash{from{background:#fff4cdab}to{background:transparent}}
 @keyframes entrance{from{opacity:0;transform:translateY(12%)}}
@@ -88,11 +86,10 @@
 
 @media(max-width:650px){
  #stage:has(#conversation:not([hidden])){height:clamp(560px,78dvh,810px)}
- .script button,.script select{font-size:12px;padding:8px}
+ .script button{font-size:12px;padding:8px}
  .script .answer{font-size:16px}
  .answer span{font-size:11px}
  .play-controls{gap:3px}
- .play-controls label{font-size:0;padding:0}
  .bubble{padding:10px 14px}
  .bubble:before{left:var(--anchor)}
  .speech{font-size:18px}
@@ -108,12 +105,10 @@
 @media(max-width:650px){
  .script .answer{padding:5px 7px;line-height:1.05}
  .script .answer span{line-height:1.12}
- .script .play-controls button,.script .play-controls select{padding-inline:6px}
  .answers{gap:4px;bottom:48px;max-height:calc(38cqh - 50px)}
  .script .ask{padding:6px}
  #conversation:has(.answer) .performer{height:31%;bottom:38%}
  #conversation:has(.answer) [data-pose=kneel]{bottom:33%}
- @media(max-width:360px){.play-controls select{width:58px}}
 }
 
 .tales{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}

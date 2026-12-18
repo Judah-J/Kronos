@@ -8,7 +8,7 @@ export const names={
 };
 export const nameOf=id=>names[id]||id.charAt(0).toUpperCase()+id.slice(1);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let rate=reduced.matches?0:25;
+const rate=reduced.matches?0:25;
 let dispose=()=>{};
 export function stopScene(){dispose();dispose=()=>{};}
 function actor(id,i){
@@ -42,14 +42,10 @@ export function perform(ui,scene){
     [0,1,2].map(()=>portrait('chorus',true)).join('')+'</div>'+
     (scene.curtain?'<i class="drape left"></i><i class="drape right"></i>':'')+'</div>'+
     '<div class="script"><div class="bubble" aria-live="polite"><strong class="speaker"></strong><p class="speech"></p></div><div class="answers"></div>'+
-    '<div class="play-controls"><label>Text <select aria-label="Text speed"><option value="40">Slow</option><option value="25">Normal</option><option value="12">Fast</option><option value="0">Instant</option></select></label>'+
-    '<button class="history">History</button><button class="skip">'+(scene.skip||'Skip scene')+'</button><button class="read">Continue</button></div>'+
-    '<div class="transcript" hidden></div></div>';
+    '<div class="play-controls"><button class="skip">'+(scene.skip||'Skip scene')+'</button><button class="read">Continue</button></div></div>';
   const find=s=>content.querySelector(s);
   const stage=find('.theatre'),company=find('.company'),speech=find('.speech'),answers=find('.answers'),next=find('.read'),skip=find('.skip');
   stage.dataset.art=scene.art;
-  const history=[];
-  const select=find('select');select.value=String(rate);
   const cancel=()=>{closed=true;clearTimeout(clock);controller.abort();};
   dispose=cancel;
   on(find('.bubble'),'click',()=>{if(!next.hidden)next.click();});
@@ -114,9 +110,7 @@ export function perform(ui,scene){
     content.dataset.solo=String(cast.length===1);
     stage.classList.toggle('singing',speaker==='chorus');
     find('.speaker').textContent=scene.names?.[speaker]||nameOf(speaker);
-    history.push(find('.speaker').textContent+' — '+words);
     remember?.(speaker,words,scene.names?.[speaker]);
-    find('.transcript').textContent=history.join('\n\n');
     answers.replaceChildren();next.hidden=skip.hidden=false;
     speech.textContent='';speech.scrollTop=0;writing=true;
     cue(effect==='knock'?'knock':effect==='silence'?'silence':'voice-'+speaker);
@@ -136,13 +130,8 @@ export function perform(ui,scene){
     if(index!==lines.length-1){index=lines.length-1;draw();}
     reveal();
   });
-  on(select,'change',()=>{rate=Number(select.value);if(writing)reveal();});
-  on(find('.history'),'click',()=>{
-    const box=find('.transcript');box.hidden=!box.hidden;
-    if(!box.hidden)box.scrollTop=box.scrollHeight;
-  });
   on(content,'keydown',e=>{
-    if(e.target===select||e.repeat)return;
+    if(e.repeat)return;
     if((e.code==='ArrowRight'||e.code==='Space'&&e.target===content)&&!next.hidden){e.preventDefault();next.click();}
   });
   content.scrollTop=0;
