@@ -32,7 +32,7 @@ export function appearance(id,s,work=false){
  const hero=lead(s);
  const equipped=role!=='defeated'&&(id===hero||hero==='kronos'&&['sickle','young'].includes(id)||hero==='zeus'&&id==='prince');
  const gear=equipped?s.inventory:{},q=s.deeds.quality||{};
- return role+':'+(gear.boots?'b':'')+(gear.cloak?'c':'')+(gear.seal?'s':'')+
+ return role+':'+(equipped?({gold:'g',sea:'a'}[s.deeds.reign?.trim]||''):'')+(gear.boots?'b':'')+(gear.cloak?'c':'')+(gear.seal?'s':'')+
    (gear.cloak&&q.cloak===2?'f':'')+(gear.cloak&&s.deeds.dye==='sea'?'d':'')+(gear.boots&&q.boots===2?'w':'')+
    (role==='zeus'&&q.thunderbolt===2?'z':'')+(work?'x':'');
 }
@@ -84,6 +84,7 @@ export function portrait(id,stage=false){
  if(!gear.includes('c')&&['cloak','bent','sky'].includes(body))svg+=path('M89 65Q64 65 61 91l-15 88-19 28q28 3 53-15l24-97z',tint);
  svg+=path(short?'M85 65q-14 5-16 23l12 38-18 42q27 17 67 0l-16-43 8-34-14-24z':'M85 65q-17 7-16 27l9 37-27 84q38 13 88-2l-19-82 2-42-16-18z',tint);
  svg+=line(short?'M76 86l31 32m-26-23 20 22m-23 11 39-4m-40 9 40-4m-21 9-11 28m17-28-2 30m11-29 5 27m-45-1q30 10 54 0':'M73 83q21 23 43 27m-40-18 33 25m-29 11q16 6 37-4m-39 10 40-5m-30 9-17 65m26-64-9 68m16-69 4 67m2-68 14 64m-66 4q30 9 72-2');
+ if(gear.includes('a')||gear.includes('g'))svg+=path('M72 104L118 112L115 123L70 115Z',gear.includes('a')?'#48d1cb':'#ffd052')+line('M75 110l5-2 4 5 5-4 4 5 5-4 4 5 5-4 4 5',2);
  if(gear.includes('s'))svg+=path('M95 117l11 9-9 12-12-9z','#fac568');
  if(gear.includes('z'))svg+=line('M75 85l7 17 4-8 10 19m-17 41 10-10-3 9 9-8',3);
  svg+='<g class="head">';

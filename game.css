@@ -36,7 +36,7 @@ dialog{color:var(--paper);border:1px solid #97774f;background:#231f19;padding:0;
 
 #action{bottom:7.1rem;z-index:6;max-width:230px}#vitality{bottom:3.2rem}@media(max-width:600px){#vitality{bottom:2.7rem}#action{bottom:6.9rem;right:.5rem;max-width:165px}#toast{bottom:9.6rem}}
 
-#gift,#decree{position:absolute;z-index:6;border:1px solid #d1a05b;background:#493a2beb;color:#f3d6a1;border-radius:4px;padding:.57rem .72rem}
+#gift,#decree,#talent{position:absolute;z-index:6;border:1px solid #d1a05b;background:#493a2beb;color:#f3d6a1;border-radius:4px;padding:.57rem .72rem}
 #gift{left:1rem;bottom:5.9rem}#decree{right:1rem;top:8.1rem}#gift:disabled{opacity:.76}
 .royal-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.75rem;margin-top:1rem}.royal-options section{padding:.8rem;border:1px solid #886947;background:#2e261b}.royal-options h3{margin-top:0}.royal-options button{min-height:44px;margin-top:.35rem;padding:.4rem .7rem}
 @media(max-width:600px){#gift{left:.5rem;bottom:5.25rem}#decree{right:.5rem;top:5.65rem}}
@@ -100,3 +100,15 @@ dialog{color:var(--paper);border:1px solid #97774f;background:#231f19;padding:0;
 .chart-tabs button[aria-pressed=true]{background:#ddb271;color:#302116}
 #chart-note{display:block;line-height:1.45;margin:7px 0 14px}
 #panel .map-canvas{height:clamp(225px,37vh,365px)}
+
+#talent{left:1rem;bottom:9rem}#talent:disabled{opacity:.7}
+@media(max-width:720px),(max-height:520px){#talent{left:.5rem;bottom:8rem;padding:.48rem;font-size:13px}}
+@media(max-height:520px){#stage[data-below=true] #talent{bottom:92px}}
+
+@media(max-width:740px){
+ #stage[data-below=true] #team{top:91px}
+ #stage[data-below=true] #quest{padding-block:4px}
+ #stage[data-below=true] #quest small{display:none}
+ #stage[data-below=true] #quest strong{font-size:16px}
+ #stage[data-below=true] #toast{pointer-events:none}
+}

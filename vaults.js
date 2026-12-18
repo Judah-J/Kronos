@@ -1,3 +1,4 @@
+import {deepFloor} from './depth.js?v=20261218-reign1';
 // Coordinates below the island use a separate floor beyond sailing range.
 export const halls=[
   {id:'cliff',name:'Temple of the Sun',x:-20,color:0xb86a38},
@@ -6,7 +7,7 @@ export const halls=[
 ];
 export const floorZ=-170;
 export const underground=z=>z<-140;
-export const onFloor=(x,z)=>Math.abs(x)<29.6&&Math.abs(z-floorZ)<9.6;
+export const onFloor=(x,z)=>deepFloor(x,z)||Math.abs(x)<29.6&&Math.abs(z-floorZ)<9.6;
 export const hallAt=x=>halls[x<-10?0:x>10?2:1];
 export const hallPosition=(hall,dx,dz)=>({x:hall.x+dx,z:floorZ+dz});
 export const walls=[];
@@ -19,6 +20,7 @@ export function fixtures(hall,d){
   const open=d.rooms[hall.id];
   if(hall.id==='tide'&&d.drained&&!d.vein)add('vein',6,-3,'Mine star bronze');
   add('exit',0,7,'Climb to the island');
+  if(open)add('depth',-6,-7,'Take the lower stairs');
   if(!open){
     if(hall.id==='cliff'){
       add('statue',-4,1,'Turn sun statue');

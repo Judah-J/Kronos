@@ -1,8 +1,9 @@
-import {brook,foliage} from './terrain.js?v=20261218-ridges1';
-import {charted} from './survey.js?v=20261218-ridges1';
-import {ridges} from './ridges.js?v=20261218-ridges1';
-import {underground,halls,fixtures} from './vaults.js?v=20261218-ridges1';
-import {places,nodes,trails,coast,lands,siteOnMap} from './island.js?v=20261218-ridges1';
+import {deep,depthSites,origin} from './depth.js?v=20261218-reign1';
+import {brook,foliage} from './terrain.js?v=20261218-reign1';
+import {charted} from './survey.js?v=20261218-reign1';
+import {ridges} from './ridges.js?v=20261218-reign1';
+import {underground,halls,fixtures} from './vaults.js?v=20261218-reign1';
+import {places,nodes,trails,coast,lands,siteOnMap} from './island.js?v=20261218-reign1';
 const tau=Math.PI*2,colors={clay:'#bb4e22',wood:'#75462c',flint:'#626965',flax:'#435f8f',grain:'#997526'};
 export function drawMap(canvas,state,target,options={}){
   const small=options.small,ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect();
@@ -18,6 +19,18 @@ export function drawMap(canvas,state,target,options={}){
   ctx.strokeStyle='#a7865c25';ctx.lineWidth=.8;
   if(!small)for(let x=10;x<w+20;x+=22)for(let y=10;y<h;y+=22){
     ctx.beginPath();ctx.moveTo(x-4,y);ctx.lineTo(x+4,y);ctx.moveTo(x,y-4);ctx.lineTo(x,y+4);ctx.stroke();
+  }
+  if(deep(state.z)){
+    const k=Math.min(w,h)/23,project=(x,z)=>[w/2+x*k,h/2+(z-origin)*k];
+    const unproject=(x,y)=>({x:(x-w/2)/k,z:(y-h/2)/k+origin});
+    ctx.fillStyle='#64513a';ctx.fillRect(...project(-10,origin-10),20*k,20*k);
+    for(const obj of [...depthSites(state.deeds.reign),state]){
+      ctx.fillStyle=obj===state?'#ff6946':obj.key==='out'?'#fff':'#ffcf6f';
+      const [x,y]=project(obj.x,obj.z);
+      ctx.beginPath();ctx.arc(x,y,small?2:5,0,tau);ctx.fill();
+      if(!small&&obj.title){ctx.font='14px Georgia';ctx.textAlign='center';ctx.fillText(obj.title,x,y-12,7*k);}
+    }
+    return {locations:[],project,unproject};
   }
   if(underground(state.z)){
     const k=Math.min(w/64,h/24);

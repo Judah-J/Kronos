@@ -1,7 +1,8 @@
+import {testimony,rainAt} from './reign.js?v=20261218-reign1';
 import * as T from './vendor/three.module.min.js';
-import {courtyard} from './terrain.js?v=20261218-ridges1';
-import {memories} from './lamps.js?v=20261218-ridges1';
-import {height,places,walkable} from './island.js?v=20261218-ridges1';
+import {courtyard} from './terrain.js?v=20261218-reign1';
+import {memories} from './lamps.js?v=20261218-reign1';
+import {height,places,walkable} from './island.js?v=20261218-reign1';
 
 export function season(s){
   if(s.deeds.thread==='hymn'&&s.deeds.part>=3)return 'famine';
@@ -29,7 +30,9 @@ const exchanges={
   famine:['Anything coming up?','Only stones.']
 };
 function protectedHome(d,i){
- return [d.rooms.cliff,d.vault,d.rooms.tide,d.rooms.shade||d.open.brittle,d.lamps===3][i];
+ const r=d.reign,help=id=>r.resolved[id]==='help';
+ return [d.rooms.cliff||help('herd')||r.parcel==='farm',d.vault||d.answers.guard==='shrine'||help('camp'),
+   d.rooms.tide||help('sail'),d.rooms.shade||d.open.brittle||help('blaze'),d.lamps===3][i];
 }
 export function inhabitants(s,t){
   const age=season(s);
@@ -47,7 +50,9 @@ export function inhabitants(s,t){
     const remark=visitTime===1&&(i===5?hour>12.5:hour<12.3)?exchanges[age]?.[i===5?1:0]:null;
     const pos=walkable(x,z)?{x,z}:origin;
     const relief=[s.deeds.rooms.cliff&&'We saw the flash and cut the firebreak in time. My children slept under our own roof.',s.deeds.vault&&'From one jar, bread for every family. We kept a little back for sowing.',s.deeds.rooms.shade&&'We crossed in the dark. My youngest held on to the fringe of my dress.',s.deeds.open.brittle&&'The stair is open! I went down for my neighbours. They were already halfway up.',s.deeds.rooms.tide&&'We passed buckets along this very path. We saved the house, even the old sail.',s.deeds.hunt&&'I can hear bells on the hillside again. It means the flock is safe.'][i];
-    const visit=relief||(displaced?'We could see the roof burning from the road. My little boy thought it was sunrise.':
+    const event=['herd','camp','blaze','landslip','sail','caravan'][i];
+    const deed=s.deeds.reign.resolved[event];
+    const visit=older&&deed?testimony[event][deed==='help'?0:1]:relief||(displaced?'We could see the roof burning from the road. My little boy thought it was sunrise.':
       age==='fear'?'Speak softly. The watch asks who comes to the door after dark.':
       i===1&&s.edict==='keep'?'The granary stayed locked. I had to tell my son there would be bread tomorrow.':
       age==='famine'?'The birds have gone. Even the spilled grain is gone.':older?present:past);
@@ -156,9 +161,9 @@ export function createSeasons(scene,canvas,person,clickables,trees){
   return function environment(s,t,angle){
     const age=season(s),below=s.z<-140;
     const night=(1-Math.cos(s.clock*.031))/2;
-    const shower=!below&&(age==='war'||Math.sin(s.clock*.077)<-.78);
+    const shower=rainAt(s);
     const color={war:'sepia(.28) saturate(.86)',fear:'saturate(.65)',earth:'sepia(.28)',gold:'saturate(1.12)',dawn:'saturate(1.06)',famine:'grayscale(.82)'}[age];
-    const filter=below?'none':color+' brightness('+(1-.29*night-(age==='fear'||shower?.12:0)).toFixed(2)+')';
+    const filter=below?'none':color+' brightness('+(1-.29*night-(s.encounter?.kind==='ouranos'&&s.encounter.mode==='warning'?.27:0)-(age==='fear'||shower?.12:0)).toFixed(2)+')';
     if(filter!==tint){canvas.style.filter=filter;tint=filter;}
     overlay.hidden=below;
     overlay.style.opacity=(night*.36+(age==='war'?.38:.1)).toFixed(2);

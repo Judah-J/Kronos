@@ -10,7 +10,7 @@ try{
 const mobile=process.argv.includes('mobile');
 const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:850},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
 p.setDefaultTimeout(15000);
-p.on('pageerror',e=>{console.log('ERROR',e.stack);process.exitCode=1});
+p.on('pageerror',e=>{console.log('ERROR',e.message,e.stack);process.exitCode=1});
 p.on('console',e=>{if(e.type()==='error')console.log('ERR',e.text().slice(0,170))});
 p.on('response',r=>{if(r.status()>=400){console.log('HTTP error',r.status(),r.url());process.exitCode=1}});
 const fixture=process.argv.includes('fixture');
@@ -108,7 +108,7 @@ if(!fixture){
   }
   test(g.atEnd(),'first fight');
   test(document.querySelector('[data-id=sickle]').dataset.look.startsWith('kronos:'),'crown in scene');
-  shut();g.nextChapter();goal();gather('grain');gather('grain');goal();goal();goal();
+  shut();g.nextChapter();goal();gather('grain');gather('grain');goal();test(s().deeds.answers.works==='canal'&&s().deeds.answers.guard==='shrine','irrigation and shrine');goal();goal();
   g.nextChapter();goal();
   await makeItem('repair');goal();goal();goal();
   test(g.walkToPlace('court'),'start return');waitFor(()=>s().aboard,'launch');
@@ -265,12 +265,72 @@ if(fixture){
       test(s().x>p.x+7.5,'cannot jump through the cliff');
     }
  });console.log('Stones, vault, lamps, tide, shortcut and both heights OK')
+ await p.evaluate(async()=>{
+    const r=s().deeds.reign;
+    const {depthSites,origin}=await mod('depth');
+    const {makeWildlife}=await mod('animals');
+    g.seed({wildlife:makeWildlife()});
+    const run=n=>{for(let i=0;i<n;i++)g.tick(.04)};
+    const at=(id,opts={})=>{
+      const {x,z}=a.places[id];g.seed({x,z,...opts});
+      g.interact({kind:'place',id});
+    };
+    const pick=i=>{
+      document.querySelector('.skip:not([hidden])')?.click();
+      const btn=document.querySelectorAll('.answers .answer')[i];test(btn,'choice '+i);btn.click();
+    };
+    const use=key=>{
+      const obj=depthSites(r).find(p=>p.key===key);test(obj,'object '+key);
+      g.seed({x:obj.x,z:obj.z});g.interact(obj);
+    };
+    const stairs=(x,actor)=>{
+      g.seed({chapter:4,beat:1,x,z:-177,actor,port:'main'});
+      test(s().near?.key==='depth','second stair '+actor);
+      g.interact();test(s().z===origin+6,'entered');
+    };
+    at('kid',{chapter:0,actor:'kronos',beat:1});
+    pick(0);test(r.resolved.kid==='help','rescue');
+    at('court',{chapter:1,beat:1,edict:null,inventory:{grain:2,line:1}});
+    pick(1);pick(1);pick(1);shut();
+    test(s().deeds.answers.guard==='watch'&&s().deeds.answers.works==='wall'&&s().beat===2,'royal decisions');
+    at('charter');pick(1);test(r.parcel==='road','build coast road');
+    at('herd');pick(0);test(a.siteAvailable('lamb',s()),'lost lamb');
+    at('lamb');test(!a.siteAvailable('lamb',s()),'lamb returned');
+    const ration=g.count('rations');g.requestAid();g.requestAid();
+    test(g.count('rations')===ration+2,'aid once per chapter');
+    at('blaze');pick(0);for(let i=0;i<3;i++){g.attack();run(14)}
+    test(r.resolved.blaze==='help','firebreak');
+    at('landslip');pick(0);g.leap();run(5);g.attack();
+    test(r.resolved.landslip==='help','plunge at rock');
+    at('caravan');pick(0);test(g.talent(),'rupture');
+    for(let i=0;i<15&&!r.resolved.caravan;i++){run(10);g.attack(null,true);}
+    test(r.resolved.caravan==='help','wolves');
+    at('sail',{chapter:2,actor:'rhea'});pick(1);test(r.resolved.sail==='take','take salvage');
+    at('ropeWest');run(35);test(a.distance(s(),a.places.ropeEast)<2,'swing');
+    at('vault');test(r.room==='vault','enter vault');
+    use('tile0');test(!r.puzzle.step,'wrong tile');
+    use('tile2');use('tile0');use('tile1');use('door');use('sea');
+    test(r.trim==='sea','inlay');use('out');use('out');test(s().z>-140,'leave vault');
+    at('court',{chapter:4,beat:5,actor:'zeus'});
+    test(s().encounter?.rampart===2&&s().encounter.watch,'wall and watch active');
+    const b=s().encounter;
+    waitFor(()=>b.mode==='warning'&&b.timer<.12,'parry timing');
+    g.keyMove('attack',true);run(5);g.keyMove('attack',false);test(s().counter,'parry');
+    run(3);g.attack();run(15);g.attack(null,true);test(!b.rampart,'wall broken');
+    stairs(-6,'poseidon');use('wheel1');use('wheel-1');
+    g.seed({x:0,z:origin-7});test(g.talent(),'dive');g.interact();test(r.chambers.tide&&a.siteAvailable('ruin',s()),'rescue diver');use('out');
+    stairs(14,'hades');use('key');use('cell');test(r.puzzle.freed,'free prisoner');
+    test(g.usePower(),'vanish');walk(0,origin+8);g.interact();test(r.chambers.shade,'escort');
+    stairs(-26,'zeus');use('rod2');test(!r.puzzle.step,'rod order');use('rod1');use('rod3');use('rod2');test(r.chambers.cliff,'storm charged');use('out');
+    at('court',{chapter:4,beat:5,actor:'zeus'});
+    test(s().encounter&&!s().encounter.watch&&!s().encounter.rampart,'prisoner sabotaged court');
+ });console.log('Decisions, rescues, parry, wall, vault, storm, prison and dive passed');
 }
 await p.reload();await p.locator('.skip').waitFor();
 await p.evaluate(async()=>{
   const version=new URL(document.querySelector('script[src*="screen.js"]').src).search;
   const g=await import('./engine.js'+version),s=g.getState();
-  if(s.chapter!==0||s.beat!==0||s.deeds.lamps||s.deeds.chart.stamps.length!==1||g.count('line')||s.deeds.vault)throw Error('reset failed');
+  if(s.chapter!==0||s.beat!==0||s.deeds.lamps||Object.keys(s.deeds.reign.resolved).length||s.deeds.reign.room||s.deeds.chart.stamps.length!==1||g.count('line')||s.deeds.vault)throw Error('reset failed');
 });
 console.log('reset OK')
 }finally{await browser.close()}

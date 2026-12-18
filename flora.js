@@ -1,5 +1,5 @@
-import {random,height,distance,shore,places,nodes,solids,walkable,trails} from './island.js?v=20261218-ridges1';
-import {ridgeAt} from './ridges.js?v=20261218-ridges1';
+import {random,height,distance,shore,places,nodes,solids,walkable,trails} from './island.js?v=20261218-reign1';
+import {ridgeAt} from './ridges.js?v=20261218-reign1';
 
 // Cut paper flora. Each cluster shares a texture, including fine ochre incisions.
 const art={};

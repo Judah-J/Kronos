@@ -1,5 +1,6 @@
-import {mainScale,lands,places,walkable,distance} from './island.js?v=20261218-ridges1';
+import {mainScale,lands,places,walkable,distance} from './island.js?v=20261218-reign1';
 export const animalKinds={
+ wolf:{name:'Grey wolf',hp:3,speed:4,loot:{hide:1,provisions:1}},
  boar:{name:'Wild boar',hp:4,speed:2.3,loot:{hide:2,provisions:2}},
  goat:{name:'Goat',hp:3,speed:2.1,loot:{hide:1,provisions:1}},
  sheep:{name:'Sheep',hp:2,speed:1.4,loot:{wool:2,provisions:1}},
@@ -20,6 +21,10 @@ export function makeWildlife(saved){
  for(const [i,[kind,x,z]] of [['horse',-6,120],['horse',-9,117],['horse',7,126],['bird',5,110],['bird',3,109],['sheep',14,119],['horse',-26,24],['horse',19,23],['goat',-33,24]].entries()){
    animals.push({id:'herd-'+i,kind,x,z,homeX:x,homeZ:z,hp:animalKinds[kind].hp,phase:i*.94,mode:'roam',timer:2+i%4,downUntil:0,facing:1,anim:0});
  }
+ for(const side of [-1,1]){
+   const x=places.caravan.x+side*3,z=places.caravan.z+.7;
+   animals.push({id:'wolf-'+side,kind:'wolf',x,z,homeX:x,homeZ:z,hp:0,phase:0,mode:'roam',timer:0,downUntil:0,facing:-side,anim:0});
+ }
  for(const a of animals)if(!walkable(a.x,a.z)){let found=false;for(let r=.6;r<=5&&!found;r+=.6)for(let i=0;i<16;i++){const x=a.homeX+Math.cos(i*Math.PI/8)*r,z=a.homeZ+Math.sin(i*Math.PI/8)*r;if(walkable(x,z)){Object.assign(a,{x,z,homeX:x,homeZ:z});found=true;break;}}}
  return animals.map(a=>{const old=saved?.find(s=>s.id===a.id);if(old&&Number.isFinite(old.x)&&Number.isFinite(old.z)&&Number.isFinite(old.hp)&&walkable(old.x,old.z))return {...a,...old};return a;});
 }
@@ -30,19 +35,26 @@ function move(a,dx,dz,speed,dt){
 }
 export function tickWildlife(animals,hero,dt,time,hurt,veiled=false){
  for(const a of animals){
+  const wolf=a.kind==='wolf';
+  if(wolf&&(a.hp<=0||hero.deeds.reign.active!=='caravan')){a.hp=0;continue;}
   if(a.hp<=0){if(time<a.downUntil)continue;Object.assign(a,{hp:animalKinds[a.kind].hp,x:a.homeX,z:a.homeZ,mode:'roam',timer:3,downUntil:0});}
-  a.grazing=false;a.timer-=dt;const gap=distance(a,hero),safe=Object.values(places).some(p=>distance(hero,p)<4),near=!hero.aboard&&!veiled&&!safe&&gap<7;
-  if(a.kind==='boar'){
+  a.grazing=false;a.timer-=dt;const gap=distance(a,hero),safe=!wolf&&Object.values(places).some(p=>!p.venture&&distance(hero,p)<4),near=!hero.aboard&&!veiled&&!safe&&gap<7;
+  if(a.kind==='boar'||wolf){
    if(a.mode==='windup'){
     if(veiled){a.mode='recover';a.timer=1.3;continue;}
-    if(a.timer<=0){a.mode='charge';a.timer=.8;}continue;
+    if(a.timer<=0){a.mode='charge';a.timer=wolf?.42:.8;}continue;
    }
    if(a.mode==='charge'){
     move(a,a.dx,a.dz,11,dt);if(!hero.aboard&&!veiled&&!safe&&distance(a,hero)<1.3)hurt();
     if(a.timer<=0){a.mode='recover';a.timer=1.4;}continue;
    }
    if(a.mode==='recover'){if(a.timer<=0)a.mode='roam';continue;}
-   if(near){a.mode='windup';a.dx=hero.x-a.x;a.dz=hero.z-a.z;a.timer=.75;continue;}
+   if(wolf){
+      const to=near?hero:{x:a.homeX,z:a.homeZ};
+      if(distance(a,to)>(near?2.8:.45)){move(a,to.x-a.x,to.z-a.z,4,dt);continue;}
+      if(!near)continue;
+    }
+    if(near){a.mode='windup';a.dx=hero.x-a.x;a.dz=hero.z-a.z;a.timer=.75;continue;}
   }
   let dx=Math.cos(a.phase+time*.14),dz=Math.sin(a.phase+time*.14),speed=animalKinds[a.kind].speed;
   if(near&&a.kind!=='boar'){dx=a.x-hero.x;dz=a.z-hero.z;speed*=1.7;}
@@ -63,7 +75,15 @@ export function animalPortrait(kind,frame=0){
  const eye=(x,y)=>'<g transform="translate('+x+' '+y+')">'+p('M-6 0Q0 -6 6 0Q0 6 -6 0Z','#ffe4ac',1)+p('M-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0','#18120f',.5)+'</g>';
  const swing=frame>=4?0:Math.sin(frame*Math.PI/2)*18;
  let svg='<svg xmlns="http://www.w3.org/2000/svg" width="420" height="280" viewBox="0 0 240 160">';
- if(bird){
+ if(kind==='wolf'){
+   for(const x of [62,80,151,171]){
+     const stride=(x===62||x===171?swing:-swing);
+     svg+='<g transform="rotate('+stride+' '+x+' 84)">'+p('M'+x+' 73l14 2 -9 30 4 26 12 7 -21 0 -10 -36z')+'</g>';
+   }
+   svg+=p('M71 64Q49 63 10 39Q17 68 54 82L40 96L66 90Q93 102 126 92L170 109L193 91L213 86L233 67L206 62L191 43L190 17L175 40L156 24L155 50L132 71Q95 63 71 64Z')+eye(194,58)
+     +etch('M166 51L144 82L166 67L156 87L176 76L170 95M186 76L220 73M58 77Q75 63 84 78T71 83Q64 74 78 76M88 76Q113 86 132 78')
+     +p('M196 75l6 9 3-10M210 74l3 6 5-7','#ffefd3');
+ }else if(bird){
    svg+=p('M83 96L50 107L14 98L40 91L21 78L79 83')+etch('M33 95L69 94M40 104L71 89');
    svg+=etch('M108 107L103 132L81 142M102 133L123 140M140 103L157 128L144 137M156 129L176 135',3);
    svg+=p('M38 86Q91 50 152 74Q148 13 188 30L199 42L224 49L197 54Q183 56 177 77Q162 131 96 113Z')+eye(182,41);

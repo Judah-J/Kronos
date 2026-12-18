@@ -1,4 +1,4 @@
-import {distance, walkable} from './island.js?v=20261218-ridges1';
+import {distance, walkable} from './island.js?v=20261218-reign1';
 
 export function beginEncounter(kind, center) {
   if(kind==='boar')return {
@@ -12,8 +12,9 @@ export function beginEncounter(kind, center) {
   };
   return {
     kind, x:center.x, z:center.z, home:center, hp:8, max:8,
+    pillars:[-1,1].map(i=>({x:center.x+4*i,z:center.z+2})),
     name:'Ouranos', phase:1, mode:'arrival', timer:1.5, cycle:0,
-    hint:'Sky descends · Watch the ground', marks:[], flash:0
+    hint:'Sky descends · Shelter by a gold column', marks:[], flash:0
   };
 }
 
@@ -30,7 +31,8 @@ function warning(b, hero) {
         x:hero.x+sign*3.8*Math.sin(angle),z:hero.z+sign*3.8*Math.cos(angle),r:1.95
       });
     }
-    b.hint=spin?'Reaping arc · Jump clear':'Falling stone · Dodge on the flash';
+    if(b.watch)b.marks.push({x:hero.x+3.4,z:hero.z,r:2.2});
+    b.hint=b.watch?'Tower volley · Dodge left':spin?'Reaping arc · Jump clear':'Falling stone · Dodge on the flash';
     return;
   }
   b.timer = b.phase === 1 ? 1.25 : .95;
@@ -88,14 +90,15 @@ export function tickEncounter(b, hero, dt, impact) {
   if(b.kind==='boar')return advanceBoar(b,hero,dt,impact);
   if (b.timer > 0) return;
   if (b.mode === 'warning') {
-    if (b.marks.some(m => distance(hero,m) < m.r)) impact(b);
+    const covered=b.kind==='ouranos'&&b.pillars.some(p=>distance(hero,p)<1.9);
+    if (!covered&&b.marks.some(m => distance(hero,m) < m.r)) impact(b);
     b.mode = 'exposed';
     b.timer = b.kind==='kronos'?(hero.deeds.answers.command==='council'?5:3.6):2.25;
     b.marks = [];
     b.hint = b.phase === 1 ? 'Sky is open · Strike close' : 'Hold Strike, then release to break his guard';
     if(b.kind==='kronos'){
       b.breached=b.phase===1;
-      b.hint=['','Zeus · Cast lightning','Poseidon · Surge near the king','Hades · Vanish beside the king'][b.phase];
+      b.hint=b.rampart?'Break the wall · Hold Strike':['','Zeus · Cast lightning','Poseidon · Surge near the king','Hades · Vanish beside the king'][b.phase];
     }
   } else {
     if(b.kind==='kronos'){
@@ -107,14 +110,20 @@ export function tickEncounter(b, hero, dt, impact) {
   }
 }
 
-export function strikeEncounter(b, heavy,hero,ambush=false) {
+export function strikeEncounter(b, heavy,hero,ambush=false,bonus=0) {
   if(b.kind==='boar')return false;
   if(b.kind==='kronos'){
     if(b.mode!=='exposed'||!b.breached)return false;
     if(hero.actor!=='zeus'&&!(b.phase===3&&hero.actor==='hades'&&ambush))return false;
+    if(b.rampart){
+      if(!heavy)return false;
+      b.rampart--;b.flash=.2;
+      b.hint=b.rampart?'Cracks spread · Another heavy bolt':'The wall falls · Strike the king';
+      return true;
+    }
     const floor=15-b.phase*5;
     const lead=b.phase===1&&hero.deeds.answers.command==='lead'?1:0;
-    b.hp=Math.max(floor,b.hp-lead-(ambush?4:heavy?3+(hero.inventory.seal||0)+(hero.deeds.quality.seal?1:0):1));
+    b.hp=Math.max(floor,b.hp-lead-bonus-(ambush?4:heavy?3+(hero.inventory.seal||0)+(hero.deeds.quality.seal?1:0):1));
     b.flash=.2;
     if(b.hp===floor&&floor>0){
       b.phase++;b.mode='arrival';b.timer=1.7;b.breached=false;

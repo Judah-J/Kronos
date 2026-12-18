@@ -1,6 +1,6 @@
-import {band,moon} from './landmarks.js?v=20261218-ridges1';
+import {band,moon} from './landmarks.js?v=20261218-reign1';
 import * as T from './vendor/three.module.min.js';
-import {floorZ,halls,underground} from './vaults.js?v=20261218-ridges1';
+import {floorZ,halls,underground} from './vaults.js?v=20261218-reign1';
 
 export function installHalls(scene,person){
   const root=new T.Group();
@@ -23,7 +23,7 @@ export function installHalls(scene,person){
     const rock=new T.Mesh(new T.IcosahedronGeometry(1.75),new T.MeshBasicMaterial({color:i%3?0x473838:0x584441}));
     rock.rotation.set(i,2*i,i/4);rock.scale.y=i<34?.56:1.7;rock.position.set(x,.65,z);root.add(rock);
   }
-  const doors=[],chests=[],links=[];
+  const doors=[],chests=[],links=[],descents=[];
   for(const h of halls){
     const x=h.x;
     box(x,.75,0,20,.48,20,ink);
@@ -41,6 +41,7 @@ export function installHalls(scene,person){
     box(x,2,-9.7,20,2,.45,ink);
     for(let j=0;j<5;j++)box(x,1.05+j*.12,6+j*.67,3.4,.25,.67,stone);
     box(x,4.25,8.6,5.6,.51,.98,stone);
+    descents.push(Array.from({length:5},(_,j)=>box(x-6,1.1+.1*j,-6.3-j*.45,2.5,.21,.45,j%2?gold:ink)));
     doors.push(box(x,2,-5.5,3.6,2,.5,0x6e4132));
     box(x,1.23,-7.5,2,.55,1.2,ink);
     chests.push(box(x,1.62,-7.5,2.1,.26,1.3,gold));
@@ -112,11 +113,12 @@ export function installHalls(scene,person){
   put(moon(),20,1.58,-3.35);
   const fire=put(new T.Mesh(new T.OctahedronGeometry(.53),new T.MeshBasicMaterial({color:0xffcd62})),20,2.91,-4);
   return (s,t)=>{
-    root.visible=goddess.visible=underground(s.z);
+    root.visible=goddess.visible=underground(s.z)&&s.z>-200;
     if(!root.visible)return;
     const d=s.deeds;
     halls.forEach(({id},i)=>{
       doors[i].visible=!d.rooms[id];
+      for(const slab of descents[i])slab.visible=!!d.rooms[id];
       chests[i].rotation.x=d.looted[id]?1.19:0;
       chests[i].position.y=d.looted[id]?2:1.65+.06*Math.sin(t*3);
     });

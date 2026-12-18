@@ -1,6 +1,7 @@
-import {elevation,footing,ridges} from './ridges.js?v=20261218-ridges1';
-import {underground,onFloor} from './vaults.js?v=20261218-ridges1';
-import './story.js?v=20261218-ridges1';
+import {ventures,availableVenture} from './reign.js?v=20261218-reign1';
+import {elevation,footing,ridges} from './ridges.js?v=20261218-reign1';
+import {underground,onFloor} from './vaults.js?v=20261218-reign1';
+import './story.js?v=20261218-reign1';
 // Shared island geometry, gathering sites and story destinations.
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
@@ -121,6 +122,7 @@ for(const [id,name,x,z,need] of [
  ['nightGate','Road to the grove',-47,-34,'shade'],
  ['nightGrove','Road to Watch Gate',-35,10,'shade']
 ])places[id]={x,z,name,land:'main',site:true,landmark:true,need};
+for(const [id,[name,x,z]] of Object.entries(ventures))places[id]={name,x,z,site:true,venture:true,land:'main'};
 export const glyphs=['Goat','Crescent','Ship','Sun'];
 export const vaultPattern=['Goat','Crescent','Ship'];
 export const exploration={
@@ -138,6 +140,7 @@ export const exploration={
 for(const [id,site] of Object.entries(exploration))places[id]={...site,name:site.name,land:'main',site:true};
 export const passages=Object.entries(exploration).filter(([,site])=>site.r);
 export function siteAvailable(id,state){
+ if(places[id]?.venture)return availableVenture(id,state);
  if(places[id]?.need)return !!state.deeds.rooms[places[id].need];
  const site=exploration[id];
  return !site||site.kind==='gift'||state.chapter>=site.chapter;

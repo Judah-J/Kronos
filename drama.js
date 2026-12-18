@@ -53,6 +53,27 @@ export const decisions={
      keep:['Keep the reserve for the fleet.','Ambition','Sandals, cloak, six provisions and a faster ship.']
    }
  },
+ works:{
+   scene:()=>scene('The price of stone','harvest','stonecutter kronos',[
+    ['stonecutter','I have enough stone for one great work. The wells on the hill are dry. The court still has no wall.','reach'],
+    ['kronos','And whose hands will lay the last stone?','think'],
+    ['stonecutter','My children’s. So tell me what they’ll have to defend.','point']
+   ]),
+   options:{
+     canal:['Give the hill running water.','Care','Irrigate the farms. Poseidon can flood the court.'],
+     wall:['Build a wall around my throne.','Power','Gain silver and a royal guard. Your sons must breach the wall.']
+   }
+ },
+ guard:{
+   scene:()=>scene('A bell at dusk','harvest','baker kronos',[
+    ['baker','My boy wants a place in your service. He says he’ll keep the roads safe.','reach'],
+    ['kronos','Give him the bronze. He can make a bell or a hundred small lamps.','think']
+   ]),
+   options:{
+     shrine:['Build a roadside shrine.','Mercy','Light a refuge and give the family shelter.'],
+     watch:['Raise a tower. Muster the watch.','Order','Receive armour. More guards watch Rhea and the tower targets Zeus.']
+   }
+ },
  omen:{
    scene:()=>scene('What the oracle heard','olympus','gaia kronos',[
      ['gaia','Your father and I agree on one thing. A child of yours will take your place.','speak','shock','silence'],
@@ -254,10 +275,17 @@ export function later(s){
  }
 }
 export function epilogue(s){
- const d=s.deeds.answers;
+ const d=s.deeds.answers,r=s.deeds.reign;
+ const echo=r.resolved.herd||r.resolved.kid;
+ const memory=echo==='help'?'A woman ties a red thread to the gate. Her daughter asks whose name to whisper into the knot.':
+   'A woman comes up the road carrying a bell. She leaves it without ringing it.';
  return scene('The keeper waits','underworld','defeated gaia',[
    ['gaia',d.promise==='rule'?'Did you ever spend those two coins?':'When you first came to me you were small enough to sleep in the hollow of my hand.','reach','bow'],
    ['defeated',d.omen==='trust'?'I told Rhea I was afraid. I wish I’d listened when she answered.':d.omen==='hide'?'I told her it would be a good harvest.':'I remember the signal.','kneel','listen'],
+   ...(echo?[
+     ['chorus',memory,'speak','listen'],
+     ['defeated',echo==='help'?'I remember those hands. They were so small I had to show her twice how to tie it.':'I know the note that bell would have made.','kneel','bow']
+   ]:[]),
    ['chorus',d.command==='council'?'Three voices now argue over a single table.':'A single voice calls the council to order.','speak','bow'],
    ['defeated',({mercy:'Leave the lamp. Someone might need to find the way.',judge:'Hestia. Demeter. Hera. Hades. Poseidon. I can say them now.',doubt:'Tell him I was afraid. Tell him he can say it out loud.'})[d.farewell]||'Wait one more moment.','bow','listen'],
    ['chorus','Two knocks. A pause. From the other side of the door, a reply.','speak','reach','knock']

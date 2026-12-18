@@ -1,8 +1,8 @@
-import {installHalls} from './halls-art.js?v=20261218-ridges1';
+import {installHalls} from './halls-art.js?v=20261218-reign1';
 import * as T from './vendor/three.module.min.js';
-import {height,skyRing,ledges,places} from './island.js?v=20261218-ridges1';
+import {height,skyRing,ledges,places} from './island.js?v=20261218-reign1';
 
-import {appearance} from './figures.js?v=20261218-ridges1';
+import {appearance} from './figures.js?v=20261218-reign1';
 export function arenaArt(scene,person,tex,shadow){
   function mesh(geometry,color,alpha=1){
     const o=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:alpha<1,opacity:alpha,side:T.DoubleSide}));
@@ -34,10 +34,10 @@ export function arenaArt(scene,person,tex,shadow){
     o.rotation.x=-Math.PI/2;o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=3;
     return o;
   }
-  const danger=Array.from({length:6},()=>[ring(0xff401a,.86),ring(0xffca6c,.93)]);
+  const danger=Array.from({length:7},()=>[ring(0xff401a,.86),ring(0xffca6c,.93)]);
   const boss=person(0,0,'ouranos',5);
   const updateHalls=installHalls(scene,person);
-  const guards=Array.from({length:3},()=>({soldier:person(0,0,'watchman',3.4),field:ring(0xffb450,.7)}));
+  const guards=Array.from({length:4},()=>({soldier:person(0,0,'watchman',3.4),field:ring(0xffb450,.7)}));
   const reeds=Array.from({length:24},(_,i)=>{
     const o=mesh(new T.ConeGeometry(.15,1.55,5),i%2?0x827737:0xc29346);
     const x=places.boatyard.x+2.75*Math.cos(i*2.4),z=places.boatyard.z+2.75*Math.sin(i*2.4);

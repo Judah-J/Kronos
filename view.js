@@ -1,16 +1,18 @@
-import {stationArt} from './work-art.js?v=20261218-ridges1';
-import {createSeasons} from './seasons.js?v=20261218-ridges1';
-import {arenaArt} from './arena.js?v=20261218-ridges1';
-import {installLandmarks} from './landmarks.js?v=20261218-ridges1';
-import {animalPortrait,animalKinds} from './animals.js?v=20261218-ridges1';
-import {portrait,appearance,lead} from './figures.js?v=20261218-ridges1';
+import {installReign} from './empire-art.js?v=20261218-reign1';
+import {swim,deep,depthSites} from './depth.js?v=20261218-reign1';
+import {stationArt} from './work-art.js?v=20261218-reign1';
+import {createSeasons} from './seasons.js?v=20261218-reign1';
+import {arenaArt} from './arena.js?v=20261218-reign1';
+import {installLandmarks} from './landmarks.js?v=20261218-reign1';
+import {animalPortrait,animalKinds} from './animals.js?v=20261218-reign1';
+import {portrait,appearance,lead} from './figures.js?v=20261218-reign1';
 import * as T from './vendor/three.module.min.js';
-import {ridges,footing} from './ridges.js?v=20261218-ridges1';
-import {charted} from './survey.js?v=20261218-ridges1';
-import {flora,illustration} from './flora.js?v=20261218-ridges1';
-import {buildWorld,foliage,brook,terrace} from './terrain.js?v=20261218-ridges1';
-import {places,nodes,height,mainScale,activeResident,residentVisible,docks,shore,barrier,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261218-ridges1';
-import {drawMap} from './map.js?v=20261218-ridges1';
+import {ridges,footing} from './ridges.js?v=20261218-reign1';
+import {charted} from './survey.js?v=20261218-reign1';
+import {flora,illustration} from './flora.js?v=20261218-reign1';
+import {buildWorld,foliage,brook,terrace} from './terrain.js?v=20261218-reign1';
+import {places,nodes,height,mainScale,activeResident,residentVisible,docks,shore,barrier,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261218-reign1';
+import {drawMap} from './map.js?v=20261218-reign1';
 
 export function createView(canvas){
   let renderer;
@@ -19,7 +21,10 @@ export function createView(canvas){
     const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);canvas=replacement;
     let map,lastState,lastDest;
     return {isAtlas:true,frame(s,d){lastState=s;lastDest=d;map=drawMap(canvas,s,d);},resize(){if(lastState)map=drawMap(canvas,lastState,lastDest);},
-      pick(x,y){const point=map.unproject(x,y);if(!charted(lastState,point))return null;const near=[...Object.entries(places).filter(([id])=>siteOnMap(id,lastState)&&charted(lastState,places[id])).map(([id,p])=>({...p,id,kind:'place'})),...nodes.filter(n=>charted(lastState,n)&&!lastState.depleted[n.id]).map(n=>({...n,kind:'node'}))].sort((a,b)=>Math.hypot(a.x-point.x,a.z-point.z)-Math.hypot(b.x-point.x,b.z-point.z))[0];return near&&Math.hypot(near.x-point.x,near.z-point.z)<1.8?{point:near,target:near}:{point};},labels(){return [];}};
+      pick(x,y){const point=map.unproject(x,y);if(deep(lastState.z)){
+        const obj=depthSites(lastState.deeds.reign).find(p=>Math.hypot(p.x-point.x,p.z-point.z)<1.8);
+        return {point:obj||point,target:obj};
+      }if(!charted(lastState,point))return null;const near=[...Object.entries(places).filter(([id])=>siteOnMap(id,lastState)&&charted(lastState,places[id])).map(([id,p])=>({...p,id,kind:'place'})),...nodes.filter(n=>charted(lastState,n)&&!lastState.depleted[n.id]).map(n=>({...n,kind:'node'}))].sort((a,b)=>Math.hypot(a.x-point.x,a.z-point.z)-Math.hypot(b.x-point.x,b.z-point.z))[0];return near&&Math.hypot(near.x-point.x,near.z-point.z)<1.8?{point:near,target:near}:{point};},labels(){return [];}};
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));
   renderer.setClearColor(0x588d85);
@@ -48,7 +53,7 @@ export function createView(canvas){
     const cacheKey=name+(mirror?'#left':'');
     if(!textureCache.has(cacheKey)){
       const stride=name.match(/^(.+)-stride-([0-7])$/);
-      const animal=name.match(/^animal-(boar|goat|sheep|deer|horse|bird)-([0-5])$/);
+      const animal=name.match(/^animal-(wolf|boar|goat|sheep|deer|horse|bird)-([0-5])$/);
       const file=name.startsWith('plant-')?illustration(name.slice(6)):animal?animalPortrait(animal[1],Number(animal[2])):stride?'./art/'+stride[1]+'-stride.webp':name.includes('.')?'./art/'+name:portrait(name);
       const tx=new T.TextureLoader().load(file);tx.colorSpace=T.SRGBColorSpace;tx.minFilter=T.LinearMipmapLinearFilter;if(stride){tx.repeat.x=mirror?-.125:.125;tx.offset.x=(Number(stride[2])+(mirror?1:0))/8;}else if(mirror){tx.repeat.x=-1;tx.offset.x=1;}textureCache.set(cacheKey,tx);
     }
@@ -96,6 +101,7 @@ export function createView(canvas){
   }
   const vendors=['baker','weaver'].map((id,index)=>person(places.court.x-7+index*3,places.court.z+3.67+index*2.2,id,2.85));
   const people=new Map(),harvest=new Map(),clickables=[];
+  const updateReign=installReign(scene,person,clickables);
   const updateLandmarks=installLandmarks(scene,clickables,person);
   const watchman=person(exploration.shade.x-.74,exploration.shade.z+2.96,'watchman',3);
   for(const [id,p] of Object.entries(places)){
@@ -141,7 +147,7 @@ export function createView(canvas){
   const wake=new T.Mesh(new T.RingGeometry(.9,1,30),new T.MeshBasicMaterial({color:0xb9d5bd,transparent:true,opacity:.6,side:T.DoubleSide}));wake.rotation.x=-Math.PI/2;scene.add(wake);
   const wildlife=new Map();
   function animalSprite(a){
-    const h={boar:1.6,goat:1.9,sheep:1.6,deer:2.58,horse:3.1,bird:1.52}[a.kind],o=person(a.x,a.z,'animal-'+a.kind+'-0',h);
+    const h={wolf:1.85,boar:1.6,goat:1.9,sheep:1.6,deer:2.58,horse:3.1,bird:1.52}[a.kind],o=person(a.x,a.z,'animal-'+a.kind+'-0',h);
     o.scale.x=h*1.5;o.userData.target={kind:'animal',id:a.id};o.userData.shadow=shadow(a.x,a.z,h*.65,h*.25);clickables.push(o);
     const warning=new T.Line(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(new Float32Array(6),3)),new T.LineBasicMaterial({color:0xf8ad50,transparent:true,opacity:.9}));
     scene.add(warning);o.userData.warning=warning;wildlife.set(a.id,o);return o;
@@ -211,6 +217,7 @@ export function createView(canvas){
     if(look+s.facing!==heroLook){hero.material.map=tex(look,s.facing<0);heroLook=look+s.facing;}
     hero.scale.x=3.55*.81;hero.position.set(s.x,height(s.x,s.z)+.03+s.lift+(walking?.055*(1-Math.cos(phase*2)):0),s.z);
     nymph.visible=!s.conversation;
+    updateReign(s);
     updateLandmarks(s,dt,time);
     arena(s,time);
     watchman.visible=siteAvailable('shade',s)&&!s.deeds.open.shade;
@@ -248,9 +255,11 @@ export function createView(canvas){
       if(warning.visible){const len=Math.hypot(a.dx,a.dz)||1,attr=warning.geometry.getAttribute('position');attr.setXYZ(0,a.x,height(a.x,a.z)+.16,a.z);attr.setXYZ(1,a.x+a.dx/len*6,height(a.x+a.dx/len*6,a.z+a.dz/len*6)+.16,a.z+a.dz/len*6);attr.needsUpdate=true;}
     }
     hero.renderOrder=2;
-    hero.material.opacity=s.veiled?.32:s.hurt?.64+.3*Math.cos(time*35):1;
+    // Painted walls can pass between the camera and the hero in the siege or a small room.
+    hero.material.depthTest=!(deep(s.z)||s.encounter||s.near&&places[s.near.id]?.venture);
+    hero.material.opacity=swim(s)&&s.deeds.reign.dive>s.clock?.34:s.veiled?.32:s.hurt?.64+.3*Math.cos(time*35):1;
     hero.material.rotation+=(s.charging*.17-(s.dodging?.38:0))*s.facing;
-    hero.scale.y=3.55+(s.dodging?-.52:.034*Math.sin(time*3));
+    hero.scale.y=(swim(s)?s.deeds.reign.dive>s.clock?1.35:2.35:3.55)+(s.dodging?-.52:.034*Math.sin(time*3));
     const strike=s.strike;
     slash.visible=['sickle','staff'].includes(strike?.kind);
     lightning.visible=strike?.kind==='bolt';
@@ -305,7 +314,7 @@ export function createView(canvas){
   function pick(x,y){
     uv.set(x/w*2-1,1-y/h*2);rc.setFromCamera(uv,camera);
     const hit=rc.intersectObjects(clickables.filter(o=>o.visible&&o.parent?.visible!==false&&o.userData.clickable!==false),false)[0];
-    if(hit){const target=hit.object.userData.target;const p=target.kind==='villager'?currentState.locals.find(v=>v.id===target.id):target.kind==='place'?places[target.id]:target.kind==='animal'?currentState.wildlife.find(a=>a.id===target.id):nodes.find(n=>n.id===target.id);return {point:p,target};}
+    if(hit){const target=hit.object.userData.target;const p=target.kind==='inside'?target:target.kind==='villager'?currentState.locals.find(v=>v.id===target.id):target.kind==='place'?places[target.id]:target.kind==='animal'?currentState.wildlife.find(a=>a.id===target.id):nodes.find(n=>n.id===target.id);return {point:p,target};}
     plane.constant=0;rc.ray.intersectPlane(plane,point);
     for(let i=0;i<5;i++){plane.constant=-height(point.x,point.z);rc.ray.intersectPlane(plane,point);}
     const ground={x:point.x,z:point.z};
@@ -324,6 +333,14 @@ export function createView(canvas){
   function labels(){
     if(!currentState)return [];
     const list=[],s=currentState;
+    if(deep(s.z)){
+      for(const p of depthSites(s.deeds.reign)){
+        const q=project(p.x,3.45,p.z);
+        if(Math.hypot(p.x-s.x,p.z-s.z)<8&&q.y>(w<620?113:51)&&q.y<h-88&&q.x>40&&q.x<w-40)
+          list.push({...q,text:p.title,kind:'resident'});
+      }
+      return list;
+    }
     for(const [id,p] of Object.entries(places)){
       if(s.z<-140||s.encounter||id==='thorn'&&dest!=='thorn')continue;
       const sq=(s.x-p.x)**2+(s.z-p.z)**2;
