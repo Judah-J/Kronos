@@ -1,11 +1,12 @@
-import {testimony,rainAt} from './reign.js?v=20261218-valley1';
+import {testimony,rainAt} from './reign.js?v=20261219-storm1';
 import * as T from './vendor/three.module.min.js';
-import {courtyard} from './terrain.js?v=20261218-valley1';
-import {memories} from './lamps.js?v=20261218-valley1';
-import {height,places,walkable} from './island.js?v=20261218-valley1';
+import {courtyard} from './terrain.js?v=20261219-storm1';
+import {memories} from './lamps.js?v=20261219-storm1';
+import {height,places,walkable} from './island.js?v=20261219-storm1';
 
+import {inFamine} from './hymn.js?v=20261219-storm1';
 export function season(s){
-  if(s.deeds.thread==='hymn'&&s.deeds.part>=3)return 'famine';
+  if(inFamine(s))return 'famine';
   if(s.deeds.fallen||s.chapter===5)return 'dawn';
   if(s.chapter===4)return 'war';
   if(s.chapter===2||s.chapter===1&&s.beat>=3)return 'fear';

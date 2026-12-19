@@ -22,7 +22,7 @@ export const outcomes={
 };
 export function memories(d){
  const keys=['hunt','brittle','vault','cliff','tide','shade','beacon','foam','cave','smiths','atlas','fire','jar','hymn'];
- const won={...d.rooms,...d.tales,hunt:d.hunt,brittle:d.open.brittle,vault:d.vault,beacon:d.lamps===3};
+ const won={...d.rooms,...d.tales,hymn:d.harvest,hunt:d.hunt,brittle:d.open.brittle,vault:d.vault,beacon:d.lamps===3};
  return [...marks.filter((_,i)=>d.signed[i]),...keys.filter(k=>won[k]).map(k=>outcomes[k])];
 }
 export function correspondence(play,s){
@@ -44,8 +44,7 @@ export function correspondence(play,s){
    add(d.open.brittle,'keeper','My mother got out by the quarry stair. I was the boy with her father’s shoes.','bow');
    add(d.rooms.shade,'keeper','I let them pass. You needn’t ask how many. I remember all their names.');
    add(d.lamps===3,'keeper','A potter sent you a lamp. I shall have to look away while you carry it inside.','reach');
- }
- if(beat==='5.2'){
+
    add(d.rooms.tide,'defeated','I can hear water in the channels again. It used to wake me before dawn.','think');
    add(d.rooms.cliff,'defeated','The fields still shine. Somebody saved the barley.','reach');
  }
@@ -61,7 +60,7 @@ export function lastLamp(play,d){
  return play;
 }
 export function lampScene(s,lines){
- const hero=s.deeds.thread==='hymn'?'demeter':s.actor;
+ const hero=s.actor;
  return {title:'The Isle of Lamps',art:'aegean',cast:[hero,'potter'],
    lines:lines.map((words,i)=>[i%2?hero:'potter',words,i%2?'think':'reach','listen']),
    questions:memories(s.deeds).map(([label,words])=>[label,[['potter',words,'reach','listen']]])};

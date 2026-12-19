@@ -1,5 +1,6 @@
 // Each bar is sixteen steps. Rests leave space for the boss's audible tells.
 const scores={
+ typhon:{root:55,bpm:132,bass:[0,1,-5,-2],melody:[12,13,null,18,19,null,25,24,null,13,12,6,null,7,3,1],drum:'D.tD.dt.D.tD.dtt'},
  ouranos:{root:73.42,bpm:100,bass:[0,7,3,5],melody:[12,null,19,24,null,22,19,null,17,null,15,19,null,14,12,null],drum:'D...t.d.D..t..d.'},
  boar:{root:82.41,bpm:124,bass:[0,0,3,-2],melody:[0,7,null,0,3,null,0,null,7,0,null,3,5,3,0,null],drum:'D.dtD.t.D.dtDtt.'},
  kronos:{root:65.41,bpm:114,bass:[0,1,-2,-5],melody:[12,13,null,19,12,null,10,7,8,null,13,12,null,7,3,1],drum:'D..d.tD.D..dt.td'}
@@ -52,7 +53,11 @@ export function duelCue(ctx,id){
  const hit=(freq,end,vol,duration,delay=0,wave)=>tone(ctx,now+delay,freq,end,vol,duration,wave);
  const hiss=(freq,end,vol,duration,delay=0)=>air(ctx,now+delay,duration,freq,end,vol);
  switch(id){
- case 'sky':hit(265,760,.073,.85);hiss(560,3800,.16,.86);break;
+ case 'hiss':hiss(420,6700,.29,.8);hiss(5800,410,.16,.5,.52);break;
+  case 'roar':
+    for(const f of [78,101,148,207])hit(f*2,f*.6,.055,1.18,0,'triangle');
+    hiss(1200,160,.29,.89);break;
+  case 'sky':hit(265,760,.073,.85);hiss(560,3800,.16,.86);break;
  case 'steel':case 'eclipse':
    for(let i=0;i<3;i++)hit(360*(i+1),id==='steel'?440*(i+1):146*(i+1),.049,.6,i*.083);
    hiss(600,5400,.094,.44);break;

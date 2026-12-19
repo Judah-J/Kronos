@@ -1,9 +1,10 @@
-import {makeTells} from './duel-art.js?v=20261218-valley1';
-import {installHalls} from './halls-art.js?v=20261218-valley1';
+import {hymnArt,typhonPortrait} from './storm-art.js?v=20261219-storm1';
+import {makeTells} from './duel-art.js?v=20261219-storm1';
+import {installHalls} from './halls-art.js?v=20261219-storm1';
 import * as T from './vendor/three.module.min.js';
-import {height,skyRing,places} from './island.js?v=20261218-valley1';
+import {height,skyRing,places} from './island.js?v=20261219-storm1';
 
-import {appearance} from './figures.js?v=20261218-valley1';
+import {appearance} from './figures.js?v=20261219-storm1';
 export function arenaArt(scene,person,tex,shadow){
   function mesh(geometry,color,alpha=1){
     const o=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:alpha<1,opacity:alpha,side:T.DoubleSide}));
@@ -32,6 +33,14 @@ export function arenaArt(scene,person,tex,shadow){
     return o;
   }
   const danger=Array.from({length:7},()=>[ring(0xff401a,.86),ring(0xffca6c,.93)]);
+  const hymn=hymnArt(scene),heads=new Map();
+  function mask(frame){
+    if(!heads.has(frame)){
+      const texture=new T.TextureLoader().load(typhonPortrait(frame));
+      texture.colorSpace=T.SRGBColorSpace;heads.set(frame,texture);
+    }
+    return heads.get(frame);
+  }
   const boss=person(0,0,'ouranos',5);
   const tells=makeTells(scene,person),motion=matchMedia('(prefers-reduced-motion: reduce)');
   const updateHalls=installHalls(scene,person);
@@ -69,6 +78,7 @@ export function arenaArt(scene,person,tex,shadow){
       light.position.set(x,height(x,z)+.16,z);
       light.scale.setScalar(1.2+2.6*(1-left/1.3));light.material.opacity=left*.7;
     }
+    hymn(s,motion.matches);
     const b=s.encounter;
     for(const blade of reeds)blade.visible=s.chapter===2;
     guards.forEach(({soldier,field},i)=>{
@@ -100,7 +110,10 @@ export function arenaArt(scene,person,tex,shadow){
       const wind=b.mode==='warning',swing=!!b.pulse&&b.mode!=='warning';
       const frame=wind?Math.min(3,Math.floor((1-b.timer/b.duration)*4)):swing?6:b.mode==='approach'?Math.floor(s.clock*10)%8:0;
       const left=(b.lane?.to.x??s.x)<b.x;
-      boss.material.map=tex(boar?'animal-boar-'+(wind?4:Math.floor(time*9)%4):appearance(b.kind,s)+'-step-'+frame,left);
+      if(b.kind==='typhon'){
+        boss.scale.set(8.4,7.2,1);
+        boss.material.map=mask(b.mode==='exposed'?8:motion.matches?0:Math.floor(time*(wind?10:4))%8);
+      }else boss.material.map=tex(boar?'animal-boar-'+(wind?4:Math.floor(time*9)%4):appearance(b.kind,s)+'-step-'+frame,left);
       boss.material.depthTest=false;boss.renderOrder=1;
       boss.material.rotation=(left?-1:1)*(b.stun?.32:b.flash?.2:wind?.16:swing?-.22:0);
       boss.material.color.set(b.flash?0xff7144:b.mode==='exposed'?0xffffff:0xd0b897);

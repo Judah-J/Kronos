@@ -1,7 +1,7 @@
-import {indoors,palace} from './districts.js?v=20261218-valley1';
-import {deep} from './depth.js?v=20261218-valley1';
-import {footing,ridgeAt} from './ridges.js?v=20261218-valley1';
-import {underground,hallAt} from './vaults.js?v=20261218-valley1';
+import {indoors,palace} from './districts.js?v=20261219-storm1';
+import {deep} from './depth.js?v=20261219-storm1';
+import {footing,ridgeAt} from './ridges.js?v=20261219-storm1';
+import {underground,hallAt} from './vaults.js?v=20261219-storm1';
 
 // Plain records travel with the in-memory chapter snapshot. Never store this chart on disk.
 export const freshChart=()=>({stamps:[],cells:{},halls:{},peaks:{},rooms:{}});
@@ -12,7 +12,7 @@ export function interiorZone(p){
  if(Math.abs(p.x)<20)return 'centre';
  return (p.x<0?'west':'east')+(p.z<260?'Upper':'Lower');
 }
-export function survey(s){
+export function survey(s,boost=0){
  const chart=s.deeds.chart;
  if(indoors(s.z)){chart.rooms[interiorZone(s)]=true;return;}
  if(deep(s.z))return;
@@ -20,7 +20,7 @@ export function survey(s){
  const x=Math.round(s.x/3)*3,z=Math.round(s.z/3)*3;
  const key=x+','+z;
  const top=footing(s.x,s.z)==='crest'?ridgeAt(s.x,s.z):null;
- const radius=top?23:s.aboard?15:s.deeds.reign.track.wisdom>=2?14:11;
+ const radius=boost|| (top?23:s.aboard?15:s.deeds.reign.track.wisdom>=2?14:11);
  if((chart.cells[key]||0)<radius){
    chart.cells[key]=radius;chart.stamps.push({x,z,radius});
  }

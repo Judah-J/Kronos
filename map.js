@@ -1,12 +1,12 @@
-import {deep,depthSites,origin} from './depth.js?v=20261218-valley1';
-import {indoors,palace,roomSites,plots,roomWalls,roads} from './districts.js?v=20261218-valley1';
-import {coastX,coastZ} from './island.js?v=20261218-valley1';
-import {brook,widthAt} from './ridges.js?v=20261218-valley1';
-import {foliage} from './terrain.js?v=20261218-valley1';
-import {charted} from './survey.js?v=20261218-valley1';
-import {ridges} from './ridges.js?v=20261218-valley1';
-import {underground,halls,fixtures} from './vaults.js?v=20261218-valley1';
-import {places,nodes,coast,lands,siteOnMap} from './island.js?v=20261218-valley1';
+import {deep,depthSites,origin} from './depth.js?v=20261219-storm1';
+import {indoors,palace,roomSites,plots,roomWalls,roads} from './districts.js?v=20261219-storm1';
+import {coastX,coastZ} from './island.js?v=20261219-storm1';
+import {brook,widthAt} from './ridges.js?v=20261219-storm1';
+import {foliage} from './terrain.js?v=20261219-storm1';
+import {charted} from './survey.js?v=20261219-storm1';
+import {ridges} from './ridges.js?v=20261219-storm1';
+import {underground,halls,fixtures} from './vaults.js?v=20261219-storm1';
+import {places,nodes,coast,lands,siteOnMap} from './island.js?v=20261219-storm1';
 const tau=Math.PI*2,colors={clay:'#bb4e22',wood:'#75462c',flint:'#626965',flax:'#435f8f',grain:'#997526'};
 export function drawMap(canvas,state,target,options={}){
   const small=options.small,ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect();

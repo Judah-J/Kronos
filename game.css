@@ -116,6 +116,7 @@ dialog{color:var(--paper);border:1px solid #97774f;background:#231f19;padding:0;
 #duel-light{position:absolute;inset:0;pointer-events:none;transition:opacity .24s;background:radial-gradient(ellipse at center,transparent 16%,#66231522 45%,#410b09e6 100%)}
 #duel-light[data-tone=ouranos]{background:radial-gradient(ellipse at center,transparent 16%,#273a7a38 48%,#0c102df5)}
 #duel-light[data-tone=boar]{background:radial-gradient(ellipse,transparent 18%,#af610e24 52%,#361604e6)}
+#duel-light[data-tone=typhon]{background:radial-gradient(ellipse,transparent 22%,#87270d4a 58%,#270512f5)}
 #duel-light[data-tone=eclipse]{background:radial-gradient(ellipse,transparent 14%,#300e5840 51%,#150529fa)}
 #foe:after{content:'';display:block;height:3px;margin-top:4px;background:#ffac54;transform:scaleX(var(--windup,0));transform-origin:left}
 #foe:not([data-move=warning]):not([data-move=exposed]):after{visibility:hidden}

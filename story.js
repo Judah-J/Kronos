@@ -1,5 +1,5 @@
 // Ancient passages anchor each chapter. Dialogue, island routes and craft tasks are dramatized.
-const figures={kronos:{name:'Kronos',sign:'sickle'},rhea:{name:'Rhea',sign:'weave'},zeus:{name:'Zeus',sign:'bolt'},poseidon:{name:'Poseidon',sign:'trident'},hades:{name:'Hades',sign:'bident'}};
+const figures={kronos:{name:'Kronos',sign:'sickle'},rhea:{name:'Rhea',sign:'weave'},zeus:{name:'Zeus',sign:'bolt'},poseidon:{name:'Poseidon',sign:'trident'},hades:{name:'Hades',sign:'bident'},demeter:{name:'Demeter',sign:'grain'},hermes:{name:'Hermes',sign:'journey'},persephone:{name:'Persephone',sign:'flax'}};
 const family=['Hestia','Demeter','Hera','Hades','Poseidon'];
 const b=(place,label,why,text,extra={})=>({place,label,why,text,needs:{},...extra});
 const chapters=[
@@ -30,10 +30,21 @@ const chapters=[
  b('gates','Pass the bronze watch','Lead with Hades. Use Vanish at the gate. The quarry prison lies farther south.','Hades draws on the helm. The watch sees only a torch bracket move. The bronze latch rises from within.',{actor:'hades',event:'shade'}),
  b('threshold','Light the way out','Wrap flax around wood and strike flint to make a torch. Bring it past the gate so the Hundred-Handed Ones can find the way out.','In the light, Kottos, Briareos and Gyes stretch out their hands. A storm of stones breaks against the Titans. The tide of war turns.',{needs:{torch:1},event:'stones',reward:'The Hundred-Handed Ones join the battle'}),
  b('court','Face Kronos in battle','Lead with Zeus. Meet Kronos at the court. Strike between attacks. Break the bronze guard with Poseidon’s Surge and the eclipse with Hades’s Vanish.','Kronos falls to one knee. The thunder dies away, and Zeus lowers his arm. The Titan war is over.',{actor:'zeus',encounter:'kronos',reward:'Victory over Kronos · the three lots await'}),
- b('court','Draw the three lots','Return to court with your brothers to divide the realms by lot.','Zeus draws the sky, Poseidon the sea, and Hades the mist below. The earth and high Olympus are shared by all three.',{reward:'Sky · sea · underworld'})]},
- {title:'The Bronze Gates',art:'underworld',cast:['kronos'],opening:'The crown is gone. Walk with Kronos from the bronze threshold to his last glimpse of the sky.',lore:'The old king asked for one last look at daylight. Above him the three brothers argued over a world whose earth they would have to share.',beats:[
- b('gates','Cross the bronze threshold','Walk to the gate as the defeated father.','Kronos passes between the bronze leaves. The hinges sound like the first movement of the sky.'),
- b('threshold','Look back through the gates','Walk down the cinder path. Turn and look back before the gates close.','Through the bronze he sees a sliver of sky. Once, that much light was enough for him to raise his hand.',{event:'ending',reward:'The painted chronicle · revisit any chapter'})]}
+ b('court','Draw the three lots','Return to court with your brothers to divide the realms by lot.','Zeus draws the sky, Poseidon the sea, and Hades the mist below. The earth and high Olympus are shared by all three.',{event:'lots',reward:'Three lots · Longer bolts · Faster sails · One rescue per Typhon fight'})]},
+ {title:'The Bronze Gates',art:'underworld',cast:['kronos'],opening:'The keeper brings Kronos to the bronze doors. One last instruction can still pass through them.',lore:'The king who once listened for a knock below the earth now waits for an answer from above.',beats:[
+ b('gates','Leave one last instruction','Speak to the keeper at the bronze doors. Decide what the next king will carry into battle.','The keeper shuts the doors. Somewhere above them a hundred voices cry out at once.',{event:'bequest'})]},
+ {title:'The Hundred Voices',art:'olympus',cast:['zeus'],opening:'A sound like a bull lowing. Then a lion. Then a child. Gaia is waiting where you first saw the open sky.',lore:'The last child of Gaia and Tartarus rose against Zeus. His serpent heads spoke in a hundred voices. Even after he fell, fierce winds troubled the sea.',beats:[
+ b('altar','Ask Gaia what is rising','Approach Gaia on the summit. The thunderbolt you forged is still in your hand.','A hundred mouths open beneath the altar.'),
+ b('altar','Face Typhon','Enter the ring. Leave the marked fire, jump the closing ring and interrupt the last roar with a charged bolt. Strike when the eyes go dark.','Typhon falls to Tartarus. The wind that tore the sails now carries you.',{encounter:'typhon',reward:'Storm road · Fly between discovered mainland shrines from Map'})]},
+ {title:'The First Green',art:'harvest',cast:['demeter','hermes','persephone','zeus','poseidon','hades'],opening:'In the meadow Persephone stoops to pick a narcissus. Demeter hears her call out once. The birds keep singing.',lore:'Demeter withheld the seed until the gods listened. Hermes carried a message below. Persephone came back with a story that only she could tell.',beats:[
+ b('field','Find the broken stem','Go to the barley fields. Find the last place your daughter stood.','Persephone is gone. Demeter takes up the search fires.'),
+ b('field','Trace the chariot by torchlight','Use Torchlight near the fields. Follow the gold light to each trace and use Torchlight again.','Hekate heard the cry. Together you go to question the sun.',{event:'trace',reward:'Three traces · Helios will answer at the altar'}),
+ b('altar','Question Helios','Open Map and take the Storm road to the Sky Altar. Helios saw where the chariot went.','The seed stays in the earth. No grain comes up.'),
+ b('altar','Make Zeus answer','Return to the altar and decide how the islanders will share what is left.','Zeus sends Hermes to bring Persephone home.',{reward:'Lead as Hermes · Wing step slips through the shadows'}),
+ b('threshold','Reach Persephone below','Fly to the Bronze Gates. Walk through the doors to the Cinder Path and speak to Hades.','Hermes brings the order. Persephone carries the lamp.',{reward:'Lead as Persephone · Carry the light out'}),
+ b('gates','Bring the light through the dark','Use Lantern on the Cinder Path. Walk south through the moving shadows while the flame burns. Relight it if it fades.','Daylight reaches the chariot. One voice is waiting in the fields.',{event:'lantern'}),
+ b('field','Tell your mother','Take the Storm road to the fields. Speak to Demeter before the others can speak for you.','Persephone tells her mother about the seed. Rhea brings the terms of return.'),
+ b('field','Call the barley back','Stand among the empty furrows near the field marker and use Bloom.','The seed stirs. Small hands pass bread from one end of the table to the other.',{event:'bloom',reward:'Full harvest · Bloom restores health and crops · Six leaders · The storm echo'})]}
 ];
 const prologue=[
  ['Before the earth','First comes Chaos, a yawning gap. Then Gaia comes into being, a firm place for the immortals to stand.','earth','gaia'],
@@ -41,4 +52,4 @@ const prologue=[
  ['The hidden children','Ouranos hides his children within Earth as each is born. Gaia groans under the weight.','underworld','gaia'],
  ['The youngest answers','Gaia fashions a sickle of adamant and asks who will face their father. Her youngest Titan, Kronos, volunteers.','earth','kronos-young']
 ];
-window.KronosStory=Object.freeze({figures,family,chapters,prologue,numerals:['I','II','III','IV','V','VI']});
+window.KronosStory=Object.freeze({figures,family,chapters,prologue,numerals:['I','II','III','IV','V','VI','VII','VIII']});

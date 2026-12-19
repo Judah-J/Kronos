@@ -14,7 +14,9 @@ See [World and research notes](WORLD.md) for the scholarship behind the script. 
 | III | The ferryman answers the king’s generosity or remembers his levy. Repair the boat, evade the patrol and find Ida. Leave a message for the child. Bring home the stone. | Shuttered houses, guards and a shelter in Crete. Theogony 468–491 and Library 1.1.6–7 |
 | IV | Young Zeus learns his name. Metis demands that he count the missing. The stone returns first. The brothers negotiate command. | The family returns to the hearths. Library 1.2.1 and Theogony 492–506 |
 | V | Forge the gifts, cross three seals, free the Hundred-Handed Ones, fight the king and address him before drawing lots. | Smoke, rain and displaced families give way to rebuilding. Theogony 617–735, Library 1.2.1–2 and Iliad 15.187–193 |
-| VI | Play the loser. At the bronze door hear the old promise and Zeus’s reply. The ascent from the first victory is played slowly in reverse. | Memorial fires and restored roofs. Tartarus follows Theogony 713–735. The walk and last words are invented. |
+| VI | The deposed king sends the keeper back with his shield or bronze for new points. | The bronze threshold and last words carry into the next battle. |
+| VII | Zeus answers the hundred voices. | Typhon falls and a storm road opens. |
+| VIII | Demeter, Hermes and Persephone take turns leading. | The wheel tracks give way to a new crop. See [the continuation and its sources](AFTER.md). |
 
 ## Cast and relationships
 

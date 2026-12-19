@@ -1,22 +1,22 @@
-import {installDistricts} from './paper-world.js?v=20261218-valley1';
-import {indoors,roomSites} from './districts.js?v=20261218-valley1';
-import {coastX,coastZ} from './island.js?v=20261218-valley1';
-import {installOlive} from './olive.js?v=20261218-valley1';
-import {installReign} from './empire-art.js?v=20261218-valley1';
-import {swim,deep,depthSites} from './depth.js?v=20261218-valley1';
-import {stationArt} from './work-art.js?v=20261218-valley1';
-import {createSeasons} from './seasons.js?v=20261218-valley1';
-import {arenaArt} from './arena.js?v=20261218-valley1';
-import {installLandmarks} from './landmarks.js?v=20261218-valley1';
-import {animalPortrait,animalKinds} from './animals.js?v=20261218-valley1';
-import {portrait,appearance,lead} from './figures.js?v=20261218-valley1';
+import {installDistricts} from './paper-world.js?v=20261219-storm1';
+import {indoors,roomSites} from './districts.js?v=20261219-storm1';
+import {coastX,coastZ} from './island.js?v=20261219-storm1';
+import {installOlive} from './olive.js?v=20261219-storm1';
+import {installReign} from './empire-art.js?v=20261219-storm1';
+import {swim,deep,depthSites} from './depth.js?v=20261219-storm1';
+import {stationArt} from './work-art.js?v=20261219-storm1';
+import {createSeasons} from './seasons.js?v=20261219-storm1';
+import {arenaArt} from './arena.js?v=20261219-storm1';
+import {installLandmarks} from './landmarks.js?v=20261219-storm1';
+import {animalPortrait,animalKinds} from './animals.js?v=20261219-storm1';
+import {portrait,appearance,lead} from './figures.js?v=20261219-storm1';
 import * as T from './vendor/three.module.min.js';
-import {footing} from './ridges.js?v=20261218-valley1';
-import {charted} from './survey.js?v=20261218-valley1';
-import {flora,illustration} from './flora.js?v=20261218-valley1';
-import {buildWorld,foliage} from './terrain.js?v=20261218-valley1';
-import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261218-valley1';
-import {drawMap} from './map.js?v=20261218-valley1';
+import {footing} from './ridges.js?v=20261219-storm1';
+import {charted} from './survey.js?v=20261219-storm1';
+import {flora,illustration} from './flora.js?v=20261219-storm1';
+import {buildWorld,foliage} from './terrain.js?v=20261219-storm1';
+import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261219-storm1';
+import {drawMap} from './map.js?v=20261219-storm1';
 
 export function createView(canvas){
   let renderer;
@@ -210,7 +210,7 @@ export function createView(canvas){
     }
     heroShadow.position.set(s.x,height(s.x,s.z)+.075,s.z);
     const roster=String(indoors(s.z))+String(s.deeds.thread)+String(!!s.conversation)+String(s.deeds.fallen)+s.chapter+s.actor+s.beat+(s.encounter?.kind||'');if(roster!==lastRoster){
-      for(const [id,o] of people){o.material.map=tex(appearance(activeResident(id,s).sprite,s));o.visible=!(s.deeds.thread==='hymn'&&activeResident(id,s).sprite==='demeter')&&(!s.conversation||Math.hypot(s.x-places[id].x,s.z-places[id].z)>9)&&residentVisible(id,s)&&id!==s.encounter?.home.id;o.userData.shadow.visible=o.visible;}
+      for(const [id,o] of people){o.material.map=tex(appearance(activeResident(id,s).sprite,s));o.visible=(!s.conversation||Math.hypot(s.x-places[id].x,s.z-places[id].z)>9)&&residentVisible(id,s)&&id!==s.encounter?.home.id;o.userData.shadow.visible=o.visible;}
       lastRoster=roster;
     }
     for(const a of s.wildlife||[]){
@@ -273,7 +273,7 @@ export function createView(canvas){
       o.scale.copy(o.userData.normal);
       if(active)o.scale.y*=1-g.progress*(g.item==='flax'?-.26:.46);
     }
-    halo.visible=!indoors(s.z)&&Boolean(target)&&!s.encounter&&charted(s,places[target]);
+    halo.visible=!(s.chapter===7&&s.beat===1&&!s.deeds.thread)&&!indoors(s.z)&&Boolean(target)&&!s.encounter&&charted(s,places[target]);
     if(halo.visible){const p=places[target],y=height(p.x,p.z);halo.position.set(p.x,y+.095,p.z);}
     goalRing.visible=Boolean(waypoint);if(waypoint)goalRing.position.set(waypoint.x,height(waypoint.x,waypoint.z)+.12,waypoint.z);
     environment(s,time,camAngle);
@@ -314,6 +314,7 @@ export function createView(canvas){
       return list;
     }
     for(const [id,p] of Object.entries(places)){
+      if(s.chapter===7&&!s.deeds.thread&&((s.beat===1&&id==='field')||(s.beat===5&&id==='gates')))continue;
       if(p.reflection&&(!s.deeds.thought.met||s.deeds.thought.waiting)||s.z<-140||s.encounter||id==='thorn'&&dest!=='thorn')continue;
       const sq=(s.x-p.x)**2+(s.z-p.z)**2;
       if(sq>230||!charted(s,p))continue;

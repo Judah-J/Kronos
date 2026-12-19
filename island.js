@@ -1,9 +1,9 @@
-import {grove,atGrove} from './judah.js?v=20261218-valley1';
-import {ventures,availableVenture} from './reign.js?v=20261218-valley1';
-import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261218-valley1';
-import {relief,ridges,deck} from './ridges.js?v=20261218-valley1';
-import {underground,onFloor} from './vaults.js?v=20261218-valley1';
-import './story.js?v=20261218-valley1';
+import {grove,atGrove} from './judah.js?v=20261219-storm1';
+import {ventures,availableVenture} from './reign.js?v=20261219-storm1';
+import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261219-storm1';
+import {relief,ridges,deck} from './ridges.js?v=20261219-storm1';
+import {underground,onFloor} from './vaults.js?v=20261219-storm1';
+import './story.js?v=20261219-storm1';
 // Shared island geometry, gathering sites and story destinations.
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
@@ -83,12 +83,30 @@ export function activeResident(id,s){
  if(s.chapter>=3&&(s.chapter>3||s.beat>=2)){
  const returned={forge:['Demeter','demeter','“The seed remembers the way out, even in the dark.”'],cleft:['Hera','hera','“I have had my fill of silence.”'],harbor:['Poseidon','poseidon','“Make room for the returning tide.”'],altar:['Hades','hades','“When a door opens, look for the one still waiting behind it.”'],grove:['Hestia','hestia','“Come warm yourself. I kept a place for you.”']}[id];
  if(returned&&returned[1]!==s.actor)[name,sprite,visit]=returned;}
+ if(!s.deeds.thread){
+   if(id==='altar'&&(s.chapter===6||s.deeds.harvest)){name='Gaia';sprite='gaia';visit='The wind still sounds like a voice from below.';}
+   if(s.chapter===7){
+     if(id==='field'){
+       sprite=s.beat===0||s.beat===7?'persephone':s.beat===1?'hekate':'demeter';
+       if(s.deeds.harvest)sprite=s.actor==='demeter'?'persephone':'demeter';
+       name=sprite[0].toUpperCase()+sprite.slice(1);
+       visit=s.deeds.harvest?'Come see. The track the wheels left has filled with flowers.':'Here. The grass is pressed flat. Can you see where it ends?';
+     }
+     if(id==='altar'&&!s.deeds.harvest){
+       sprite=s.beat===3?'zeus':'helios';name=s.beat===3?'Zeus':'Helios';visit='Nothing that walks the earth is hidden from the sun.';
+     }
+     if(id==='threshold'){sprite='hades';name='Hades';visit='Come down the last step. The light fades quickly here.';}
+   }
+ }
  return {name,sprite,visit};}
 
 export const journey=window.KronosStory.chapters.map(c=>c.beats);
 
 export function residentVisible(id,state){
-  if(id==='court'||id==='threshold'&&!(state.chapter===4&&state.beat>=4))return false;
+  if(!state.deeds.thread&&state.chapter===7&&(
+    id==='field'&&state.beat===1||id==='gates'&&state.beat===5
+  ))return false;
+  if(id==='court'||id==='threshold'&&!(state.chapter===4&&state.beat>=4||state.chapter===7&&state.beat===4))return false;
   if(id==='boatyard')return state.chapter===2&&state.beat===1;
   if(id==='altar'&&state.chapter===0&&state.beat>=4)return false;
   if(places[id]?.site||id==='thorn')return false;
@@ -162,6 +180,7 @@ for(const n of nodes){
 }
 export const passages=Object.entries(exploration).filter(([,site])=>site.r);
 export function siteAvailable(id,state){
+ if(id==='thorn')return state.chapter===0&&state.beat<3;
  if(places[id]?.door)return true;
  if(places[id]?.reflection)return atGrove(id,state);
  if(places[id]?.venture)return availableVenture(id,state);

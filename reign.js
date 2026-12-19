@@ -92,7 +92,7 @@ export function legacyLines(play,s){
    add('kronos',d.answers.guard==='watch'?(r.resolved.tower||r.chambers.shade?'I waited for the signal. I thought they had forgotten me.':'That bell used to call the children in for supper.'):'The little shrine is still standing. I can see the lamp from here.');
    if(r.resolved.herd)add('zeus',r.resolved.herd==='help'?'A woman with a red thread on her wrist asked me to spare you.':'A shepherd watched us fight. He went home before I struck.');
  }
- if(b==='5.2'){
+ if(b==='5.1'){
    const id=Object.keys(testimony).find(k=>r.resolved[k]);
    if(id)add('defeated',r.resolved[id]==='help'?'When I close my eyes, I can still hear them thanking me. Why is that the part that hurts?':'I thought the sound of silver would drown them out. It never did.');
  }

@@ -27,6 +27,28 @@ const vows={
  strike:'“I want him to be afraid.”',rule:'“I will take his place.”'
 };
 export const decisions={
+ legacy:{
+   scene:()=>scene('A hand through the bars','underworld','defeated keeper',[
+     ['keeper','There’s a boy at the gate with your old shield. Says he’ll carry it to the altar.','point','bow'],
+     ['defeated','That dent in the rim. I made it the first time I tried to lift it.','reach','listen'],
+     ['keeper','He wants to know if your son is to have it.','think','bow']
+   ]),
+   options:{
+     shield:['Give it to him. Strap it high.','Protection','The shield takes the first hit in every battle with Typhon.'],
+     edge:['Cut the bronze into points for his bolts.','Resolve','Charged lightning cuts deeper against Typhon.']
+   }
+ },
+ winter:{
+   scene:s=>scene('The very last sack','harvest','demeter baker',[
+     ['baker',s.deeds.vault?'We opened the reserve you saved. We’re down to one sack.':'I turned the last jar upside down and swept the stones for grain.','kneel','listen'],
+     ['demeter','I know the sound of a child going hungry. I hear all of them.','cry','bow'],
+     ['baker','The families on the road will miss supper. Shall I carry it out to them or light the big oven here?','reach','think']
+   ]),
+   options:{
+     bread:['Go out to them. I’ll carry a basket too.','Generosity','Four travel rations. The baker leaves a lantern on the road below.'],
+     hearth:['Light the oven. Leave the doors open.','Hospitality','The shared hearth gives you one more heart for this journey.']
+   }
+ },
  promise:{
    scene:()=>scene('Two knocks','earth','gaia young',[
      ['gaia','Down here, little one. Put your ear to the ground.','point','kneel'],
@@ -260,17 +282,80 @@ export function later(s){
     ['kronos',d.farewell==='doubt'?'I was afraid too. I should have said so.':'Keep those words somewhere you can find them.','leave','think'],
     ['poseidon','The sea! You can all get off my boat.','joy','speak'],
     ['hades','The dark below for me. The sky for Zeus. Read the last line aloud.','point','listen'],
-    ['zeus','Earth and high Olympus belong to us all.','reach','bow','rise']
+    ['zeus','Earth and high Olympus belong to us all.','reach','bow','rise'],
+    ['poseidon','Raise the sail. See if you can catch me now.','joy','point'],
+    ['hades','If I see you at my door, brother, I’ll turn you away. Once.','bow','think'],
+    ['zeus','From up here I can throw a bolt clear across the ring. I may need to.','draw','listen','flash']
   ]);
-  case '5.1':return scene('The keeper’s orders','underworld','defeated keeper',[
-    ['keeper',({mercy:'He asked me to leave a lamp for you.',judge:'He made me cut five names into this door.',doubt:'He said to tell you his hand shook too.'})[d.farewell]||'The gate closes at dusk.','reach','bow'],
-    ['defeated','Could you wait until the sun clears the hill?','think','listen'],
-    ['keeper','I can make the hinges take a little longer.','bow','listen']
+  case '5.1':{
+    const last=epilogue(s);
+    last.lines.unshift(['defeated',d.legacy==='shield'?'The strap goes over his left shoulder. His mother will know.':'Tell the smith to leave the dent in one of them. He’ll know whose it was.','reach','bow']);
+    last.lines.push(['chorus','Far above the door the mountains begin to answer. A hundred voices, all at once.','speak','shock','dark']);
+    return last;
+  }
+  case '6.1':return scene('The last child of Earth','olympus','zeus gaia',[
+    ['zeus','The men at the oars heard dogs barking under the sea. One swears he heard his own name.','point','bow'],
+    ['gaia','Typhon. My child by Tartarus. A hundred serpent heads and fire under every lid.','reach','shock'],
+    ['zeus',d.legacy==='shield'?'My father’s shield. Someone’s made the strap just my size.':'Brontes left a dent in this bronze. I used to run my thumb along it.','draw','listen'],
+    ['gaia','When he breathes in, listen. When the eyes go dark, throw.','point','draw','thunder']
   ]);
-  case '5.2':return scene('The last sliver of sky','underworld','defeated',[
-    ['defeated',vows[d.promise]||'I will.','reach','kneel','knock'],
-    ['defeated','I was so sure I knew what a father ought to do.','cry','listen'],
-    ['chorus',shared?'Above him, a family sets an extra bowl at supper.':'Above him, a fisher mends a net beneath a sail that still bears his mark.','speak','bow','dark']
+  case '6.2':return scene('What the wind carries','olympus','zeus gaia',[
+    ['chorus','The earth runs like ore from a furnace. Zeus strikes Typhon down to Tartarus.','speak','fall','flash'],
+    ['zeus','I can hear the oars again.','bow','listen','silence'],
+    ['gaia','The cruel winds will still reach them. Look down. One sail is coming home.','reach','think'],
+    ['zeus','I know that patch on the sail. My mother sewed it.','joy','bow','rise']
+  ]);
+  case '7.1':return scene('The meadow','harvest','persephone demeter',[
+    ['persephone','How many flowers can grow from one root? Mother, look at this one.','kneel','joy'],
+    ['chorus','The ground split. Hades took Persephone against her will. She called out as the daylight narrowed.','speak','fear','dark'],
+    ['demeter','I was right here. I was close enough to hear her draw breath.','cry','leave'],
+    ['chorus','For nine days Demeter searched with burning torches.','speak','bow'],
+    ['demeter','Hold the fire low. Even a wheel leaves a shadow.','reach','listen']
+  ]);
+  case '7.2':return scene('A second flame','harvest','hekate demeter',[
+    ['hekate','Keep your torch a little to the left of mine. See the cut in the soil?','point','kneel'],
+    ['demeter','You heard her. Did you see his face?','reach','bow'],
+    ['hekate','Only the cry. Let’s go together to Helios. What can hide from the sun?','reach','listen','rise']
+  ]);
+  case '7.3':return scene('All that daylight saw','olympus','helios demeter',[
+    ['helios','It was Hades. Zeus gave him leave to take her.','bow','shock','silence'],
+    ['demeter','Her father gave him leave. Did either of them ask her?','anger','bow'],
+    ['chorus','Demeter left the gods. At Eleusis she kept the seed beneath the earth. Oxen drew the plough through barren dust.','speak','bow','dark'],
+    ['demeter','Let my brother wait for the smoke of his offerings. I can wait longer.','point','listen']
+  ]);
+  case '7.4':return scene('An empty altar','olympus','zeus hermes',[
+    ['zeus',d.winter==='bread'?'The baker set out before dawn. Even the last loaf is gone.':'A whole village is sleeping by one oven. Tomorrow they’ll have to burn the benches.','bow','listen'],
+    ['hermes','I heard you sent gifts. What did she say?','think','bow'],
+    ['zeus','The same thing she said before I sent them. Bring her daughter home.','reach','listen'],
+    ['hermes','Then I’ll carry that message below.','point','leave','rise']
+  ]);
+  case '7.5':return scene('In the house below','underworld','hermes hades',[
+    ['hermes','The earth is bare. Zeus sends me to bring Persephone back to her mother.','draw','listen'],
+    ['hades','Go to her. You will have honour here when you return.','bow','leave'],
+    ['chorus','Before she left, Hades gave her a pomegranate seed to eat. Hermes took the reins.','speak','bow','dark'],
+    ['persephone','Please leave me the lamp. I want to see the moment the stone turns to earth.','reach','listen']
+  ]);
+  case '7.6':return scene('The first sound','earth','persephone hermes',[
+    ['hermes','Shall I tell her you’re coming?','point','listen'],
+    ['persephone','Wait. That sound just there.','listen','think','silence'],
+    ['hermes','A woman calling across a field.','bow','joy'],
+    ['persephone','She still calls twice. She always thinks I haven’t heard.','joy','leave','rise']
+  ]);
+  case '7.7':return scene('What happened below','harvest','persephone demeter',[
+    ['demeter','Come here. Let me look at you.','embrace','embrace'],
+    ['persephone','There’s something I need to tell you. Please let me finish it.','reach','listen'],
+    ['demeter','I’m listening.','bow','listen'],
+    ['persephone','He made me eat a pomegranate seed. I didn’t want to.','cry','embrace','silence'],
+    ['rhea','I bring the terms from Zeus. One third of each year below. Two thirds with your mother and the other gods.','bow','listen'],
+    ['demeter','Stay beside me. Put your hand flat on the soil.','kneel','reach']
+  ]);
+  case '7.8':return scene('Bread at both ends of the table','harvest','persephone demeter',[
+    ['persephone','It started under my smallest finger. Did you feel it?','reach','joy'],
+    ['demeter','There. And there. All the way down to the sea.','point','joy','rise'],
+    ['chorus',d.winter==='bread'?'The baker takes the road again. This time the children run out to help her carry the loaves.':'The oven doors stand open. There is flour in the hair of everyone in the village.','speak','bow'],
+    ['persephone','Will you tell me the story of the first feast?','think','listen'],
+    ['demeter',shared?'Your grandfather opened the stores. They used a door for a table.':'They counted every sheaf. I still remember the child who broke his piece in two.','bow','reach'],
+    ['persephone','Show me where to put the next table.','joy','embrace','knock']
   ]);
  }
 }

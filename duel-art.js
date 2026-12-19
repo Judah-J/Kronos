@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {height} from './island.js?v=20261218-valley1';
+import {height} from './island.js?v=20261219-storm1';
 
 // Player-facing geometry uses the same coordinates, widths and clock as combat.js.
 export function makeTells(scene,person){
@@ -74,8 +74,10 @@ export function makeTells(scene,person){
      const p=(warning?b.marks:b.impacts)[i];
      const echo=b.move==='echo';
      figure.visible=!!p&&echo;
-     star.visible=!!p&&b.move==='stars';
-     ray.visible=!!p&&b.move==='stars';
+     star.visible=!!p&&(b.move==='stars'||b.move==='pyre');
+     ray.visible=star.visible;
+      star.material.color.set(b.move==='pyre'?0xff8d3b:ivory);
+      ray.material.color.set(b.move==='pyre'?0xff5328:ice);
      if(!p)return;
      const y=height(p.x,p.z);
      if(echo){

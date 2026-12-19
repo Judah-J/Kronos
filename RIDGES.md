@@ -1,6 +1,6 @@
 # Island paths and the palace
 
-The six chapters can be finished without solving any side quest. The mainland extends farther north, west and east. The harbour, southern shipping lanes and the opening near Gaia remain close to their original positions.
+The eight chapters can be finished without solving any side quest. The mainland extends farther north, west and east. The harbour, southern shipping lanes and the opening near Gaia remain close to their original positions.
 
 ## Travelling east
 

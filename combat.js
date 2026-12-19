@@ -1,7 +1,9 @@
-import {walkable} from './island.js?v=20261218-valley1';
+import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261219-storm1';
+import {walkable} from './island.js?v=20261219-storm1';
 
 export function beginEncounter(kind, center) {
   const transient={trail:[],pattern:0,stun:0,pulse:0,glow:0,impacts:[],sample:0};
+  if(kind==='typhon')return storm(center,transient);
   if(kind==='boar')return {
     ...transient,kind,home:center,x:center.x,z:center.z,hp:3,max:3,name:'Bronze Boar',
     phase:1,mode:'arrival',timer:1.5,cycle:0,hint:'Lure its charge through a pillar',marks:[],flash:0,
@@ -176,6 +178,7 @@ export function tickEncounter(b,hero,dt,impact,cue=()=>{}){
  for(const key of ['flash','glow','pulse','stun'])b[key]=Math.max(0,b[key]-dt);
  if(!b.pulse)b.impacts.length=0;
  b.timer-=dt;
+ if(b.kind==='typhon')return tickStorm(b,hero,impact,cue);
  if(b.kind==='kronos'){
    b.sample-=dt;
    if(b.sample<=0){b.trail.push(point(hero));if(b.trail.length>13)b.trail.shift();b.sample=.23;}
@@ -216,6 +219,7 @@ export function tickEncounter(b,hero,dt,impact,cue=()=>{}){
 }
 
 export function strikeEncounter(b,heavy,hero,ambush=false,bonus=0,plunge=false){
+  if(b.kind==='typhon')return strikeStorm(b,heavy,hero,bonus);
   // Rewards for attacking during a tell. A missed window never locks a required phase.
   if(b.kind==='boar'){
     if(!plunge||b.mode!=='warning')return false;

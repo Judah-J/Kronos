@@ -1,8 +1,8 @@
-import {roadGap,reserved} from './districts.js?v=20261218-valley1';
-import {shore as margin} from './island.js?v=20261218-valley1';
-import {course,footing} from './ridges.js?v=20261218-valley1';
+import {roadGap,reserved} from './districts.js?v=20261219-storm1';
+import {shore as margin} from './island.js?v=20261219-storm1';
+import {course,footing} from './ridges.js?v=20261219-storm1';
 import * as T from './vendor/three.module.min.js';
-import {mainScale,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261218-valley1';
+import {mainScale,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261219-storm1';
 
 const tau = Math.PI*2;
 const v=(x,y,z)=>[x,y,z];

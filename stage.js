@@ -1,4 +1,4 @@
-import {portrait} from './figures.js?v=20261218-valley1';
+import {portrait} from './figures.js?v=20261219-storm1';
 
 export const names={
   potter:'Doro',young:'Kronos',sickle:'Kronos',defeated:'Kronos',prince:'Zeus',chorus:'The Chorus',

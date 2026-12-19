@@ -1,4 +1,4 @@
-import {channel,widthAt,course,deck,footing,smooth} from './ridges.js?v=20261218-valley1';
+import {channel,widthAt,course,deck,footing,smooth} from './ridges.js?v=20261219-storm1';
 
 // Coordinates are world units, +z is south. Door points face their lanes.
 export const plots=[
@@ -123,7 +123,7 @@ export function roomSites(s){
  }
  return list;
 }
-export const closedBronze=s=>!(s.chapter===4&&s.beat>=4||s.chapter===5||s.deeds.thread);
+export const closedBronze=s=>!(s.chapter===4&&s.beat>=4||s.chapter===5||s.chapter===7&&s.beat>=4||s.deeds.thread);
 export const walls=[
  [-62,-29,1,14],[-82,-29,1,14],[-72,-36,21,1],[-78,-22,8,1],[-66,-22,8,1],
  [-52,-73,23,1],[-63,-67,1,12],[-41,-67,1,12],[-59,-61,9.6,1],[-45,-61,9.6,1],

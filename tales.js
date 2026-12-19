@@ -1,4 +1,4 @@
-import {scene} from './drama.js?v=20261218-valley1';
+import {scene} from './drama.js?v=20261219-storm1';
 const stop=(place,label,why,cast,lines,needs={})=>({
   place,label,why,cast,lines,needs,
   play:()=>scene(label,'earth',cast,lines)
@@ -66,40 +66,10 @@ export const tales={
      ['weaver','There’s still a sound inside.','kneel','listen','knock'],
      ['pandora','Hope. I still wonder whether I kept her safe or shut her in.','think','bow']
    ],{flax:2})
- ]},
- hymn:{title:'Demeter’s search',chapter:5,reward:'Fields renewed · four rations',stops:[
-   stop('field','Find the broken narcissus','Follow Persephone into the meadow.','persephone hades',[
-     ['persephone','Look at the flowers on one stem! Mother, come and see.','joy','listen'],
-     ['chorus','The ground opened. With Zeus’s consent Hades took Persephone against her will.','speak','fear','dark'],
-     ['demeter','I heard my daughter calling me. Which way did the horses turn?','reach','leave']
-   ]),
-   stop('grove','Carry the search fire','Bind a torch and strike the flint. Seek Hekate at the grove.','demeter hekate',[
-     ['demeter','Nine days with a torch in each hand. All I have is the sound of her voice.','bow'],
-     ['hekate','I heard it too. I saw no face. Come, the sun saw where we could not.','reach','listen']
-   ],{torch:1}),
-   stop('altar','Question the sun','Climb to the altar and hear the witness.','demeter helios',[
-     ['helios','Hades drove the chariot. Zeus gave his consent.','bow','shock','silence'],
-     ['demeter','Then let Zeus see how the world fares when I keep the seed beneath the earth.','anger','fear','dark']
-   ]),
-   stop('court','Face the hungry court','Visit the hungry families while the fields lie bare.','demeter baker',[
-     ['baker','I sifted the dust in the bin. There’s enough for half a loaf.','cry'],
-     ['demeter','I hear you. The gods will hear you too, when there is nothing left for their altars.','reach','bow'],
-     ['chorus','Zeus sent Hermes below to bring the girl home.','speak','listen']
-   ]),
-   stop('gates','Wait at the bronze doors','Follow the messenger to the gate.','hermes persephone',[
-     ['hermes','The horses are ready. Your mother is waiting.','point','reach'],
-     ['persephone','There is a seed under my tongue. I need to tell her how it came there.','fear','listen']
-   ]),
-   stop('field','Hold your daughter','Return together to the meadow.','demeter persephone',[
-     ['demeter','Let me look at you. Did you eat below?','embrace','embrace'],
-     ['persephone','He made me eat a pomegranate seed. I did not want it.','cry','reach'],
-     ['rhea','A third of each year below, two thirds here among us. Those are the terms I bring.','bow','cry'],
-     ['demeter','Stay here a little longer. I want you to see the first green.','embrace','embrace','rise']
-   ])
  ]}
 };
 export function eligible(t,s){
- return (s.chapter>=t.chapter||t.chapter===5&&s.chapter===4&&s.beat>=7)&&(!t.requires||s.deeds.tales[t.requires]);
+ return s.chapter!==5&&(s.chapter>=t.chapter||t.chapter===5&&s.chapter===4&&s.beat>=7)&&(!t.requires||s.deeds.tales[t.requires]);
 }
 export function award(id,bag){
  const add=(key,n)=>bag[key]=(bag[key]||0)+n;
@@ -110,6 +80,5 @@ export function award(id,bag){
   case 'atlas':add('heart',1);break;
   case 'fire':add('silver',4);break;
   case 'jar':add('energy',1);break;
-  case 'hymn':add('rations',4);break;
  }
 }

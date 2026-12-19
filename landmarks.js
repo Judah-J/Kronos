@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {exploration,siteAvailable,places,height,solids,glyphs} from './island.js?v=20261218-valley1';
+import {exploration,siteAvailable,places,height,solids,glyphs} from './island.js?v=20261219-storm1';
 
 const clay=0xc28455,stone=0xb4a080,bronze=0xb0874a,ink=0x41332c;
 const color=value=>new T.MeshBasicMaterial({color:value});

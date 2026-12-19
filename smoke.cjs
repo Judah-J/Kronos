@@ -30,7 +30,7 @@ await p.evaluate(async()=>{
   window.waitFor=(predicate,msg,max=2000)=>{for(let i=0;i<max&&!predicate();i++)g.tick(.04);test(predicate(),msg)};
   window.shut=()=>{for(let i=0;i<6&&!document.querySelector('#conversation').hidden;i++){
     document.querySelector('.skip:not([hidden])')?.click();
-    (document.querySelector('.answer')||document.querySelector('.answers button:not(.main):not(.ask)')||document.querySelector('.answers button'))?.click()
+    (document.querySelector('.answer')||[...document.querySelectorAll('.answers button')].find(b=>b.textContent==='Explore with the gods')||document.querySelector('.answers button:not(.main):not(.ask)')||document.querySelector('.answers button'))?.click()
   }};
   window.travel=id=>{test(g.walkToPlace(id),'travel '+id);waitFor(()=>s().paused||s().encounter||a.distance(a.places[id],s())<.1,'destination '+id)};
   window.gather=item=>{let n=g.count(item);test(g.walkToMaterial(item),'locate '+item);waitFor(()=>g.count(item)>n,'pick '+item)};
@@ -140,10 +140,58 @@ if(!fixture){
   }
   test(s().deeds.fallen,'fallen');
   test(document.querySelector('[data-id=kronos]').dataset.look.startsWith('defeated:'),'fallen costume');
-  shut();goal();g.nextChapter();goal();goal();test(g.complete(),'completed all chapters');
+  shut();goal();
+   test(s().deeds.lots&&s().chapter===5&&a.distance(a.places.gates,s())<4,'taken to gates');
+   const act=id=>{travel(id);shut();};
+   act('gates');
+   test(s().chapter===6&&s().actor==='zeus'&&s().deeds.answers.legacy,'Zeus inherits the choice');
+   act('altar');travel('altar');
+   test(s().encounter?.kind==='typhon'&&s().encounter.rescue&&s().encounter.ward,'Typhon arrives');
+   window.stormFight=()=>{
+     const b=s().encounter;
+     const phases=new Set();
+     for(let i=0;i<1500&&s().encounter;i++){
+       phases.add(b.phase);
+       if(b.mode==='exposed'||b.mode==='warning'&&b.move==='roar')g.attack(null,true);
+       if(b.mode==='attack'&&b.wave>0&&Math.abs(b.wave-a.distance(b,s()))<2)g.leap();
+       if(s().vitality<3)g.eat();
+       g.tick(.04);
+     }
+     test(!s().encounter&&b.hp===0&&phases.size===3,'three phases');
+   };
+   stormFight();shut();
+   test(s().chapter===7&&s().deeds.storm&&s().actor==='demeter','storm road earned');
+   act('field');test(s().beat===1&&g.powerName()==='Torchlight','search begins');
+   const {traces}=await mod('hymn');
+   for(const [i,p] of traces.entries()){
+     test(a.walkable(p.x,p.z),'trace '+i);
+     test(g.goTo(p),'approach clue');waitFor(()=>a.distance(p,s())<.4,'find clue');
+     test(g.usePower(),'examine trace');test(s().deeds.traces===i+1,'trace saved');
+   }
+   shut();test(s().beat===2,'spoke with Hekate');
+   test(g.fly('altar'),'fly to Helios');act('altar');
+   test(s().beat===3&&!g.nearbyMaterial('grain'),'famine');
+   act('altar');test(s().actor==='hermes'&&g.powerName()==='Wing step','sent below');
+   test(g.fly('gates'),'fly to gates');test(g.usePower(),'wing step');act('threshold');
+   test(s().actor==='persephone'&&s().beat===5&&!g.fly('field'),'Persephone takes the road');
+   test(g.usePower(),'kindle');travel('gates');shut();
+   if(s().beat===5){advance(36);g.usePower();act('gates');}
+   test(s().beat===6&&g.fly('field'),'return');act('field');
+   test(s().actor==='demeter'&&g.powerName()==='Bloom','she hears her daughter');
+   test(g.usePower(),'first green');shut();
+   test(g.complete()&&s().deeds.harvest&&g.nearbyMaterial('grain'),'completed all chapters');
+   test(g.partyOpen(),'open party');
+   g.selectActor(2);const {charted}=await mod('survey');
+   test(g.usePower()&&charted(s(),{x:s().x+20,z:s().z}),'lantern chart');
+   g.selectActor(0);advance(45);test(g.usePower(),'healing bloom');
+   g.selectActor(5);test(s().actor==='hades','brothers return');
+   test(g.fly('altar'),'back to altar');act('altar');
+   test(s().encounter?.echo&&s().actor==='zeus','storm echo');
+   const n=g.count('energy');stormFight();test(g.count('energy')===n+1&&s().deeds.echoes===1,'echo vessel');
   const chartSize=s().deeds.chart.stamps.length;test(chartSize>30,'charted during campaign');
-  g.replayChapter(0);test(s().deeds.chart.stamps.length===1,'replay chart');test(!g.count('line')&&s().beat===0,'replay');g.exitReplay();test(g.complete()&&s().deeds.chart.stamps.length===chartSize,'return');
- });console.log('All six chapters and both boss fights passed')
+  g.replayChapter(0);test(s().deeds.chart.stamps.length===1,'replay chart');test(!g.count('line')&&s().beat===0,'replay');g.exitReplay();test(g.complete()&&s().deeds.chart.stamps.length===chartSize&&s().deeds.echoes===1,'return');
+   g.replayChapter(7);test(s().chapter===7&&g.stormRoad().includes('gates')&&!s().deeds.echoes,'replay the hymn');g.exitReplay();test(g.complete()&&s().deeds.harvest,'return to feast');
+ });console.log('All eight chapters, three bosses, the storm echo and replay passed')
 }
 if(fixture){
  await p.evaluate(()=>{
@@ -366,11 +414,11 @@ if(fixture){
    test(s().deeds.history.some(h=>h.words.includes('five minutes ago')),'Judah remembers');
    const {beginEncounter,tickEncounter}=await mod('combat');
    const sounds=new Set();
-   for(const [kind,id,expected] of [['ouranos','altar',['stars','tide','wind']],['kronos','court',['reap','rush','hook','echo']],['boar','arena',['charge','stomp']]]){
+   for(const [kind,id,expected] of [['typhon','altar',['pyre','gale','coil','roar']],['ouranos','altar',['stars','tide','wind']],['kronos','court',['reap','rush','hook','echo']],['boar','arena',['charge','stomp']]]){
      const b=beginEncounter(kind,a.places[id]),moves=new Set();
      const hero={...s(),x:b.x+2,z:b.z};
      for(let k=0;k<1100;k++){
-       if(k===455)b.phase=kind==='kronos'?3:2;
+       if(k===455)b.phase=kind==='kronos'||kind==='typhon'?3:2;
        if(k===455)b.pattern=0;
        tickEncounter(b,hero,.04,()=>{},id=>sounds.add(id));
        if(b.mode==='warning')moves.add(b.move);
@@ -381,7 +429,7 @@ if(fixture){
    const {duelCue,barStep}=await mod('duel-audio');
    const ctx=new OfflineAudioContext(1,44100,44100);
    for(const id of sounds)duelCue(ctx,id.slice(5));
-   for(const kind of ['boar','ouranos','kronos'])barStep(ctx,{kind,phase:2},0,0);
+   for(const kind of ['boar','ouranos','kronos','typhon'])barStep(ctx,{kind,phase:2},0,0);
    const mix=await ctx.startRendering();
    test(mix.getChannelData(0).some(x=>Math.abs(x)>.02),'combat audio');
  });console.log('Judah, boss moves and combat audio passed');
@@ -464,7 +512,7 @@ await p.reload();await p.locator('.skip').waitFor();
 await p.evaluate(async()=>{
   const version=new URL(document.querySelector('script[src*="screen.js"]').src).search;
   const g=await import('./engine.js'+version),s=g.getState();
-  if(s.chapter!==0||s.beat!==0||s.deeds.lamps||Object.keys(s.deeds.reign.resolved).length||s.deeds.reign.room||s.deeds.thought.met||s.deeds.chart.stamps.length!==1||g.count('line')||s.deeds.vault)throw Error('reset failed');
+  if(s.chapter!==0||s.beat!==0||s.deeds.harvest||s.deeds.storm||s.deeds.echoes||s.deeds.lamps||Object.keys(s.deeds.reign.resolved).length||s.deeds.reign.room||s.deeds.thought.met||s.deeds.chart.stamps.length!==1||g.count('line')||s.deeds.vault)throw Error('reset failed');
 });
 console.log('reset OK')
 }finally{await browser.close()}

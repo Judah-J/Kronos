@@ -1,22 +1,23 @@
-import {heading as pondering,grove,nextStop} from './judah.js?v=20261218-valley1';
-import {duelCue} from './duel-audio.js?v=20261218-valley1';
-import {deep,deepHint,titles} from './depth.js?v=20261218-valley1';
-import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261218-valley1';
-import {makeScore} from './score.js?v=20261218-valley1';
-import {indoors,palace,roomSites} from './districts.js?v=20261218-valley1';
-import {season} from './seasons.js?v=20261218-valley1';
-import {tales,eligible} from './tales.js?v=20261218-valley1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261218-valley1';
-import {scene,decisions,dawn,opening,later,epilogue} from './drama.js?v=20261218-valley1';
-import {hallAt,clues,underground} from './vaults.js?v=20261218-valley1';
-import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261218-valley1';
-import {grades,playCraft} from './crafting.js?v=20261218-valley1';
-import {appearance,lead} from './figures.js?v=20261218-valley1';
-import * as game from './engine.js?v=20261218-valley1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261218-valley1';
-import {createView} from './view.js?v=20261218-valley1';
-import {charted,bearing} from './survey.js?v=20261218-valley1';
-import {drawMap} from './map.js?v=20261218-valley1';
+import {heading as pondering,grove,nextStop} from './judah.js?v=20261219-storm1';
+import {duelCue} from './duel-audio.js?v=20261219-storm1';
+import {deep,deepHint,titles} from './depth.js?v=20261219-storm1';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261219-storm1';
+import {makeScore} from './score.js?v=20261219-storm1';
+import {indoors,palace,roomSites} from './districts.js?v=20261219-storm1';
+import {season} from './seasons.js?v=20261219-storm1';
+import {traces,crossing} from './hymn.js?v=20261219-storm1';
+import {tales,eligible} from './tales.js?v=20261219-storm1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261219-storm1';
+import {scene,decisions,dawn,opening,later} from './drama.js?v=20261219-storm1';
+import {hallAt,clues,underground} from './vaults.js?v=20261219-storm1';
+import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261219-storm1';
+import {grades,playCraft} from './crafting.js?v=20261219-storm1';
+import {appearance,lead} from './figures.js?v=20261219-storm1';
+import * as game from './engine.js?v=20261219-storm1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261219-storm1';
+import {createView} from './view.js?v=20261219-storm1';
+import {charted,bearing} from './survey.js?v=20261219-storm1';
+import {drawMap} from './map.js?v=20261219-storm1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.KronosStory;
@@ -132,11 +133,13 @@ function mapPanel(){
   const dest=live.port==='lamps'&&!live.aboard&&!live.deeds.thread&&lamp<3?['refuge','lampKiln','beacon'][lamp]:game.destination()?.place;
   const lights=game.boat()&&(live.aboard||charted(live,places.refuge)||live.port==='lamps')?'<div class="lamps-route"><h3>Isle of Lamps</h3><button data-place="'+(['refuge','lampKiln','beacon','refuge'][lamp])+'">'+errands[lamp][0]+'</button> '+errands[lamp][1]+'</div>':'';
   const rows=allPlaces.filter(([id])=>siteOnMap(id,live)&&charted(live,places[id])).map(([id,p])=>'<button class="map-loc '+(id===dest?'active':'')+'" data-place="'+id+'" aria-label="Walk to '+p.name+'"><strong>'+(id===dest?'◆ ':'')+p.name+'</strong>'+(residentVisible(id,state)?'<span>'+activeResident(id,state).name+'</span>':'')+'</button>').join('');
-  const guidance=live.aboard?'Sail toward it':dest&&places[dest].land!==live.port?'Go to the pier':'Follow the trail';
+  const road=game.stormRoad();
+  const flights=road.length?'<section class="roads"><strong>Storm road</strong> <small>Fly to a known shrine</small><div class="actions">'+road.map(id=>'<button data-fly="'+id+'">'+places[id].name+'</button>').join('')+'</div></section>':'';
+  const guidance=game.destination()?.event==='trace'?'Follow the glow':live.aboard?'Sail toward it':dest&&places[dest].land!==live.port?'Go to the pier':'Follow the trail';
   const hint=dest?'<div class="chart-goal"><div><strong>'+places[dest].name+'</strong><br>'+ (charted(live,places[dest])?'On your chart':'Look '+bearing(live,places[dest]))+'</div><button data-place="'+dest+'">'+guidance+'</button></div>':'';
   const r=live.deeds.reign,id=r.active;
   const task=id&&siteOnMap(id,live)?'<div class="chart-goal"><div><strong>'+ventures[id][0]+'</strong><br>'+incidents[id][3]+'</div><button data-place="'+(id==='herd'&&charted(live,places.lamb)?'lamb':id)+'">Return</button></div>':'';
-  show('map',heading('THE PAINTED CHART','Island paths')+hint+task+
+  show('map',heading('THE PAINTED CHART','Island paths')+hint+task+flights+
     '<div class="chart-tabs"><button id="local-chart">Nearby</button><button id="wide-chart">All waters</button></div>'+
     '<canvas class="map-canvas" id="atlas" aria-label="Discovered terrain and your current position"></canvas>'+
     '<p class="map-key" id="chart-note" role="status">Gold points the way. Walk to fill the chart or climb for a wider view.</p>'+
@@ -200,7 +203,7 @@ function talePanel(message=''){
   const cards=Object.entries(tales).map(([id,t])=>{
     const done=d.tales[id],active=d.thread===id,available=eligible(t,s);
     const reason=t.requires&&!d.tales[t.requires]?'First follow '+tales[t.requires].title:
-      t.chapter===5?'After the three lots':'Chapter '+numerals[t.chapter];
+      s.chapter===5?'After the Bronze Gates':t.chapter===5?'After the three lots':'Chapter '+numerals[t.chapter];
     const action=active?'<button data-tale="leave">Abandon story</button>':
       done?'<strong>Remembered</strong>':!available?'<small>'+reason+'</small>':
       d.thread?'':'<button data-tale="'+id+'">Follow story</button>';
@@ -236,6 +239,10 @@ function archive(id){
     [seen.smithy,'Cyclopes · makers of the bolt, the helm and the trident.'],
     [seen.giant,'The Hundred-Handed Ones · the decisive stone volley.'],
     [s.deeds.vault,'Painted Vault · the Sun mirror restores health on a perfect dodge.'],
+    [s.deeds.lots,'The three lots · Zeus throws farther, Poseidon quickens the skiff and Hades saves you once per Typhon battle.'],
+    [s.deeds.storm,'Typhon · Open Map to ride the Storm road between known mainland shrines.'],
+    [s.deeds.harvest,'First green · Demeter heals and regrows plants. Persephone reveals more of your chart. Hermes moves unseen.'],
+    [s.deeds.echoes,'Storm echo · A vessel hastens the return of your powers.'],
     [s.deeds.hunt,'Bronze Boar · the crest breaks the quarry wall.'],
     ...Object.keys(s.deeds.tales).map(k=>[true,tales[k].title])
   ].filter(([ok])=>ok);
@@ -259,14 +266,17 @@ function recordPanel(){
 }
 function speak(who){
   const s=game.getState(),d=s.deeds.answers;
-  const hero=s.deeds.thread==='hymn'?'demeter':s.actor==='kronos'&&s.chapter===0?'young':s.actor;
+  const hero=s.actor==='kronos'&&s.chapter===0?'young':s.actor;
   const person=({king:'kronos'})[who.sprite]||who.sprite;
   const reply={
     gaia:d.promise==='rule'?'Has anyone called you king without first asking a price?':'Put a hand down. Do you hear the second knock?',
     rhea:d.omen==='hide'?'I still wonder why a harvest needed so many guards.':'I keep six bowls. Every night I wash them whether anyone has eaten or not.',
     hestia:'When nobody knew how to start talking, I asked them to pass the bread. That usually works.',
     hera:'A king can order a stone cut again. I want six witnesses to every promise.',
-    demeter:'My sister kept the fire. I counted every planting we had missed.',
+    demeter:s.deeds.harvest?'I still remember which seed came up first. If I shut my eyes I can put a finger on the spot.':'My sister kept the fire. I counted every planting we had missed.',
+    persephone:'The first morning I slept through the birds. Mother sat on the doorstep all that time, making sure nobody woke me.',
+    helios:'I watched the plough return to the same furrow day after day. I cannot make a seed rise.',
+    hekate:'The other flame. Out there on the hillside. I knew I had to answer it.',
     hades:d.command==='lead'?'I remember who took command. I also remember who opened the gate.':'I keep my promises. Remember our agreement in the fields.',
     poseidon:'My brother calls the sea a boundary. Ask a sailor where the road begins.',
     metis:'The cleverest part of a plan is often deciding whom to trust with it.',
@@ -301,12 +311,23 @@ function speak(who){
 }
 function codex(i){
   const ch=chapters[i],tabs=chapters.map((c,j)=>'<button data-entry="'+j+'" aria-label="'+c.title+'" aria-pressed="'+(j===i)+'">'+numerals[j]+'</button>').join('');
+  const shortcut=state.chapter===0&&!state.beat&&!state.replay&&!state.deeds.thread?'<div class="actions">'+btn('after','Start after the war')+'</div><p>Skip to the Bronze Gates with basic gear. A refresh starts over.</p>':'';
   controls.revisit=()=>dismiss(()=>game.replayChapter(i));
-  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="actions">'+btn('archive','Discoveries & family')+btn('tales','Island stories',true)+btn('record','Your choices')+'</div><div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+btn('prologue','Replay the prologue')+(game.complete()?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
+  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="actions">'+btn('archive','Discoveries & family')+btn('tales','Island stories',true)+btn('record','Your choices')+'</div><div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+btn('prologue','Replay the prologue')+shortcut+(game.complete()&&!state.replay&&!state.encounter?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
 }
 function ending(){
-  perform(theatre,{...lastLamp(epilogue(state),state.deeds),curtain:true,actions:[
-    ['Explore the island',leaveConversation],['Open the chronicle',()=>codex(5)],['Play again',()=>controls.restart()]
+  if(state.replay){handoff();return;}
+  const d=game.getState().deeds;
+  const count=Object.keys(d.tales).length, total=Object.keys(tales).length;
+  const voices=scene('The table grows','harvest','persephone zeus',[
+    ['zeus','They left a place at the head of the table.','think','listen'],
+    ['persephone','That’s where the hot loaves go. Move along a little.','joy','bow'],
+    ['chorus',d.echoes?'A bronze vessel catches the rain. The wind still sings above the altar.':'Above the feast, the old wind stirs. At the altar an echo of Typhon waits for an answer.','speak','listen','rise']
+  ]);
+  perform(theatre,{...voices,curtain:true,reward:'Eight chapters · '+count+' / '+total+' island stories · '+d.echoes+' storm echoes',actions:[
+    ['Explore with the gods',leaveConversation],
+    ['Challenge the echo',()=>{leaveConversation();if(game.fly('altar'))game.walkToPlace('altar');else mapPanel();}],
+    ['Island stories',()=>talePanel()],['Chapter replay',()=>codex(7)]
   ]});
 }
 const carvingArt={Goat:'♈',Crescent:'☾',Ship:'◒',Sun:'☀'};
@@ -354,11 +375,14 @@ function decision(key,choose){
   perform(theatre,{...play,kicker:'Speak as '+figures[state.actor].name,decision:true,actions});
 }
 function story(who,beat){
-  const play=opening(state)||later(state);
+  let play=opening(state)||later(state);
+  if(state.chapter===5&&play)play=lastLamp(play,state.deeds);
   if(play){
-    const actions=game.atEnd()?[[game.complete()?'Read the ending':state.replay?'Return to the chronicle':'Begin '+chapters[state.chapter+1].title,game.complete()?ending:handoff],['Stay here',()=>dismiss()]]:undefined;
+    const actions=game.atEnd()?[[state.replay?'Return to the chronicle':game.complete()?'Join the feast':'Begin '+chapters[state.chapter+1].title,game.complete()?ending:handoff]]:undefined;
+    if(actions&&state.chapter<4)actions.push(['Stay here',()=>dismiss()]);
+    const reward=beat.event==='bequest'?(state.deeds.answers.legacy==='shield'?'The old shield · Block Typhon’s first hit':'Bronze points · Stronger charged bolts'):beat.reward;
     correspondence(play,state);legacyLines(play,state);
-    perform(theatre,{...play,curtain:game.atEnd(),kicker:chapters[state.chapter].title,reward:beat.reward,actions});
+    perform(theatre,{...play,curtain:game.atEnd(),kicker:chapters[state.chapter].title,reward,actions});
     return;
   }
   speak(who);
@@ -380,7 +404,7 @@ function update(s){
     $('#destination').textContent=dest?places[dest.place].name:'Chapter complete';
     $('#speaker').textContent='THE CHORUS';$('#story-text').textContent=s.beat?c.beats[s.beat-1].text:c.opening;
     $('#advance').hidden=!game.atEnd();$('#advance').textContent=game.complete()?'Read the ending':'Next chapter';
-    $('#cast').hidden=c.cast.length<2||s.chapter===3&&!game.atEnd();if(c.cast.length>1)$('#cast').innerHTML=choices();
+    if(c.cast.length>1)$('#cast').innerHTML=choices();
     lastNear=null;lastMap=0;
   }
   if(dest){$('#objective').textContent=dest.label;const needs=Object.entries(dest.needs).flatMap(([id,n])=>game.count(id)>=n?[[id,n]]:Object.entries(recipes[id]?.cost||{[id]:n}));$('#destination').textContent=places[dest.place].name+(needs.length?' · '+needs.map(([id,n])=>goods[id].name+' '+Math.min(n,game.count(id))+'/'+n).join(' · '):'');$('#story-text').textContent=dest.why;}
@@ -392,8 +416,15 @@ function update(s){
     $('#cast').hidden=true;
     $('#chapter-title').textContent=tales[s.deeds.thread].title;
     $('#objective').textContent=dest.label;
-    if(s.deeds.thread==='hymn')$('#actor').textContent='Demeter';
+
   }
+  $('#cast').hidden=!game.partyOpen();
+  $('#advance').hidden=!game.atEnd()||!!s.encounter;
+  if(game.complete()&&!s.replay){
+    $('#objective').textContent=s.deeds.echoes?'The island remembers':'Challenge the storm echo';
+    $('#destination').textContent=s.deeds.echoes?'Codex · Island stories':'Sky Altar · Map to fly';
+    $('#advance').textContent='Gather at the table';
+  }else if(s.replay&&game.atEnd())$('#advance').textContent='End replay';
   decree.hidden=true;
   $('#vitality-count').textContent='Health '+s.vitality+' / '+game.maxHealth();
   $('#eat').disabled=s.vitality>=game.maxHealth();
@@ -408,6 +439,9 @@ function intro(i){
 function handoff(){
   if(state.replay){game.exitReplay();dismiss();return;}
   if(game.nextChapter()===false){leaveConversation();return;}
+  enterChapter();
+}
+function enterChapter(){
   const c=chapters[state.chapter];
   const play=state.chapter===3?scene('In the cave','aegean','ida prince',[
     ['ida','You once slept through twenty spears beating on bronze. Look how tall you are now.','reach','joy'],
@@ -421,6 +455,7 @@ function handoff(){
   perform(theatre,{...play,curtain:true,actions:[['Enter '+c.title,leaveConversation]]});
 }
 const controls={
+  after:()=>dismiss(()=>{if(game.startAfterWar())enterChapter();}),
   archive:()=>archive(),record:recordPanel,tales:talePanel,
   aid:()=>dismiss(game.requestAid),prologue:()=>intro(0),map:mapPanel,bag:()=>satchel(),resume:()=>dismiss(),ending,
   next:()=>state.replay?dismiss(()=>game.exitReplay()):handoff(),exitReplay:()=>dismiss(()=>game.exitReplay()),
@@ -445,6 +480,7 @@ content.addEventListener('click',e=>{
   if(b.dataset.glyph){controls.turnCarving?.(b.dataset.glyph);return;}
   if(b.dataset.act){controls[b.dataset.act]?.();return;}
   if(b.dataset.room){dismiss(()=>game.walkInside(b.dataset.room));return;}
+  if(b.dataset.fly){dismiss(()=>game.fly(b.dataset.fly));return;}
   if(b.dataset.place){dismiss(()=>game.walkToPlace(b.dataset.place));return;}
   if(b.dataset.find){dismiss(()=>game.walkToMaterial(b.dataset.find));return;}
   if(b.dataset.craft){
@@ -465,14 +501,14 @@ $('#expand').onclick=async()=>{const main=$('#game');if(document.fullscreenEleme
 window.addEventListener('keydown',e=>{
   if(!work.hidden)return;
   if(!conversation.hidden){
-    if(e.code==='Escape'){e.preventDefault();leaveConversation();}
+    if(e.code==='Escape'){e.preventDefault();if(state.chapter===5&&game.atEnd())handoff();else leaveConversation();}
     return;
   }
   if(e.ctrlKey||e.metaKey||e.altKey||panel.open)return;
   if(interactionKey[e.code]){e.preventDefault();game.keyMove(interactionKey[e.code],true);return;}
   if(e.repeat)return;
   const fn={KeyG:game.talent,KeyC:game.dodge,KeyJ:game.leap,KeyE:()=>game.interact(),KeyF:()=>game.interact(),KeyB:()=>satchel(),KeyM:mapPanel,KeyQ:()=>game.camera(-Math.PI/4),KeyT:()=>game.camera(Math.PI/4),KeyR:()=>game.eat(),KeyV:()=>game.usePower(),KeyX:()=>game.bronzeCharge(),Escape:()=>{if($('#game').classList.contains('expanded'))$('#game').classList.remove('expanded');else if(!document.fullscreenElement)pausePanel();}}[e.code];
-  if(fn){e.preventDefault();fn();}else if(/^Digit[1-3]$/.test(e.code))game.selectActor(Number(e.code.at(-1))-1);
+  if(fn){e.preventDefault();fn();}else if(/^Digit[1-6]$/.test(e.code))game.selectActor(Number(e.code.at(-1))-1);
 });window.addEventListener('keyup',e=>{if(interactionKey[e.code])game.keyMove(interactionKey[e.code],false);});
 const sprint=document.createElement('button');
 sprint.id='sprint';sprint.textContent='Sprint';sprint.ariaLabel='Hold to sprint';
@@ -499,9 +535,10 @@ team.onclick=e=>{if(e.target.dataset.actor!==undefined)game.selectActor(Number(e
 function combatHud(s){
   const below=underground(s.z);
   const inside=indoors(s.z);
-  team.hidden=s.chapter!==4||!s.encounter&&!below||deep(s.z)&&!['shade','cliff','tide'].includes(s.deeds.reign.room);
+  team.hidden=!game.partyOpen()||!s.encounter&&!below||deep(s.z)&&!['shade','cliff','tide'].includes(s.deeds.reign.room);
   if(!team.hidden&&team.dataset.actor!==s.actor){team.dataset.actor=s.actor;team.innerHTML=choices();}
   if(inside&&!s.encounter){
+    stage.dataset.quiet='false';
     const goal=roomSites(s).find(o=>o.key==='court');
     $('#objective').textContent=goal?.title||game.region();
     $('#destination').textContent=goal?bearing(s,goal)+' · Map for rooms':'Leave by the south door';
@@ -521,6 +558,19 @@ function combatHud(s){
     stage.dataset.quiet='false';
     $('#objective').textContent=game.destination()?.label||'Chapter complete';
     update(s);
+  }
+  if(!s.encounter&&!below&&!inside&&!s.deeds.thread&&stage.dataset.quiet!=='true'){
+    const step=game.destination();
+    let note;
+    if(step?.event==='trace'){
+      const p=traces[s.deeds.traces],near=Math.hypot(s.x-p.x,s.z-p.z)<2.25;
+      note=s.deeds.traces+' / 3 · '+(near?'Use Torchlight here':s.deeds.glimmer>s.clock?'Follow gold '+bearing(s,p):'Use Torchlight · V');
+    }else if(crossing(s)){
+      note=s.beat===4?'Cinder Path · Wing step past shadows':
+        !s.deeds.lit?'Light lantern at Cinder Path':s.deeds.flame>s.clock?'Bronze Gates · '+Math.ceil(s.deeds.flame-s.clock)+'s of light':'Relight your lantern · V';
+    }else if(step?.event==='bloom')note='Barley Fields · Use Bloom';
+    else if(s.deeds.storm&&step&&game.stormRoad().includes(step.place))note=places[step.place].name+' · Map to fly';
+    if(note&&$('#destination').textContent!==note)$('#destination').textContent=note;
   }
   stage.dataset.below=String(below||inside);
   const b=s.encounter;
