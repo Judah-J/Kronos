@@ -1,22 +1,22 @@
-import {newIsles,shoreSites,crews,ports,rescue,aligned} from './coasts.js?v=20261220-shores1';
-import {voyages,sailingRoute} from './voyages.js?v=20261220-shores1';
-import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261220-shores1';
-import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261220-shores1';
-import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261220-shores1';
-import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261220-shores1';
-import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261220-shores1';
-import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261220-shores1';
-import {freshChart,survey,charted} from './survey.js?v=20261220-shores1';
-import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261220-shores1';
-import {lampScene} from './lamps.js?v=20261220-shores1';
-import {inhabitants,homeSites,season} from './seasons.js?v=20261220-shores1';
-import {tales,eligible,award} from './tales.js?v=20261220-shores1';
-import {decisions} from './drama.js?v=20261220-shores1';
-import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261220-shores1';
-import './story.js?v=20261220-shores1';
-import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261220-shores1';
-import {breakGuard,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261220-shores1';
-import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261220-shores1';
+import {newIsles,shoreSites,crews,ports,rescue,aligned} from './coasts.js?v=20261220-kingdom1';
+import {voyages,sailingRoute} from './voyages.js?v=20261220-kingdom1';
+import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261220-kingdom1';
+import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261220-kingdom1';
+import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261220-kingdom1';
+import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261220-kingdom1';
+import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261220-kingdom1';
+import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261220-kingdom1';
+import {freshChart,survey,charted} from './survey.js?v=20261220-kingdom1';
+import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261220-kingdom1';
+import {lampScene} from './lamps.js?v=20261220-kingdom1';
+import {inhabitants,homeSites,season} from './seasons.js?v=20261220-kingdom1';
+import {tales,eligible,award} from './tales.js?v=20261220-kingdom1';
+import {decisions} from './drama.js?v=20261220-kingdom1';
+import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261220-kingdom1';
+import './story.js?v=20261220-kingdom1';
+import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261220-kingdom1';
+import {breakGuard,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261220-kingdom1';
+import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261220-kingdom1';
 const {chapters,figures}=window.KronosStory;
 const newDeeds=()=>({isles:newIsles(),traces:0,flame:0,wing:0,glimmer:0,lit:false,storm:false,harvest:false,echoes:0,...newRooms(),thought:newReflections(),reign:newReign(),chart:freshChart(),signed:[false,false,false],lamps:0,quality:{},answers:{},traits:{},discoveries:{},tales:{},history:[],seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
 const range=2.75, regrow=55000;
@@ -265,6 +265,18 @@ export function selectActor(index){
   if(!partyOpen())return;
   const id=chapters[state.chapter].cast[index];if(!id||state.actor===id)return;
   held=null;state.actor=id;hiddenUntil=0;rush=null;changed();refreshNear();save();tell(figures[id].name+' leads the way.');
+}
+// Shipping supplies is explicit. Saved kingdoms never write into story progress.
+export function cargo(){
+ if(!complete()||state.replay||encounter||gesture||state.deeds.reign.route||state.aboard||indoors(state.z)||underground(state.z))return null;
+ const items=Object.fromEntries(['wood','flint','grain','clay'].filter(k=>count(k)>0).map(k=>[k,count(k)]));
+ return Object.keys(items).length?{items,count:Object.values(items).reduce((a,b)=>a+b,0)}:null;
+}
+export function sendCargo(items){
+ const boat=cargo();
+ if(!boat||Object.keys(items).some(k=>boat.items[k]!==items[k]))return false;
+ for(const [k,n] of Object.entries(boat.items))taken(k,n);
+ changed();save();return true;
 }
 export function restart(){
   Object.assign(state,{chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1,intro:false,aboard:false,port:"main"});gesture=null;resetMotion();state.deeds=newDeeds();rush=null;chargeReady=0;syncBarrier();state.wildlife=makeWildlife();state.vitality=5;state.edict=null;powerReady=0;hiddenUntil=0;windUntil=0;strike=null;attackReady=0;invulnerableUntil=0;

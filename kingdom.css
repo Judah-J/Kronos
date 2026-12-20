@@ -1,0 +1,69 @@
+#realm{--coal:#241d17;--bronze:#be8853;--sun:#ffd795;position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#181410;color:var(--paper);overflow:hidden;overscroll-behavior:contain;font:15px/1.35 var(--sans);box-shadow:none}
+body:has(#realm[open]){overflow:hidden}
+#realm button,#realm input{font:600 14px/1.25 var(--sans);border:1px solid #7c5d3c;background:#35291e;color:#f8e7c7;min-height:40px;padding:9px 14px;border-radius:4px;touch-action:manipulation}
+#realm button:hover:not(:disabled){border-color:var(--sun);background:#503822}
+#realm button.kr-gold{background:#f2bd73;color:#2a1b0e;border-color:#ffd093}
+#realm button.kr-gold:hover:not(:disabled){background:#ffdaa2}
+#realm button:focus-visible,#realm input:focus-visible{outline:2px solid var(--sun);outline-offset:1px}
+#kr-menu{height:100%;overflow:auto;display:grid;align-items:safe center;justify-items:center;padding:22px 12px;background:linear-gradient(100deg,#1c1410ee,#241c16ad),url(./art/olympus.webp) center/cover}
+.kr-sheet{background:#231d17f8;border:1px solid var(--bronze);padding:clamp(18px,4vw,36px);width:min(590px,100%);box-shadow:0 20px 65px #170f0bad}
+#realm small{font:700 11px/1.3 var(--sans);letter-spacing:.16em;color:#efb676}
+.kr-sheet h2{font:600 clamp(32px,5vw,46px)/1 var(--serif);margin:9px 0 15px;color:#ffe4b4}
+.kr-sheet p{color:#d6c2a5;line-height:1.54}
+.kr-profile,.kr-row,#kr-new,.kr-top,#kr-stock,#kr-tools,.kr-plans{display:flex;align-items:center;gap:8px}
+.kr-profile{margin:8px 0;align-items:stretch}
+.kr-profile button:first-child{text-align:left;flex:1;font:600 22px/1 var(--serif)!important;overflow-wrap:anywhere}
+.kr-profile button span,#kr-title span{display:block;margin-top:3px;font:500 12px/1.25 var(--sans);color:#e5c59b}
+#kr-new{margin:16px 0}
+#kr-new input{min-width:0;flex:1;height:44px;font-size:16px;background:#181411}
+#kr-new input::placeholder{color:#baa68d}#kr-msg:empty{display:none}.kr-row{flex-wrap:wrap}
+#kr-main{display:grid;height:100%;grid-template-rows:auto minmax(0,1fr) auto}
+.kr-top,#kr-tools{background:linear-gradient(110deg,#201914,#302318);padding:10px clamp(12px,2.3vw,36px);border-bottom:2px solid #ac7846;justify-content:space-between;z-index:1}
+#realm #kr-title{background:none;border:none;padding:0;text-align:left;margin-right:auto;max-width:min(25vw,320px)}
+#kr-title strong{display:block;font:600 25px/1.05 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffdea3}
+#kr-stock{justify-content:center;gap:4px;margin-right:auto}
+#realm #kr-stock button{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:center;justify-content:center;column-gap:6px;background:none;padding:4px 12px;border:none}
+#realm #kr-stock button:hover{background:#4e3725}
+#kr-stock span{grid-column:1/-1;color:#ebcfac;font-size:11px;margin-top:3px}
+#kr-stock b{font-size:17px}#kr-stock svg{color:var(--sun)}
+.kr-land{position:relative;overflow:hidden;background:#638b7d}
+#kr-view{width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:pointer}
+#realm #kr-goal{position:absolute;top:14px;left:16px;text-align:left;background:#221c17ed;padding:12px 19px;max-width:73vw}
+#kr-goal strong{display:block;font:600 23px/1.05 var(--serif);margin-top:3px}
+.kr-camera{position:absolute;right:16px;top:14px;display:grid;gap:6px}
+#realm .kr-camera button{padding:0;width:42px;background:#211a16e6;font-size:22px}
+#kr-note{position:absolute;left:50%;bottom:16px;width:max-content;transform:translateX(-50%);max-width:90%;padding:10px 16px;border:1px solid var(--bronze);pointer-events:none;background:#201710ee;color:#ffe7c0;text-align:center;font-size:14px}
+#kr-tools{border-bottom:0;border-top:2px solid #ac7846;min-height:85px;padding-bottom:max(12px,env(safe-area-inset-bottom));max-height:44dvh;overflow:auto}
+.kr-info{min-width:0}
+.kr-info strong{font:600 23px/1.13 var(--serif);display:block;color:var(--sun)}
+.kr-info>span{display:block;color:#e5d0b0;margin-top:3px;font-size:14px}
+#kr-tools .kr-row{justify-content:flex-end;flex-shrink:0;max-width:63%}
+.kr-plans{flex:1;min-width:0;overflow:auto;padding:2px 1px 6px;scrollbar-color:var(--bronze) var(--coal);scrollbar-width:thin;align-items:stretch}
+#realm .kr-plans button{flex:0 0 128px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 4px 8px}
+.kr-plans button[aria-disabled=true]{filter:saturate(.45);opacity:.75}
+.kr-plans canvas{width:68px;height:58px}
+.kr-plans span{font:500 12px/1.25 var(--sans);color:#e6d0a8}
+#realm .kr-need{color:#ffae87}
+@media(max-width:800px){
+ #kr-title strong{font-size:21px}#realm #kr-title{max-width:52vw}#kr-title span{font-size:11px}
+ .kr-top{display:grid;grid-template-columns:1fr auto auto;gap:6px;padding:8px 10px 3px}
+ #kr-stock{grid-row:2;grid-column:1/-1;width:100%;justify-content:space-between}
+ #realm #kr-stock button{padding:3px 7px}#kr-stock b{font-size:15px}
+ #kr-stock span{font-size:10px;margin-top:1px}#kr-stock svg{width:16px;height:16px}
+ #realm #kr-goal{top:9px;left:9px;padding:8px 11px}#kr-goal strong{font-size:19px}#kr-goal small{font-size:9px}
+ .kr-camera{top:9px;right:9px;gap:4px}#realm .kr-camera button{width:35px;min-height:34px}
+ #kr-tools{flex-wrap:wrap;padding:9px 10px max(10px,env(safe-area-inset-bottom));gap:9px}
+ #kr-tools .kr-row{max-width:100%;width:100%;justify-content:flex-start;gap:5px}
+ #kr-tools .kr-row button{flex:auto;padding:9px 8px}
+ #realm button{font-size:13px;padding:8px 11px}
+ .kr-info{width:100%}.kr-info strong{font-size:20px}.kr-info>span,#kr-note{font-size:13px}
+ #realm .kr-plans button{flex-basis:105px}#kr-new{flex-wrap:wrap}#kr-new input{flex-basis:150px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .kr-top{display:flex;padding:4px 12px}#kr-stock{width:auto}
+ #kr-stock span,#kr-title span,#kr-goal small{display:none}
+ #realm #kr-title{max-width:24vw}#kr-tools{min-height:55px;flex-wrap:nowrap;padding:6px 8px}
+ #kr-tools .kr-row{max-width:55%;width:auto}
+ .kr-info>span{font-size:12px}.kr-plans canvas{height:34px;width:40px}.kr-plans span{font-size:10px}
+ #realm #kr-goal{padding:4px 9px;min-height:32px}
+}

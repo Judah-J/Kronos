@@ -195,7 +195,21 @@ if(!fixture){
   const chartSize=s().deeds.chart.stamps.length;test(chartSize>30,'charted during campaign');
   g.replayChapter(0);test(s().deeds.chart.stamps.length===1,'replay chart');test(!g.count('line')&&s().beat===0,'replay');g.exitReplay();test(g.complete()&&s().deeds.chart.stamps.length===chartSize&&s().deeds.echoes===1,'return');
    g.replayChapter(7);test(s().chapter===7&&g.stormRoad().includes('gates')&&!s().deeds.echoes,'replay the hymn');g.exitReplay();test(g.complete()&&s().deeds.harvest,'return to feast');
- });console.log('All eight chapters, three bosses, the storm echo and replay passed')
+   gather('wood');
+ });
+ await p.locator('#advance').click();await p.locator('.skip').click();
+ await p.getByRole('button',{name:'Build a kingdom as Zeus'}).click();
+ await p.locator('#kr-new input').fill('Aegina');await p.locator('#kr-new button').click();
+ const cargo=await p.evaluate(()=>g.cargo());
+ if(!cargo)throw Error('No provisions at the feast');
+ await p.locator('[data-k="boat"]').click();await p.locator('[data-k="bring"]').click();
+ await p.evaluate(c=>{
+   const kingdom=JSON.parse(localStorage.getItem('kronos.kingdom.1.'+sessionStorage.getItem('kronos.activeKingdom')));
+   test(kingdom.blessed&&kingdom.stock.wood===3+(c.items.wood||0)&&kingdom.stock.clay===2+(c.items.clay||0)&&!g.cargo(),'feast transfer');
+ },cargo);
+ await p.locator('#kr-main [data-k="exit"]').click();
+ await p.evaluate(()=>test(g.complete()&&!s().paused,'return to island'));
+ console.log('All eight chapters, three bosses, echo, replay and founding a kingdom after the feast passed');
 }
 if(fixture){
  await p.evaluate(()=>{
@@ -266,7 +280,7 @@ if(fixture){
  await p.evaluate(()=>{g.seed({chapter:3,beat:1,x:12,z:24,port:'main'});});
  await p.waitForTimeout(700);
  await p.evaluate(async()=>{
-    window.leavePanel=async()=>{const p=document.querySelector('dialog');if(p.open){p.close();await new Promise(r=>setTimeout(r,120))}};
+    window.leavePanel=async()=>{const panel=document.querySelector('#panel');if(panel.open)await new Promise(r=>{panel.addEventListener('close',r,{once:true});panel.close();})};
     for(const id of ['amphora','firstStone','secondStone','thirdStone','vault']){
       travel(id);const site=a.exploration[id];
       if(site.kind==='glyph')test(g.setCarving(id,a.vaultPattern[site.index]),'carve');

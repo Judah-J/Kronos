@@ -1,24 +1,25 @@
-import {heading as pondering,grove,nextStop} from './judah.js?v=20261220-shores1';
-import {duelCue} from './duel-audio.js?v=20261220-shores1';
-import {deep,deepHint,titles} from './depth.js?v=20261220-shores1';
-import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261220-shores1';
-import {makeScore} from './score.js?v=20261220-shores1';
-import {indoors,palace,roomSites} from './districts.js?v=20261220-shores1';
-import {season} from './seasons.js?v=20261220-shores1';
-import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261220-shores1';
-import {traces,crossing} from './hymn.js?v=20261220-shores1';
-import {tales,eligible} from './tales.js?v=20261220-shores1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261220-shores1';
-import {scene,decisions,dawn,opening,later} from './drama.js?v=20261220-shores1';
-import {hallAt,clues,underground} from './vaults.js?v=20261220-shores1';
-import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261220-shores1';
-import {grades,playCraft} from './crafting.js?v=20261220-shores1';
-import {appearance,lead} from './figures.js?v=20261220-shores1';
-import * as game from './engine.js?v=20261220-shores1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261220-shores1';
-import {createView} from './view.js?v=20261220-shores1';
-import {charted,bearing} from './survey.js?v=20261220-shores1';
-import {drawMap} from './map.js?v=20261220-shores1';
+import {heading as pondering,grove,nextStop} from './judah.js?v=20261220-kingdom1';
+import {duelCue} from './duel-audio.js?v=20261220-kingdom1';
+import {deep,deepHint,titles} from './depth.js?v=20261220-kingdom1';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261220-kingdom1';
+import {makeScore} from './score.js?v=20261220-kingdom1';
+import {indoors,palace,roomSites} from './districts.js?v=20261220-kingdom1';
+import {season} from './seasons.js?v=20261220-kingdom1';
+import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261220-kingdom1';
+import {traces,crossing} from './hymn.js?v=20261220-kingdom1';
+import {tales,eligible} from './tales.js?v=20261220-kingdom1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261220-kingdom1';
+import {scene,decisions,dawn,opening,later} from './drama.js?v=20261220-kingdom1';
+import {hallAt,clues,underground} from './vaults.js?v=20261220-kingdom1';
+import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261220-kingdom1';
+import {grades,playCraft} from './crafting.js?v=20261220-kingdom1';
+import {appearance,lead} from './figures.js?v=20261220-kingdom1';
+import * as game from './engine.js?v=20261220-kingdom1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261220-kingdom1';
+import {kingdoms} from './kingdom.js?v=20261220-kingdom1';
+import {createView} from './view.js?v=20261220-kingdom1';
+import {charted,bearing} from './survey.js?v=20261220-kingdom1';
+import {drawMap} from './map.js?v=20261220-kingdom1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.KronosStory;
@@ -162,7 +163,7 @@ function mapPanel(){
   const resumeStory=story&&story.place!==dest&&!rescue(live)?'<div class="chart-goal"><div><small>Chapter '+numerals[live.chapter]+'</small><br>'+story.label+'</div><button data-place="'+story.place+'">'+(live.port===places[story.place].land?'Follow trail':'Walk to pier')+'</button></div>':'';
   const r=live.deeds.reign,id=r.active;
   const task=id&&siteOnMap(id,live)?'<div class="chart-goal"><div><strong>'+ventures[id][0]+'</strong><br>'+incidents[id][3]+'</div><button data-place="'+(id==='herd'&&charted(live,places.lamb)?'lamb':id)+'">Return</button></div>':'';
-  show('map',heading('THE PAINTED CHART','Island paths')+(rescue(live)?lights:hint)+resumeStory+task+flights+
+  show('map',heading('THE PAINTED CHART','Island paths')+(game.complete()&&!live.replay?'<div class="actions">'+btn('kingdom','Build a kingdom as Zeus',true)+'</div>':'')+(rescue(live)?lights:hint)+resumeStory+task+flights+
     '<div class="chart-tabs"><button id="local-chart">Nearby</button><button id="wide-chart">All waters</button></div>'+
     '<canvas class="map-canvas" id="atlas" aria-label="Discovered terrain and your current position"></canvas>'+
     '<p class="map-key" id="chart-note" role="status">Gold points the way. Walk to fill the chart or climb for a wider view.</p>'+
@@ -340,7 +341,17 @@ function codex(i){
   const ch=chapters[i],tabs=chapters.map((c,j)=>'<button data-entry="'+j+'" aria-label="'+c.title+'" aria-pressed="'+(j===i)+'">'+numerals[j]+'</button>').join('');
   const shortcut=state.chapter===0&&!state.beat&&!state.replay&&!state.deeds.thread?'<div class="actions">'+btn('after','Start after the war')+'</div><p>Skip to the Bronze Gates with basic gear. A refresh starts over.</p>':'';
   controls.revisit=()=>dismiss(()=>game.replayChapter(i));
-  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="actions">'+btn('archive','Discoveries & family')+btn('tales','Island stories',true)+btn('record','Your choices')+'</div><div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+btn('prologue','Replay the prologue')+shortcut+(game.complete()&&!state.replay&&!state.encounter?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
+  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="actions">'+btn('kingdom','Kingdoms · Build as Zeus',true)+btn('archive','Discoveries & family')+btn('tales','Island stories',true)+btn('record','Your choices')+'</div><div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+btn('prologue','Replay the prologue')+shortcut+(game.complete()&&!state.replay&&!state.encounter?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
+}
+const realm=kingdoms({cue,icon,victory:()=>game.complete()&&!game.getState().replay,canBring:game.cargo,deliver:game.sendCargo,toggleSound:()=>$('#sound').click(),
+ leave:()=>{game.pause(false);lastMap=0;stage.focus({preventScroll:true});if(!game.getState().intro)intro(0);}
+});
+function buildKingdom(){
+ dismiss(()=>{
+   const s=game.getState();
+   if(s.encounter||s.gesture||s.deeds.reign.route){notice('Finish the action first');return;}
+   game.pause(true);realm.open();
+ });
 }
 function ending(){
   if(state.replay){handoff();return;}
@@ -349,10 +360,12 @@ function ending(){
   const voices=scene('The table grows','harvest','persephone zeus',[
     ['zeus','They left a place at the head of the table.','think','listen'],
     ['persephone','That’s where the hot loaves go. Move along a little.','joy','bow'],
+    ['zeus','A boat came in from the High Shore. The families there are sleeping under their sails.','think','listen'],
+    ['persephone','Then take some timber when you go. You can hold a roof beam as well as any of them.','point','joy'],
     ['chorus',d.echoes?'A bronze vessel catches the rain. The wind still sings above the altar.':'Above the feast, the old wind stirs. At the altar an echo of Typhon waits for an answer.','speak','listen','rise']
   ]);
   perform(theatre,{...voices,curtain:true,reward:'Eight chapters · '+count+' / '+total+' island stories · '+d.echoes+' storm echoes',actions:[
-    ['Explore with the gods',leaveConversation],
+    ['Build a kingdom as Zeus',buildKingdom],['Explore with the gods',leaveConversation],
     ['Challenge the echo',()=>{leaveConversation();if(game.fly('altar'))game.walkToPlace('altar');else mapPanel();}],
     ['Island stories',()=>talePanel()],['Chapter replay',()=>codex(7)]
   ]});
@@ -448,8 +461,8 @@ function update(s){
   $('#cast').hidden=!game.partyOpen();
   $('#advance').hidden=!game.atEnd()||!!s.encounter;
   if(game.complete()&&!s.replay){
-    $('#objective').textContent=s.deeds.echoes?'The island remembers':'Challenge the storm echo';
-    $('#destination').textContent=s.deeds.echoes?'Codex · Island stories':'Sky Altar · Map to fly';
+    $('#objective').textContent='Build a kingdom as Zeus';
+    $('#destination').textContent='Map · Kingdoms or the storm echo';
     $('#advance').textContent='Gather at the table';
   }else if(s.replay&&game.atEnd())$('#advance').textContent='End replay';
   decree.hidden=true;
@@ -482,6 +495,7 @@ function enterChapter(){
   perform(theatre,{...play,curtain:true,actions:[['Enter '+c.title,leaveConversation]]});
 }
 const controls={
+  kingdom:buildKingdom,
   after:()=>dismiss(()=>{if(game.startAfterWar())enterChapter();}),
   archive:()=>archive(),record:recordPanel,tales:talePanel,
   aid:()=>dismiss(game.requestAid),prologue:()=>intro(0),map:mapPanel,bag:()=>satchel(),resume:()=>dismiss(),ending,
@@ -520,14 +534,14 @@ content.addEventListener('click',e=>{
 });
 $('#cast').onclick=e=>{const b=e.target.closest('[data-actor]');if(b)game.selectActor(Number(b.dataset.actor));};
 $('#advance').onclick=()=>game.complete()?ending():handoff();
-$('#quest').onclick=()=>stage.dataset.quiet==='true'?game.walkToPlace(nextStop(game.getState().deeds.thought)||'judah'):game.atEnd()&&!localJob(state)?$('#advance').click():mapPanel();
+$('#quest').onclick=()=>game.complete()&&!state.replay&&!state.encounter?buildKingdom():stage.dataset.quiet==='true'?game.walkToPlace(nextStop(game.getState().deeds.thought)||'judah'):game.atEnd()&&!localJob(state)?$('#advance').click():mapPanel();
 $('#mini').onclick=mapPanel;$('#map-button').onclick=mapPanel;$('#bag-button').onclick=()=>satchel();$('#inventory-strip').onclick=()=>satchel();$('#codex').onclick=()=>codex(state.chapter);
 function pausePanel(){show('pause',heading('JOURNEY PAUSED',chapters[state.chapter].title)+'<p>Your journey continues while this page is open. Refreshing starts a new game.</p><div class="actions">'+btn('resume','Resume',true)+btn('map','Island map')+(state.replay?btn('exitReplay','Leave chapter replay'):btn('restart','Start over'))+'</div>');}
 $('#pause').onclick=pausePanel;$('#action').onclick=()=>{game.interact();if(!panel.open)stage.focus({preventScroll:true});};
 $('#turn-left').onclick=()=>game.camera(-Math.PI/4);$('#turn-right').onclick=()=>game.camera(Math.PI/4);$('#zoom-out').onclick=()=>game.camera(0,-.15);$('#zoom-in').onclick=()=>game.camera(0,.15);
 $('#expand').onclick=async()=>{const main=$('#game');if(document.fullscreenElement)await document.exitFullscreen();else if(main.classList.contains('expanded'))main.classList.remove('expanded');else try{await main.requestFullscreen();}catch{main.classList.add('expanded');}stage.focus({preventScroll:true});};
 window.addEventListener('keydown',e=>{
-  if(!work.hidden)return;
+  if(realm.active()||!work.hidden)return;
   if(!conversation.hidden){
     if(e.code==='Escape'){e.preventDefault();if(state.chapter===5&&game.atEnd())handoff();else leaveConversation();}
     return;
@@ -678,11 +692,11 @@ function reflect(cast,lines,actions){
 }
 game.start({reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
  actions:[['Lead with '+nameOf(id),()=>{game.selectActor(chapters[state.chapter].cast.indexOf(id));leaveConversation();}],['Stay here',leaveConversation]]} )});
-if(!state.intro)intro(0);
+if(realm.reload())game.pause(true);else if(!state.intro)intro(0);
 let previous=performance.now(),lastLabels='',lastRegion='';
 function loop(now){
   const dt=Math.min(.09,Math.max(0,(now-previous)/1000));previous=now;
-  if(!document.hidden){
+  if(!document.hidden&&!realm.active()){
     game.tick(dt);const s=game.getState(),target=shoreTarget(s),power=game.powerName();
     combatHud(s);
     const task=game.destination();

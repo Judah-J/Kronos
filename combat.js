@@ -1,5 +1,5 @@
-import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261220-shores1';
-import {walkable} from './island.js?v=20261220-shores1';
+import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261220-kingdom1';
+import {walkable} from './island.js?v=20261220-kingdom1';
 
 export function beginEncounter(kind, center) {
   const transient={trail:[],pattern:0,stun:0,pulse:0,glow:0,impacts:[],sample:0};
