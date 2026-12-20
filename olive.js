@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {places,height} from './island.js?v=20261219-storm1';
-import {grove,nextStop} from './judah.js?v=20261219-storm1';
+import {places,height} from './island.js?v=20261220-shores1';
+import {grove,nextStop} from './judah.js?v=20261220-shores1';
 
 export function installOlive(scene,person,clickables,shadow){
  const root=new T.Group();scene.add(root);

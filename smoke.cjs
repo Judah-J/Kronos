@@ -144,8 +144,12 @@ if(!fixture){
    test(s().deeds.lots&&s().chapter===5&&a.distance(a.places.gates,s())<4,'taken to gates');
    const act=id=>{travel(id);shut();};
    act('gates');
-   test(s().chapter===6&&s().actor==='zeus'&&s().deeds.answers.legacy,'Zeus inherits the choice');
+   test(s().chapter===6&&s().actor==='poseidon'&&s().aboard&&s().deeds.answers.legacy,'Poseidon at sea');
+   test(g.usePower(),'calm breakers');
+   act('indigo');test(s().deeds.isles.saved[0]==='indigo'&&s().aboard,'bellows saved');
+   act('saffron');test(s().deeds.isles.saved.length===2&&!s().aboard&&s().actor==='zeus','both crews home');
    act('altar');travel('altar');
+   test(!s().deeds.isles.convoy&&s().encounter?.bellows,'first cargo matters');
    test(s().encounter?.kind==='typhon'&&s().encounter.rescue&&s().encounter.ward,'Typhon arrives');
    window.stormFight=()=>{
      const b=s().encounter;
@@ -171,7 +175,7 @@ if(!fixture){
    shut();test(s().beat===2,'spoke with Hekate');
    test(g.fly('altar'),'fly to Helios');act('altar');
    test(s().beat===3&&!g.nearbyMaterial('grain'),'famine');
-   act('altar');test(s().actor==='hermes'&&g.powerName()==='Wing step','sent below');
+   test(g.fly('field'),'back to the hungry families');act('field');test(g.destination().place==='fisher','carry bread');act('fisher');test(s().actor==='hermes'&&g.powerName()==='Wing step','sent below');
    test(g.fly('gates'),'fly to gates');test(g.usePower(),'wing step');act('threshold');
    test(s().actor==='persephone'&&s().beat===5&&!g.fly('field'),'Persephone takes the road');
    test(g.usePower(),'kindle');travel('gates');shut();
@@ -507,12 +511,70 @@ if(fixture){
   g.seed({x:81,z:2.36,inventory:{grain:1}});g.interact({kind:'place',id:'mill'});
   g.walkInside('work');waitFor(()=>g.count('rations')===2,'mill makes food');
  });console.log('Crossing rules, high trail, materials, all village doors, palace rooms and mill passed');
+ await p.evaluate(async()=>{
+  g.restart();
+  window.advance=n=>{for(let i=0;i<n;i++)g.tick(.04)};
+  window.arrive=(id,done)=>{test(g.walkToPlace(id),'head for '+id);waitFor(done,'reach '+id);};
+  window.take=i=>{
+   document.querySelector('.skip:not([hidden])')?.click();
+   const choice=document.querySelectorAll('.answers button.answer')[i];
+   test(choice,'option '+i);choice.click();
+  };
+  window.cross=id=>{
+    if(!s().aboard)arrive(id,()=>s().aboard);
+    arrive(id,()=>!s().aboard);
+  };
+  const {calling,verses}=await mod('coasts');
+  window.playAll=()=>{
+    const d=s().deeds.isles;
+    for(const verse of verses){
+      waitFor(()=>!calling(d,s().clock),'hear the beat');
+      for(const note of verse)test(g.hitShield(note),'match '+note);
+    }
+    test(d.bronze,'parry');shut();
+  };
+  g.seed({chapter:4,beat:1,actor:'zeus',port:'main',aboard:false,...a.docks.main.land,wildlife:[],paused:false});
+  cross('cave');test(s().port==='east','Crete');
+  arrive('shields',()=>s().paused);shut();
+  test(s().deeds.isles.drum,'bronze call');
+  playAll();
+  arrive('springBowl',()=>s().paused);shut();test(s().deeds.isles.spring,'spring');
+  cross('smithy');test(s().port==='west','West');
+  arrive('pouring',()=>s().paused);take(0);test(s().deeds.isles.hot,'took bronze');
+  advance(255);test(!s().deeds.isles.hot,'cooling is recoverable');
+  arrive('pouring',()=>s().paused);take(1);advance(275);test(s().deeds.isles.hot.guide,'no timer route');
+  arrive('quench',()=>s().paused);take(1);
+  test(s().deeds.isles.forged==='clasp','clasp');const hp=g.maxHealth();
+  arrive('quench',()=>s().paused);take(0);test(g.maxHealth()===hp-2&&s().vitality===g.maxHealth(),'free recast');
+  cross('refuge');test(s().port==='lamps','lamps');
+  s().deeds.lamps=3;
+  const d=s().deeds.isles;
+  window.turn=(id,i)=>{const n=d.rays[i];arrive(id,()=>d.rays[i]!==n);};
+  turn('lanternHill',0);turn('lanternHill',0);test(!d.pilot,'two lights needed');
+  turn('southLens',1);turn('southLens',1);
+  turn('southLens',1);shut();test(s().deeds.isles.pilot,'pilot');
+  test(g.ferry('east')&&s().port==='east'&&a.walkable(s().x,s().z),'pilot crosses');
+  test(g.ferry('main')&&s().port==='main','mainland ferry');
+  g.seed({chapter:5,beat:1});
+  test(g.nextChapter()!==false&&s().actor==='poseidon'&&s().aboard,'storm');
+  arrive('saffron',()=>s().paused);shut();
+  test(s().deeds.isles.saved[0]==='saffron','baker first');
+  arrive('indigo',()=>s().paused);shut();
+  test(s().actor==='zeus'&&!s().aboard&&s().beat===1&&s().deeds.isles.convoy,'both cargoes');
+
+  g.seed({chapter:7,beat:3,actor:'demeter',port:'main',aboard:false,x:6,z:15,paused:false});
+  const hearts=g.maxHealth();
+  arrive('field',()=>s().paused);take(1);
+  test(g.destination().place==='house','open the hearth');
+  arrive('house',()=>s().paused);shut();
+  test(s().actor==='hermes'&&g.maxHealth()===hearts+1&&s().z<100,'baker’s ending');
+ });console.log('Shield rhythm, cooling, recasting, pilot, sea rescue and shared hearth passed');
 }
 await p.reload();await p.locator('.skip').waitFor();
 await p.evaluate(async()=>{
   const version=new URL(document.querySelector('script[src*="screen.js"]').src).search;
   const g=await import('./engine.js'+version),s=g.getState();
-  if(s.chapter!==0||s.beat!==0||s.deeds.harvest||s.deeds.storm||s.deeds.echoes||s.deeds.lamps||Object.keys(s.deeds.reign.resolved).length||s.deeds.reign.room||s.deeds.thought.met||s.deeds.chart.stamps.length!==1||g.count('line')||s.deeds.vault)throw Error('reset failed');
+  if(s.chapter!==0||s.beat!==0||s.deeds.harvest||s.deeds.storm||s.deeds.echoes||s.deeds.isles.pilot||s.deeds.isles.bronze||s.deeds.isles.saved.length||s.deeds.lamps||Object.keys(s.deeds.reign.resolved).length||s.deeds.reign.room||s.deeds.thought.met||s.deeds.chart.stamps.length!==1||g.count('line')||s.deeds.vault)throw Error('reset failed');
 });
 console.log('reset OK')
 }finally{await browser.close()}

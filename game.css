@@ -129,3 +129,19 @@ dialog{color:var(--paper);border:1px solid #97774f;background:#231f19;padding:0;
 #stage[data-contemplating=true] #quest{pointer-events:none}
 #stage[data-contemplating=true] #quest small,#stage[data-contemplating=true] #quest .icon{display:none}
 #stage[data-contemplating=true] #action{bottom:1rem}
+
+.voyages{border-top:1px solid #846749;border-bottom:1px solid #846749;margin:12px 0;padding-bottom:14px}
+.voyages p{font-size:14px}.voyages .actions button{text-align:left;flex:1 1 120px}
+.voyages small{display:block;letter-spacing:.04em;line-height:1.5;color:#dec198}
+#shields{position:absolute;z-index:8;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;justify-content:center;flex-wrap:wrap;width:min(98%,540px)}
+#shields button{padding:10px 13px;border:1px solid #eca954;background:#291c16ef;color:#ffe7b6;font:600 17px var(--serif);touch-action:manipulation}
+#shields button.lit{background:#ffcd65;color:#24100d;box-shadow:0 0 15px #ffa951}
+#stage[data-shields=true] :is(#moves,#hunt,#action,#vitality,#gift,#charge,#location,#talent,#sprint),
+#stage[data-rescue=true] :is(#moves,#hunt,#charge,#sprint){visibility:hidden}
+#stage[data-shields=true] #toast{bottom:107px;top:auto}
+#stage[data-shields=true] #shields button:disabled{opacity:1}
+#stage[data-shields=true] #shields button.lit{color:#24100d;background:#ffcd65}
+#stage[data-shields=true] #shields{max-width:min(96%,490px)}
+#stage[data-rescue=true] #action{bottom:4rem}
+@media(max-width:550px){#stage[data-shields=true] #shields{max-width:262px}#shields button{font-size:15px;padding:9px 10px}}
+@media(max-height:490px){#stage[data-shields=true] #shields{max-width:98%;bottom:5px}#shields button{font-size:13px;padding:6px}#stage[data-shields=true] #toast{bottom:43px}}

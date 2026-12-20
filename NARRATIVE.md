@@ -15,8 +15,8 @@ See [World and research notes](WORLD.md) for the scholarship behind the script. 
 | IV | Young Zeus learns his name. Metis demands that he count the missing. The stone returns first. The brothers negotiate command. | The family returns to the hearths. Library 1.2.1 and Theogony 492–506 |
 | V | Forge the gifts, cross three seals, free the Hundred-Handed Ones, fight the king and address him before drawing lots. | Smoke, rain and displaced families give way to rebuilding. Theogony 617–735, Library 1.2.1–2 and Iliad 15.187–193 |
 | VI | The deposed king sends the keeper back with his shield or bronze for new points. | The bronze threshold and last words carry into the next battle. |
-| VII | Zeus answers the hundred voices. | Typhon falls and a storm road opens. |
-| VIII | Demeter, Hermes and Persephone take turns leading. | The wheel tracks give way to a new crop. See [the continuation and its sources](AFTER.md). |
+| VII | Poseidon chooses which crew to reach first. The cargoes he saves help Zeus and the hungry village. Zeus answers the hundred voices. | Typhon falls and a storm road opens. |
+| VIII | Demeter visits the fisher’s house or opens the baker’s oven. Hermes and Persephone take turns leading the return. | The wheel tracks give way to a new crop. See [the continuation and its sources](AFTER.md). |
 
 ## Cast and relationships
 

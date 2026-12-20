@@ -1,10 +1,11 @@
-import {grove,atGrove} from './judah.js?v=20261219-storm1';
-import {ventures,availableVenture} from './reign.js?v=20261219-storm1';
-import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261219-storm1';
-import {relief,ridges,deck} from './ridges.js?v=20261219-storm1';
-import {underground,onFloor} from './vaults.js?v=20261219-storm1';
-import './story.js?v=20261219-storm1';
+import {grove,atGrove} from './judah.js?v=20261220-shores1';
+import {ventures,availableVenture} from './reign.js?v=20261220-shores1';
+import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261220-shores1';
+import {relief,ridges,deck} from './ridges.js?v=20261220-shores1';
+import {underground,onFloor} from './vaults.js?v=20261220-shores1';
+import './story.js?v=20261220-shores1';
 // Shared island geometry, gathering sites and story destinations.
+import {shoreSites,coastHeight,coastRoads,rescue} from './coasts.js?v=20261220-shores1';
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
   forge:  {name:"Flint Quarry", x:-24, z:-6, npc:"The Stonecutter", sprite:"stonecutter", visit:"“Take loose flint from the pale seams. Leave the hillside standing.”"},
@@ -19,7 +20,7 @@ basePlaces.cleft={name:"Earth Cleft",x:-19,z:3.6,npc:"Gaia",sprite:"gaia",visit:
 basePlaces.threshold={name:"Cinder Path",x:-23,z:-11.8,npc:"Briareos",sprite:"giant",visit:"Countless fingers trace the seams of the bronze."};
 basePlaces.thorn={name:'Thorn seal',x:-5,z:-15.5,npc:'Thorn seal',sprite:'gaia',visit:'Gaia’s sickle can cut these roots.'};
 export const mainScale=2.6;
-export const lands=[{id:'main',x:0,z:0,rx:36*mainScale,rz:28*mainScale},{id:'east',x:112,z:108,rx:21,rz:16},{id:'west',x:-116,z:105,rx:22,rz:17},{id:'lamps',x:0,z:120,rx:27,rz:18}];
+export const lands=[{id:'main',x:0,z:0,rx:36*mainScale,rz:28*mainScale},{id:'east',x:112,z:108,rx:32,rz:25},{id:'west',x:-116,z:105,rx:32,rz:25},{id:'lamps',x:0,z:120,rx:36,rz:24}];
 export function coast(a){return 1+.09*Math.sin(a*3+.3)+.05*Math.cos(a*5-.6)+.037*Math.sin(a*8+.9);}
 export const coastX=x=>x*(x>0?1.28:1.17),coastZ=z=>z*(z<0?1.2:1);
 let live={chapter:0,beat:0,deeds:{answers:{},open:{},reign:{resolved:{}}}};
@@ -55,12 +56,15 @@ for(const [i,[item,x,z]] of [['clay',4,111],['clay',6,110],['flax',-5,115],['fla
  nodes.push({id:'lamp'+i,item,x,z});
 for(const [id,name,x,z] of [['refuge','Lamp Landing',0,112],['lampKiln','Lamp Kiln',-13,119],['beacon','The Eastern Beacon',17,123]])
  places[id]={name,x,z,land:'lamps',npc:'Doro',sprite:'potter',lamp:true,site:id!=='refuge',visit:'The potter holds a lamp up to the sea.'};
+for(const [id,[name,land,x,z,visit]] of Object.entries(shoreSites))
+ places[id]={name,x,z,land,visit,npc:name,sprite:'potter',shoreSite:true,site:true};
+export const paths=coastRoads(places,docks);
 export const spawn={x:-35,z:16};
 const hill=(x,z,cx,cz,width,high)=>high*Math.exp(-((x-cx)**2+(z-cz)**2)/(width*width));
 export function height(x,z){if(indoors(z))return 1+(palace(x,z)?gallery(x,z):0);if(deck(x,z)&&live.deeds.reign.bridge)return 2.19;return terrainHeight(x,z);}
 export function terrainHeight(x,z){if(underground(z))return 1;const e=shore(x,z);if(e<0)return 0;
  const lx=x/mainScale,lz=z/mainScale;
- const h=landAt(x,z)==='main'?1.05+hill(lx,lz,16,-17,10,4)+hill(lx,lz,-6,-18,8,4.4)+hill(lx,lz,21,-11,8,2.7)+hill(lx,lz,-21,-14,7,2)+.28*Math.sin(lx*.19)*Math.cos(lz*.23):1.45+.4*Math.sin(x*.3)*Math.cos(z*.1);
+ const h=landAt(x,z)==='main'?1.05+hill(lx,lz,16,-17,10,4)+hill(lx,lz,-6,-18,8,4.4)+hill(lx,lz,21,-11,8,2.7)+hill(lx,lz,-21,-14,7,2)+.28*Math.sin(lx*.19)*Math.cos(lz*.23):coastHeight(landAt(x,z),x,z);
  return .16+Math.min(1,e/.13)*(landAt(x,z)==='main'?relief(x,z,h):h);}
 export const solids=[];
 export const skyRing=Array.from({length:28},(_,i)=>{
@@ -87,9 +91,9 @@ export function activeResident(id,s){
    if(id==='altar'&&(s.chapter===6||s.deeds.harvest)){name='Gaia';sprite='gaia';visit='The wind still sounds like a voice from below.';}
    if(s.chapter===7){
      if(id==='field'){
-       sprite=s.beat===0||s.beat===7?'persephone':s.beat===1?'hekate':'demeter';
+       sprite=s.beat===3?'baker':s.beat===0||s.beat===7?'persephone':s.beat===1?'hekate':'demeter';
        if(s.deeds.harvest)sprite=s.actor==='demeter'?'persephone':'demeter';
-       name=sprite[0].toUpperCase()+sprite.slice(1);
+       name=sprite==='baker'?'The baker':sprite[0].toUpperCase()+sprite.slice(1);
        visit=s.deeds.harvest?'Come see. The track the wheels left has filled with flowers.':'Here. The grass is pressed flat. Can you see where it ends?';
      }
      if(id==='altar'&&!s.deeds.harvest){
@@ -181,6 +185,7 @@ for(const n of nodes){
 export const passages=Object.entries(exploration).filter(([,site])=>site.r);
 export function siteAvailable(id,state){
  if(id==='thorn')return state.chapter===0&&state.beat<3;
+ if(places[id]?.shoreSite)return places[id].land==='sea'?rescue(state)&&!state.deeds.isles.saved.includes(id):state.chapter>=2;
  if(places[id]?.door)return true;
  if(places[id]?.reflection)return atGrove(id,state);
  if(places[id]?.venture)return availableVenture(id,state);

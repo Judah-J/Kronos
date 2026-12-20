@@ -1,10 +1,10 @@
-import {testimony,rainAt} from './reign.js?v=20261219-storm1';
+import {testimony,rainAt} from './reign.js?v=20261220-shores1';
 import * as T from './vendor/three.module.min.js';
-import {courtyard} from './terrain.js?v=20261219-storm1';
-import {memories} from './lamps.js?v=20261219-storm1';
-import {height,places,walkable} from './island.js?v=20261219-storm1';
+import {courtyard} from './terrain.js?v=20261220-shores1';
+import {memories} from './lamps.js?v=20261220-shores1';
+import {height,places,walkable} from './island.js?v=20261220-shores1';
 
-import {inFamine} from './hymn.js?v=20261219-storm1';
+import {inFamine} from './hymn.js?v=20261220-shores1';
 export function season(s){
   if(inFamine(s))return 'famine';
   if(s.deeds.fallen||s.chapter===5)return 'dawn';
@@ -176,7 +176,7 @@ export function createSeasons(scene,canvas,person,clickables,trees){
       ' brightness('+(boss.mode==='warning'?.86:boss.pulse&&!reduced.matches?1.13:1)+')':below?'none':color+' brightness('+(1-.29*night-(s.encounter?.kind==='ouranos'&&s.encounter.mode==='warning'?.27:0)-(age==='fear'||shower?.12:0)).toFixed(2)+')';
     if(filter!==tint){canvas.style.filter=filter;tint=filter;}
     overlay.hidden=below;
-    overlay.style.opacity=(night*.36+(age==='war'?.38:.1)).toFixed(2);
+    overlay.style.opacity=(s.z>79?.10+night*.14:night*.36+(age==='war'?.38:.1)).toFixed(2);
     for(const [i,o] of villagers.entries()){
       const p=s.locals[i];
       o.visible=!!p&&!s.conversation&&!s.encounter;
@@ -235,7 +235,7 @@ export function createSeasons(scene,canvas,person,clickables,trees){
     }
     const active=[...d.signed,d.vault,d.open.brittle,d.rooms.tide,d.rooms.shade,d.rooms.cliff,lit];
     lamps.forEach((o,j)=>{o.visible=!below&&!!active[j];o.scale.y=1.45+.3*Math.sin(t*7+j);});
-    ship.visible=!below&&age!=='earth';ship.position.set(lit?10+Math.sin(t*.085)*7:Math.sin(t*.045)*55,.1+Math.sin(t*2)*.12,lit?98:86);
+    ship.visible=!below&&age!=='earth'&&s.chapter!==6;ship.position.set(lit?16+Math.sin(t*.085)*7:Math.sin(t*.045)*55,.1+Math.sin(t*2)*.12,lit?88:85);
     for(const [i,o] of flock.entries()){
       const a=t*.11+i*.65;
       o.visible=!below&&!s.encounter&&age!=='famine';o.position.set(places.field.x+Math.cos(a)*10,1.81+i*.16,places.field.z+14+Math.sin(a)*3);

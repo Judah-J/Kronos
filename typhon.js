@@ -16,7 +16,7 @@ function set(b,mode,duration,hint){
 }
 function open(b,extra=0){
  b.wave=0;b.lane=null;b.shaft=null;b.marks=[];
- set(b,'exposed',(b.echo?1.4:1.95)+extra,'Eyes dark · Cast lightning or hold Strike');
+ set(b,'exposed',(b.echo?1.4:1.95)+extra+(b.bellows?.72:0),'Eyes dark · Cast lightning or hold Strike');
 }
 function breathe(b,hero,cue){
  const pattern=patterns[b.phase];

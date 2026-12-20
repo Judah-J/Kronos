@@ -1,6 +1,6 @@
-import {inArena,plots} from './districts.js?v=20261219-storm1';
+import {inArena,plots} from './districts.js?v=20261220-shores1';
 const roam=(x,z)=>walkable(x,z)&&!inArena(x,z)&&!(x<-60&&z<-20)&&!(x<-40&&x>-64&&z<-58)&&!(x>-15&&x<22&&z>8&&z<24)&&!(x>-13&&x<16&&z>38&&z<60)&&!(z<-38&&x>30&&x<67)&&!(x>49&&x<78&&z>9&&z<39)&&!plots.some(p=>Math.hypot(x-p.x,z-p.z)<4.5);
-import {mainScale,lands,places,walkable,distance} from './island.js?v=20261219-storm1';
+import {mainScale,lands,places,walkable,distance} from './island.js?v=20261220-shores1';
 export const animalKinds={
  wolf:{name:'Grey wolf',hp:3,speed:4,loot:{hide:1,provisions:1}},
  boar:{name:'Wild boar',hp:4,speed:2.3,loot:{hide:2,provisions:2}},
@@ -20,7 +20,7 @@ export function makeWildlife(saved){
   const l=lands[i<3?1:2],x=l.x+(i%3-1)*5,z=l.z+6;
   animals.push({id:'outer-'+i,kind,x,z,homeX:x,homeZ:z,hp:animalKinds[kind].hp,phase:i*2.1,mode:'roam',timer:2+i,downUntil:0,facing:1,anim:0});
  }
- for(const [i,[kind,x,z]] of [['horse',-6,120],['horse',-9,117],['horse',7,126],['bird',5,110],['bird',3,109],['sheep',14,119],['horse',-26,24],['horse',19,23],['goat',-33,24]].entries()){
+ for(const [i,[kind,x,z]] of [['goat',129,114],['goat',97,110],['bird',122,120],['bird',-132,120],['sheep',-109,118],['bird',-22,128],['horse',-6,120],['horse',-9,117],['horse',7,126],['bird',5,110],['bird',3,109],['sheep',14,119],['horse',-26,24],['horse',19,23],['goat',-33,24]].entries()){
    animals.push({id:'herd-'+i,kind,x,z,homeX:x,homeZ:z,hp:animalKinds[kind].hp,phase:i*.94,mode:'roam',timer:2+i%4,downUntil:0,facing:1,anim:0});
  }
  for(const side of [-1,1]){

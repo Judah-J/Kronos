@@ -1,6 +1,7 @@
-import {barStep} from './duel-audio.js?v=20261219-storm1';
+import {barStep} from './duel-audio.js?v=20261220-shores1';
 // Original motifs. D anchors the changing intervals of each age.
 const motifs={
+  breakers:[0,7,3,7,8,5,3,0,2,7,10,8,5,3,2,-2],
   earth:[0,3,5,7], gold:[0,4,7,12,9,7], fear:[5,3,0,-5], war:[0,7,3,0],
   dawn:[7,9,12,7,4], famine:[7,5,3,0],
   sea:[0,7,9,12,9], gates:[3,0,-5,0], festival:[0,4,7,9,12,9,7,4],
@@ -23,7 +24,7 @@ export function makeScore(music){
     if(ctx?.state!=='running')return;
     const battle=!!s.encounter,chapter=s.chapter;
     silence=silence||s.deeds.thought.waiting;
-    const key=silence?'rest':battle?s.encounter.kind:chapter===5?'prison':
+    const key=silence?'rest':battle?s.encounter.kind:chapter===6&&s.beat===0?'breakers':chapter===5?'prison':
       chapter===0&&s.beat===4?'crown':s.aboard?'sea':s.z<-140||region==='Bronze Gates'?'gates':
       region==='Barley Fields'&&age==='gold'?'festival':age;
     const now=ctx.currentTime;
@@ -42,9 +43,9 @@ export function makeScore(music){
     const voice=key==='festival'||key==='sea'?'pipe':key==='prison'||key==='gates'?'choir':'lyre';
     note(ctx,now,voice==='pipe'?hz*2:hz,voice==='choir'?2:1,.034,voice);
     if(voice==='choir')note(ctx,now,hz*1.502,2,.019,'choir');
-    if(key==='war')note(ctx,now,130,.28,i%2?.047:.1,'drum');
+    if(key==='war'||key==='breakers')note(ctx,now,130,.28,i%2?.047:.1,'drum');
     i++;
-    next=now+(key==='prison'?1.08:key==='festival'?.32:.52);
-    if(i%phrase.length===0)next+=key==='festival'?1:5;
+    next=now+(key==='breakers'?.24:key==='prison'?1.08:key==='festival'?.32:.52);
+    if(key!=='breakers'&&i%phrase.length===0)next+=key==='festival'?1:5;
   };
 }

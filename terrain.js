@@ -1,8 +1,10 @@
-import {roadGap,reserved} from './districts.js?v=20261219-storm1';
-import {shore as margin} from './island.js?v=20261219-storm1';
-import {course,footing} from './ridges.js?v=20261219-storm1';
+import {laneDistance} from './coasts.js?v=20261220-shores1';
+import {paths} from './island.js?v=20261220-shores1';
+import {roadGap,reserved} from './districts.js?v=20261220-shores1';
+import {shore as margin} from './island.js?v=20261220-shores1';
+import {course,footing} from './ridges.js?v=20261220-shores1';
 import * as T from './vendor/three.module.min.js';
-import {mainScale,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261219-storm1';
+import {mainScale,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261220-shores1';
 
 const tau = Math.PI*2;
 const v=(x,y,z)=>[x,y,z];
@@ -89,15 +91,7 @@ function flowers(m,x,z,r,rng){
   }
 }
 function isletScenery(m,l,rng){
-  const east=l.id==='east',ox=l.x-(east?82:-87),oz=l.z-(east?80:75),goal=worldPlaces[east?'cave':'smithy'],landing=docks[l.id].land;
-  // A clear, curved approach links the landing to the encounter.
-  let prev;
-  const len=distance(landing,goal),dx=(goal.x-landing.x)/len,dz=(goal.z-landing.z)/len;
-  for(let i=0;i<=40;i++){
-    const t=i/40,x=landing.x+(goal.x-landing.x)*t,z=landing.z+(goal.z-landing.z)*t;
-    const pair=[-1,1].map(side=>{const xx=x-dz*side*.85,zz=z+dx*side*.85;return v(xx,ground(xx,zz)+.075,zz);});
-    if(prev)m.quad(prev[0],prev[1],pair[1],pair[0],paint(east?'#cdb68c':'#ac916e'));prev=pair;
-  }
+  const east=l.id==='east',ox=l.x-(east?82:-87),oz=l.z-(east?80:75);
   const startPoint=m.points.length,startSolid=solids.length;
   if(east){
     // Leave the forecourt and both nymphs in front of the rock face.
@@ -120,11 +114,10 @@ function isletScenery(m,l,rng){
   for(let i=startPoint;i<m.points.length;i+=3){m.points[i]+=ox;m.points[i+2]+=oz;m.points[i+1]+=ground(m.points[i],m.points[i+2])-ground(m.points[i]-ox,m.points[i+2]-oz);}
   for(let i=startSolid;i<solids.length;i++){solids[i].x+=ox;solids[i].z+=oz;}
   // Trees, low shrubs and flowers frame the route without sealing it.
-  for(let i=0;i<160;i++){
+  for(let i=0;i<232;i++){
     const x=l.x+(rng()-.5)*l.rx*1.8,z=l.z+(rng()-.5)*l.rz*1.8;
-    if(ground(x,z)<.8||worldNodes.some(n=>distance(n,{x,z})<2)||Object.values(worldPlaces).some(p=>distance(p,{x,z})<3.1)||solids.some(o=>distance(o,{x,z})<o.r+1.7))continue;
-    const t=Math.max(0,Math.min(1,((x-landing.x)*dx+(z-landing.z)*dz)/len));
-    if(distance({x,z},{x:landing.x+(goal.x-landing.x)*t,z:landing.z+(goal.z-landing.z)*t})<2.2)continue;
+    if(east&&Math.hypot(x-128,z-101)<6||margin(x,z)<.12||ground(x,z)<.8||worldNodes.some(n=>distance(n,{x,z})<2)||Object.values(worldPlaces).some(p=>distance(p,{x,z})<3.1)||solids.some(o=>distance(o,{x,z})<o.r+1.7))continue;
+    if(laneDistance(paths[l.id],x,z)<2.2||(!east&&Math.abs(x+133)<6&&z>93&&z<120))continue;
     if(i%7===0){(east?olive:cypress)(m,x,z,.65+rng()*.4,rng);}
     else if(i%4===0){m.ring(x,ground(x,z),z,.65,.3,.5,7,east?'#65784d':'#82734e');}
     else flowers(m,x,z,.7,rng);
@@ -156,6 +149,53 @@ function mainland(rng){
  mesh.userData.ground=true;
  return mesh;
 }
+// A continuous ink wash over the triangulated slope keeps roads smooth at all
+// camera angles. The UVs come from world X/Z, also used by collision and the map.
+function islandFloor(l,rng){
+ const plane=new Clay(),uv=[],steps=144,rings=40;
+ const pt=(i,r)=>{
+   const a=i*tau/steps,x=l.x+Math.cos(a)*l.rx*coast(a)*r,z=l.z+Math.sin(a)*l.rz*coast(a)*r;
+   return v(x,ground(x,z),z);
+ };
+ for(let j=0;j<rings;j++)for(let i=0;i<steps;i++){
+   const a=pt(i,j/rings),b=pt(i+1,j/rings),c=pt(i+1,(j+1)/rings),d=pt(i,(j+1)/rings);
+   const shade=.975+rng()*.03+Math.min(.025,(a[1]-c[1])*.09);
+   plane.quad(a,b,c,d,paint('#ffffff',shade));
+ }
+ const mesh=plane.finish();
+ for(let j=0;j<plane.points.length;j+=3)
+   uv.push(.5+(plane.points[j]-l.x)/96,.5-(plane.points[j+2]-l.z)/96);
+ mesh.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ const c=document.createElement('canvas');c.width=c.height=960;
+ const pen=c.getContext('2d');
+ pen.scale(10,10);pen.translate(48-l.x,48-l.z);
+ pen.fillStyle='#e6c58c';pen.fillRect(l.x-48,l.z-48,96,96);
+ pen.beginPath();
+ for(let i=0;i<=steps;i++){
+   const [x,,z]=pt(i,.928+.007*Math.sin(i*.6));
+   if(i)pen.lineTo(x,z);else pen.moveTo(x,z);
+ }
+ pen.closePath();pen.fillStyle={west:'#967257',east:'#889759',lamps:'#a9a164'}[l.id];pen.fill();
+ pen.save();pen.clip();
+ const focus=worldPlaces[{east:'shields',west:'pouring',lamps:'lanternHill'}[l.id]];
+ const wash=pen.createRadialGradient(focus.x,focus.z,3,focus.x,focus.z,18);
+ wash.addColorStop(0,{west:'#663d41',east:'#69734b',lamps:'#a9714a'}[l.id]);wash.addColorStop(1,'#9f6e4400');
+ pen.fillStyle=wash;pen.fillRect(l.x-48,l.z-48,96,96);
+ pen.lineJoin=pen.lineCap='round';
+ for(const [w,col] of [[2.48,'#5e372944'],[2.24,'#eecc92'],[1.93,l.id==='west'?'#c49169':'#d7b881']]){
+   pen.strokeStyle=col;pen.lineWidth=w;
+   for(const [a,b] of paths[l.id]){
+     pen.beginPath();pen.moveTo(a.x,a.z);pen.lineTo(b.x,b.z);pen.stroke();
+   }
+ }
+ pen.restore();
+ for(let i=0;i<29000;i++){
+   pen.fillStyle=i%2?'#24150b1a':'#fff7cd27';
+   pen.fillRect(l.x-43+rng()*86,l.z-37+rng()*74,.08+rng()*.14,.06+rng()*.07);
+ }
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;mesh.material.map=map;
+ return mesh;
+}
 export function buildWorld(){
   foliage.length=0;solids.length=0;
   const m=new Clay(),rng=random(1729);
@@ -176,9 +216,9 @@ export function buildWorld(){
   }
   for(const n of worldNodes)if(n.item==='wood'||n.item==='flint')solids.push({x:n.x,z:n.z,r:n.item==='wood'?.39:.48});
   for(const [x,z] of [[-3,111],[-9,116],[3,122],[14,119],[1,128],[-14,127],[-19,117],[14,125]])flowers(m,x,z,1.5,rng);
+  const floors=[];
   for(const l of lands.slice(1)){
-    const pt=(i,r)=>{const a=i*tau/80,x=l.x+Math.cos(a)*l.rx*coast(a)*r,z=l.z+Math.sin(a)*l.rz*coast(a)*r;return v(x,ground(x,z),z);};
-    for(let j=0;j<12;j++)for(let i=0;i<80;i++)m.quad(pt(i,j/12),pt(i+1,j/12),pt(i+1,(j+1)/12),pt(i,(j+1)/12),paint(j===11?'#d8bc8c':l.id!=='west'?'#83915f':'#877366',.96+rng()*.08));
+    floors.push(islandFloor(l,rng));
     if(l.id==='lamps')lampShore(m,l,rng);
     else isletScenery(m,l,rng);
     if(l.id==='west')m.ring(l.x,ground(l.x,l.z),l.z,1.6,1.3,1.1,10,'#dd7449');
@@ -202,7 +242,7 @@ export function buildWorld(){
   for(let i=0;i<58;i++){const x=rng()*192,y=rng()*192;ctx.strokeStyle='rgba(98,74,43,.12)';ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2+rng()*5,y-1.6);ctx.stroke();}
   const texture=new T.CanvasTexture(paper);texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.colorSpace=T.SRGBColorSpace;land.material.map=texture;
   island.material.map=texture;
-  return [island,land,sea.finish()];
+  return [island,land,sea.finish(),...floors];
 }
 
 // A single vertex-coloured draw per shell keeps the tile courses and masonry inexpensive.
@@ -261,23 +301,16 @@ export function courtyard(variant){
  return {walls:shell.finish(),roof:tiles.finish()};
 }
 function lampShore(m,l,rng){
- const route=(a,b)=>{
-   let last;
-   const length=distance(a,b);
-   for(let i=0;i<=32;i++){
-     const pair=[-1,1].map(side=>{
-       const x=a.x+(b.x-a.x)*i/32+(a.z-b.z)*side*.82/length;
-       const z=a.z+(b.z-a.z)*i/32+(b.x-a.x)*side*.82/length;
-       return v(x,ground(x,z)+.045,z);
-     });
-     if(last)m.quad(last[0],pair[0],pair[1],last[1],paint('#d7b282',1-.06*(i%3)));
-     last=pair;
-   }
- };
- const {refuge,lampKiln,beacon}=worldPlaces;
- route(docks.lamps.land,refuge);route(refuge,lampKiln);route(lampKiln,beacon);
+ for(let i=0;i<85;i++){
+   const x=(rng()-.5)*66,z=120+(rng()-.5)*45;
+   if(margin(x,z)<.16||laneDistance(paths.lamps,x,z)<2.2||
+      worldNodes.some(n=>distance(n,{x,z})<2)||Object.values(worldPlaces).some(p=>distance(p,{x,z})<3.2)||
+      solids.some(o=>distance(o,{x,z})<o.r+1.7))continue;
+   if(i%5===0)cypress(m,x,z,.72+rng()*.38,rng);
+   else flowers(m,x,z,1.1,rng);
+ }
  for(const [x,z] of [[-21,119],[-15,112],[-7,110],[-18,126],[10,113],[11,129],[17,118],[0,132],[-11,129],[9,134]]){
-   if(ground(x,z)>.9)(x%2?olive:cypress)(m,x,z,.88+rng()*.24,rng);
+   if(laneDistance(paths.lamps,x,z)>2&&ground(x,z)>.9)(x%2?olive:cypress)(m,x,z,.88+rng()*.24,rng);
  }
  for(let i=0;i<5;i++){
    const x=12+i*1.6,z=127,y=ground(x,z);

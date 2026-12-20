@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {height} from './island.js?v=20261219-storm1';
+import {height} from './island.js?v=20261220-shores1';
 
 // Player-facing geometry uses the same coordinates, widths and clock as combat.js.
 export function makeTells(scene,person){

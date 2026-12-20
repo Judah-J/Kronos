@@ -1,12 +1,12 @@
-import {deep,depthSites,origin} from './depth.js?v=20261219-storm1';
-import {indoors,palace,roomSites,plots,roomWalls,roads} from './districts.js?v=20261219-storm1';
-import {coastX,coastZ} from './island.js?v=20261219-storm1';
-import {brook,widthAt} from './ridges.js?v=20261219-storm1';
-import {foliage} from './terrain.js?v=20261219-storm1';
-import {charted} from './survey.js?v=20261219-storm1';
-import {ridges} from './ridges.js?v=20261219-storm1';
-import {underground,halls,fixtures} from './vaults.js?v=20261219-storm1';
-import {places,nodes,coast,lands,siteOnMap} from './island.js?v=20261219-storm1';
+import {deep,depthSites,origin} from './depth.js?v=20261220-shores1';
+import {indoors,palace,roomSites,plots,roomWalls,roads} from './districts.js?v=20261220-shores1';
+import {coastX,coastZ,paths} from './island.js?v=20261220-shores1';
+import {brook,widthAt} from './ridges.js?v=20261220-shores1';
+import {foliage} from './terrain.js?v=20261220-shores1';
+import {charted} from './survey.js?v=20261220-shores1';
+import {ridges} from './ridges.js?v=20261220-shores1';
+import {underground,halls,fixtures} from './vaults.js?v=20261220-shores1';
+import {places,nodes,coast,lands,siteOnMap} from './island.js?v=20261220-shores1';
 const tau=Math.PI*2,colors={clay:'#bb4e22',wood:'#75462c',flint:'#626965',flax:'#435f8f',grain:'#997526'};
 export function drawMap(canvas,state,target,options={}){
   const small=options.small,ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect();
@@ -14,8 +14,8 @@ export function drawMap(canvas,state,target,options={}){
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   const local=small||options.local;
-  const sc=small?Math.min(w,h)/34:local?Math.min(w/66,h/46):Math.min(w/305,h/242);
-  const cx=local?state.x:0,cz=local?state.z:29;
+  const sc=small?Math.min(w,h)/34:local?Math.min(w/66,h/46):Math.min(w/342,h/270);
+  const cx=local?state.x:0,cz=local?state.z:31;
   const xy=(x,z)=>[w*.5+(x-cx)*sc,h*.5+(z-cz)*sc];
   const unproject=(x,y)=>({x:(x-w*.5)/sc+cx,z:(y-h*.5)/sc+cz});
   ctx.fillStyle='#241e1c';ctx.fillRect(0,0,w,h);
@@ -126,6 +126,11 @@ export function drawMap(canvas,state,target,options={}){
   }
   if(!small)for(const n of nodes){if(!charted(state,n)||state.depleted[n.id]>Date.now())continue;const [x,y]=xy(n.x,n.z);ctx.fillStyle=colors[n.item];ctx.beginPath();ctx.arc(x,y,2.5,0,tau);ctx.fill();}
   for(const a of state.wildlife||[]){if(a.hp<=0||a.kind==='bird'||small&&Math.hypot(a.x-state.x,a.z-state.z)>25||!charted(state,a))continue;const [x,y]=xy(a.x,a.z);ctx.fillStyle=a.kind==='boar'?'#9b3e29':'#5e6851';ctx.beginPath();ctx.arc(x,y,small?1.3:2.5,0,tau);ctx.fill();}
+  ctx.save();ctx.lineCap='round';ctx.strokeStyle='#f3cf94';ctx.lineWidth=Math.max(1,sc*1.25);
+  for(const lines of Object.values(paths))for(const [a,b] of lines){
+    ctx.beginPath();ctx.moveTo(...xy(a.x,a.z));ctx.lineTo(...xy(b.x,b.z));ctx.stroke();
+  }
+  ctx.restore();
   const labels=[],locations=[];
   for(const [id,p] of Object.entries(places)){
     if(!siteOnMap(id,state)||small&&Math.hypot(p.x-state.x,p.z-state.z)>23||!charted(state,p))continue;

@@ -1,10 +1,10 @@
-import {hymnArt,typhonPortrait} from './storm-art.js?v=20261219-storm1';
-import {makeTells} from './duel-art.js?v=20261219-storm1';
-import {installHalls} from './halls-art.js?v=20261219-storm1';
+import {hymnArt,typhonPortrait} from './storm-art.js?v=20261220-shores1';
+import {makeTells} from './duel-art.js?v=20261220-shores1';
+import {installHalls} from './halls-art.js?v=20261220-shores1';
 import * as T from './vendor/three.module.min.js';
-import {height,skyRing,places} from './island.js?v=20261219-storm1';
+import {height,skyRing,places} from './island.js?v=20261220-shores1';
 
-import {appearance} from './figures.js?v=20261219-storm1';
+import {appearance} from './figures.js?v=20261220-shores1';
 export function arenaArt(scene,person,tex,shadow){
   function mesh(geometry,color,alpha=1){
     const o=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:alpha<1,opacity:alpha,side:T.DoubleSide}));

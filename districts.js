@@ -1,4 +1,4 @@
-import {channel,widthAt,course,deck,footing,smooth} from './ridges.js?v=20261219-storm1';
+import {channel,widthAt,course,deck,footing,smooth} from './ridges.js?v=20261220-shores1';
 
 // Coordinates are world units, +z is south. Door points face their lanes.
 export const plots=[

@@ -40,6 +40,7 @@ export const decisions={
  },
  winter:{
    scene:s=>scene('The very last sack','harvest','demeter baker',[
+     ...(s.deeds.isles.saved.length?[['baker',s.deeds.isles.convoy?'We kept the oven going with the smiths’ bellows and the barley from the other boat. That bought us another week.':s.deeds.isles.saved[0]==='saffron'?'We milled the sacks your brother saved. For seven mornings this street smelled of bread.':'The smiths brought their bellows to the oven. A good hot fire. So little to put in it.','reach','bow']]:[]),
      ['baker',s.deeds.vault?'We opened the reserve you saved. We’re down to one sack.':'I turned the last jar upside down and swept the stones for grain.','kneel','listen'],
      ['demeter','I know the sound of a child going hungry. I hear all of them.','cry','bow'],
      ['baker','The families on the road will miss supper. Shall I carry it out to them or light the big oven here?','reach','think']
@@ -219,6 +220,7 @@ export function later(s){
   ]);
   case '2.4':return scene('The hollow of her arm','aegean','rhea ida',[
    ['rhea',decisions.message.options[d.message][0],'embrace','embrace'],
+   ['ida',s.deeds.isles.bronze?'I heard you answer the watch. Your son fell asleep on the last note.':'On the ridge to the east, the Curetes are beating bronze. If you want to know what he’ll hear at night, go and answer them.','point','listen'],
    ['ida','Here. Take this weight against your shoulder.','reach','cry'],
    ['rhea','A stone. I’ll need linen. His father will expect the same folds.','think','bow']
   ]);
@@ -250,6 +252,7 @@ export function later(s){
   case '4.1':return scene('The sound of bronze','olympus','zeus cyclops',[
     ['cyclops','My brothers have finished the trident and the helm. Hold out your hand.','draw','reach'],
     ['zeus','It moves.','shock','joy','flash'],
+    ['cyclops',s.deeds.isles.forged?'I recognise that bronze. You carried it down to the sea yourself.':'There’s a second pour on the western ridge. Take it to the salt pool and I’ll make a fitting for you.','reach','think'],
     ['cyclops','So did you, when they tried to hold you. Aim at the seal above the spring.','point','draw']
   ]);
   case '4.2':return scene('The old scar','olympus','zeus gaia',[
@@ -293,15 +296,24 @@ export function later(s){
     last.lines.push(['chorus','Far above the door the mountains begin to answer. A hundred voices, all at once.','speak','shock','dark']);
     return last;
   }
-  case '6.1':return scene('The last child of Earth','olympus','zeus gaia',[
+  case '6.1':return scene('What the sea kept','aegean','poseidon zeus',[
+    ['poseidon',s.deeds.isles.convoy?'I heard the beat from Crete. The smiths answered with bronze. The pilot took her bearings from the sound and brought the second cargo in dry.':s.deeds.isles.saved[0]==='saffron'?'We got the grain ashore dry. The smiths had to throw their tools overboard.':'I saved the bellows. By the time I reached the grain boat the sacks were full of salt.','bow','listen'],
+    ['zeus','How many did we lose?','think','bow'],
+    ['poseidon','I counted them myself. Twice. Everyone came back.','reach','joy','rise'],
+    ...(s.deeds.isles.pilot?[['poseidon','Doro’s daughter stood up in the bow and held a lamp above her head. I could see it through the spray.','point','listen']]:[]),
+    ['zeus','When the water went quiet, I still heard voices.','listen','fear','knock'],
+    ['poseidon','So did I. They were coming from under your feet. Ask our grandmother what woke up.','point','draw']
+  ]);
+  case '6.2':return scene('The last child of Earth','olympus','zeus gaia',[
     ['zeus','The men at the oars heard dogs barking under the sea. One swears he heard his own name.','point','bow'],
     ['gaia','Typhon. My child by Tartarus. A hundred serpent heads and fire under every lid.','reach','shock'],
     ['zeus',d.legacy==='shield'?'My father’s shield. Someone’s made the strap just my size.':'Brontes left a dent in this bronze. I used to run my thumb along it.','draw','listen'],
+    ...(s.deeds.isles.bronze?[['zeus','I know how to hear one voice under a hundred. The shield men taught me.','listen','joy']]:[]),
     ['gaia','When he breathes in, listen. When the eyes go dark, throw.','point','draw','thunder']
   ]);
-  case '6.2':return scene('What the wind carries','olympus','zeus gaia',[
+  case '6.3':return scene('What the wind carries','olympus','zeus gaia',[
     ['chorus','The earth runs like ore from a furnace. Zeus strikes Typhon down to Tartarus.','speak','fall','flash'],
-    ['zeus','I can hear the oars again.','bow','listen','silence'],
+    ['zeus','Listen. Is that my brother shouting?','bow','listen','silence'],
     ['gaia','The cruel winds will still reach them. Look down. One sail is coming home.','reach','think'],
     ['zeus','I know that patch on the sail. My mother sewed it.','joy','bow','rise']
   ]);
@@ -323,7 +335,18 @@ export function later(s){
     ['chorus','Demeter left the gods. At Eleusis she kept the seed beneath the earth. Oxen drew the plough through barren dust.','speak','bow','dark'],
     ['demeter','Let my brother wait for the smoke of his offerings. I can wait longer.','point','listen']
   ]);
-  case '7.4':return scene('An empty altar','olympus','zeus hermes',[
+  case '7.4':return scene('An empty altar','olympus',d.winter==='bread'?'demeter ferryman':'demeter baker',[
+    ...(d.winter==='bread'?[
+      ['ferryman','That’s my boy behind the door. He won’t ask. He thinks I’ve already eaten.','bow','listen'],
+      ['demeter','Come help me break this. Hold the other end and pull.','reach','reach'],
+      ['ferryman','He always saves the heel for me. Look. He’s doing it again.','cry','bow']
+    ]:[
+      ['baker','If I take the door off its hinges, even the last person in line can feel the heat.','think','listen'],
+      ['demeter','Lift while I pull the pin. Now lay it on those two stools.','reach','reach','knock'],
+      ['baker','A table. We haven’t sat at a table since the fields went bare.','joy','bow']
+    ]),
+    ['demeter','If my brother comes again with gifts, tell him what we had to divide.','point','listen'],
+    ['chorus','The smoke stopped rising from the altars. On Olympus a father finally heard what a mother had asked.','speak','leave','dark'],
     ['zeus',d.winter==='bread'?'The baker set out before dawn. Even the last loaf is gone.':'A whole village is sleeping by one oven. Tomorrow they’ll have to burn the benches.','bow','listen'],
     ['hermes','I heard you sent gifts. What did she say?','think','bow'],
     ['zeus','The same thing she said before I sent them. Bring her daughter home.','reach','listen'],
@@ -334,7 +357,10 @@ export function later(s){
     ['hades','Go to her. You will have honour here when you return.','bow','leave'],
     ['chorus','Before she left, Hades gave her a pomegranate seed to eat. Hermes took the reins.','speak','bow','dark'],
     ['persephone','Please leave me the lamp. I want to see the moment the stone turns to earth.','reach','listen']
-  ]);
+  ],[['What will you tell your mother?',[
+    ['hermes','Shall I tell her what happened here?','think','listen'],
+    ['persephone','You can tell her where to find me. The rest is mine to say.','reach','bow']
+  ]]]);
   case '7.6':return scene('The first sound','earth','persephone hermes',[
     ['hermes','Shall I tell her you’re coming?','point','listen'],
     ['persephone','Wait. That sound just there.','listen','think','silence'],
@@ -353,6 +379,8 @@ export function later(s){
     ['persephone','It started under my smallest finger. Did you feel it?','reach','joy'],
     ['demeter','There. And there. All the way down to the sea.','point','joy','rise'],
     ['chorus',d.winter==='bread'?'The baker takes the road again. This time the children run out to help her carry the loaves.':'The oven doors stand open. There is flour in the hair of everyone in the village.','speak','bow'],
+    ...(s.deeds.isles.pilot?[['potter','My daughter brought over all the plates we had. You’ll have to share the ones with the dolphins.','joy','listen']]:[]),
+    ...(s.deeds.isles.forged?[['stonecutter','That bronze you carried down the mountain? We poured little bells with what was left. Listen.','point','joy','knock']]:[]),
     ['persephone','Will you tell me the story of the first feast?','think','listen'],
     ['demeter',shared?'Your grandfather opened the stores. They used a door for a table.':'They counted every sheaf. I still remember the child who broke his piece in two.','bow','reach'],
     ['persephone','Show me where to put the next table.','joy','embrace','knock']

@@ -18,11 +18,14 @@ export const outcomes={
  atlas:['The view west','The quarry boys take turns going up the ridge to tell Atlas how the sea looks.'],
  fire:['The first coal','Every new hearth in the village borrows its first coal from the house by the grove.'],
  jar:['The empty space','On every jar we leave a thumb’s breadth of bare clay under the lid. Pandora taught me to leave room for hope.'],
+ shieldwatch:['The watch on Dicte','The last watch tapped the rim just once. A little hand inside the cave answered.'],
+ casting:['The salt pool','Steam covered the shore. When it lifted, a bright piece of bronze lay in the tongs.'],
+ channel:['Two lights','The pilot who once counted lamps now knows the channel well enough to bring us through it.'],
  hymn:['First green','On the day the seed came up, the baker’s daughter ran the length of the furrow barefoot, shouting for her mother.']
 };
 export function memories(d){
- const keys=['hunt','brittle','vault','cliff','tide','shade','beacon','foam','cave','smiths','atlas','fire','jar','hymn'];
- const won={...d.rooms,...d.tales,hymn:d.harvest,hunt:d.hunt,brittle:d.open.brittle,vault:d.vault,beacon:d.lamps===3};
+ const keys=['shieldwatch','casting','channel','hunt','brittle','vault','cliff','tide','shade','beacon','foam','cave','smiths','atlas','fire','jar','hymn'];
+ const won={shieldwatch:d.isles?.bronze,casting:d.isles?.forged,channel:d.isles?.pilot,...d.rooms,...d.tales,hymn:d.harvest,hunt:d.hunt,brittle:d.open.brittle,vault:d.vault,beacon:d.lamps===3};
  return [...marks.filter((_,i)=>d.signed[i]),...keys.filter(k=>won[k]).map(k=>outcomes[k])];
 }
 export function correspondence(play,s){
