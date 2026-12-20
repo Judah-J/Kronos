@@ -17,8 +17,11 @@ module.exports=async function kingdomChecks(p,mobile){
  const current=async()=>{await p.evaluate(()=>window.dispatchEvent(new Event('blur')));return (await read()).hero;};
  // The renderer limits simulated time per frame on slow displays.
  const settle=()=>p.evaluate(()=>new Promise(done=>{
-   let frames=0,start=performance.now();
-   const next=now=>{if(++frames>=8&&now-start>750)done();else requestAnimationFrame(next);};
+   let elapsed=0,prev=performance.now();
+   const next=now=>{
+     elapsed+=Math.max(0,Math.min(90,now-prev));prev=now;
+     if(elapsed>=750)done();else requestAnimationFrame(next);
+   };
    requestAnimationFrame(next);
  }));
  await p.keyboard.press('d');await settle();
