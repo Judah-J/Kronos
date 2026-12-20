@@ -74,7 +74,7 @@ if(!fixture){
   window.advance=n=>{for(let i=0;i<n;i++)g.tick(.04)};
   window.goal=()=>{
    const item=g.destination(),prev=s().beat;
-   if(item.actor)g.selectActor(window.KronosStory.chapters[s().chapter].cast.indexOf(item.actor));
+   if(item.actor)g.selectActor(window.CronusStory.chapters[s().chapter].cast.indexOf(item.actor));
    if(item.event==='escape')test(g.usePower(),'decoy');
    for(let i=0;i<10&&s().beat===prev&&!s().paused&&!s().encounter;i++){
      const boat=s().aboard,inside=s().z>195;
@@ -204,7 +204,7 @@ if(!fixture){
  if(!cargo)throw Error('No provisions at the feast');
  await p.locator('[data-k="boat"]').click();await p.locator('[data-k="bring"]').click();
  await p.evaluate(c=>{
-   const kingdom=JSON.parse(localStorage.getItem('kronos.kingdom.1.'+sessionStorage.getItem('kronos.activeKingdom')));
+   const k='cronus.journeys.2.';const kingdom=Object.values(JSON.parse(localStorage.getItem(k+sessionStorage.getItem(k+'tab'))).towns)[0];
    test(kingdom.blessed&&kingdom.stock.wood===3+(c.items.wood||0)&&kingdom.stock.clay===2+(c.items.clay||0)&&!g.cargo(),'feast transfer');
  },cargo);
  await p.locator('#kr-main [data-k="exit"]').click();
@@ -584,12 +584,16 @@ if(fixture){
   test(s().actor==='hermes'&&g.maxHealth()===hearts+1&&s().z<100,'baker’s ending');
  });console.log('Shield rhythm, cooling, recasting, pilot, sea rescue and shared hearth passed');
 }
-await p.reload();await p.locator('.skip').waitFor();
-await p.evaluate(async()=>{
-  const version=new URL(document.querySelector('script[src*="screen.js"]').src).search;
-  const g=await import('./engine.js'+version),s=g.getState();
-  if(s.chapter!==0||s.beat!==0||s.deeds.harvest||s.deeds.storm||s.deeds.echoes||s.deeds.isles.pilot||s.deeds.isles.bronze||s.deeds.isles.saved.length||s.deeds.lamps||Object.keys(s.deeds.reign.resolved).length||s.deeds.reign.room||s.deeds.thought.met||s.deeds.chart.stamps.length!==1||g.count('line')||s.deeds.vault)throw Error('reset failed');
-});
-console.log('reset OK')
+if(!fixture){
+ await p.reload();await p.locator('#advance').waitFor();
+ await p.evaluate(async()=>{
+  const ver=new URL(document.querySelector('script[src*="screen.js"]').src).search;
+  const g=await import('./engine.js'+ver);
+  if(!g.complete()||!g.getState().deeds.crownedCity||!g.getState().deeds.echoes)throw Error('lost finished journey');
+ });
+ await p.locator('#codex').click();await p.locator('[data-act="kingdom"]').click();
+ await p.locator('.kr-profile').first().waitFor();
+ console.log('Campaign reload and linked kingdom passed');await require('./kingdom.cjs')(p,mobile);
+}
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -7,7 +7,7 @@ The war decides who rules. The rest of the journey asks what that power is good 
 1. Keep the last exchange at the Bronze Gates. Cut the walk from the palace. A final instruction from the old king changes the next fight. Let the player inherit something of him.
 2. Put Zeus on the Sky Altar before the thunder dies away. Give Typhon a recognisable silhouette and readable attacks. Give the player a reason to move, a chance to interrupt, a safe retry and an immediate reward for winning.
 3. Bring the search for Persephone out of the optional stories. Change hands between Demeter, Hermes and Persephone. Let the player investigate with firelight, cross the dark and feel the change in the fields. Keep the seed and the division of the year outside the player's control.
-4. Leave the reunited family in a world worth returning to. Keep the earned gear, map and consequences. Offer a harder storm, roads to unfinished stories and free choice of leaders. Replay a chapter without overwriting the journey. Reloading still starts fresh.
+4. Leave the reunited family in a world worth returning to. Keep the earned gear, map and consequences. Offer a harder storm, roads to unfinished stories and free choice of leaders. Replay a chapter without overwriting the journey. Reloading restores the last story checkpoint.
 
 ## Traditions used
 

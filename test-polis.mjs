@@ -2,6 +2,7 @@
 await (async()=>{
  const {village,plans,capacity,sources,irrigated,rank,siteError,route,cells,habitable,here,restore,fresh}=await import('./polis.js');
  const s=fresh('Iris','story');let last='';
+ s.defense.due=9999;
  const v=village(s,x=>{if(x)last=x;},()=>{}),m=v.m;
  const assert=(ok,msg)=>{if(!ok)throw Error(msg+' · '+last);};
  const run=(t=7)=>{for(let i=0;i<t*20;i++)v.tick(.05);};
@@ -15,7 +16,7 @@ await (async()=>{
  v.select(sources[0],m.build);assert(m.error,'blocked gathering spot');
  assert(siteError(s,{x:20,z:0},'house'),'sea');v.select(null);
  for(const k of ['wood','clay','flint','wood','clay','grain']){v.seek(k);run();}
- add('house',0,0);add('field',1,1);add('well',1,0);
+ add('house',0,0);s.defense.due=9999;add('field',1,1);add('well',1,0);
  assert(irrigated(s,s.sites[1]),'well waters field');
  const n=s.stock.grain;run(28);assert(s.stock.grain>n,'settler delivers barley');
  for(const k of ['flint','clay','clay','clay']){v.seek(k);run();}

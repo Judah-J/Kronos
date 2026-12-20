@@ -24,5 +24,5 @@
     gate:path('M5 98V16L20 6h60l15 10v82H82V25H18v73z','terra')+path('M20 26h29v70H20zm33 0h28v70H53z')+lines('M9 95V19l12-8h57l12 8v76M22 33h24v54H22zm34 0h21v54H56zM27 39v42m7-42v42m7-42v42m20-42v42m7-42v42m5-42v42')+oval(45,63,2.3,3,'#efba6b')+oval(56,63,2.3,3,'#efba6b')
   };
   const svg = inner => '<svg class="prop-art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+inner+'</svg>';
-  window.KronosProps = Object.fromEntries(Object.entries(shapes).map(([k,v])=>[k,svg(v)]));
+  window.CronusProps = Object.fromEntries(Object.entries(shapes).map(([k,v])=>[k,svg(v)]));
 })();

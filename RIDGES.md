@@ -18,5 +18,5 @@ If the palace was fortified, break both hinges with charged strikes as Zeus or u
 ## Maintenance
 
 - `ridges.js` defines the river channel and terrain relief. `districts.js` owns streets, building plots, palace fixtures and collision. Reserve lanes and doorways there before adding scenery.
-- `terrain.js` paints paths into the ground. `paper-world.js` draws the crossings, villages, gate assemblies, palace and indoor furnishings. `survey.js` and `map.js` track discoveries for this page session only.
+- `terrain.js` paints paths into the ground. `paper-world.js` draws the crossings, villages, gate assemblies, palace and indoor furnishings. `survey.js` and `map.js` track discoveries for this player’s journey.
 - Run `node smoke.cjs` and `node smoke.cjs fixture` against a local HTTP server. Add `mobile` to each command for touch layouts. Set `KRONOS_URL` to the server URL and `BROWSER_CHANNEL` to the installed Playwright browser channel if needed. The fixture suite injects test state in the browser only.

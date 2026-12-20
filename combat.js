@@ -1,5 +1,5 @@
-import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261220-kingdom1';
-import {walkable} from './island.js?v=20261220-kingdom1';
+import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261220-watch1';
+import {walkable} from './island.js?v=20261220-watch1';
 
 export function beginEncounter(kind, center) {
   const transient={trail:[],pattern:0,stun:0,pulse:0,glow:0,impacts:[],sample:0};
@@ -10,7 +10,7 @@ export function beginEncounter(kind, center) {
     pillars:[[-3,1],[0,-3],[3,2]].map(([x,z])=>({x:center.x+x,z:center.z+z}))
   };
   if(kind==='kronos')return {
-    ...transient,kind,home:center,x:center.x,z:center.z,hp:15,max:15,name:'Kronos',
+    ...transient,kind,home:center,x:center.x,z:center.z,hp:15,max:15,name:'Cronus',
     phase:1,mode:'arrival',timer:1.8,cycle:0,hint:'The king raises his sickle',marks:[],flash:0
   };
   return {

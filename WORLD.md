@@ -21,7 +21,7 @@ Build pitched terracotta courses, stone socles, shaded colonnades, central court
 
 ## Research desk
 
-The script is an original dramatization. No player-facing history lesson interrupts a conversation. The following research anchors the inherited myths. The settlements, evacuation, narrator, spoken lines, combat staging, tools, costumes and their rewards belong to the game. The island follows the imprisonment tradition. Other traditions give Kronos a different fate.
+The script is an original dramatization. No player-facing history lesson interrupts a conversation. The following research anchors the inherited myths. The settlements, evacuation, narrator, spoken lines, combat staging, tools, costumes and their rewards belong to the game. The island follows the imprisonment tradition. Other traditions give Cronus a different fate.
 
 * [Oxford Classical Dictionary editorial description](https://academic.oup.com/edited-volume/61673/reference-article/550496755) and H. S. Versnel, [Cronus](https://doi.org/10.1093/acrefore/9780199381135.013.1940) — family, succession, the stone, Crete, defeat and Tartarus. See also [Golden age](https://academic.oup.com/edited-volume/61673/chapter-abstract/548939513) and [Amalthea](https://academic.oup.com/edited-volume/61673/chapter-abstract/548061997).
 * [The Birth of the Gods, Ramus](https://www.cambridge.org/core/journals/ramus/article/birth-of-the-gods-sexuality-conflict-and-cosmic-structure-in-hesiods-theogony/1CA5D9EEA003ED728B8851F845B6E09E) and [Hecatoncheires](https://academic.oup.com/edited-volume/61673/chapter-abstract/548939989) — Gaia’s role and the allies of Zeus. [Zeus in art](https://doi.org/10.1093/acrefore/9780199381135.013.6950) informs the thunderbolt silhouette.

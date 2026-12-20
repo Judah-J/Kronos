@@ -6,7 +6,7 @@ export const projects={
    ['Bind the bow',209,211,228,154,'creak'],
    ['Cinch the stern',315,153,348,209,'creak']
  ]},
- bundle:{title:'Swaddled stone',perks:['Ready to present to Kronos.','The folded seam saves one flax.','A hidden pocket · Save one flax and pack two rations.'],steps:[
+ bundle:{title:'Swaddled stone',perks:['Ready to present to Cronus.','The folded seam saves one flax.','A hidden pocket · Save one flax and pack two rations.'],steps:[
    ['Fold the left corner across the stone',184,179,306,154,'cloth'],
    ['Tuck the right corner underneath',365,175,249,136,'cloth'],
    ['Bring the hem up to hide the stone',274,210,276,116,'flax']

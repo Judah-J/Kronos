@@ -1,6 +1,6 @@
 # The High Shore
 
-The end of Chapter VIII opens a settlement for Zeus. Choose **Build a kingdom as Zeus** at the feast or on the completed journey’s map. To play the builder independently, skip the prologue and choose **Codex → Kingdoms · Build as Zeus**. These are entrances to the same player list.
+The end of Chapter VIII opens a settlement for Zeus. Choose **Build a kingdom as Zeus** at the feast or on the completed journey’s map. Kingdoms unlock separately for each player after all eight chapters. The Codex can reopen them once earned.
 
 Each player names a separate kingdom. Your first visit to a kingdom from a completed journey gives Zeus a gold sash and supplies for a house. This gift happens once per kingdom. If you have wood, flint, clay or barley left, **Supply boat** lets you review and transfer those materials from your satchel. The transfer removes the listed supplies from the story. The kingdom works without them.
 
@@ -14,14 +14,25 @@ Each player names a separate kingdom. Your first visit to a kingdom from a compl
 * Build a kiln and fire two clay and one wood. Collect three roof tiles when it cools. At a market, trade two barley for four supplies of your choice. A sanctuary unlocks **Call rain** or V. The storm renews all deposits and crops every 45 seconds when called.
 * With four residents and a sanctuary your settlement becomes a City of the Sky. You can keep building.
 
-## Saves
+## Town watch
 
-The game stores names and settlement data locally under the Kronos origin in this browser. A player name selects a save slot on the device. It is not a login. People using the same browser profile can see the same list. There is no cloud sync.
+A first raid arrives about three minutes after the first house. Open **Watch** to prepare, see your guards or signal an early raid. The 25-second warning gives residents time to shelter. Centre the camera on the landing to see the attack. Raids pause when you leave and resume when you return.
 
-Completed actions save immediately. The position and settlement clock also save every two seconds and when leaving. A refresh while building reopens that kingdom in the tab. An unfinished action can be tried again. **Island** returns to the campaign. Refreshing still resets the campaign.
+* Build stone walls around homes and leave a gate for friendly traffic. Keep resource paths accessible.
+* A barracks lets you hire three guards at two barley and one wood each. Build a second barracks to reach six.
+* Tap a red shield to direct the guard and strike. Zeus approaches if necessary. Space or Lightning targets the nearest attacker. A sanctuary lets strikes arc to nearby raiders.
+* Defend at least one home and defeat the raiders before they withdraw. Residents and the guard recover. Repair each damaged structure with one flint. Losses cost up to three barley and leave the town standing.
 
-Use **Kingdoms → Export** to back up a settlement before changing devices, clearing site data or leaving private browsing. **Import a copy** creates a new slot and preserves the original. If browser storage is unavailable, export before leaving.
+## Player saves
 
-## Verification
+After the prologue, choose **Saves**. Local players have separate slots. Refresh restores the last safe checkpoint and can reopen the active kingdom in that tab. Use **Save now** before leaving. During a battle or crossing the last stable checkpoint remains available.
 
-Serve the repository over HTTP and set KRONOS_URL to its root. With Playwright and Chromium available, run `node kingdom.cjs` and `node kingdom.cjs mobile` to exercise the on-screen controls, refresh and separate save slots. The full campaign test in `smoke.cjs` includes the feast and supply boat. Run `node test-polis.mjs` with Node 24 to grow a settlement, check all plans, verify connected paths and test backup validation without a browser.
+Choose **Sign in with Puter** for automatic account sync. The first sign-in can copy your local game to an empty account. An existing account opens its own save. Check for **Synced with Puter** before changing devices and use the same account and game address on the other device. Sign out on shared devices. Local slots are visible to others using the same browser profile.
+
+A pending upload stays cached on the device if storage is available. Reconnect and retry. If a different device changed the save, use **Load cloud copy** to accept that version. Avoid playing the same account on two screens at once. **Export** and **Import a copy** back up individual kingdoms after story completion. Earlier local settlements can be claimed after the unlock.
+
+[Sign-in](https://docs.puter.com/Auth/signIn/) and [cloud storage](https://docs.puter.com/KV/set/) use the player's Puter account. No player data is committed to GitHub.
+
+## Tests
+
+Serve the repository over HTTP and set KRONOS_URL to the root. Run `node smoke.cjs`, `node smoke.cjs mobile raid` and `node smoke.cjs fixture` with Playwright installed. Run `node test-watch.mjs` and `node test-polis.mjs` for the simulation. `node test-cloud.cjs` uses a test double for account isolation and device handoff.

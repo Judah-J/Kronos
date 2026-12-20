@@ -1,11 +1,11 @@
-import {grove,atGrove} from './judah.js?v=20261220-kingdom1';
-import {ventures,availableVenture} from './reign.js?v=20261220-kingdom1';
-import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261220-kingdom1';
-import {relief,ridges,deck} from './ridges.js?v=20261220-kingdom1';
-import {underground,onFloor} from './vaults.js?v=20261220-kingdom1';
-import './story.js?v=20261220-kingdom1';
+import {grove,atGrove} from './judah.js?v=20261220-watch1';
+import {ventures,availableVenture} from './reign.js?v=20261220-watch1';
+import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261220-watch1';
+import {relief,ridges,deck} from './ridges.js?v=20261220-watch1';
+import {underground,onFloor} from './vaults.js?v=20261220-watch1';
+import './story.js?v=20261220-watch1';
 // Shared island geometry, gathering sites and story destinations.
-import {shoreSites,coastHeight,coastRoads,rescue} from './coasts.js?v=20261220-kingdom1';
+import {shoreSites,coastHeight,coastRoads,rescue} from './coasts.js?v=20261220-watch1';
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
   forge:  {name:"Flint Quarry", x:-24, z:-6, npc:"The Stonecutter", sprite:"stonecutter", visit:"“Take loose flint from the pale seams. Leave the hillside standing.”"},
@@ -40,7 +40,7 @@ places.boatyard={name:'Reed boatyard',x:5,z:40,land:'main',npc:'Boatbuilder',spr
 places.cave={name:'Dictaean Cave',x:114,z:108,land:'east',npc:'Ida & Adrasteia',sprite:'ida',visit:'“See how his little hand closes around my finger?” Ida smiles. Adrasteia keeps watch at the mouth of the cave.'};
 places.smithy={name:'Cyclopes’ Forge',x:-119,z:105,land:'west',npc:'Brontes',sprite:'cyclops',visit:'The Cyclops holds a palm over the coals. “Hear that? Bronze sings before it bends.”'};
 export const goods={wood:{name:'Olive wood',icon:'wood'},flax:{name:'Flax',icon:'flax'},flint:{name:'Loose flint',icon:'flint'},grain:{name:'Barley',icon:'grain'},line:{name:'Handline',icon:'haft'},repair:{name:'Lashed timbers',icon:'wood'},bundle:{name:'Swaddled stone',icon:'bundle'},torch:{name:'Pitch torch',icon:'torch'}};
-export const recipes={line:{activity:true,cost:{wood:1,flax:1},note:'Lower it into Gaia’s cleft to reach her sickle.'},repair:{activity:true,cost:{wood:2,flax:2},note:'Fit the timbers at the mainland landing to repair the skiff.'},bundle:{activity:true,cost:{flint:1,flax:2},note:'Take the wrapped stone to Kronos at court.'},torch:{activity:true,cost:{wood:1,flax:1,flint:1},note:'Light the cinder path for the Hundred-Handed Ones.'}};
+export const recipes={line:{activity:true,cost:{wood:1,flax:1},note:'Lower it into Gaia’s cleft to reach her sickle.'},repair:{activity:true,cost:{wood:2,flax:2},note:'Fit the timbers at the mainland landing to repair the skiff.'},bundle:{activity:true,cost:{flint:1,flax:2},note:'Take the wrapped stone to Cronus at court.'},torch:{activity:true,cost:{wood:1,flax:1,flint:1},note:'Light the cinder path for the Hundred-Handed Ones.'}};
 const deposits = {
   clay:[[20,6],[22,5],[22,1]],
   wood:[[-12,9],[-18,10],[-14,2],[-22,4],[-22,-8],[-7,-14],[8,5],[19,5],[0,17],[-15,-13],[11,-8]],
@@ -78,7 +78,7 @@ export function nearestPlace(x,z){return Object.keys(places).sort((a,b)=>distanc
 export function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
 export function activeResident(id,s){
  const p=places[id];let name=p.npc,sprite=p.sprite,visit=p.visit;
- if(id==='court'&&[2,3].includes(s.chapter)){name='Kronos';sprite='king';visit='Kronos grips the throne. “This house is mine to keep.”';}
+ if(id==='court'&&[2,3].includes(s.chapter)){name='Cronus';sprite='king';visit='Cronus grips the throne. “This house is mine to keep.”';}
  if(id==='court'&&s.chapter===1&&s.edict==='keep')visit='The herald bows beside the sealed storehouse. Beyond the gate, the square has gone quiet.';
  if(id==='court'&&s.edict==='share'&&s.chapter===1)visit='The herald calls the bakers into the square. “The king has opened the stores. Set a place for every traveler.”';
  if(id==='field'&&s.chapter!==2){name='Rhea';sprite='rhea';visit='Rhea sets a place for everyone who has come home.';}
@@ -104,7 +104,7 @@ export function activeResident(id,s){
  }
  return {name,sprite,visit};}
 
-export const journey=window.KronosStory.chapters.map(c=>c.beats);
+export const journey=window.CronusStory.chapters.map(c=>c.beats);
 
 export function residentVisible(id,state){
   if(!state.deeds.thread&&state.chapter===7&&(
@@ -114,7 +114,7 @@ export function residentVisible(id,state){
   if(id==='boatyard')return state.chapter===2&&state.beat===1;
   if(id==='altar'&&state.chapter===0&&state.beat>=4)return false;
   if(places[id]?.site||id==='thorn')return false;
-  const target=window.KronosStory.chapters[state.chapter].beats[state.beat]?.place;
+  const target=window.CronusStory.chapters[state.chapter].beats[state.beat]?.place;
   const identity=p=>p.sprite==='king'?'kronos':p.sprite;
   const person=identity(activeResident(id,state));
   if(person===state.actor)return false;

@@ -8,9 +8,9 @@ See [World and research notes](WORLD.md) for the scholarship behind the script. 
 
 | Scene | Action, staging and consequence | Island and source |
 | --- | --- | --- |
-| Before the crown | Earth rises, Sky spreads over her, the Titans appear. Hands disappear under stone. Gaia makes a sickle. Young Kronos steps forward. | Low light, ash and old trees. Theogony 116–182 |
+| Before the crown | Earth rises, Sky spreads over her, the Titans appear. Hands disappear under stone. Gaia makes a sickle. Young Cronus steps forward. | Low light, ash and old trees. Theogony 116–182 |
 | I | Kneel and listen, answer Gaia, weave a handline. Draw the sickle, wait under thorns, ambush Sky. A rising melodic figure follows the first light. | The altar breaks open. The sea remembers Aphrodite. Theogony 183–206 |
-| II | Rhea sets the table. Decide whose grain fills the stores. Earth and Sky speak. Kronos chooses what to tell his wife, then takes their children. | Fields, potters and dancers yield to watch fires. Works and Days 109–120 and Theogony 453–467 |
+| II | Rhea sets the table. Decide whose grain fills the stores. Earth and Sky speak. Cronus chooses what to tell his wife, then takes their children. | Fields, potters and dancers yield to watch fires. Works and Days 109–120 and Theogony 453–467 |
 | III | The ferryman answers the king’s generosity or remembers his levy. Repair the boat, evade the patrol and find Ida. Leave a message for the child. Bring home the stone. | Shuttered houses, guards and a shelter in Crete. Theogony 468–491 and Library 1.1.6–7 |
 | IV | Young Zeus learns his name. Metis demands that he count the missing. The stone returns first. The brothers negotiate command. | The family returns to the hearths. Library 1.2.1 and Theogony 492–506 |
 | V | Forge the gifts, cross three seals, free the Hundred-Handed Ones, fight the king and address him before drawing lots. | Smoke, rain and displaced families give way to rebuilding. Theogony 617–735, Library 1.2.1–2 and Iliad 15.187–193 |
@@ -20,8 +20,8 @@ See [World and research notes](WORLD.md) for the scholarship behind the script. 
 
 ## Cast and relationships
 
-* Gaia speaks in physical terms. She loves Kronos and fears what he will do with his freedom. Ouranos treats the weight of the sky as proof he must rule.
-* Kronos begins by asking questions, then gives orders, then bargains. Rhea knows his pauses. Her domestic competence becomes the means of her resistance.
+* Gaia speaks in physical terms. She loves Cronus and fears what he will do with his freedom. Ouranos treats the weight of the sky as proof he must rule.
+* Cronus begins by asking questions, then gives orders, then bargains. Rhea knows his pauses. Her domestic competence becomes the means of her resistance.
 * Zeus speaks quickly and expects agreement. Poseidon counts risks in ships and insists on a voice. Hades remembers the exact terms of a promise. Metis asks the question Zeus has avoided.
 * Hestia keeps a place at the table. Hera insists that witnesses remember what happened. Demeter thinks in growing seasons until grief interrupts the calendar. Persephone gives her own account of the seed.
 * Mortals hand their trades and stories down through households. The islanders, their kinship, testimony, decisions and rewards are dramatic inventions.

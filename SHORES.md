@@ -10,7 +10,7 @@ Let the player come home from each voyage with a new way of playing. Make the pe
 4. On the Isle of Lamps, follow Doro’s kiln and beacon with a pilot’s puzzle. Turn the two lights so their beams lead a fishing boat through the reefs. When it comes home, open passage between visited ports.
 5. Open the seventh chapter at sea with Poseidon. Hear two calls and choose whom to reach first. Recover both crews while crossing moving breakers. Their answers and help from the other shores should affect the confrontation on the mountain.
 6. Take Demeter’s decision about the last sack out of the meeting with Zeus and back to the hungry village. Let the rescued people and the islanders answer her choice at the feast. Preserve the return of Persephone and the division of the year.
-7. Test each activity with and without prior rewards, the complete campaign, replay, fresh-page reset and controls on narrow and wide screens. Keep the journey in this page session.
+7. Test each activity with and without prior rewards, the complete campaign, replay, checkpoint restoration and controls on narrow and wide screens.
 
 ## Story and design references
 

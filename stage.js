@@ -1,7 +1,8 @@
-import {portrait} from './figures.js?v=20261220-kingdom1';
+import {portrait} from './figures.js?v=20261220-watch1';
 
 export const names={
-  potter:'Doro',young:'Kronos',sickle:'Kronos',defeated:'Kronos',prince:'Zeus',chorus:'The Chorus',
+  kronos:'Cronus',king:'Cronus',
+  potter:'Doro',young:'Cronus',sickle:'Cronus',defeated:'Cronus',prince:'Zeus',chorus:'The Chorus',
   cyclops:'Brontes',giant:'Briareos',baker:'Myrine',weaver:'Thaleia',reaper:'Doros',
   ferryman:'Philon',stonecutter:'Meles',herald:'The herald',keeper:'The keeper',
   watchman:'The watch',oracle:'The oracle',ida:'Ida',adrasteia:'Adrasteia'

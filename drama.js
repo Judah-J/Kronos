@@ -9,7 +9,7 @@ export const dawn=[
   scene('A roof of stars','olympus','gaia ouranos',[
     ['gaia','I brought forth the starry sky. He lay over me, as broad as I was.','reach','reach'],
     ['ouranos','Look at them, Earth. Twelve Titans. Our youngest is counting the stars on my sleeve.','joy','speak'],
-    ['gaia','His name is Kronos. Let him finish. He starts again whenever you move.','speak','bow']
+    ['gaia','His name is Cronus. Let him finish. He starts again whenever you move.','speak','bow']
   ]),
   scene('The weight of the sky','underworld','gaia ouranos',[
     ['ouranos','One eye that sees through stone. A hundred hands on a single body. What will they do when they are grown?','fear','shock'],

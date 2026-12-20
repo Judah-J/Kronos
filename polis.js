@@ -1,3 +1,4 @@
+import {watch,watchSave,freshWatch,strength,fortress} from './watch.js?v=20261220-watch1';
 // The High Shore. One orthographic grid step is one building footprint.
 // The settlement clock advances only during play. A backup never contains story state.
 export const supplies=['wood','flint','clay','grain','tile'];
@@ -5,6 +6,9 @@ export const names={wood:'Olive wood',flint:'Flint',clay:'Clay',grain:'Barley',t
 const plan=(label,cost,note,solid=true,requires='')=>({label,cost,note,solid,requires});
 export const plans={
  house:plan('House',{wood:3,clay:2},'One household. Add a second floor for another resident.'),
+ barracks:plan('Barracks',{wood:3,flint:2},'Recruit three guards per barracks. A town can field six.',true,'house'),
+ wall:plan('Stone wall',{flint:2},'Connect walls in a line around homes. Raiders must breach them.'),
+ gate:plan('Gate',{wood:2,flint:1},'Only villagers, guards and Zeus may pass.',false),
  field:plan('Barley field',{grain:1,wood:1},'Reap barley every 25 seconds. Wells double the yield.',false),
  well:plan('Well',{flint:3,clay:1},'Waters planted fields and olive trees up to three plots away.'),
  olive:plan('Olive grove',{wood:2,grain:1},'Prune for wood every 30 seconds. Wells double the yield.'),
@@ -35,9 +39,9 @@ for(const [type,points] of Object.entries({
  grain:[[3,0],[3,1],[4,1],[4,-3],[-3,-3],[-4,-2],[1,6]]
 }))for(const [x,z] of points)if(inland({x,z}))sources.push({type,x,z,wild:true});
 export const resource=p=>sources.find(q=>same(q,p));
-const blocks=q=>!!q&&(q.wild||plans[q.type].solid);
+const blocks=q=>!!(q?.wild||plans[q?.type]?.solid);
 export const habitable=(s,p)=>inland(p)&&!resource(p)&&!blocks(here(s,p));
-export function route(s,from,to,beside=false){
+export function route(s,from,to,beside=false,raiding=false){
  const start=snap(from),work=[start],seen=new Map([[key(start),null]]);
  for(const cell of work){
    if(same(cell,to)||beside&&distance(cell,to)<=1.01){
@@ -48,7 +52,7 @@ export function route(s,from,to,beside=false){
    }
    const choices=[{x:cell.x+1,z:cell.z},{x:cell.x-1,z:cell.z},{x:cell.x,z:cell.z+1},{x:cell.x,z:cell.z-1}];
    choices.sort((a,b)=>distance(a,to)-distance(b,to));
-   for(const p of choices)if(!seen.has(key(p))&&habitable(s,p)){seen.set(key(p),cell);work.push(p);}
+   for(const p of choices)if(!seen.has(key(p))&&(habitable(s,p)||raiding&&here(s,p)?.type==='wall')){seen.set(key(p),cell);work.push(p);}
  }
  return null;
 }
@@ -85,7 +89,7 @@ export function siteError(s,p,type,move=null){
    const k=key(n);
    if(!access.has(k)&&!solid.has(k)&&inland(n)){access.add(k);work.push(n);}
  }
- if(work.length!==cells.length-solid.size||[...s.sites.filter(q=>q!==move&&blocks(q)),...sources,p].some(q=>!neighbors(q).some(n=>access.has(key(n)))))return 'Leave a lane to every building and resource';
+ if(work.length!==cells.length-solid.size||[...s.sites.filter(q=>q!==move&&blocks(q)),...sources,{...p,type}].some(q=>!fortress(q)&&!neighbors(q).some(n=>access.has(key(n)))))return 'Leave a lane to every building and resource';
  return '';
 }
 export const drop=q=>({olive:'wood',field:'grain',kiln:'tile'}[q.type]||q.type);
@@ -101,12 +105,12 @@ export function harvest(s,q){
 export const nearby=s=>sources.concat(s.sites.filter(q=>q.type==='olive'||q.type==='field'||q.type==='kiln'&&q.next))
  .filter(q=>readyAt(s,q)<=s.t).sort((a,b)=>distance(s.hero,a)-distance(s.hero,b))[0];
 export const fireCost={clay:2,wood:1};
-export const fresh=(name,id)=>({name,id,version:1,hero:{x:0,z:0},t:0,stock:{wood:0,clay:0,flint:0,grain:1,tile:0},sites:[],rest:{},learned:[],tilesMade:false,rain:0,blessed:false,serial:0});
+export const fresh=(name,id)=>({name,id,version:1,defense:freshWatch(),hero:{x:0,z:0},t:0,stock:{wood:0,clay:0,flint:0,grain:1,tile:0},sites:[],rest:{},learned:[],tilesMade:false,rain:0,blessed:false,serial:0});
 export function restore(data,id){
  if(!data||data.version!==1||typeof data.name!=='string'||!data.name.trim()||data.name.length>28||!Array.isArray(data.sites)||data.sites.length>cells.length)throw Error('Unknown kingdom');
  const s=fresh(data.name.trim(),id);
  const num=(n,max=1e9)=>{if(!Number.isFinite(n)||n<0||n>max)throw Error('Bad count');return n;};
- s.t=num(data.t);s.rain=num(data.rain,s.t+120);
+ s.t=num(data.t);s.defense=watchSave(data.defense,s.t);s.rain=num(data.rain,s.t+120);
  s.blessed=data.blessed===true;s.tilesMade=data.tilesMade===true;
  for(const k of supplies)s.stock[k]=Math.floor(num(data.stock[k]));
  for(const q of sources)if(data.rest[key(q)]>s.t)s.rest[key(q)]=num(data.rest[key(q)],s.t+90);
@@ -116,7 +120,7 @@ export function restore(data,id){
  s.learned=Object.keys(plans).filter(k=>data.learned.includes(k));
  for(const q of data.sites){
    if(!Number.isInteger(q.x)||!Number.isInteger(q.z)||!Object.hasOwn(plans,q.type)||!inland(q)||resource(q)||here(s,q))throw Error('Bad plot');
-   s.sites.push({x:q.x,z:q.z,type:q.type,next:num(q.next||0,s.t+90),paint:Math.floor(num(q.paint||0,3)),high:q.type==='house'&&q.high===true,serial:++s.serial});
+   s.sites.push({x:q.x,z:q.z,type:q.type,hp:strength[q.type]?num(q.hp??strength[q.type],strength[q.type]):0,next:num(q.next||0,s.t+90),paint:Math.floor(num(q.paint||0,3)),high:q.type==='house'&&q.high===true,serial:++s.serial});
  }
  if(!habitable(s,snap(s.hero)))throw Error('Obstructed landing');
  const solid=s.sites.find(blocks);
@@ -127,7 +131,7 @@ export function restore(data,id){
 const jobs=['reaper','weaver','potter','stonecutter','baker','ferryman','watchman'];
 export function village(s,update,cue,motion=true){
  const actor={...s.hero,role:'zeus',face:1};
- const m={s,actor,walkers:[],cam:{zoom:1,x:0,y:0,follow:true},motion,trail:[],selection:null,job:null,build:null,error:''};
+ const m={s,actor,shots:[],walkers:[],cam:{zoom:1,x:0,y:0,follow:true},motion,trail:[],selection:null,job:null,build:null,error:''};
  let stepsAt=0;
  function populate(){
    m.walkers=[];
@@ -135,11 +139,12 @@ export function village(s,update,cue,motion=true){
      const spots=cells.filter(q=>distance(house,q)<=1.42&&habitable(s,q)).sort((a,b)=>distance(s.hero,b)-distance(s.hero,a)||b.x+b.z-a.x-a.z);
      for(let i=0;i<(house.high?2:1);i++){
        const n=m.walkers.length,home=spots.find(q=>distance(q,s.hero)>.72&&!m.walkers.some(w=>same(w.home,q)))||spots[i%spots.length];
-       m.walkers.push({...home,home,role:jobs[n%jobs.length],name:['Kleon','Thalia','Ione','Melon','Chloe','Linos','Damon'][n%jobs.length],index:n,trail:[],next:s.t+2+n*.7,face:1});
+       m.walkers.push({...home,home,house,role:jobs[n%jobs.length],name:['Kleon','Thalia','Ione','Melon','Chloe','Linos','Damon'][n%jobs.length],index:n,trail:[],next:s.t+2+n*.7,face:1});
      }
    }
  }
  populate();
+ const guard=watch(m,update,cue,step);
  const busy=()=>!!m.job;
  const select=(p,build=null)=>{
    m.selection=p;m.build=build;
@@ -159,10 +164,15 @@ export function village(s,update,cue,motion=true){
    update();
  }
  function go(p){
-   if(!busy()&&inland(p))begin(p);
+   if(busy()||!inland(p))return;m.pursue=null;
+   const building=here(s,p)||resource(p);
+   if(building&&blocks(building)){inspect(building);return;}
+   begin(p);
  }
  function inspect(q){
    if(busy())return;
+   if(q?.hostile){guard.strike(q);return;}
+   if(q?.soldier){update('Town guard · '+q.hp+' / '+q.max+' health');return;}
    if(q?.role){
      const occupied=m.walkers.filter(w=>w.work).length;
      update(q.name+' · '+(q.work?'I’m bringing the harvest home.':!has(s,'field')?'I can sow a field if you mark one out.':!has(s,'well')?'Our barley needs a well close by.':occupied?'I can hear the carts coming in.':'My children know this road by heart.'));
@@ -193,6 +203,7 @@ export function village(s,update,cue,motion=true){
  }
  function propose(type,move=null){
    if(busy())return;
+   if(s.defense.foes.length){update('Finish defending before building');return;}
    if(!allowed(s,type)&&!move){update('Build a '+plans[plans[type].requires].label.toLowerCase()+' first');return;}
    m.trail=[];actor.walking=false;
    const best=cells.slice().sort((a,b)=>distance(s.hero,a)-distance(s.hero,b)).find(p=>distance(p,s.hero)>.55&&!same(move||{},p)&&!siteError(s,p,type,move));
@@ -200,15 +211,16 @@ export function village(s,update,cue,motion=true){
    select(best,{type,move,paint:move?.paint||0,high:move?.high});m.cam.follow=true;update();
  }
  function place(){
-   if(!m.build||busy())return;
+   if(!m.build||busy()||s.defense.foes.length)return;
    const {type,move,paint}=m.build,p=snap(m.selection),cost=move?{}:plans[type].cost;
    const issue=siteError(s,p,type,move);
    if(issue||missing(s,cost)){update(issue||'Gather '+missing(s,cost));return;}
    begin(p,'hammer',()=>{
      pay(s,cost);
-     const q=move||{type,serial:++s.serial,next:type==='field'?s.t+12:type==='olive'?s.t+18:0};
+     const q=move||{type,hp:strength[type]||0,serial:++s.serial,next:type==='field'?s.t+12:type==='olive'?s.t+18:0};
      Object.assign(q,p,{paint});if(!move)s.sites.push(q);
      if(!s.learned.includes(type))s.learned.push(type);
+     for(const a of s.defense.roster)if(!habitable(s,snap(a)))Object.assign(a,snap(s.hero),{trail:[]});
      populate();cue('craft');done(plans[type].label+(move?' moved':type==='house'?' · A family arrives':' built'),q);
    });
    if(m.job)m.job.foundation={...p,type,paint,high:move?.high};
@@ -217,9 +229,13 @@ export function village(s,update,cue,motion=true){
    if(busy())return;
    const q=m.selection;
    if(!q||!s.sites.includes(q))return;
+   if(id==='hire'){guard.hire(q);return;}
+   if(id==='mend'){guard.mend(q);return;}
+   if(s.defense.foes.length){update('Defend your people first');return;}
    if(id==='move'){propose(q.type,q);return;}
    if(id==='paint'){q.paint=((q.paint||0)+1)%4;cue('cloth');update(dye[q.paint]+' paint',true);return;}
    if(id==='scrap'){
+      if(q.type==='barracks'&&s.defense.roster.length>(s.sites.filter(a=>a.type==='barracks').length-1)*3)return update('Move this barracks to keep your guard');
       pay(s,plans[q.type].cost,1);if(q.high)pay(s,extra,1);
       if(q.type==='kiln'&&q.next)pay(s,fireCost,1);
       s.sites.splice(s.sites.indexOf(q),1);populate();cue('wood');done('Salvaged · Materials returned',q);return;
@@ -258,7 +274,10 @@ export function village(s,update,cue,motion=true){
      j.progress+=dt/(j.foundation?1.05:.78);if(!old||Math.floor(j.progress*3)!==Math.floor(old*3))cue(j.tool==='axe'?'wood':j.tool==='hammer'?'hammer':'grain');
      if(j.progress>=1)j.action();
    }
+   guard.tick(dt);
+   if(s.defense.foes.length||s.defense.warning)return;
    for(const w of m.walkers){
+     if(!w.house.hp)continue;
      step(w,w.trail,dt,1.05);
      if(w.trail.length||w.next>s.t)continue;
      if(w.work&&!w.carry){w.carry=drop(w.work);w.trail=route(s,w,w.home)||[];w.next=s.t+2;continue;}
@@ -270,5 +289,5 @@ export function village(s,update,cue,motion=true){
      w.trail=route(s,w,point)||[];w.next=s.t+4;
    }
  }
- return {m,go,inspect,seek,propose,select,place,work,rain,tick,busy};
+ return {m,go,inspect,seek,propose,select,place,work,rain,tick,busy,guard};
 }

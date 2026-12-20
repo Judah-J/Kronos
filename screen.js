@@ -1,28 +1,29 @@
-import {heading as pondering,grove,nextStop} from './judah.js?v=20261220-kingdom1';
-import {duelCue} from './duel-audio.js?v=20261220-kingdom1';
-import {deep,deepHint,titles} from './depth.js?v=20261220-kingdom1';
-import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261220-kingdom1';
-import {makeScore} from './score.js?v=20261220-kingdom1';
-import {indoors,palace,roomSites} from './districts.js?v=20261220-kingdom1';
-import {season} from './seasons.js?v=20261220-kingdom1';
-import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261220-kingdom1';
-import {traces,crossing} from './hymn.js?v=20261220-kingdom1';
-import {tales,eligible} from './tales.js?v=20261220-kingdom1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261220-kingdom1';
-import {scene,decisions,dawn,opening,later} from './drama.js?v=20261220-kingdom1';
-import {hallAt,clues,underground} from './vaults.js?v=20261220-kingdom1';
-import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261220-kingdom1';
-import {grades,playCraft} from './crafting.js?v=20261220-kingdom1';
-import {appearance,lead} from './figures.js?v=20261220-kingdom1';
-import * as game from './engine.js?v=20261220-kingdom1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261220-kingdom1';
-import {kingdoms} from './kingdom.js?v=20261220-kingdom1';
-import {createView} from './view.js?v=20261220-kingdom1';
-import {charted,bearing} from './survey.js?v=20261220-kingdom1';
-import {drawMap} from './map.js?v=20261220-kingdom1';
+import {heading as pondering,grove,nextStop} from './judah.js?v=20261220-watch1';
+import {duelCue} from './duel-audio.js?v=20261220-watch1';
+import {deep,deepHint,titles} from './depth.js?v=20261220-watch1';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261220-watch1';
+import {makeScore} from './score.js?v=20261220-watch1';
+import {indoors,palace,roomSites} from './districts.js?v=20261220-watch1';
+import {season} from './seasons.js?v=20261220-watch1';
+import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261220-watch1';
+import {traces,crossing} from './hymn.js?v=20261220-watch1';
+import {tales,eligible} from './tales.js?v=20261220-watch1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261220-watch1';
+import {scene,decisions,dawn,opening,later} from './drama.js?v=20261220-watch1';
+import {hallAt,clues,underground} from './vaults.js?v=20261220-watch1';
+import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261220-watch1';
+import {grades,playCraft} from './crafting.js?v=20261220-watch1';
+import {appearance,lead} from './figures.js?v=20261220-watch1';
+import * as game from './engine.js?v=20261220-watch1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261220-watch1';
+import {savePlayers} from './keeper.js?v=20261220-watch1';
+import {kingdoms} from './kingdom.js?v=20261220-watch1';
+import {createView} from './view.js?v=20261220-watch1';
+import {charted,bearing} from './survey.js?v=20261220-watch1';
+import {drawMap} from './map.js?v=20261220-watch1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
-const {chapters,figures,numerals}=window.KronosStory;
+const {chapters,figures,numerals}=window.CronusStory;
 const health=document.createElement('div');
 health.id='vitality';health.innerHTML='<strong id="vitality-count">Health 5 / 5</strong><button id="eat" type="button" disabled>Eat · R</button>';
 $('#stage').append(health);$('#eat').onclick=()=>game.eat();
@@ -243,10 +244,10 @@ const lives={
   gaia:'Earth bears starry Sky and calls on the Titans to oppose him.',
   ouranos:'Sky confines his children within Gaia. His youngest son strikes at him with the sickle.',
   kronos:'Son of Gaia and Ouranos. Rhea’s brother and husband. His fear of a successor drives him to swallow his children.',
-  rhea:'Daughter of Earth and Sky. She hides her youngest in Crete and gives Kronos a stone.',
+  rhea:'Daughter of Earth and Sky. She hides her youngest in Crete and gives Cronus a stone.',
   hestia:'First born to Rhea. Her hearth is the center of the household.',
   demeter:'Sister of Zeus and mother of Persephone. Her grief holds back the seed.',
-  hera:'Daughter of Kronos and Rhea, sister of the three brothers.',
+  hera:'Daughter of Cronus and Rhea, sister of the three brothers.',
   hades:'Brother of Zeus and Poseidon. His lot is the darkness below.',
   poseidon:'The sea falls to him by lot. Earth and Olympus remain common ground.',
   zeus:'Youngest of the six. His allies include Metis, the Cyclopes and the Hundred-Handed Ones.',
@@ -255,7 +256,7 @@ const lives={
 function archive(id){
   const s=game.getState(),seen=s.deeds.discoveries;
   const unlocked=key=>seen[key]||key==='kronos'&&(seen.young||seen.sickle||seen.defeated)||key==='zeus'&&seen.prince;
-  const tree=kin.map((row,i)=>'<div class="kin"><small>'+['Earth and Sky','Their children · Titans','Children of Kronos and Rhea','Daughter of Zeus and Demeter'][i]+'</small><div>'+
+  const tree=kin.map((row,i)=>'<div class="kin"><small>'+['Earth and Sky','Their children · Titans','Children of Cronus and Rhea','Daughter of Zeus and Demeter'][i]+'</small><div>'+
     row.map(k=>unlocked(k)?'<button data-person="'+k+'" aria-pressed="'+(k===id)+'">'+nameOf(k)+'</button>':'<span>?</span>').join('')+'</div></div>').join('');
   const finds=[
     [seen.cleft,'Adamant sickle · Gaia’s blade opens the road to the sky.'],
@@ -274,7 +275,7 @@ function archive(id){
     [s.deeds.hunt,'Bronze Boar · the crest breaks the quarry wall.'],
     ...Object.keys(s.deeds.tales).map(k=>[true,tales[k].title])
   ].filter(([ok])=>ok);
-  show('codex',heading('DISCOVERIES','The house of Kronos')+'<div class="tree">'+tree+'</div>'+
+  show('codex',heading('DISCOVERIES','The house of Cronus')+'<div class="tree">'+tree+'</div>'+
     (id?'<p><b>'+nameOf(id)+'</b> · '+lives[id]+'</p>':'<p>Choose a name. Meet the others on your journey.</p>')+
     '<h3>Places, beings and relics</h3>'+finds.map(([,text])=>'<p>'+text+'</p>').join('')+
     '<h3>Painted on the rim</h3>'+memories(s.deeds).map(([name,words])=>'<p><b>'+name+'</b> · '+words+'</p>').join('')+
@@ -339,14 +340,22 @@ function speak(who){
 }
 function codex(i){
   const ch=chapters[i],tabs=chapters.map((c,j)=>'<button data-entry="'+j+'" aria-label="'+c.title+'" aria-pressed="'+(j===i)+'">'+numerals[j]+'</button>').join('');
-  const shortcut=state.chapter===0&&!state.beat&&!state.replay&&!state.deeds.thread?'<div class="actions">'+btn('after','Start after the war')+'</div><p>Skip to the Bronze Gates with basic gear. A refresh starts over.</p>':'';
+  const shortcut='<p>'+(players.unlocked()?'Kingdoms earned for this player.':'Complete all eight chapters to unlock Kingdoms.')+'</p>';
   controls.revisit=()=>dismiss(()=>game.replayChapter(i));
-  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="actions">'+btn('kingdom','Kingdoms · Build as Zeus',true)+btn('archive','Discoveries & family')+btn('tales','Island stories',true)+btn('record','Your choices')+'</div><div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+btn('prologue','Replay the prologue')+shortcut+(game.complete()&&!state.replay&&!state.encounter?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
+  show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="actions">'+(players.unlocked()&&!state.replay?btn('kingdom','Kingdoms · Build as Zeus',true):'')+btn('saves','Save & players')+btn('archive','Discoveries & family')+btn('tales','Island stories',true)+btn('record','Your choices')+'</div><div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+btn('prologue','Replay the prologue')+shortcut+(game.complete()&&!state.replay&&!state.encounter?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
 }
-const realm=kingdoms({cue,icon,victory:()=>game.complete()&&!game.getState().replay,canBring:game.cargo,deliver:game.sendCargo,toggleSound:()=>$('#sound').click(),
+function returnToStory(){
+ lastMap=0;lastNear=null;update(game.getState());
+ if(players.unlocked()&&realm.reload())game.pause(true);
+ else if(!game.getState().intro)intro(0);
+}
+const players=savePlayers({game,afterSwitch:returnToStory,notice});
+$('#save-players').onclick=()=>players.open();
+const realm=kingdoms({players,cue,icon,victory:()=>game.complete()&&!game.getState().replay,canBring:game.cargo,deliver:game.sendCargo,toggleSound:()=>$('#sound').click(),
  leave:()=>{game.pause(false);lastMap=0;stage.focus({preventScroll:true});if(!game.getState().intro)intro(0);}
 });
 function buildKingdom(){
+ if(!players.unlocked()||game.getState().replay){notice('Complete all eight chapters first.');return;}
  dismiss(()=>{
    const s=game.getState();
    if(s.encounter||s.gesture||s.deeds.reign.route){notice('Finish the action first');return;}
@@ -486,7 +495,7 @@ function enterChapter(){
   const play=state.chapter===3?scene('In the cave','aegean','ida prince',[
     ['ida','You once slept through twenty spears beating on bronze. Look how tall you are now.','reach','joy'],
     ['prince','Why did the guards have to drown out my voice?','think'],
-    ['ida','Your father is Kronos. Your mother brought you here and left me these words.','bow','shock'],
+    ['ida','Your father is Cronus. Your mother brought you here and left me these words.','bow','shock'],
     ['ida',state.deeds.answers.message==='love'?'Tell him I walked all night to keep him.':'Teach him the names of the five. Hestia, Demeter, Hera, Hades and Poseidon.','reach','listen'],
     ['prince','Then it’s time he heard me. Where is Metis?','point','bow','rise']
   ]):scene(c.title,c.art,[state.actor==='zeus'?'zeus':state.chapter===5?'defeated':state.actor].join(' '),[
@@ -496,11 +505,11 @@ function enterChapter(){
 }
 const controls={
   kingdom:buildKingdom,
-  after:()=>dismiss(()=>{if(game.startAfterWar())enterChapter();}),
+  saves:()=>dismiss(()=>players.open()),
   archive:()=>archive(),record:recordPanel,tales:talePanel,
   aid:()=>dismiss(game.requestAid),prologue:()=>intro(0),map:mapPanel,bag:()=>satchel(),resume:()=>dismiss(),ending,
   next:()=>state.replay?dismiss(()=>game.exitReplay()):handoff(),exitReplay:()=>dismiss(()=>game.exitReplay()),
-  restart:()=>show('confirm',heading('NEW JOURNEY','Start again?')+'<p>This clears the island inventory and chapter progress in this browser.</p><div class="actions">'+btn('resume','Keep my journey',true)+btn('reset','Start again')+'</div>'),
+  restart:()=>show('confirm',heading('NEW JOURNEY','Start again?')+'<p>This resets the current player’s story and satchel. Earned kingdoms remain.</p><div class="actions">'+btn('resume','Keep my journey',true)+btn('reset','Start again')+'</div>'),
   claimVault:()=>explorationPanel('vault',game.claimVault()?'The bakers carry seed grain home. Market stalls and shelters open. Eight silver, four provisions and the Sun mirror are yours.':'The door holds. Read the painted jar and check the three stones.'),
   buyBoots:()=>{if(game.buyUpgrade())satchel('Leather sandals equipped.');},
   tradeSupplies:()=>{if(game.tradeSupplies())satchel('You trade for wood, flax, flint and provisions.');},
@@ -536,12 +545,12 @@ $('#cast').onclick=e=>{const b=e.target.closest('[data-actor]');if(b)game.select
 $('#advance').onclick=()=>game.complete()?ending():handoff();
 $('#quest').onclick=()=>game.complete()&&!state.replay&&!state.encounter?buildKingdom():stage.dataset.quiet==='true'?game.walkToPlace(nextStop(game.getState().deeds.thought)||'judah'):game.atEnd()&&!localJob(state)?$('#advance').click():mapPanel();
 $('#mini').onclick=mapPanel;$('#map-button').onclick=mapPanel;$('#bag-button').onclick=()=>satchel();$('#inventory-strip').onclick=()=>satchel();$('#codex').onclick=()=>codex(state.chapter);
-function pausePanel(){show('pause',heading('JOURNEY PAUSED',chapters[state.chapter].title)+'<p>Your journey continues while this page is open. Refreshing starts a new game.</p><div class="actions">'+btn('resume','Resume',true)+btn('map','Island map')+(state.replay?btn('exitReplay','Leave chapter replay'):btn('restart','Start over'))+'</div>');}
+function pausePanel(){show('pause',heading('JOURNEY PAUSED',chapters[state.chapter].title)+'<p>Your last checkpoint survives a refresh. Battles restart at the last safe checkpoint.</p><div class="actions">'+btn('resume','Resume',true)+btn('saves','Save & players')+btn('map','Island map')+(state.replay?btn('exitReplay','Leave chapter replay'):btn('restart','Start over'))+'</div>');}
 $('#pause').onclick=pausePanel;$('#action').onclick=()=>{game.interact();if(!panel.open)stage.focus({preventScroll:true});};
 $('#turn-left').onclick=()=>game.camera(-Math.PI/4);$('#turn-right').onclick=()=>game.camera(Math.PI/4);$('#zoom-out').onclick=()=>game.camera(0,-.15);$('#zoom-in').onclick=()=>game.camera(0,.15);
 $('#expand').onclick=async()=>{const main=$('#game');if(document.fullscreenElement)await document.exitFullscreen();else if(main.classList.contains('expanded'))main.classList.remove('expanded');else try{await main.requestFullscreen();}catch{main.classList.add('expanded');}stage.focus({preventScroll:true});};
 window.addEventListener('keydown',e=>{
-  if(realm.active()||!work.hidden)return;
+  if(players.visible()||realm.active()||!work.hidden)return;
   if(!conversation.hidden){
     if(e.code==='Escape'){e.preventDefault();if(state.chapter===5&&game.atEnd())handoff();else leaveConversation();}
     return;
@@ -690,9 +699,9 @@ function reflect(cast,lines,actions){
   const play=scene('Under the olive','earth',cast,lines);
   perform(theatre,{...play,decision:true,actions:actions.map(([label,act])=>[label,()=>{leaveConversation();act?.();}])});
 }
-game.start({reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
- actions:[['Lead with '+nameOf(id),()=>{game.selectActor(chapters[state.chapter].cast.indexOf(id));leaveConversation();}],['Stay here',leaveConversation]]} )});
-if(realm.reload())game.pause(true);else if(!state.intro)intro(0);
+game.start({checkpoint:players.checkpoint,reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
+ actions:[['Lead with '+nameOf(id),()=>{game.selectActor(chapters[state.chapter].cast.indexOf(id));leaveConversation();}],['Stay here',leaveConversation]]} )},players.active().story);
+if(!players.boot())returnToStory();
 let previous=performance.now(),lastLabels='',lastRegion='';
 function loop(now){
   const dt=Math.min(.09,Math.max(0,(now-previous)/1000));previous=now;

@@ -1,19 +1,19 @@
-# Kronos · Island progression
+# Cronus · Island progression
 
-Each run begins at Gaia’s grove. Discoveries, cleared paths and equipment belong to that run. Chapter replay borrows a fresh island and restores the finished journey on exit. A page refresh starts over.
+Each run begins at Gaia’s grove. Discoveries, cleared paths and equipment belong to that run. Chapter replay borrows a fresh island and restores the finished journey on exit. A page refresh restores this player’s last checkpoint.
 
 | Chapter | Objectives and barriers in order | What the player earns and where it matters |
 | --- | --- | --- |
 | I · The Sickle | Answer Gaia → gather wood and flax → bind the handline → lower it at Earth Cleft → cut the thorn seal south of the Sky Altar → face Ouranos. | Gaia’s sickle cuts the seal, strikes exposed Sky and harvests barley. Escape marked impacts, dodge for a counter, hold a strike against his second guard. Victory removes the ring and field obstruction, brings daylight and grants a permanent heart. |
 | II · The Golden Age | Meet Rhea → cut two sheaves → feast at court → hear the prophecy at the altar → return to the empty court. | The treasury funds either market stalls, refuge healing and cheaper trade or sandals, cloak, six provisions and a faster ship. The prophecy passes play to Rhea. The vault and boar become available. |
 | III · The Swaddled Stone | Meet the ferryman → bind wood and flax into timbers at the reed boatyard → distract the watch and slip out → sail east → leave Zeus with Ida and Adrasteia → wrap flint in flax and return to court. | Rhea’s decoy draws attention and conceals her. The skiff links the mainland, cave and western forge. The wrapped stone saves Zeus. |
-| IV · The Children Return | Visit Metis → confront Kronos → meet the rescued children in the fields. | Metis’s aid brings back the stone and siblings. Recruit Poseidon and Hades to switch leaders with Zeus. |
-| V · The War of the Titans | Sail west → forge with Brontes → break the altar seal with Zeus → drain the stair with Poseidon → open the watch with Hades → craft a torch to guide the Hundred-Handed Ones → defeat Kronos at court → draw lots. | Lightning chains and charges stone. Surge clears water and scatters enemies, wind speeds sailing. Vanish slips through guards and empowers ambush. The brothers break successive defenses at court. Sky, sea and underworld pass by lot. Bolts reach farther, the skiff sails faster and Hades grants a rescue once per fight with Typhon. |
+| IV · The Children Return | Visit Metis → confront Cronus → meet the rescued children in the fields. | Metis’s aid brings back the stone and siblings. Recruit Poseidon and Hades to switch leaders with Zeus. |
+| V · The War of the Titans | Sail west → forge with Brontes → break the altar seal with Zeus → drain the stair with Poseidon → open the watch with Hades → craft a torch to guide the Hundred-Handed Ones → defeat Cronus at court → draw lots. | Lightning chains and charges stone. Surge clears water and scatters enemies, wind speeds sailing. Vanish slips through guards and empowers ambush. The brothers break successive defenses at court. Sky, sea and underworld pass by lot. Bolts reach farther, the skiff sails faster and Hades grants a rescue once per fight with Typhon. |
 | VI · The Bronze Gates | Give the keeper one last instruction. | The old shield absorbs a blow or the points cut from its bronze empower charged strikes. |
 | VII · The Hundred Voices | Save both crews with Poseidon → hear Gaia → face Typhon → jump the closing coil → interrupt the roar with a charged bolt. | The Storm road connects discovered shrines. Use Map on the mainland. |
 | VIII · The First Green | Follow the traces → hear Helios → share the last sack at the fisher’s or baker’s house → cross the shadows with Hermes → bring Persephone to the fields → use Bloom. | The last sack gives either rations and a lit lantern or a heart. Bloom restores plants. Six leaders can explore. The Sky Altar holds a stronger echo with a Storm vessel. |
 
-For a direct start at the gates, skip the prologue and choose **Codex → Start after the war** before speaking to Gaia. For the full journey, continue through the first five chapters. See [After the three lots](AFTER.md) for the continuation plan and sources.
+All eight chapters must be completed in order to open Kingdoms. See [After the three lots](AFTER.md) for the continuation plan and sources.
 
 See [The three shores](SHORES.md) for the Cretan shields, the casting run, pilot’s passage and the cargoes in the storm.
 

@@ -1,4 +1,4 @@
-import {channel,widthAt,course,deck,footing,smooth} from './ridges.js?v=20261220-kingdom1';
+import {channel,widthAt,course,deck,footing,smooth} from './ridges.js?v=20261220-watch1';
 
 // Coordinates are world units, +z is south. Door points face their lanes.
 export const plots=[
@@ -98,7 +98,7 @@ export const gallery=(x,z)=>smooth((-z+236)/5)*smooth((Math.abs(x)-10)/4)*3;
 export const siege=s=>s.chapter===4&&s.beat===5&&!s.deeds.fallen;
 export function courtSpot(s){
  if(s.deeds.thread)return {x:0,z:234,title:'Throne hall',sprite:'herald'};
- if(siege(s))return {...courtyard,title:'Challenge Kronos',sprite:'king'};
+ if(siege(s))return {...courtyard,title:'Challenge Cronus',sprite:'king'};
  if(s.chapter===1&&s.beat===1){
    if(!s.deeds.answers.stores)return {x:-28,z:249,title:'Open the west stores',sprite:'baker'};
    if(!s.deeds.answers.works)return {x:0,z:285,title:'Hear the mason',sprite:'stonecutter'};
@@ -117,8 +117,8 @@ export function roomSites(s){
    site('porch',28,273,'Visit the porch'),site('throne',0,231,'Inspect the throne'),site('bins',-29,247,'Inspect the stores'),
    site('family',28,249,'The family bench'),site('gallery',-15,231,'Look over the road')];
  const a=courtSpot(s);
- if((s.deeds.thread||window.KronosStory.chapters[s.chapter].beats[s.beat])&&
-    (s.deeds.thread?s.deeds.reign.threadCourt:window.KronosStory.chapters[s.chapter].beats[s.beat]?.place==='court')){
+ if((s.deeds.thread||window.CronusStory.chapters[s.chapter].beats[s.beat])&&
+    (s.deeds.thread?s.deeds.reign.threadCourt:window.CronusStory.chapters[s.chapter].beats[s.beat]?.place==='court')){
    return [site('court',a.x,a.z,a.title,a.sprite),...list.filter(o=>Math.hypot(a.x-o.x,a.z-o.z)>4)];
  }
  return list;

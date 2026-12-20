@@ -1,26 +1,26 @@
-import {newIsles,shoreSites,crews,ports,rescue,aligned} from './coasts.js?v=20261220-kingdom1';
-import {voyages,sailingRoute} from './voyages.js?v=20261220-kingdom1';
-import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261220-kingdom1';
-import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261220-kingdom1';
-import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261220-kingdom1';
-import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261220-kingdom1';
-import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261220-kingdom1';
-import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261220-kingdom1';
-import {freshChart,survey,charted} from './survey.js?v=20261220-kingdom1';
-import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261220-kingdom1';
-import {lampScene} from './lamps.js?v=20261220-kingdom1';
-import {inhabitants,homeSites,season} from './seasons.js?v=20261220-kingdom1';
-import {tales,eligible,award} from './tales.js?v=20261220-kingdom1';
-import {decisions} from './drama.js?v=20261220-kingdom1';
-import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261220-kingdom1';
-import './story.js?v=20261220-kingdom1';
-import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261220-kingdom1';
-import {breakGuard,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261220-kingdom1';
-import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261220-kingdom1';
-const {chapters,figures}=window.KronosStory;
-const newDeeds=()=>({isles:newIsles(),traces:0,flame:0,wing:0,glimmer:0,lit:false,storm:false,harvest:false,echoes:0,...newRooms(),thought:newReflections(),reign:newReign(),chart:freshChart(),signed:[false,false,false],lamps:0,quality:{},answers:{},traits:{},discoveries:{},tales:{},history:[],seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
+import {newIsles,shoreSites,crews,ports,rescue,aligned} from './coasts.js?v=20261220-watch1';
+import {voyages,sailingRoute} from './voyages.js?v=20261220-watch1';
+import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261220-watch1';
+import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261220-watch1';
+import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261220-watch1';
+import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261220-watch1';
+import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261220-watch1';
+import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261220-watch1';
+import {freshChart,survey,charted} from './survey.js?v=20261220-watch1';
+import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261220-watch1';
+import {lampScene} from './lamps.js?v=20261220-watch1';
+import {inhabitants,homeSites,season} from './seasons.js?v=20261220-watch1';
+import {tales,eligible,award} from './tales.js?v=20261220-watch1';
+import {decisions} from './drama.js?v=20261220-watch1';
+import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261220-watch1';
+import './story.js?v=20261220-watch1';
+import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261220-watch1';
+import {breakGuard,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261220-watch1';
+import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261220-watch1';
+const {chapters,figures}=window.CronusStory;
+const newDeeds=()=>({chaptersWon:0,isles:newIsles(),traces:0,flame:0,wing:0,glimmer:0,lit:false,storm:false,harvest:false,echoes:0,...newRooms(),thought:newReflections(),reign:newReign(),chart:freshChart(),signed:[false,false,false],lamps:0,quality:{},answers:{},traits:{},discoveries:{},tales:{},history:[],seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
 const range=2.75, regrow=55000;
-// Keep chapter replay snapshots within the current page only.
+// Only stable points update a player’s story. Replays and duels never replace the checkpoint.
 let savedJourney=null;
 const knownItems=Object.keys(goods);
 const keys=new Set(), state={chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1,paused:false,aboard:false,port:"main",intro:false,vitality:5,wildlife:[],edict:null,deeds:newDeeds()};
@@ -201,11 +201,14 @@ function syncBarrier(){
 function changed(){survey(state);syncBarrier();dirty=true;hooks.change?.(getState());}
 function tell(text){hooks.notice?.(text);}
 function save(){
-  if(!dirty||state.replay)return;savedJourney=structuredClone({chapter:state.chapter,beat:state.beat,actor:state.actor,x:state.x,z:state.z,inventory:state.inventory,depleted:state.depleted,angle:state.angle,zoom:state.zoom,version:2,aboard:state.aboard,port:state.port,intro:state.intro,vitality:state.vitality,wildlife:state.wildlife,edict:state.edict,deeds:state.deeds});
+  if(!dirty||state.replay||encounter||state.deeds.reign.route||jump)return;
+  savedJourney=structuredClone({clock:elapsed,chapter:state.chapter,beat:state.beat,actor:state.actor,x:state.x,z:state.z,inventory:state.inventory,depleted:state.depleted,angle:state.angle,zoom:state.zoom,version:2,aboard:state.aboard,port:state.port,intro:state.intro,vitality:state.vitality,wildlife:state.wildlife,edict:state.edict,deeds:state.deeds});
   dirty=false;savedAt=elapsed;
+  hooks.checkpoint?.(savedJourney);
 }
 function restore(){
   const data=savedJourney?structuredClone(savedJourney):{};
+  elapsed=Number.isFinite(data.clock)?data.clock:0;savedAt=elapsed;
   state.chapter=validInt(data.chapter,chapters.length-1);state.beat=validInt(data.beat,chapters[state.chapter].beats.length);
   state.actor=chapters[state.chapter].cast.includes(data.actor)?data.actor:chapters[state.chapter].cast[0];
   state.intro=data.version===2?!!data.intro:Number.isInteger(data.chapter);state.port=Object.hasOwn(docks,data.port)?data.port:'main';state.aboard=boat()&&data.aboard===true&&shore(data.x,data.z)<0;
@@ -216,6 +219,7 @@ function restore(){
   state.x=islandSave?data.x:spawn.x;state.z=islandSave?data.z:spawn.z;
   state.inventory=Object.fromEntries(knownItems.map(item=>[item,validInt(data.inventory?.[item],99999)]));
   state.depleted=Object.fromEntries(nodes.filter(n=>Number.isFinite(data.depleted?.[n.id])&&data.depleted[n.id]>Date.now()).map(n=>[n.id,Math.min(Date.now()+regrow,data.depleted[n.id])]));
+  if(inFamine(state))for(const n of nodes)if(n.item==='grain')state.depleted[n.id]=Infinity;
   state.edict=data.edict??null;powerReady=0;hiddenUntil=0;windUntil=0;
   state.wildlife=makeWildlife(data.wildlife);state.vitality=Number.isFinite(data.vitality)?clamp(data.vitality,1,maxHealth()):maxHealth();
   state.angle=Number.isFinite(data.angle)?data.angle:.43;state.zoom=Number.isFinite(data.zoom)?clamp(data.zoom,.7,1.35):1;
@@ -243,8 +247,19 @@ export function ferry(id){
   if(!relocate(docks[id].land)){state.port=prev;return false;}
   hooks.cue?.('creak');reward('Passage with the pilot · '+ports[id]);return true;
 }
-export function start(callbacks){
-  hooks=callbacks;restore();refreshNear();changed();
+export function saveNow(){
+ if(!state.replay){dirty=true;save();}
+ return !!savedJourney;
+}
+export function loadJourney(data){
+ if(data&&data.version!==2)throw Error('Unknown journey');
+ savedJourney=data||null;
+ resetMotion();stopTravel();gesture=actionEffect=nearest=null;
+ state.replay=false;state.decoy=null;state.paused=false;moving=false;heading={x:1,z:0};
+ restore();refreshNear();changed();
+}
+export function start(callbacks,data){
+  savedJourney=data||null;hooks=callbacks;restore();refreshNear();changed();
   window.addEventListener('pagehide',save);
   window.addEventListener('blur',()=>{held=null;keys.clear();save();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){held=null;keys.clear();save();}});
@@ -279,6 +294,7 @@ export function sendCargo(items){
  changed();save();return true;
 }
 export function restart(){
+  elapsed=savedAt=0;savedJourney=null;
   Object.assign(state,{chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1,intro:false,aboard:false,port:"main"});gesture=null;resetMotion();state.deeds=newDeeds();rush=null;chargeReady=0;syncBarrier();state.wildlife=makeWildlife();state.vitality=5;state.edict=null;powerReady=0;hiddenUntil=0;windUntil=0;strike=null;attackReady=0;invulnerableUntil=0;
   route=[];intent=null;actionEffect=null;moving=false;keys.clear();refreshNear();changed();save();
 }
@@ -673,7 +689,7 @@ function advanceObjective(p,who,current){
   if(current.event==='lots'){d.lots=true;state.vitality=maxHealth();}
   if(current.encounter==='typhon'){d.storm=true;state.vitality=maxHealth();}
   if(current.event==='bloom'){
-    d.harvest=true;give('rations',4);state.vitality=maxHealth();d.flower=elapsed;d.flowerX=state.x;d.flowerZ=state.z;
+    d.harvest=true;if(!state.replay&&state.chapter===7&&d.chaptersWon===127)d.crownedCity=true;give('rations',4);state.vitality=maxHealth();d.flower=elapsed;d.flowerX=state.x;d.flowerZ=state.z;
     for(const n of nodes)if(n.item==='grain'||n.item==='flax')delete state.depleted[n.id];
   }
   state.beat++;
@@ -709,20 +725,13 @@ function arrival(){
   syncBarrier();
   relocate({x:places[id].x,z:places[id].z+(id==='altar'?4:1.75)});
 }
-export function startAfterWar(){
-  if(state.chapter||state.beat||state.replay||encounter||gesture||state.deeds.thread||state.deeds.reign.route||indoors(state.z)||underground(state.z))return false;
-  state.inventory.line=1;state.deeds.quality.thunderbolt=0;
-  for(const id of ['gates','altar','field','grove','court','harbor']){
-    Object.assign(state,{x:places[id].x,z:places[id].z});survey(state);
-  }
-  state.chapter=5;state.actor='kronos';arrival();return true;
-}
 export function replayChapter(i){if(state.replay||encounter||!complete()||!chapters[i])return;resetMotion();state.replay=true;Object.assign(state,{chapter:i,beat:0,x:spawn.x,z:spawn.z,port:'main',aboard:false,actor:chapters[i].cast[0],inventory:{},depleted:{},vitality:5,edict:null,deeds:newDeeds()});rush=null;chargeReady=0;powerReady=0;hiddenUntil=0;windUntil=0;syncBarrier();state.wildlife=makeWildlife();route=[];intent=null;gesture=null;arrival();refreshNear();changed();}
 export function exitReplay(){if(!state.replay)return;resetMotion();state.replay=false;restore();route=[];intent=null;gesture=null;refreshNear();changed();}
 export function nextChapter(){
   if(encounter||underground(state.z)){tell('Return to the island first.');return false;}
   if(!atEnd()||complete()||state.replay||gesture||state.deeds.reign.route)return false;
   state.deeds.reign.active=null;state.deeds.reign.ready=0;
+  state.deeds.chaptersWon|=1<<state.chapter;
   state.chapter++;state.beat=0;powerReady=0;hiddenUntil=0;state.actor=chapters[state.chapter].cast[0];route=[];intent=null;arrival();refreshNear();changed();save();
 }
 function clearLine(a,b){
@@ -1196,7 +1205,7 @@ export function usePower(){
    powerReady=elapsed+2.6/(1+count('energy')*.5+quality('thunderbolt')*.25);return true;
  }
  if(encounter?.kind==='kronos'){
-   if(distance(state,encounter)>6&&state.actor!=='zeus'){tell('Get closer to Kronos');return false;}
+   if(distance(state,encounter)>6&&state.actor!=='zeus'){tell('Get closer to Cronus');return false;}
    if(state.actor==='zeus'){
      if(!attack(null,true))return false;
      powerReady=elapsed+3/(1+count('energy')*.5+quality('thunderbolt')*.25);return true;
@@ -1268,7 +1277,7 @@ function visitLamp(id){
 function inspectSite(id){
  const site=exploration[id];
  if(!siteAvailable(id,state))return;
- if(site.kind==='gift'&&state.chapter>=5&&!state.deeds.harvest){tell('The gifts have passed to the sons of Kronos.');return;}
+ if(site.kind==='gift'&&state.chapter>=5&&!state.deeds.harvest){tell('The gifts have passed to the sons of Cronus.');return;}
  state.deeds.seen[id]=true;
  if(site.kind==='hunt'&&!state.deeds.hunt){
    startFight('boar',site);
@@ -1416,7 +1425,7 @@ export function followTale(id){
   stopTravel();refreshNear();changed();save();return true;
 }
 
-// The reign is part of the journey. Neither a reload nor a replay inherits its consequences.
+// A replay borrows new reign data and leaves the player checkpoint untouched.
 function earn(path,feat){
  const message=learn(state,path,feat);
  if(message){

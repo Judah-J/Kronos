@@ -1,6 +1,6 @@
-import {escort,calling,verses,shieldNames,heat,vents,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261220-kingdom1';
-import {places,docks,distance,landAt,shore} from './island.js?v=20261220-kingdom1';
-import {scene} from './drama.js?v=20261220-kingdom1';
+import {escort,calling,verses,shieldNames,heat,vents,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261220-watch1';
+import {places,docks,distance,landAt,shore} from './island.js?v=20261220-watch1';
+import {scene} from './drama.js?v=20261220-watch1';
 
 // Steering from one harbour to another must clear the new headlands, even when
 // the direct segment cuts across the middle island. Manual steering stays free.
@@ -111,7 +111,7 @@ export function voyages(s,{clock,notice,cue,save,rest,select,remember,finish,rev
        if(d.drum)return strike('listen');
        play();
        say('The watch on Dicte','watchman',[
-         'We clashed bronze around the cave so that Kronos could never pick out one small voice.',
+         'We clashed bronze around the cave so that Cronus could never pick out one small voice.',
          s.actor==='zeus'?'I can still hear it in my sleep.':'How did you know when to strike?',
          'Listen for the call. Watch the sun, the wave and the owl, then play them back. Three calls will carry us to morning.'
        ]);break;
