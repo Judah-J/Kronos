@@ -1,6 +1,6 @@
-import {inArena,plots} from './districts.js?v=20261220-watch1';
+import {inArena,plots} from './districts.js?v=20261220-clay1';
 const roam=(x,z)=>walkable(x,z)&&!inArena(x,z)&&!(x<-60&&z<-20)&&!(x<-40&&x>-64&&z<-58)&&!(x>-15&&x<22&&z>8&&z<24)&&!(x>-13&&x<16&&z>38&&z<60)&&!(z<-38&&x>30&&x<67)&&!(x>49&&x<78&&z>9&&z<39)&&!plots.some(p=>Math.hypot(x-p.x,z-p.z)<4.5);
-import {mainScale,lands,places,walkable,distance} from './island.js?v=20261220-watch1';
+import {mainScale,lands,places,walkable,distance} from './island.js?v=20261220-clay1';
 export const animalKinds={
  wolf:{name:'Grey wolf',hp:3,speed:4,loot:{hide:1,provisions:1}},
  boar:{name:'Wild boar',hp:4,speed:2.3,loot:{hide:2,provisions:2}},

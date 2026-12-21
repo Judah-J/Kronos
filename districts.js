@@ -1,4 +1,4 @@
-import {channel,widthAt,course,deck,footing,smooth} from './ridges.js?v=20261220-watch1';
+import {channel,widthAt,course,deck,footing} from './ridges.js?v=20261220-clay1';
 
 // Coordinates are world units, +z is south. Door points face their lanes.
 export const plots=[
@@ -75,26 +75,57 @@ export const hallZ=260;
 export const courtyard={x:0,z:260};
 export const roomWalls=[
  // centre x, centre z relative to court, width, depth
- [0,-34,40,1],[-20,-27,1,15],[20,-27,1,15],
- ...[-1,1].flatMap(k=>[[k*28,-20,16,1],[k*28,20,16,1],[k*20,27,1,15],[k*12,34,16,1],
- [k*20,-16,1,8],[k*20,0,1,14],[k*20,16,1,8],[k*12,-20,16,1],[k*12,20,16,1],
- [k*23,0,6,1],[k*33,0,6,1]]),
- [36,0,1,40],[-36,-9,1,22],[-36,14,1,12]
+ [0,-34,41,1],[-20,-27,1,13],[20,-27,1,13],
+ ...[-1,1].flatMap(k=>[[k*20.25,-20,32.5,1],[k*20.25,20,32.5,1],[k*20,27,1,13],[k*12.25,34,16.5,1],
+ [k*20,-15.75,1,7.5],[k*20,0,1,14],[k*20,15.75,1,7.5],
+ [k*23.25,0,5.5,1],[k*32.75,0,5.5,1]]),
+ [36,0,1,39],[-36,-8.75,1,21.5],[-36,13.75,1,11.5]
 ];
 export const columns=[-1,1].flatMap(k=>[-17,-12,-6,0,6,12,17].map(n=>[k*17,n]).concat([-12,-6,6,12].map(n=>[n,k*17])));
 export const tables=[-1,1].flatMap(k=>[-8,8].map(z=>[k*10,z,3,7]));
 export const insideRect=(x,z,[a,b,w,d],m=.34)=>Math.abs(a-x)<w*.5+m&&Math.abs(b-z)<d*.5+m;
-export const feast=s=>s.chapter===1&&s.beat<3;
+export const feast=s=>(s.chapter===1&&s.beat<3||s.deeds.harvest)&&!s.deeds.thread;
+export const stair={edge:12,foot:237,tread:.5,rise:.2,count:10};
+export function gallery(x,z){
+ if(Math.abs(x)<stair.edge||z>=stair.foot)return 0;
+ return Math.min(stair.count,Math.ceil((stair.foot-z)/stair.tread))*stair.rise;
+}
+export function courtLife(s){
+ if(siege(s)||s.encounter)return [];
+ const a=s.deeds.answers,hosted=feast(s);
+ const list=[];
+ function host(key,x,z,title,sprite,words){
+   list.push({kind:'interior',key,x,z,title,sprite,words});
+ }
+ if(hosted){
+   host('pour',-7,252,'The cup bearer','potter',s.deeds.harvest?'We brought the cups out of storage. Feel this one. The clay is still cool.':'I turned these cups with my mother. We left one thumbprint each, just under the lip.');
+   host('meal',7,268,'The first loaf','reaper',a.stores==='keep'?'The guard weighed the loaves. I cut mine thinner. A late guest deserves a slice too.':s.deeds.harvest?'I carried seed here in a closed fist. Now I need both arms for the bread.':'Take the end with the seeds. The king will never know.');
+   host('song',-7,268,'The weaver’s song','weaver',a.works==='wall'?'When the men on the wall change watch I can hear their boots above the singing.':'My loom keeps time for the dancers. Two steps for the shuttle and one for the thread.');
+   host('cup',7,252,'A guest from the coast','ferryman','I tied up at dawn. They saved me the seat with a view of the doors. A sailor likes to see who comes in.');
+ }else if(s.deeds.fallen){
+   host('mend',7,253,'The broken seal','stonecutter','See where the bronze was pried away? I could smooth it over. The people asked me to leave it.');
+   host('open',-7,266,'The open hall','potter','I came in through the front door today. My father spent his life delivering jars through the back.');
+ }else if(s.chapter>=1){
+   host('silent',-8,256,'A folded cloth','weaver','Five little hems. I finished every one. Nobody came to collect them.');
+   host('patrol',8,265,'The night watch','watchman',a.works==='wall'?'The new wall keeps the wind out. It carries every whisper straight to the throne.':'I was told to count the footsteps in the hall. Even my own.');
+ }
+ host('east',15,230,'The eastern lookout','watchman',s.deeds.fallen?'From up here we saw the whole road fill with people. They waited until the palace opened.':a.works==='canal'?'The water catches the sun all the way down to the fields.':'Light the first lamp and the sentries down the road will light the next.');
+ return list;
+}
 export function floorOpen(x,z,s){
  const v=z-hallZ;
  if(x>60)return Math.abs(x-103)<8&&Math.abs(v)<7.7&&v> -6.05&&!(Math.abs(x-103)<1.94&&v< -3.8)&&!(x>106&&v< -3.5);
  if(!(Math.abs(x)<35.65&&Math.abs(v)<19.7||Math.abs(x)<19.65&&Math.abs(v)<33.65))return false;
  if(roomWalls.some(q=>insideRect(x,v,q))||columns.some(([a,b])=>(a-x)**2+(b-v)**2<.74))return false;
+ if(Math.abs(Math.abs(x)-stair.edge)<.52&&z<stair.foot+.1)return false;
+ if(Math.abs(x)>23&&Math.abs(x)<34.6&&Math.abs(v)>14.55)return false;
+ if((s.chapter===1&&s.beat>=3||s.chapter===2||s.chapter===3&&s.beat<2)&&insideRect(x,v,[28,-6,9.1,1]))return false;
+ if(Math.abs(x)>12.5&&z<229.2&&Math.abs(Math.abs(x)-15.75)>1.62)return false;
  if(feast(s)&&tables.some(q=>insideRect(x,v,q)))return false;
- if(Math.abs(x)<2.6&&v< -30||Math.abs(x)>23&&Math.abs(x)<33&&Math.abs(v)>16.5)return false;
+ if(Math.abs(x)<3.96&&v< -30)return false;
  return true;
 }
-export const gallery=(x,z)=>smooth((-z+236)/5)*smooth((Math.abs(x)-10)/4)*3;
+
 export const siege=s=>s.chapter===4&&s.beat===5&&!s.deeds.fallen;
 export function courtSpot(s){
  if(s.deeds.thread)return {x:0,z:234,title:'Throne hall',sprite:'herald'};
@@ -115,7 +146,7 @@ export function roomSites(s){
  if(!palace(s.x,s.z))return [site('out',103,266,'Return to the street'),site('work',103,257,p.action,p.sprite)];
  const list=[site('out',0,292,'Leave the palace'),site('side',-34,265,'Service lane'),site('kitchen',-28,271,'At the hearth','baker'),
    site('porch',28,273,'Visit the porch'),site('throne',0,231,'Inspect the throne'),site('bins',-29,247,'Inspect the stores'),
-   site('family',28,249,'The family bench'),site('gallery',-15,231,'Look over the road')];
+   site('family',28,249,'The family bench'),site('gallery',-15,231,'Look over the road'),...courtLife(s)];
  const a=courtSpot(s);
  if((s.deeds.thread||window.CronusStory.chapters[s.chapter].beats[s.beat])&&
     (s.deeds.thread?s.deeds.reign.threadCourt:window.CronusStory.chapters[s.chapter].beats[s.beat]?.place==='court')){

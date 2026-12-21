@@ -1,22 +1,22 @@
-import {newIsles,shoreSites,crews,ports,rescue,aligned} from './coasts.js?v=20261220-watch1';
-import {voyages,sailingRoute} from './voyages.js?v=20261220-watch1';
-import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261220-watch1';
-import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261220-watch1';
-import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261220-watch1';
-import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261220-watch1';
-import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261220-watch1';
-import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261220-watch1';
-import {freshChart,survey,charted} from './survey.js?v=20261220-watch1';
-import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261220-watch1';
-import {lampScene} from './lamps.js?v=20261220-watch1';
-import {inhabitants,homeSites,season} from './seasons.js?v=20261220-watch1';
-import {tales,eligible,award} from './tales.js?v=20261220-watch1';
-import {decisions} from './drama.js?v=20261220-watch1';
-import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261220-watch1';
-import './story.js?v=20261220-watch1';
-import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261220-watch1';
-import {breakGuard,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261220-watch1';
-import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261220-watch1';
+import {newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261220-clay1';
+import {voyages,sailingRoute} from './voyages.js?v=20261220-clay1';
+import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261220-clay1';
+import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261220-clay1';
+import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261220-clay1';
+import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261220-clay1';
+import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261220-clay1';
+import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261220-clay1';
+import {freshChart,survey,charted} from './survey.js?v=20261220-clay1';
+import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261220-clay1';
+import {lampScene} from './lamps.js?v=20261220-clay1';
+import {inhabitants,homeSites,season} from './seasons.js?v=20261220-clay1';
+import {tales,eligible,award} from './tales.js?v=20261220-clay1';
+import {decisions} from './drama.js?v=20261220-clay1';
+import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261220-clay1';
+import './story.js?v=20261220-clay1';
+import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261220-clay1';
+import {trials,breakGuard,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261220-clay1';
+import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261220-clay1';
 const {chapters,figures}=window.CronusStory;
 const newDeeds=()=>({chaptersWon:0,isles:newIsles(),traces:0,flame:0,wing:0,glimmer:0,lit:false,storm:false,harvest:false,echoes:0,...newRooms(),thought:newReflections(),reign:newReign(),chart:freshChart(),signed:[false,false,false],lamps:0,quality:{},answers:{},traits:{},discoveries:{},tales:{},history:[],seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
 const range=2.75, regrow=55000;
@@ -71,7 +71,7 @@ function impact(){
 }
 function startFight(kind,p){
   stopTravel();
-  encounter=beginEncounter(kind,{...p,id:kind==='boar'?'arena':step()?.place});
+  encounter=beginEncounter(kind,{...p,id:kind==='boar'?'arena':step()?.place},state.difficulty);
   powerReady=0;
   if(kind==='typhon'){
     // Leave room for the wings and for the first dodge, independent of camera yaw.
@@ -151,6 +151,10 @@ export function royalChoice(edict){
 export const chargeWait=()=>Math.max(0,chargeReady-elapsed);
 export const powerName=()=>rescue(state)?'Still water':state.deeds.thread?null:state.actor==='demeter'?(state.deeds.harvest||step()?.event==='bloom'?'Bloom':step()?.event==='trace'?'Torchlight':null):state.actor==='hermes'?'Wing step':state.actor==='persephone'?'Lantern':state.actor==='rhea'&&!state.aboard?'Decoy':hasGifts()?{zeus:'Chain lightning',poseidon:state.aboard?'Following wind':'Surge',hades:'Vanish'}[state.actor]:null;
 export const boat=()=>state.chapter>2||state.chapter===2&&state.beat>=3;
+export function chooseDifficulty(id){
+ if(!Object.hasOwn(trials,id)||encounter||state.replay)return;
+ state.difficulty=id;changed();if(state.intro)save();
+}
 export function finishIntro(){state.intro=true;changed();save();}
 function validInt(value,limit){return Number.isInteger(value)?Math.max(0,Math.min(limit,value)):0;}
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -165,7 +169,7 @@ export const destination=()=>errand()||(rescue(state)?{...step(),place:crews.fin
 export const atEnd=()=>!state.deeds.thread&&!step();
 export const complete=()=>state.chapter===chapters.length-1&&atEnd();
 export const partyOpen=()=>!state.deeds.isles.drum&&!state.deeds.thread&&(state.chapter===4||state.chapter===3&&atEnd()||state.deeds.harvest)&&encounter?.kind!=='typhon';
-export const available=node=>!(state.depleted[node.id]>Date.now());
+export const available=node=>!(state.depleted[node.id]>Date.now())&&(node.groveTree!=='shoot'||!!state.deeds.thought.planted);
 export const count=id=>state.inventory[id]||0;
 export const enough=needs=>Object.entries(needs).every(([id,n])=>count(id)>=n);
 export function shortage(needs){return Object.entries(needs).filter(([id,n])=>count(id)<n).map(([id,n])=>(n-count(id))+' '+goods[id].name.toLowerCase()).join(', ');}
@@ -202,13 +206,14 @@ function changed(){survey(state);syncBarrier();dirty=true;hooks.change?.(getStat
 function tell(text){hooks.notice?.(text);}
 function save(){
   if(!dirty||state.replay||encounter||state.deeds.reign.route||jump)return;
-  savedJourney=structuredClone({clock:elapsed,chapter:state.chapter,beat:state.beat,actor:state.actor,x:state.x,z:state.z,inventory:state.inventory,depleted:state.depleted,angle:state.angle,zoom:state.zoom,version:2,aboard:state.aboard,port:state.port,intro:state.intro,vitality:state.vitality,wildlife:state.wildlife,edict:state.edict,deeds:state.deeds});
+  savedJourney=structuredClone({difficulty:state.difficulty,clock:elapsed,chapter:state.chapter,beat:state.beat,actor:state.actor,x:state.x,z:state.z,inventory:state.inventory,depleted:state.depleted,angle:state.angle,zoom:state.zoom,version:2,aboard:state.aboard,port:state.port,intro:state.intro,vitality:state.vitality,wildlife:state.wildlife,edict:state.edict,deeds:state.deeds});
   dirty=false;savedAt=elapsed;
   hooks.checkpoint?.(savedJourney);
 }
 function restore(){
   const data=savedJourney?structuredClone(savedJourney):{};
   elapsed=Number.isFinite(data.clock)?data.clock:0;savedAt=elapsed;
+  state.difficulty=Object.hasOwn(trials,data.difficulty)?data.difficulty:'classic';
   state.chapter=validInt(data.chapter,chapters.length-1);state.beat=validInt(data.beat,chapters[state.chapter].beats.length);
   state.actor=chapters[state.chapter].cast.includes(data.actor)?data.actor:chapters[state.chapter].cast[0];
   state.intro=data.version===2?!!data.intro:Number.isInteger(data.chapter);state.port=Object.hasOwn(docks,data.port)?data.port:'main';state.aboard=boat()&&data.aboard===true&&shore(data.x,data.z)<0;
@@ -216,7 +221,9 @@ function restore(){
   state.deeds=data.deeds??newDeeds();state.z=data.z??spawn.z;chargeReady=0;rush=null;
   syncBarrier();
   const islandSave=state.aboard||Number.isFinite(data.x)&&Number.isFinite(data.z)&&walkable(data.x,data.z);
-  state.x=islandSave?data.x:spawn.x;state.z=islandSave?data.z:spawn.z;
+  // A checkpoint beside an old staircase may now be inside its parapet.
+  const landing=Number.isFinite(data.x)&&palace(data.x,data.z)?{x:0,z:290}:spawn;
+  state.x=islandSave?data.x:landing.x;state.z=islandSave?data.z:landing.z;
   state.inventory=Object.fromEntries(knownItems.map(item=>[item,validInt(data.inventory?.[item],99999)]));
   state.depleted=Object.fromEntries(nodes.filter(n=>Number.isFinite(data.depleted?.[n.id])&&data.depleted[n.id]>Date.now()).map(n=>[n.id,Math.min(Date.now()+regrow,data.depleted[n.id])]));
   if(inFamine(state))for(const n of nodes)if(n.item==='grain')state.depleted[n.id]=Infinity;
@@ -238,7 +245,18 @@ const voyage=voyages(state,{
     advanceObjective(places.altar,{sprite:'poseidon'},step());
   }
 });
-export const hitShield=i=>voyage.strike(i);
+export function hitShield(i){
+ const d=state.deeds.isles;
+ if(!d.drum||state.paused)return false;
+ if(i==='guide'||i==='listen'||i==='leave'){
+   stopTravel();return voyage.strike(i);
+ }
+ if(calling(d,elapsed)){tell('Watch and listen for the whole call.');return false;}
+ if(i==='rack'&&d.drum.carried==null){tell('Pick up a shield first.');return false;}
+ if(i!=='rack'&&![0,1,2].includes(i))return false;
+ const p=shieldSpot(i);
+ return goTo(p,p);
+}
 export const ferryPorts=()=>voyage.ferryPorts();
 export function ferry(id){
   if(!ferryPorts().includes(id))return false;
@@ -295,7 +313,7 @@ export function sendCargo(items){
 }
 export function restart(){
   elapsed=savedAt=0;savedJourney=null;
-  Object.assign(state,{chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1,intro:false,aboard:false,port:"main"});gesture=null;resetMotion();state.deeds=newDeeds();rush=null;chargeReady=0;syncBarrier();state.wildlife=makeWildlife();state.vitality=5;state.edict=null;powerReady=0;hiddenUntil=0;windUntil=0;strike=null;attackReady=0;invulnerableUntil=0;
+  Object.assign(state,{difficulty:'classic',chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z,inventory:{},depleted:{},angle:.43,zoom:1,intro:false,aboard:false,port:"main"});gesture=null;resetMotion();state.deeds=newDeeds();rush=null;chargeReady=0;syncBarrier();state.wildlife=makeWildlife();state.vitality=5;state.edict=null;powerReady=0;hiddenUntil=0;windUntil=0;strike=null;attackReady=0;invulnerableUntil=0;
   route=[];intent=null;actionEffect=null;moving=false;keys.clear();refreshNear();changed();save();
 }
 function taken(id,n){state.inventory[id]=count(id)-n;}
@@ -377,6 +395,7 @@ function inRoom(target){
  if(!p||distance(state,p)>range+.05)return;
  stopTravel();
  if(p.key==='out'||p.key==='side'){leaveBuilding(p.key==='side');return;}
+ if(p.words)return witness(p.sprite,p.words);
  if(p.key==='court'){
    const dest=destination();
    if(dest?.place!=='court')return;
@@ -457,6 +476,7 @@ function refreshNear(){
 }
 export function actionLabel(target=nearest){
   if(!target)return 'Explore';
+  if(target.kind==='bronze')return target.slot==='rack'?'Hang the shield':'Lift '+shieldNames[target.slot]+' shield';
   if(shoreSites[target.id]){
     const d=state.deeds.isles;
     if(target.id==='quench'&&d.forged)return 'Recast the fitting';
@@ -501,6 +521,10 @@ function beginGather(n){
 }
 export function interact(target=nearest){
   if(state.paused||gesture||!target||encounter||rush)return;
+  if(target.kind==='bronze'){
+    if(state.deeds.isles.drum&&distance(state,shieldSpot(target.slot))<.52)voyage.strike(target.slot);
+    return;
+  }
   if(rescue(state)){usePower();return;}
   if(state.deeds.reign.route){const p=state.deeds.reign.route;if(p.swing&&!p.assist)p.release=(elapsed-p.start)/p.duration;return;}
   if(target.kind==='trace'&&destination()?.event==='trace'){usePower();return;}
@@ -547,7 +571,7 @@ export function interact(target=nearest){
     if(!siteAvailable(target.id,state))return;
     if(target.id==='shields'&&!state.deeds.isles.bronze&&!state.deeds.isles.drum){
       keys.clear();held=null;state.angle=0;
-      relocate({x:p.x,z:p.z+1.95});
+      relocate({x:p.x-3.9,z:p.z+1.3});
     }
     voyage.visit(target.id);return;
   }
@@ -817,7 +841,7 @@ export function goTo(point,target=null){
     for(const p of options){const path=findRoute(p);if(path.length){keys.clear();route=path;intent=target;return true;}}
   }
   if(!walkable(point.x,point.z)){if(!state.paused)tell('Choose a spot on the island path.');return false;}
-  keys.clear();if(target&&distance(state,point)<range){route=[];intent=null;interact(target);return true;}
+  keys.clear();if(target&&distance(state,point)<(target.kind==='bronze'?.45:range)){route=[];intent=null;interact(target);return true;}
   route=findRoute(point);intent=route.length?target:null;
   if(!route.length){tell('That approach is blocked. Try the nearest trail.');return false;}
   return true;
@@ -932,7 +956,7 @@ export function tick(dt){
       }
       if(dist<.1&&route.length===1){route=findRoute(villager);return;}
     }
-    if(intent&&intent.kind!=='villager'&&distance(state,route.at(-1))<=1.6&&distance(state,intent.kind==='inside'||intent.kind==='interior'?intent:intent.kind==='animal'?state.wildlife.find(a=>a.id===intent.id):intent.kind==='node'?nodes.find(n=>n.id===intent.id):intent.kind==='dock'?(state.aboard?docks[intent.id].water:docks[intent.id].land):places[intent.id])<=range-.1){const target=intent;route=[];intent=null;interact(target);}
+    if(intent&&intent.kind!=='villager'&&distance(state,route.at(-1))<=(intent.kind==='bronze'?.32:1.6)&&distance(state,intent.kind==='bronze'||intent.kind==='inside'||intent.kind==='interior'?intent:intent.kind==='animal'?state.wildlife.find(a=>a.id===intent.id):intent.kind==='node'?nodes.find(n=>n.id===intent.id):intent.kind==='dock'?(state.aboard?docks[intent.id].water:docks[intent.id].land):places[intent.id])<=range-.1){const target=intent;route=[];intent=null;interact(target);}
     else if(dist<.001){state.x=p.x;state.z=p.z;route.shift();if(!route.length&&intent?.kind==='animal'){const a=state.wildlife.find(a=>a.id===intent.id);if(a?.hp>0)route=findRoute(a);else intent=null;}}
     else{dx=p.x-state.x;dz=p.z-state.z;}
   }
@@ -991,7 +1015,7 @@ function heightUnderfoot(){
 }
 
 function hurt(source){
- if(held!==null&&elapsed-held<(state.deeds.isles.bronze?.41:.25)&&!state.aboard&&elapsed>=invulnerableUntil){
+ if(held!==null&&elapsed-held<(state.deeds.isles.bronze?.41:.25)+(encounter?.trial.parry||0)&&!state.aboard&&elapsed>=invulnerableUntil){
    counterUntil=elapsed+2;held=null;invulnerableUntil=elapsed+.4;attackReady=0;
    if(state.deeds.reign.trim==='gold')state.vitality=Math.min(maxHealth(),state.vitality+1);
    earn('might','parry');impact();changed();hooks.cue?.('duel-parry');tell('Parried · Strike to riposte');return 'parry';

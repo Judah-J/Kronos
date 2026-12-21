@@ -1,11 +1,11 @@
-import {grove,atGrove} from './judah.js?v=20261220-watch1';
-import {ventures,availableVenture} from './reign.js?v=20261220-watch1';
-import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261220-watch1';
-import {relief,ridges,deck} from './ridges.js?v=20261220-watch1';
-import {underground,onFloor} from './vaults.js?v=20261220-watch1';
-import './story.js?v=20261220-watch1';
+import {grove,atGrove} from './judah.js?v=20261220-clay1';
+import {ventures,availableVenture} from './reign.js?v=20261220-clay1';
+import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261220-clay1';
+import {relief,ridges,deck,surface,channel,widthAt,smooth} from './ridges.js?v=20261220-clay1';
+import {underground,onFloor} from './vaults.js?v=20261220-clay1';
+import './story.js?v=20261220-clay1';
 // Shared island geometry, gathering sites and story destinations.
-import {shoreSites,coastHeight,coastRoads,rescue} from './coasts.js?v=20261220-watch1';
+import {shoreSites,coastHeight,coastRoads,rescue} from './coasts.js?v=20261220-clay1';
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
   forge:  {name:"Flint Quarry", x:-24, z:-6, npc:"The Stonecutter", sprite:"stonecutter", visit:"“Take loose flint from the pale seams. Leave the hillside standing.”"},
@@ -65,7 +65,13 @@ export function height(x,z){if(indoors(z))return 1+(palace(x,z)?gallery(x,z):0);
 export function terrainHeight(x,z){if(underground(z))return 1;const e=shore(x,z);if(e<0)return 0;
  const lx=x/mainScale,lz=z/mainScale;
  const h=landAt(x,z)==='main'?1.05+hill(lx,lz,16,-17,10,4)+hill(lx,lz,-6,-18,8,4.4)+hill(lx,lz,21,-11,8,2.7)+hill(lx,lz,-21,-14,7,2)+.28*Math.sin(lx*.19)*Math.cos(lz*.23):coastHeight(landAt(x,z),x,z);
- return .16+Math.min(1,e/.13)*(landAt(x,z)==='main'?relief(x,z,h):h);}
+ const y=.16+Math.min(1,e/.13)*(landAt(x,z)==='main'?relief(x,z,h):h);
+ // A beach taper must never refill the channel. The bed continues beneath the sea.
+ if(x>25&&z>42&&z<74){
+   const cut=smooth((widthAt(z)+.24-Math.abs(x-channel(z)))/1.7)*smooth((z-42)/6);
+   return y+(Math.min(y,surface(z)-.69)-y)*cut;
+ }
+ return y;}
 export const solids=[];
 export const skyRing=Array.from({length:28},(_,i)=>{
   const angle=i*Math.PI/14;

@@ -1,10 +1,10 @@
-import {laneDistance} from './coasts.js?v=20261220-watch1';
-import {paths} from './island.js?v=20261220-watch1';
-import {roadGap,reserved} from './districts.js?v=20261220-watch1';
-import {shore as margin} from './island.js?v=20261220-watch1';
-import {course,footing} from './ridges.js?v=20261220-watch1';
+import {laneDistance} from './coasts.js?v=20261220-clay1';
+import {paths} from './island.js?v=20261220-clay1';
+import {roadGap,reserved} from './districts.js?v=20261220-clay1';
+import {shore as margin} from './island.js?v=20261220-clay1';
+import {course,footing,channel,widthAt,smooth} from './ridges.js?v=20261220-clay1';
 import * as T from './vendor/three.module.min.js';
-import {mainScale,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261220-watch1';
+import {mainScale,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261220-clay1';
 
 const tau = Math.PI*2;
 const v=(x,y,z)=>[x,y,z];
@@ -128,7 +128,12 @@ function mainland(rng){
  const xyz=[],rgb=[],index=[],uv=[],cols=380,rows=256,k=.66;
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
    const x=i*k-111,z=j*k-97,edge=margin(x,z);
-   const y=edge<0?Math.max(-2,edge*12):terrainHeight(x,z);
+   let y=edge<0?Math.max(-2,edge*12):terrainHeight(x,z);
+    // Shore triangles straddle the coast. Continue the estuary cut offshore as well.
+    if(z>49&&z<74&&x>30){
+      const w=widthAt(z)+.57-Math.abs(x-channel(z));
+      y-=Math.max(0,y+.62)*smooth(w/1.8)*smooth((z-49)/6);
+    }
    const slope=terrainHeight(x-.44,z-.35)-terrainHeight(x+.44,z+.35);
    const c=groundColor(x/mainScale,z/mainScale,edge);
    if(edge>.045){
@@ -198,6 +203,8 @@ function islandFloor(l,rng){
 }
 export function buildWorld(){
   foliage.length=0;solids.length=0;
+  // Rebuilds must use the same random stream and collision layout.
+  while(worldNodes.at(-1)?.wildOlive)worldNodes.pop();
   const m=new Clay(),rng=random(1729);
   m.collisionScale=1;
   const island=mainland(rng);
@@ -230,6 +237,15 @@ export function buildWorld(){
       const t=i/n,x=d.land.x+(d.water.x-d.land.x)*t,z=d.land.z+(d.water.z-d.land.z)*t;
       m.box(x,Math.max(.18,ground(x,z)),z,1.8,.13,.57,'#9d7957');
     }
+  }
+  // Use the tree's original footprint. Coordinate IDs survive traversal and reload.
+  for(const f of foliage)if(f.kind==='olive'){
+    const {x,z,s,mirror}=f;
+    worldNodes.push({id:'olive-'+Math.round(x*100)+'-'+Math.round(z*100),item:'wood',x,z,s,mirror,wildOlive:true});
+  }
+  for(const id of ['judah','shoot']){
+    const p=worldPlaces[id];
+    worldNodes.push({id:'olive-'+id,item:'wood',x:p.x-(id==='judah'?.52:0),z:p.z-(id==='judah'?.4:0),groveTree:id,wildOlive:true});
   }
   const sea=new Clay();
   for(let i=0;i<3100;i++){const x=rng()*205-103,z=rng()*165-85;if(margin(x,z)>-.025)continue;const l=.22+rng()*.8;sea.tri(v(x,0,z),v(x+l,.016,z+.035),v(x+l*.48,.012,z+.085),paint(i%5===0?'#a2c5b3':'#6b9e93'));}

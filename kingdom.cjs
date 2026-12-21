@@ -73,7 +73,7 @@ module.exports=async function kingdomChecks(p,mobile){
    console.log('Defence UI and Zeus in combat',live);
  }
  await press('exit');await p.locator('#save-players').click();await p.locator('#ps-new input').fill('Another player');await p.locator('#ps-new button').click();
- await p.locator('.skip').click();await p.locator('#codex').click();
+ await p.locator('[data-trial="classic"]').click();await p.locator('.skip').click();await p.locator('#codex').click();
  assert(!await p.locator('[data-act="kingdom"],[data-act="after"]').count(),'new player locked');
  await p.locator('#close').click();await p.reload();await p.locator('#codex').click();
  assert(!await p.locator('[data-act="kingdom"]').count(),'locked after reload');

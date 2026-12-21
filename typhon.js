@@ -12,7 +12,8 @@ export function storm(center,base){
    phase:1,mode:'arrival',timer:1.65,marks:[],flash:0,hint:'Strike when the eyes go dark'};
 }
 function set(b,mode,duration,hint){
- b.mode=mode;b.timer=b.duration=duration;b.hint=hint;
+ const factor=mode==='warning'?b.trial.warning:mode==='attack'?b.trial.action:b.trial.opening;
+ b.mode=mode;b.timer=b.duration=duration*factor;b.hint=hint;
 }
 function open(b,extra=0){
  b.wave=0;b.lane=null;b.shaft=null;b.marks=[];

@@ -1,4 +1,4 @@
-import {portrait} from './figures.js?v=20261220-watch1';
+import {portrait} from './figures.js?v=20261220-clay1';
 
 export const names={
   kronos:'Cronus',king:'Cronus',
@@ -14,6 +14,18 @@ let dispose=()=>{};
 export function stopScene(){dispose();dispose=()=>{};}
 function actor(id,i){
   return '<div class="performer side'+i+'"><div class="puppet">'+portrait(id,true)+'</div></div>';
+}
+// Friezes occupy their own register beneath the speaking figures.
+function witnessBand(scene){
+ const titans=scene.title==='A roof of stars'||scene.title==='The youngest answers';
+ const below=scene.title==='The weight of the sky';
+ const feast=scene.title==='The Golden Age';
+ const family=scene.title==='The first breath'||scene.title==='Five empty places';
+ const figures=titans?['oceanus','theia','coeus','themis','hyperion','rhea','young','crius','mnemosyne','iapetus','phoebe','tethys']:
+   below?['cyclops:x','giant','steropes','cottus','arges','gyes']:family?['hestia','demeter','hera','brother','mariner']:feast?['reaper','weaver','baker','stonecutter']:[];
+ if(!figures.length)return '';
+ return '<div class="frieze '+(below?'roots':titans?'titans':family?'hearth':'guests')+'" aria-hidden="true">'+figures.map((id,i)=>
+   '<div style="--i:'+i+';--stance:'+(i%3*18-55)+'deg">'+portrait(id,true)+'</div>').join('')+'</div>';
 }
 // Cut-paper scenery sits behind the actors, leaving the island visible.
 function scenery(scene){
@@ -39,14 +51,13 @@ export function perform(ui,scene){
   const on=(el,event,fn)=>el.addEventListener(event,fn,{signal:controller.signal});
   const actions=scene.actions||[['Continue',close]];
   mount(scene);
-  content.innerHTML='<div class="theatre">'+scenery(scene)+'<div class="company"></div><div class="choristers">'+
-    [0,1,2].map(()=>portrait('chorus',true)).join('')+'</div>'+
+  content.innerHTML='<div class="theatre">'+scenery(scene)+witnessBand(scene)+'<div class="company"></div>'+
     (scene.curtain?'<i class="drape left"></i><i class="drape right"></i>':'')+'</div>'+
     '<div class="script"><div class="bubble" aria-live="polite"><strong class="speaker"></strong><p class="speech"></p></div><div class="answers"></div>'+
     '<div class="play-controls"><button class="skip">'+(scene.skip||'Skip scene')+'</button><button class="read">Continue</button></div></div>';
   const find=s=>content.querySelector(s);
   const stage=find('.theatre'),company=find('.company'),speech=find('.speech'),answers=find('.answers'),next=find('.read'),skip=find('.skip');
-  stage.dataset.art=scene.art;
+  stage.dataset.art=scene.art;stage.classList.toggle('banded',!!find('.frieze'));
   const cancel=()=>{closed=true;clearTimeout(clock);controller.abort();};
   dispose=cancel;
   on(find('.bubble'),'click',()=>{if(!next.hidden)next.click();});
@@ -108,6 +119,10 @@ export function perform(ui,scene){
       o.classList.toggle('speaking',id===speaker);
     });
     stage.dataset.effect=effect;
+    if(scene.title==='The first breath'||scene.title==='Five empty places'){
+      const band=find('.hearth');
+      band.classList.toggle('hidden-children',scene.title==='Five empty places'||index<2);
+    }
     content.dataset.speaker=String(cast.indexOf(speaker));
     content.dataset.solo=String(cast.length===1);
     stage.classList.toggle('singing',speaker==='chorus');

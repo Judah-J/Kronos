@@ -1,5 +1,5 @@
-import {appearance,lead,portrait} from './figures.js?v=20261220-watch1';
-import {projects,paint,platform,arm,grip,finished} from './work-art.js?v=20261220-watch1';
+import {appearance,lead,portrait} from './figures.js?v=20261220-clay1';
+import {projects,paint,platform,arm,grip,finished} from './work-art.js?v=20261220-clay1';
 
 // A stroke starts on a physical handle. The final distance to the join determines the fit.
 export const grades=['Standard','Fine','Masterwork'];
@@ -22,6 +22,7 @@ export function playCraft(root,id,s,{cue,finish,leave}){
   const floor=$('svg'),worker=$('.worker'),head=$('.work-head'),help=$('.work-tip'),steady=$('.steady');
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   let index=0,score=0,held=null,start,end,pt,busy=false,done=false,raf,timer,grade=0,dye='madder';
+  let bend=null,passed=false;
   const stop=()=>{controller.abort();cancelAnimationFrame(raf);clearTimeout(timer);};
   const exit=()=>{stop();leave();};
   const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(floor.getScreenCTM().inverse());
@@ -37,8 +38,10 @@ export function playCraft(root,id,s,{cue,finish,leave}){
     $('.support').innerHTML=arm(anchor,{x:Math.min(x+211,221),y:188},true);
     $('.material').innerHTML=paint(id,index,t,p,dye);
     $('.grasp').innerHTML=arm(shoulder,p)+grip(p,tool,t);
+    if(bend&&!passed&&distance(p,bend)<24){passed=true;cue('flax');help.textContent='Now pull the end tight.';}
     const accurate=distance(p,end)<14;
-    $('.guides').innerHTML='<path d="M'+p.x+' '+p.y+' L'+end.x+' '+end.y+'" stroke="#fff4cd" stroke-width="3" stroke-dasharray="5 8" fill="none"/>'+
+    $('.guides').innerHTML='<path d="M'+p.x+' '+p.y+(bend&&!passed?' L'+bend.x+' '+bend.y:'')+' L'+end.x+' '+end.y+'" stroke="#fff4cd" stroke-width="3" stroke-dasharray="5 8" fill="none"/>'+
+      (bend&&!passed?'<circle class="loop-guide" cx="'+bend.x+'" cy="'+bend.y+'" r="17" fill="#a75827aa" stroke="#fff3ce" stroke-width="3"/>':'')+
       '<g class="socket" transform="translate('+end.x+' '+end.y+')"><circle r="21" fill="#30201ecc" stroke="'+(accurate?'#aaffc8':'#fff1c5')+'" stroke-width="3"/><path d="M-10 0H10M0 -10V10" stroke="#fff3c5" stroke-width="3"/></g>'+
       '<circle class="handle" cx="'+p.x+'" cy="'+p.y+'" r="16" stroke="#ffc55b" fill="#ffd17033" stroke-width="4"/>';
   }
@@ -49,11 +52,13 @@ export function playCraft(root,id,s,{cue,finish,leave}){
     if(sky&&index===5)cue('thunder');
     root.classList.toggle('storm',sky&&index>=5);
     start={x,y};end={x:u,y:v};
+    const via=steps[index][7];bend=via?{x:via[0],y:via[1]}:null;passed=false;
     head.querySelector('small').textContent=title+'  ·  '+(index+1)+' / '+steps.length;
     head.querySelector('h2').textContent=instruction;
     $('.stitches').innerHTML=steps.map((_,i)=>'<i class="'+(i<index?'made':i===index?'now':'')+'"></i>').join('');
     const calls=['Let the leather fill with air.','Feed the fire!','Strike while the core is white.','Give it a second edge.','One more blow.','Raise it where the forks meet!','Hold the tip to the sky!'];
     help.textContent=sky&&index?'Brontes  ·  “'+calls[index]+'”':'Drag the gold ring to the cross. Aim for the center.';
+    if(id==='bundle')help.textContent=bend?'Thread the cord through the ring on the way to the cross.':'Drag the material with Rhea’s hand. Arrow keys and Space also work.';
     steady.textContent='Guide my hand';
     draw(start);
   }
@@ -103,6 +108,9 @@ export function playCraft(root,id,s,{cue,finish,leave}){
     if(busy||held!==null)return;
     if(done){commit();return;}
     const error=distance(pt,end);
+    if(!guided&&bend&&!passed){
+      help.textContent='The cord slipped. Pass through the small ring before tightening.';draw(start);return;
+    }
     if(!guided&&error>34){
       help.textContent='Almost. Hold the ring and release over the cross. No materials lost.';
       draw(start);return;
@@ -112,7 +120,10 @@ export function playCraft(root,id,s,{cue,finish,leave}){
     const from=pt,begin=performance.now(),duration=reduced?0:guided?490:100;
     function move(now){
       const f=duration?Math.min(1,(now-begin)/duration):1;
-      draw({x:from.x+(end.x-from.x)*f,y:from.y+(end.y-from.y)*f});
+      if(guided&&bend){
+        const a=f<.5?from:bend,b=f<.5?bend:end,u=f<.5?f*2:f*2-1;
+        draw({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u});
+      }else draw({x:from.x+(end.x-from.x)*f,y:from.y+(end.y-from.y)*f});
       if(f<1){raf=requestAnimationFrame(move);return;}
       const sound=steps[index][5];
       burst(end,sound);
@@ -133,7 +144,7 @@ export function playCraft(root,id,s,{cue,finish,leave}){
   }
   on(floor,'pointermove',e=>{if(e.pointerId===held)drag(e);});
   on(floor,'pointerup',e=>{if(e.pointerId===held){held=null;drag(e);place();}});
-  on(floor,'lostpointercapture',e=>{if(e.pointerId===held){held=null;draw(start);}});
+  on(floor,'lostpointercapture',e=>{if(e.pointerId===held){held=null;passed=false;draw(start);}});
   if($('.dye'))on($('.dye'),'click',()=>{
     if(busy||done||held!==null)return;
     dye=dye==='sea'?'madder':'sea';

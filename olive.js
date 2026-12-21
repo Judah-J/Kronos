@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {places,height} from './island.js?v=20261220-watch1';
-import {grove,nextStop} from './judah.js?v=20261220-watch1';
+import {places,height} from './island.js?v=20261220-clay1';
+import {grove,nextStop} from './judah.js?v=20261220-clay1';
 
 export function installOlive(scene,person,clickables,shadow){
  const root=new T.Group();scene.add(root);
@@ -16,7 +16,8 @@ export function installOlive(scene,person,clickables,shadow){
    o.userData.target={kind:'place',id};clickables.push(o);
    (items[id]??=[]).push(o);root.add(o);return o;
  }
- bind(judah,'judah');bind(tree,'judah');root.add(shade);
+ bind(judah,'judah');root.add(tree,shade);
+ tree.userData.target={kind:'node',id:'olive-judah'};clickables.push(tree);
  function obj(parent,geometry,color,x,y,z,opacity=1){
    const o=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthWrite:opacity===1}));
    o.position.set(x,y,z);parent.add(o);return o;
@@ -44,6 +45,13 @@ export function installOlive(scene,person,clickables,shadow){
    const stop=nextStop(j);
    for(const [id,list] of Object.entries(items))for(const o of list)o.userData.clickable=!s.conversation&&(id==='judah'||id===stop);
    judah.visible=!s.conversation;
+    for(const [o,id] of [[tree,'olive-judah'],[shoot,'olive-shoot']]){
+      if(o===shoot&&!j.planted)continue;
+      o.userData.target={kind:'node',id};o.userData.clickable=!s.conversation;
+      o.material.color.set(s.depleted[id]>Date.now()?0xafa088:0xffffff);
+      o.material.rotation=!still&&s.gesture?.id===id?.04*Math.sin(s.gesture.t*Math.PI):0;
+    }
+    if(!j.planted){shoot.userData.target={kind:'place',id:'shoot'};shoot.material.color.set(0xffffff);}
    const dx=p.x-s.x,dz=p.z-s.z;
    tree.material.opacity=!s.conversation&&dx*Math.sin(angle)+dz*Math.cos(angle)>1&&Math.hypot(dx,dz)<6?.42:1;
    judah.material.rotation=still?0:.014*Math.sin(t*1.64);

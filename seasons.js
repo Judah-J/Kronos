@@ -1,10 +1,10 @@
-import {testimony,rainAt} from './reign.js?v=20261220-watch1';
+import {testimony,rainAt} from './reign.js?v=20261220-clay1';
 import * as T from './vendor/three.module.min.js';
-import {courtyard} from './terrain.js?v=20261220-watch1';
-import {memories} from './lamps.js?v=20261220-watch1';
-import {height,places,walkable} from './island.js?v=20261220-watch1';
+import {courtyard} from './terrain.js?v=20261220-clay1';
+import {memories} from './lamps.js?v=20261220-clay1';
+import {height,places,walkable} from './island.js?v=20261220-clay1';
 
-import {inFamine} from './hymn.js?v=20261220-watch1';
+import {inFamine} from './hymn.js?v=20261220-clay1';
 export function season(s){
   if(inFamine(s))return 'famine';
   if(s.deeds.fallen||s.chapter===5)return 'dawn';

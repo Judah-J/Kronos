@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {places,height} from './island.js?v=20261220-watch1';
-import {crews,vents,heat,rollers,aligned,litShield,bearingIndex,reef,rescue} from './coasts.js?v=20261220-watch1';
+import {places,height} from './island.js?v=20261220-clay1';
+import {shieldSpot,verses,crews,vents,heat,rollers,aligned,litShield,bearingIndex,reef,rescue} from './coasts.js?v=20261220-clay1';
 
 const ink='#241b1d',clay='#d18148',ivory='#ffdc90',blue='#45777a';
 const path=(d,c=ink,b=ivory,w=1.4)=>'<path d="'+d+'" stroke="'+b+'" stroke-width="'+w+'" fill="'+c+'"/>';
@@ -43,9 +43,25 @@ export function shoreArt(scene,clickables){
  }
  const bronzes=[0,1,2].map(i=>{
    const p={x:places.shields.x+(i-1)*2.65,z:places.shields.z-1.65};
-   const o=piece(p,shield(i,false),2.9,'shields',.07);
+   const support=path('M-18 40L-9 10H9L18 40L25 46H-25Z','#8e542e',ink,2);
+   piece(p,support,2.92,null,0);
+   const o=piece(p,shield(i,false),2.9,'shields',.18);
    o.userData.images=[texture(shield(i,false)),texture(shield(i,true))];return o;
  });
+ // The foreground trestle holds one painted shield for each note already answered.
+ const rackZ=places.shields.z+3.65;
+ const hooks=Array.from({length:5},(_,i)=>{
+   const p={x:places.shields.x+(i-2)*1.47,z:rackZ};
+   const hook=piece(p,disc(0,0,1),1.54,'shields',.04);
+   hook.userData.target=shieldSpot('rack');
+   hook.renderOrder=3;
+   return hook;
+ });
+ const carrying=piece(places.shields,shield(0,false),1.48);
+ carrying.material.depthTest=false;carrying.renderOrder=4;
+ const mount=path('M-50 -25H50V-9H-50Z M-10 -19H10L16 42H-16Z','#80502f',ink,3)+path('M-50-20H50M-5-4L-7 31','none','#d59352',3);
+ const peg=disc(0,-11,12,ink,ivory);
+ const hinge=disc(0,-11,18,clay,ivory,4)+path('M-8-11H8M0-19V-3','none',ivory,3);
  piece(places.pouring,basin(false),4.2,'pouring');
  piece(places.quench,basin(true),4,'quench');
  piece(places.springBowl,basin(true),3.4,'springBowl');
@@ -71,9 +87,25 @@ export function shoreArt(scene,clickables){
    if(!group.visible)return;
    const flash=litShield(d,t);
    bronzes.forEach((o,i)=>{
+     o.userData.target=d.drum?shieldSpot(i):{kind:'place',id:'shields'};
      o.material.map=o.userData.images[Number(i===flash||d.bronze)];
      o.scale.setScalar(i===flash?3.24:2.9);
      o.material.color.set(i===flash||!d.drum?0xffffff:0xb69876);
+   });
+   const task=d.drum;
+   carrying.visible=task?.carried!=null;
+   if(carrying.visible){
+     carrying.material.map=texture(shield(task.carried,false));
+     carrying.position.set(s.x+.58*s.facing*Math.cos(s.angle),height(s.x,s.z)+.85,s.z-.58*s.facing*Math.sin(s.angle));
+   }
+   const order=verses[d.beats]||[];
+   hooks.forEach((o,i)=>{
+     o.visible=!!task&&i<order.length;
+     if(!o.visible)return;
+     const x=places.shields.x+(i-(order.length-1)/2)*1.47;
+     o.position.set(x,height(x,rackZ)+.03,rackZ);
+     const item=i<task.index?at(0,-8,.91,shield(order[i],true)):i===task.index?hinge:peg;
+     o.material.map=texture(mount+item);
    });
    crucible.visible=!!d.hot;
    if(d.hot)crucible.position.set(s.x+.9*Math.cos(s.angle),height(s.x,s.z)+1.1,s.z-.9*Math.sin(s.angle));

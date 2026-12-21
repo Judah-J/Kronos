@@ -7,9 +7,13 @@ export const projects={
    ['Cinch the stern',315,153,348,209,'creak']
  ]},
  bundle:{title:'Swaddled stone',perks:['Ready to present to Cronus.','The folded seam saves one flax.','A hidden pocket · Save one flax and pack two rations.'],steps:[
-   ['Fold the left corner across the stone',184,179,306,154,'cloth'],
-   ['Tuck the right corner underneath',365,175,249,136,'cloth'],
-   ['Bring the hem up to hide the stone',274,210,276,116,'flax']
+   ['Unroll the linen across the bench',205,161,349,161,'cloth'],
+   ['Set the stone on the centre fold',385,103,275,145,'stone'],
+   ['Draw the left corner over the stone',196,166,309,148,'cloth'],
+   ['Tuck the right corner beneath it',353,165,243,146,'cloth'],
+   ['Lift the embroidered hem',274,213,276,112,'cloth'],
+   ['Pass the cord over the bundle',224,158,326,153,'flax',null,[275,106]],
+   ['Draw the end through the loop',326,153,255,165,'flax',null,[283,178]]
  ]},
  boots:{title:'Leather sandals',perks:['Sprint faster across the island.','Run even faster with a snug fit.','Winged heels · Faster sprint and shorter dodge recovery.'],steps:[
    ['Cut the hide along the sole',211,91,245,190,'wood','knife'],
@@ -116,12 +120,24 @@ function skiff(i,t,p){
 }
 const wrap='#f4d6a2';
 function swaddle(i,t,p){
- const cloth=shape('M188 138L280 100L365 139L353 206L206 213Z','#aa7048');
- const stone=shape('M240 176L246 102L263 83L291 86L309 115L315 182L279 200Z','#60584c')+stroke('M258 112L269 99H285','#a99b82',4);
- const left=shape('M225 199L221 137L'+(i===0?point(p):'313 154')+'L321 185Z',wrap);
- const right=shape('M328 198L336 123L'+(i===1?point(p):'239 139')+'L235 172Z','#d8b67c');
- return cloth+stone+left+(i?right:'')+(i>=2?shape('M230 173L'+(275-45*t)+' '+p.y+'Q285 '+(p.y-18)+' 322 '+(p.y+3)+'L317 205L242 206Z',wrap)+key(244,190,4,dark)+
- (t>.92?shape('M242 115Q242 68 287 79Q313 86 310 120L269 107Z',wrap):''):'');
+ const hand=point(p),u=i?353:p.x;
+ const pebble=(x,y,k)=>at(x,y,k,shape('M-38 27L-35 -27L-17 -49L13 -53L35 -31L40 19L15 46L-25 43Z','#64584b')+
+    shape('M-35 -26L-17 -48L13 -52L-5 -27L-21 -11Z','#afa289','none')+stroke('M-25 16L-17 32L-2 34','#423c35'));
+ const cloth=shape('M195 110L'+u+' 110V210L195 211Z',wrap)+
+   times(4,j=>stroke('M196 '+(126+j*23)+'L'+u+' '+(125+j*23),'#be925e',1.3))+
+   key(199,204,Math.floor(Math.max(0,u-202)/16),dark);
+ if(!i)return cloth+block(p.x-10,104,19,108,'#c69c68',8)+oval(p.x,109,9,6,wrap)+pebble(385,103,.61);
+ if(i===1)return cloth+stroke('M275 113V190','#be925e',3)+pebble(p.x,p.y,.61+t*.39);
+ const tip=i===2?hand:'309 148',right=i===3?hand:'243 146';
+ const border=shape('M226 110L240 86Q273 58 311 88L325 132L319 200Q278 223 230 198Z',wrap);
+ const left=shape('M221 102Q252 111 '+tip+'L304 182L230 200Z','#fae4b7')+stroke('M230 111L'+tip,'#be925e',3);
+ const flank=shape('M328 104Q294 132 '+right+'L246 178L318 191Z','#dcaf77')+stroke('M320 116L'+right,'#a95d39',4);
+ const top=i===4?p.y:112;
+ const hem=shape('M228 198Q220 185 231 '+top+'Q270 '+(top+19)+' 321 '+top+'L318 197Q271 226 228 198Z',wrap)+
+   stroke('M230 '+(top+3)+'Q270 '+(top+22)+' 318 '+(top+4),clay,5)+key(239,192,4,dark);
+ const cord=i===5?rope('M225 158Q236 139 '+hand):i>5?rope('M224 158Q274 137 326 153')+rope('M326 153Q299 174 276 162Q258 145 271 139Q290 134 283 159L'+hand):'';
+ const spread=i<4?shape('M226 175L324 175L324 213L224 213Z',wrap)+key(237,209,5,dark):'';
+ return (i<3?cloth:'')+border+(i<4?pebble(275,145,1):'')+left+(i<3?shape('M319 112L356 111V207L319 197Z',wrap):flank)+spread+(i>=4?hem:'')+cord;
 }
 const sole=shape('M-21 -33Q-15 -62 16 -45Q32 -33 20 -2L14 40Q-7 59 -20 41L-15 2Z',leather)+stroke('M-14 -31Q-4 -44 11 -38M-12 37Q1 45 10 36',gold);
 const straps=stroke('M-20 -19L16 15M20 -19L-15 14M-15 19L12 26M-11 29L11 20',gold,7);
@@ -196,7 +212,7 @@ export function finished(id,grade,dye){
  const p={x:276,y:116};
  const preview={
    line:()=>plank+at(276,149,.95,coil),repair:()=>plank+at(276,149,.5,coil),
-   bundle:()=>swaddle(2,1,p),vessel:()=>vessel(3,1,p),rations:()=>meal(1,1,p),
+   bundle:()=>swaddle(6,1,{x:255,y:165}),vessel:()=>vessel(3,1,p),rations:()=>meal(1,1,p),
    boots:()=>sandals(2,1,{x:294,y:111}),torch:()=>firebrand(2,1,p),
    seal:()=>stamp(2,1,{x:279,y:146}),cloak:()=>block(204,96,137,105,dye==='sea'?'#1e6670':'#833a2c')+
      times(4,j=>key(210,116+j*23,8)),thunderbolt:()=>at(277,153,1.5,bolt,30)

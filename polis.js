@@ -1,4 +1,4 @@
-import {watch,watchSave,freshWatch,strength,fortress} from './watch.js?v=20261220-watch1';
+import {watch,watchSave,freshWatch,strength,fortress} from './watch.js?v=20261220-clay1';
 // The High Shore. One orthographic grid step is one building footprint.
 // The settlement clock advances only during play. A backup never contains story state.
 export const supplies=['wood','flint','clay','grain','tile'];

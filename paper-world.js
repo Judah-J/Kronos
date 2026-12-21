@@ -1,10 +1,10 @@
 import * as T from './vendor/three.module.min.js';
-import {plots,walls,indoors,palace,hallZ,columns,roomWalls,tables,roomSites,feast,closedBronze,siege} from './districts.js?v=20261220-watch1';
-import {channel,widthAt,surface,lip} from './ridges.js?v=20261220-watch1';
-import {places,height,terrainHeight,docks} from './island.js?v=20261220-watch1';
-import {Clay,courtyard} from './terrain.js?v=20261220-watch1';
-import {stationArt} from './work-art.js?v=20261220-watch1';
-import {appearance} from './figures.js?v=20261220-watch1';
+import {plots,walls,indoors,palace,hallZ,columns,roomWalls,tables,roomSites,stair,feast,closedBronze,siege} from './districts.js?v=20261220-clay1';
+import {channel,widthAt,surface,lip,smooth} from './ridges.js?v=20261220-clay1';
+import {places,height,terrainHeight,docks,shore} from './island.js?v=20261220-clay1';
+import {Clay,courtyard} from './terrain.js?v=20261220-clay1';
+import {stationArt} from './work-art.js?v=20261220-clay1';
+import {appearance} from './figures.js?v=20261220-clay1';
 
 const ivory='#f8d497',umber='#59382c',ink='#2f2323',clay='#b65030',stone='#cca473',sea='#498789';
 function clayModel(){
@@ -40,14 +40,26 @@ function cord(parent,points,color=umber,width=.055){
  const o=new T.Mesh(new T.TubeGeometry(path,20,width,5,false),new T.MeshBasicMaterial({color}));parent.add(o);return o;
 }
 function waterArt(scene){
- const g=new T.BufferGeometry(),pts=[],uv=[],indices=[];
- for(let i=0;i<=420;i++){
-   const z=i/5-20.8,w=widthAt(z)-.18;
-   for(const k of [-1,1]){
-     pts.push(channel(z)+k*Math.max(.1,w),surface(z)+.08,z);uv.push((k+1)/2,z/9);
+ const g=new T.BufferGeometry(),pts=[],uv=[],tints=[],indices=[];
+ // A continuous surface follows the cut in the ground, including the cascade.
+ // A curved lip at the mouth fades to sea level instead of ending in a straight edge.
+ const cols=16;
+ for(let i=0;i<=450;i++){
+   const z=i/5-20.8,w=Math.max(.02,widthAt(z)+.12);
+   for(let j=0;j<=cols;j++){
+     const k=j/cols,x=channel(z)+(2*k-1)*w;
+     const exit=z>48?smooth((.018-shore(x,z)+.016*Math.cos(x*.85)+.01*Math.sin(2.4*x))/.052):0;
+     const y=surface(z)+.08;
+     pts.push(x,y-(y+.04)*exit,z);
+     tints.push(1,1,1,1-smooth((exit-.01)/.93));
+     uv.push(k,(z-4.85*smooth((-z-7.6)/1.3))/9);
+     if(i&&j){
+        const a=i*(cols+1)+j,b=a-cols-1;
+        indices.push(b-1,b,a-1,a-1,b,a);
+     }
    }
-   if(i&&(z<=-8.4||z>=-7))indices.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1);
  }
+ g.setAttribute('color',new T.Float32BufferAttribute(tints,4));
  g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);
  const c=document.createElement('canvas');c.width=512;c.height=384;
  const ctx=c.getContext('2d');
@@ -66,20 +78,15 @@ function waterArt(scene){
    ctx.lineWidth=13;ctx.strokeStyle='#abc6a2';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,384);ctx.stroke();
  }
  const tex=new T.CanvasTexture(c);tex.wrapT=T.RepeatWrapping;tex.colorSpace=T.SRGBColorSpace;
- const river=new T.Mesh(g,new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));scene.add(river);
- // Uneven torn edges and ink lines stay on the face of the falls.
+ const river=new T.Mesh(g,new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,vertexColors:true,transparent:true,depthWrite:false}));
+ river.renderOrder=-10;scene.add(river);
+ // Draw scalloped foam on the water, with no second sheet crossing the drop.
  const sheet=clayModel();
- for(let i=0;i<38;i++){
-   const x=channel(-8)-3.28+i*.169,y=5.42+.035*Math.sin(i),b=.33+.18*Math.sin(2*i)**2;
-   const col=new T.Color(['#81b5a7','#8ebeb0','#b4cfaf','#88b5ae','#7cb7ac'][Math.floor(i/3)%5]);
-   sheet.quad([x,y,-8.55],[x+.178,y,-8.55],[x-.19,b,-7.04],[x-.36,b,-7.04],col);
-   if(i%2===0){
-     const l=.7+(i%7)*.4;
-     sheet.tri([x+.04,4.92,-8.17],[x+.1,4.8,-8.13],[x-.22,l,-6.98],new T.Color('#d4e3c5'));
-   }
-   sheet.tri([x-.32,b,-7.03],[x-.14,b,-6.58],[x-.05,b+.19,-6.99],new T.Color('#f1e7c6'));
+ for(let j=0;j<22;j++){
+   const x=channel(-7.3)-3.35+j*.312,z=-7.32+.12*Math.sin(j*4.5),y=surface(z)+.106;
+   sheet.quad([x-.17,y,z],[x+.21,y,z-.04],[x+.25,y,z+.12],[x+.03,y,z+.22+.13*Math.sin(j)],new T.Color(j%3?'#efe3b7':'#c5d7b5'));
  }
- const foam=sheet.finish();scene.add(foam);return tex;
+ scene.add(sheet.finish());return tex;
 }
 // Painted paving. The motif has no collision and fades under attack warnings.
 function pavement(){
@@ -114,7 +121,7 @@ function pavement(){
  }
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
  const tile=new T.Mesh(new T.PlaneGeometry(30.48,30.48),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
- tile.rotation.x=-Math.PI/2;tile.position.set(0,1.025,260);return tile;
+ tile.rotation.x=-Math.PI/2;tile.position.set(0,1.025,260);tile.renderOrder=-8;return tile;
 }
 function furnishHomes(root,tex){
  const interiors=new Map();
@@ -216,17 +223,27 @@ export function installDistricts(scene,tex,person,clickables){
  // Exterior masonry rises out of the same footprints used by collision.
  function buildWall(x,z,w,d,y,h,indoor=false){
    const m=clayModel(),n=Math.ceil(Math.max(w,d)/2.2),across=w>d;
+   if(indoor){
+     // One unbroken coping per wall run. Flush joints, no intersecting caps.
+     const low=clayModel();
+     const trim=(model,at,high,c)=>model.box(x,at,z,w,high,d,c);
+     trim(low,y-.1,.48,umber);trim(low,y+.38,.11,clay);
+     trim(m,y+.49,h-.89,stone);trim(m,y+h-.4,.09,clay);
+     trim(m,y+h-.31,.31,ivory);trim(m,y+h,.16,umber);
+     const top=m.finish();insideGroup.add(low.finish(),top);
+     top.userData.cutaway=true;veil(top,x,z,w/2,d/2,h+1);return top;
+   }
    for(let i=0;i<n;i++){
      const a=x+(across?w*((i+.5)/n-.5):0),b=z+(across?0:d*((i+.5)/n-.5));
-     const base=indoor?y:height(a,b);
-     m.box(a,base-(indoor?.1:2),b,across?w/n:w,h+(indoor?.1:2),across?d:d/n,i%3?stone:'#c39a68');
+     const base=height(a,b);
+     m.box(a,base-2,b,across?w/n:w,h+2,across?d:d/n,i%3?stone:'#c39a68');
      if(!indoor){
        for(let j=0;j<4;j++)m.box(a,base+j*.77+.2,b,across?w/n-.055:w+.035,.71,across?d+.032:d/n-.05,(j+i)%3?stone:'#b99167');
        if(across)fret(m,a,base+h-.52,b+d*.5+.036,4,w/n/4);
        if(i%2===0)m.box(a,base+h+.15,b,1,.53,.92,ivory);
      }
      m.box(a,base+h,b,across?w/n+.01:w+.14,.15,across?d+.14:d/n+.01,umber);
-     if(indoor)m.box(a,base+.42,b,across?w/n:w+.02,.21,across?d+.02:d/n,clay);
+
    }
    const o=m.finish();scene.add(o);veil(o,x,z,w/2,d/2,h+1);return o;
  }
@@ -362,25 +379,94 @@ export function installDistricts(scene,tex,person,clickables){
  }
  // The interior is an independent floor. The two side aisles share the same doors as the chart.
  const ground=clayModel(),banquet=clayModel(),house=clayModel();
+ // The palace is a cutaway, with a dark ceramic ground beyond its footprint.
+ const backing=new T.Mesh(new T.PlaneGeometry(270,156),new T.MeshBasicMaterial({color:0x34241e}));
+ backing.rotation.x=-Math.PI/2;backing.position.set(43,.35,260);insideGroup.add(backing);
  const tile=(m,x,z,w,d,c)=>m.box(x,.72,z,w,.28,d,c);
  tile(ground,0,260,72,40,'#d3b07e');tile(ground,0,233,40,14,'#cfab7c');tile(ground,0,287,40,14,'#cfab7c');
  for(const [a,b,w,d] of roomWalls)buildWall(a,hallZ+b,w,d,1,3.3,true);
  for(const [x,z] of columns)column(ground,x,1,260+z,4.17);
  for(const side of [-1,1]){
-   for(let i=0;i<12;i++)ground.box(side*16,1,236-i*.5,6,(i+1)*.25,.51,stone);
+   const x=side*15.75,z0=stair.foot,top=z0-stair.tread*stair.count,h=stair.count*stair.rise;
+   ground.box(x,1,(226.5+top)/2,7.5,h,top-226.5,'#b77749');
+   for(let i=0;i<stair.count;i++){
+     const z=z0-(i+.5)*stair.tread,y=(i+1)*stair.rise;
+     ground.box(x,1,z,7.5,y,stair.tread,i%2?'#e1b985':'#d4aa79');
+     ground.box(x,1+y-.06,z+stair.tread*.5+.011,7.46,.06,.02,umber);
+   }
+   // Low cheek walls prevent stepping sideways through a raised platform.
+   for(let i=0;i<10;i++){
+     const z=227+i;
+     ground.box(side*12,1,z,.36,height(x,z-.35)-.23,1,umber);
+     ground.box(side*12,height(x,z-.35)+.77,z,.4,.12,1,ivory);
+   }
+   for(const k of [-1,1]){
+     const u=x+2.51*k;
+     column(ground,u,3,227.36,3.14);
+     pot(ground,u,3,228.44,.81);
+   }
+   ground.box(x,6.14,227.4,6.5,.6,1.22,clay);fret(ground,x,6.21,228.08,10);
+   ground.box(x,3.08,226.58,4,2.96,.15,ink);
+   panel(insideGroup,tex(side<0?'gaia':'ouranos'),x,4.57,226.69,2.15,2.75);
+   ground.box(x,3.007,229.3,4.36,.02,4.2,umber);
+   for(let i=-2;i<=2;i++)ground.box(x+2*i*.37,3.03,229.3,.65,.018,4.12,clay);
    for(let i=0;i<22;i++){
      const a=-15.75+i*1.5,b=side*16;
-     for(const [x,z] of [[a,260+b],[b,260+a]])ground.box(x,1,z,1.45,.026,1.45,i%2?umber:clay);
+     ground.box(a,1,260+b,1.45,.026,1.45,i%2?umber:clay);
+     if(i>0&&i<21)ground.box(b,1,260+a,1.45,.026,1.45,i%2?umber:clay);
    }
    for(let i=0;i<8;i++)pot(ground,-33+i*1.39,1,side*18+260,1.13);
  }
  for(const [x,z,w,d] of tables){
    banquet.box(x,1.71,z+260,w,.32,d,umber);
    for(const k of [-1,1])for(const j of [-1,1])banquet.box(x+k,1,z+260+j*2.8,.33,.72,.33,clay);
-   for(let i=-2;i<3;i++)banquet.ring(x,2.03,z+260+i,.29,.43,.16,14,ivory);
+   for(let i=-2;i<3;i++){
+      banquet.ring(x-.44,2.03,z+260+i,.29,.43,.16,14,ivory);
+      banquet.ring(x-.44,2.19,z+260+i,.28,.21,.14,12,i%2?'#b75426':'#dc923c');
+      if(i%2)pot(banquet,x+.62,2.03,z+260+i,.84);
+      else banquet.ring(x+.62,2.03,z+260+i,.22,.32,.27,12,clay);
+   }
  }
  const feastTables=banquet.finish();insideGroup.add(feastTables);
- ground.box(0,1,228,4,1.42,2,umber);ground.box(0,2.4,227.15,4,3,.31,clay);fret(ground,0,4.68,227.32,6);
+ // A lion-footed seat, flanked by oil lamps. The aisle stays clear of collision.
+ for(const k of [-1,1]){
+   for(const z of [227.54,228.67]){
+     ground.ring(k*1.51,1,z,.26,.16,1.19,10,umber);
+     ground.ring(k*1.51,1,z,.35,.22,.15,10,'#d6a558');
+   }
+   ground.box(k*1.66,2.34,228,.24,.63,1.68,umber);
+   ground.box(k*1.66,2.97,228,.36,.12,1.83,'#e2ad5a');
+   ground.box(k*1.71,2.14,227.18,.2,3.43,.38,umber);
+   ground.ring(k*1.71,5.55,227.18,.21,.04,.46,9,'#e2ad5a');
+   for(let j=0;j<4;j++){
+     const x=k*(2.46+j*.49);
+     ground.box(x,1,231,.24,.035,7.58,j%2?clay:umber);
+   }
+ }
+ ground.box(0,2.11,228,3.64,.24,1.86,umber);
+ ground.box(0,2.35,228,3.05,.22,1.52,clay);
+ ground.box(0,2.36,227.15,3.25,3,.31,clay);
+ ground.box(0,2.59,227.35,2.99,2.08,.08,ink);
+ fret(ground,0,4.77,227.4,5);
+ const royalImage=panel(insideGroup,tex('kronos'),0,3.65,227.42,1.62,1.98);
+ const lights=[];
+ for(const k of [-1,1]){
+   const x=k*3.2;
+   ground.ring(x,2.96,227.5,.2,.52,.21,10,ink);
+   const lamp=clayModel();
+   for(let j=-1;j<2;j++){
+      const a=.22*j;
+      lamp.tri([a-.22,0,0],[a+.24,0,0],[a+.14,1-Math.abs(j)*.4,0],new T.Color(j?'#ed792d':'#ffe082'));
+   }
+   const flame=lamp.finish();flame.position.set(x,3.16,227.5);insideGroup.add(flame);lights.push(flame);
+ }
+ // The runner connects the entrance to the mosaic.
+ ground.box(0,1,286.9,5.15,.021,13.8,umber);
+ for(let j=0;j<22;j++){
+   const z=280.4+j*.62;
+   ground.box(0,1.021,z,4.22,.016,.59,j%2?clay:'#993f26');
+   for(const side of [-1,1])ground.box(side*2.32,1.021,z,.18,.019,.41,ivory);
+ }
  for(let i=0;i<6;i++){
    const x=23+i*2;
    panel(insideGroup,tex('caryatid.svg'),x,3.26,278,1.64,4.68);
@@ -399,7 +485,29 @@ export function installDistricts(scene,tex,person,clickables){
  insideGroup.add(ground.finish(),house.finish(),paving);
  scene.add(fixed.finish());
  const station=person(103,257,'baker',3),courtActor=person(0,260,'herald',3);
- const indoorsPeople=[station,courtActor];
+ const residents=Array.from({length:5},()=>person(0,260,'watchman',3.07));
+ const indoorsPeople=[station,courtActor,...residents];
+ // The same hall shows the feast, five empty places, then a broken royal seal.
+ const screen=clayModel(),memorial=clayModel(),broken=clayModel();
+ for(const side of [-1,1]){
+   const x=side*6.2;
+   for(let i=0;i<4;i++)screen.box(x+i*.48,1.32,226.65,.47,3.27,.17,i%2?clay:'#8c341f');
+   fret(screen,x+.72,1.35,226.81,4,.48);
+   pot(ground,side*3.2,1,227.5,1.48);
+   for(const z of [244.5,275.5]){
+     for(let i=0;i<3;i++)pot(ground,side*(33.5-i*1.4),1,z,.98);
+   }
+ }
+ for(let i=0;i<5;i++){
+    const x=24+i*2;
+    memorial.box(x,1,254,.92,.49,.88,umber);
+    memorial.box(x,1.49,254,1,.11,.94,ivory);
+    memorial.ring(x,1.6,254,.18,.25,.14,12,clay);
+ }
+ for(let i=0;i<6;i++)broken.box(-1.5+i*.54,1,229.2+.16*(i%2),.47,.09,.37,i%2?clay:umber);
+ const royal=screen.finish(),empty=memorial.finish(),ruin=broken.finish();
+ insideGroup.add(royal,empty,ruin);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  for(const o of indoorsPeople)clickables.push(o);
  const trail=new T.Mesh(new T.RingGeometry(.73,.9,32),new T.MeshBasicMaterial({color:0xffe488,side:T.DoubleSide}));
  trail.rotation.x=-Math.PI/2;scene.add(trail);
@@ -412,6 +520,14 @@ export function installDistricts(scene,tex,person,clickables){
    const d=s.deeds,r=d.reign,inside=indoors(s.z),q=r.route;
    insideGroup.visible=inside;
    if(inside){
+     royalImage.visible=s.chapter>=1&&!d.fallen;
+     for(const flame of lights){
+       flame.visible=feast(s)||siege(s)||!!d.fallen;
+       flame.scale.y=reduced.matches?1:1+.13*Math.sin(t*9+flame.position.x);
+       flame.rotation.y=angle;
+     }
+     royal.visible=s.chapter>=1&&!d.fallen;ruin.visible=!!d.fallen;
+     empty.visible=s.chapter===1&&s.beat>=3||s.chapter===2||s.chapter===3&&s.beat<2;
      paving.material.opacity=s.encounter?.28:.79;
      for(const [id,room] of interiors)room.visible=id===r.house;
    }
@@ -439,21 +555,27 @@ export function installDistricts(scene,tex,person,clickables){
      swingRope.position.sub(from.multiplyScalar(scale).applyQuaternion(swingRope.quaternion));
    }
    fires.visible=!!r.chambers.cliff;feastTables.visible=feast(s)&&!s.encounter;
-   const sites=roomSites(s),goal=sites.find(p=>p.key==='court');
+   const sites=roomSites(s),goal=sites.find(p=>p.key==='court'),voices=sites.filter(p=>p.words);
    for(const [i,o] of indoorsPeople.entries()){
-     const p=i?goal:sites.find(o=>o.key==='work'||o.key==='kitchen');
+     const p=i>=2?voices[i-2]:i?goal:sites.find(o=>o.key==='work'||o.key==='kitchen');
      o.visible=!!p&&!s.encounter&&!s.conversation&&!(goal?.sprite===p?.sprite&&!i);
      if(!o.visible)continue;
-     o.position.set(p.x,height(p.x,p.z),p.z);o.userData.target=p;o.material.map=tex(appearance(p.sprite,s));
+     const phase=t*1.52+i*4.1,walk=i>=2&&!reduced.matches&&p.key!=='east'&&Math.hypot(p.x-s.x,p.z-s.z)>3;
+      const dz=walk?Math.sin(phase)*1.1:0;
+      o.position.set(p.x,height(p.x,p.z+dz),p.z+dz);o.userData.target=p;
+      const moving=walk&&Math.abs(Math.cos(phase))>.31;
+      o.material.map=tex(appearance(p.sprite,s)+(moving?'-step-'+(Math.floor(t*6)%8):''),i>=2&&p.x>0);
+      o.material.rotation=walk?.022*Math.sin(phase*3):0;
    }
    trail.visible=!!goal&&!s.encounter&&!s.conversation;
    if(trail.visible)trail.position.set(goal.x,height(goal.x,goal.z)+.08,goal.z);
    const sn=Math.sin(angle),cs=Math.cos(angle);
    for(const {o,x,z,w,d,h} of fades){
-     if(!o.visible)continue;
+     if(!o.visible&&!o.userData.cutaway)continue;
      let fade=false;
      for(let i=.1;i<h*1.28+1;i+=.5)if(Math.abs(s.x+i*sn-x)<w+.62&&Math.abs(s.z+i*cs-z)<d+.62){fade=true;break;}
-     if(o.userData.cut===fade)continue;
+     if(o.userData.cutaway){o.visible=!fade;continue;}
+      if(o.userData.cut===fade)continue;
      o.userData.cut=fade;o.userData.clickable=!fade;
      o.material.transparent=fade||!!o.material.map;o.material.depthWrite=!fade;o.material.opacity=fade?.16:1;o.material.needsUpdate=true;
    }

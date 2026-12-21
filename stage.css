@@ -1,6 +1,6 @@
 #stage:has(#conversation:not([hidden])){height:clamp(500px,72dvh,830px);touch-action:pan-y;container-type:size}
 #stage:has(#conversation:not([hidden]))>:not(#world,.grain-layer,#conversation){visibility:hidden}
-#conversation,.theatre,.company,.choristers,.script{position:absolute;inset:0}
+#conversation,.theatre,.company,.script{position:absolute;inset:0}
 #conversation{isolation:isolate;z-index:9;overflow:hidden;touch-action:pan-y;background:linear-gradient(#1d120d33,transparent 32% 62%,#180d057d)}
 .theatre{pointer-events:none}
 .theatre[data-effect=dark],.theatre[data-effect=silence]{background:#1612234d}
@@ -44,10 +44,6 @@
 [data-pose=fall]{transform:rotate(68deg) translateX(30%);transform-origin:50% 88%;--raise:-96deg}
 [data-pose=leave]{animation:leave 2.2s ease-in forwards;--step:-24deg;--back:20deg}
 [data-pose=leave] .puppet{transform:scaleX(-1)}.side1[data-pose=leave] .puppet{transform:scaleX(1)}
-.choristers{display:flex;align-items:end;justify-content:center;opacity:0;transform:translateY(25%);transition:all .6s}
-.choristers svg{height:72%;width:9%;filter:drop-shadow(0 0 4px #e9bc78)}
-.singing .choristers{opacity:1;transform:none}
-.singing .performer{filter:brightness(.52)}
 .drape{position:absolute;inset:0 49% 0 0;z-index:3;background:repeating-linear-gradient(93deg,#451313,#942e20 9%,#4d100e 16%);border-inline:5px double #d9a359;animation:openDrape .72s ease-in-out both;--exit:-101%}
 .drape.right{inset:0 0 0 49%;--exit:101%}
 .closing .drape{animation:shutDrape .35s both}
@@ -100,8 +96,6 @@
 }
 
 .performer:is([data-pose=kneel],[data-pose=sit]):before{bottom:17%}
-.choristers{inset:28% 8% 34%;justify-content:flex-start}
-.choristers svg:nth-child(2){margin-left:auto}
 @media(max-width:650px){
  .script .answer{padding:5px 7px;line-height:1.05}
  .script .answer span{line-height:1.12}
@@ -141,3 +135,27 @@
 
 .world-label.chatter{border-radius:12px;padding:6px 10px;background:#fff0cc;color:#382011;font-size:15px;border:1px solid #392414}
 .world-label.chatter:after{content:'';position:absolute;top:100%;left:50%;border:6px solid transparent;border-top-color:#fff0cc}
+
+.frieze{position:absolute;z-index:1;display:flex;justify-content:space-evenly;align-items:flex-end;left:50%;transform:translateX(-50%);bottom:16%;height:15%;width:min(100%,133cqh);background:linear-gradient(90deg,transparent,#c07840 12%,#e5a259 50%,#ba683a 90%,transparent);border-block:5px double #2a1a11;box-shadow:0 2px #ddaa62,0 -2px #ddaa62;pointer-events:none}
+.frieze>div{min-width:0;height:100%;animation:riseBand .45s ease-out backwards;animation-delay:calc(.07s * var(--i))}
+.frieze svg{display:block;width:100%;height:100%;overflow:visible}
+.frieze .arm{transform-origin:116px 83px;transform:rotate(var(--stance))}
+.frieze .knees,.frieze .tear{display:none}
+.frieze>div:nth-last-child(-n+6) svg{transform:scaleX(-1)}
+.frieze:not(.titans)>div:nth-child(-n+3) svg{transform:none}
+.frieze.guests>div:nth-child(3) svg{transform:scaleX(-1)}
+.frieze.roots{background:linear-gradient(178deg,#371f18,#854626 45%,#3a1f1b);border-color:#dc9150;overflow:hidden}
+.frieze.roots>div{height:119%;margin-bottom:-4cqh;filter:drop-shadow(0 0 2px #e79551)}
+.banded .performer{height:32%;bottom:36%}
+.performer[data-id=giant] .puppet,.performer[data-id=cyclops] .puppet{scale:1.12;transform-origin:50% 92%}
+.performer[data-id=giant] .hekaton{transform-origin:102px 111px;animation:raiseHands 4s ease-in-out alternate infinite}
+.performer[data-id=giant] .row1,.performer[data-id=giant] .row3{animation-direction:alternate-reverse}
+@keyframes raiseHands{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes riseBand{from{opacity:0;transform:translateY(15%)}}
+@media(max-width:650px){.frieze.titans{height:10%;bottom:19%}.frieze.roots{height:12%;bottom:17%}}
+@media(prefers-reduced-motion:reduce){.frieze>div,.performer[data-id=giant] .hekaton{animation:none}}
+
+.frieze.hearth>div{transition:opacity .65s,translate .65s;transition-delay:calc(.12s * var(--i))}
+.frieze.hearth.hidden-children{background:#251c19;overflow:hidden}
+.frieze.hearth.hidden-children>div{opacity:.36;translate:0 31%}
+.frieze.roots>div:nth-child(2n) .body{transform-origin:92px 149px;transform:rotate(calc(7deg - var(--i) * 4deg))}

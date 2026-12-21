@@ -1,24 +1,24 @@
-import {installDistricts} from './paper-world.js?v=20261220-watch1';
-import {indoors,roomSites} from './districts.js?v=20261220-watch1';
-import {coastX,coastZ} from './island.js?v=20261220-watch1';
-import {installOlive} from './olive.js?v=20261220-watch1';
-import {installReign} from './empire-art.js?v=20261220-watch1';
-import {swim,deep,depthSites} from './depth.js?v=20261220-watch1';
-import {stationArt} from './work-art.js?v=20261220-watch1';
-import {shoreArt} from './shore-art.js?v=20261220-watch1';
-import {rescue} from './coasts.js?v=20261220-watch1';
-import {createSeasons} from './seasons.js?v=20261220-watch1';
-import {arenaArt} from './arena.js?v=20261220-watch1';
-import {installLandmarks} from './landmarks.js?v=20261220-watch1';
-import {animalPortrait,animalKinds} from './animals.js?v=20261220-watch1';
-import {portrait,appearance,lead} from './figures.js?v=20261220-watch1';
+import {installDistricts} from './paper-world.js?v=20261220-clay1';
+import {indoors,roomSites} from './districts.js?v=20261220-clay1';
+import {coastX,coastZ} from './island.js?v=20261220-clay1';
+import {installOlive} from './olive.js?v=20261220-clay1';
+import {installReign} from './empire-art.js?v=20261220-clay1';
+import {swim,deep,depthSites} from './depth.js?v=20261220-clay1';
+import {stationArt} from './work-art.js?v=20261220-clay1';
+import {shoreArt} from './shore-art.js?v=20261220-clay1';
+import {rescue} from './coasts.js?v=20261220-clay1';
+import {createSeasons} from './seasons.js?v=20261220-clay1';
+import {arenaArt} from './arena.js?v=20261220-clay1';
+import {installLandmarks} from './landmarks.js?v=20261220-clay1';
+import {animalPortrait,animalKinds} from './animals.js?v=20261220-clay1';
+import {portrait,appearance,lead} from './figures.js?v=20261220-clay1';
 import * as T from './vendor/three.module.min.js';
-import {footing} from './ridges.js?v=20261220-watch1';
-import {charted} from './survey.js?v=20261220-watch1';
-import {flora,illustration} from './flora.js?v=20261220-watch1';
-import {buildWorld,foliage} from './terrain.js?v=20261220-watch1';
-import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261220-watch1';
-import {drawMap} from './map.js?v=20261220-watch1';
+import {footing} from './ridges.js?v=20261220-clay1';
+import {charted} from './survey.js?v=20261220-clay1';
+import {flora,illustration} from './flora.js?v=20261220-clay1';
+import {buildWorld,foliage} from './terrain.js?v=20261220-clay1';
+import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261220-clay1';
+import {drawMap} from './map.js?v=20261220-clay1';
 
 export function createView(canvas){
   let renderer;
@@ -81,6 +81,7 @@ export function createView(canvas){
     const o=person(x,z,file,h);o.scale.x=w;if(mirror)o.material.map=tex(file,true);o.center.y=.018;return o;
   }
   for(const f of foliage){
+    if(f.kind==='olive')continue;
     const size=(f.kind==='olive'?4:5.35)*f.s;
     const tree=cutout(f.x,f.z,f.kind+'.webp',size*(f.kind==='olive'?1.01:.35),size,f.mirror);
     scenerySprites.push(tree);
@@ -106,11 +107,13 @@ export function createView(canvas){
       shadow(p.x,p.z,1.35,.55);continue;
     }
     if(p.site||id==='thorn'||id==='court')continue;
-    const o=person(p.x,p.z,p.sprite,3.1);o.userData.shadow=shadow(p.x,p.z,.74,.44);o.userData.target={kind:'place',id};people.set(id,o);clickables.push(o);
+    const o=person(p.x,p.z,p.sprite,p.sprite==='giant'?5.9:p.sprite==='cyclops'?4.6:3.1);o.userData.shadow=shadow(p.x,p.z,.74,.44);o.userData.target={kind:'place',id};people.set(id,o);clickables.push(o);
   }
   for(const [i,n] of nodes.entries()){
+    if(n.groveTree)continue;
     const shape={wood:['olive',3.85,3.85],flint:['outcrop',1.65,1.1],flax:['flax-plant',1.33,1.68],grain:['barley-plant',1.35,1.67],clay:['outcrop',1.6,.9]}[n.item];
-    const o=cutout(n.x,n.z,shape[0]+'.webp',shape[1],shape[2],i%2===0);
+    const o=n.wildOlive?cutout(n.x,n.z,'olive.webp',4.04*n.s,4*n.s,n.mirror):cutout(n.x,n.z,shape[0]+'.webp',shape[1],shape[2],i%2===0);
+    if(n.wildOlive)shadow(n.x-.1,n.z+.13,1.11*n.s,.51*n.s);
     if(n.item==='clay')o.material.color.set(0xd16d3c);
     o.userData.normal=o.scale.clone();
     const remnant=cutout(n.x,n.z,n.item==='wood'?'branches.webp':shape[0]+'.webp',1.05,.35);
@@ -119,7 +122,9 @@ export function createView(canvas){
     if(n.item==='wood'){o.userData.olive=true;scenerySprites.push(o);}
     o.userData.target={kind:'node',id:n.id};harvest.set(n.id,o);clickables.push(o);
   }
-  const foam=lands.map(l=>{const points=[];for(let i=0;i<180;i++){const a=i*Math.PI/90,r=coast(a);const x=l.rx*r*Math.cos(a),z=l.rz*r*Math.sin(a);points.push(new T.Vector3(l.id==='main'?coastX(x):x,0,l.id==='main'?coastZ(z):z));}const ring=new T.LineLoop(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:0xe0e0b4,transparent:true,opacity:.7}));ring.position.set(l.x,.15,l.z);scene.add(ring);return ring;});
+  const foam=lands.map(l=>{const points=[];for(let i=0;i<180;i++){const a=i*Math.PI/90,r=coast(a);const x=l.rx*r*Math.cos(a),z=l.rz*r*Math.sin(a);const X=l.id==='main'?coastX(x):x,Z=l.id==='main'?coastZ(z):z;
+      const inlet=l.id==='main'&&Z>50&&Math.abs(X-55)<9;
+      points.push(new T.Vector3(X,inlet?-.5:0,Z));}const ring=new T.LineLoop(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:0xe0e0b4,transparent:true,opacity:.7}));ring.position.set(l.x,.15,l.z);scene.add(ring);return ring;});
   const chips=Array.from({length:9},()=>{
     const bit=new T.Mesh(new T.TetrahedronGeometry(.082),new T.MeshBasicMaterial());
     scene.add(bit);return bit;
@@ -285,8 +290,10 @@ export function createView(canvas){
   }
   function pick(x,y){
     uv.set(x/w*2-1,1-y/h*2);rc.setFromCamera(uv,camera);
-    const hit=rc.intersectObjects(clickables.filter(o=>o.visible&&o.parent?.visible!==false&&o.userData.clickable!==false),false)[0];
-    if(hit){const target=hit.object.userData.target;const p=target.kind==='inside'||target.kind==='interior'?target:target.kind==='villager'?currentState.locals.find(v=>v.id===target.id):target.kind==='place'?places[target.id]:target.kind==='animal'?currentState.wildlife.find(a=>a.id===target.id):nodes.find(n=>n.id===target.id);return {point:p,target};}
+    const hit=rc.intersectObjects(clickables.filter(o=>o.visible&&o.parent?.visible!==false&&o.userData.clickable!==false&&(!o.userData.olive||Math.hypot(o.position.x-currentState.x,o.position.z-currentState.z)<90)),false)[0];
+    if(hit){const target=hit.object.userData.target;
+      if(target.kind==='bronze')return {point:target,target};
+      const p=target.kind==='inside'||target.kind==='interior'?target:target.kind==='villager'?currentState.locals.find(v=>v.id===target.id):target.kind==='place'?places[target.id]:target.kind==='animal'?currentState.wildlife.find(a=>a.id===target.id):nodes.find(n=>n.id===target.id);return {point:p,target};}
     plane.constant=0;rc.ray.intersectPlane(plane,point);
     for(let i=0;i<5;i++){plane.constant=-height(point.x,point.z);rc.ray.intersectPlane(plane,point);}
     const ground={x:point.x,z:point.z};
@@ -298,11 +305,11 @@ export function createView(canvas){
     }
     // Let a fingertip land beside a low resource mesh.
     let best=null,min=w<640?15:10;
-    for(const n of nodes){if(!harvest.get(n.id).visible)continue;const q=project(n.x,height(n.x,n.z)+.45,n.z);const delta=Math.hypot(q.x-x,q.y-y);if(delta<min){min=delta;best=n;}}
+    for(const n of nodes){if(!harvest.get(n.id)?.visible)continue;const q=project(n.x,height(n.x,n.z)+.45,n.z);const delta=Math.hypot(q.x-x,q.y-y);if(delta<min){min=delta;best=n;}}
     return best?{point:best,target:{kind:'node',id:best.id}}:{point:ground};
   }
   function labels(){
-    if(!currentState)return [];
+    if(!currentState||currentState.deeds.isles.drum)return [];
     const list=[],s=currentState;
     if(indoors(s.z)){
       if(s.encounter||s.conversation)return [];

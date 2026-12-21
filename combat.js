@@ -1,8 +1,13 @@
-import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261220-watch1';
-import {walkable} from './island.js?v=20261220-watch1';
+import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261220-clay1';
+import {walkable} from './island.js?v=20261220-clay1';
 
-export function beginEncounter(kind, center) {
-  const transient={trail:[],pattern:0,stun:0,pulse:0,glow:0,impacts:[],sample:0};
+export const trials={
+ story:{name:'Story',warning:1.55,opening:1.45,action:1.16,parry:.14,marks:-1},
+ classic:{name:'Classic',warning:1,opening:1,action:1,parry:0,marks:0},
+ heroic:{name:'Heroic',warning:.78,opening:.8,action:.9,parry:-.055,marks:1}
+};
+export function beginEncounter(kind, center, level='classic') {
+  const transient={trial:trials[level]||trials.classic,trail:[],pattern:0,stun:0,pulse:0,glow:0,impacts:[],sample:0};
   if(kind==='typhon')return storm(center,transient);
   if(kind==='boar')return {
     ...transient,kind,home:center,x:center.x,z:center.z,hp:3,max:3,name:'Bronze Boar',
@@ -57,14 +62,15 @@ function windup(b,hero,cue){
  else b.move=(b.phase===1?['reap','rush','hook']:b.phase===2?['hook','rush','reap']:['echo','hook','rush'])[b.pattern++%3];
  b.lastMove=b.move;
  const [duration,hint,sound]=moves[b.move];
- b.mode='warning';b.timer=b.duration=duration-.065*(b.phase-1);b.hint=hint;
+ b.mode='warning';b.timer=b.duration=(duration-.065*(b.phase-1))*b.trial.warning;b.hint=hint;
  b.focus=point(hero);b.origin=point(b);
  const mark=(p,r)=>b.marks.push({...point(p),r});
  switch(b.move){
  case 'stars':
    mark(hero,2.15);
-   for(let j=0;j<(late?5:3);j++){
-     const a=j*Math.PI*2/(late?5:3)+i;
+   const stars=(late?5:3)+b.trial.marks;
+    for(let j=0;j<stars;j++){
+      const a=j*Math.PI*2/stars+i;
      mark({x:hero.x+Math.sin(a)*3.55,z:hero.z+Math.cos(a)*3.55},1.44);
    }
    break;
@@ -73,14 +79,14 @@ function windup(b,hero,cue){
  case 'reap':mark(hero,2.53);mark(b,2.65);break;
  case 'echo':
    mark(hero,2.18);
-   for(const p of b.trail.slice().reverse())if(b.marks.length<5&&b.marks.every(m=>gap(m,p)>1.4))mark(p,1.94);
+   for(const p of b.trail.slice().reverse())if(b.marks.length<5+b.trial.marks&&b.marks.every(m=>gap(m,p)>1.4))mark(p,1.94);
    if(b.marks.length<2)mark(b,2.35);
    break;
  case 'charge':case 'rush':case 'hook':
    b.lane=aim(b,hero,b.move==='charge'?10:b.move==='rush'?7.5:11,b.move==='hook'?1.1:1.43);break;
  }
  if(b.kind==='boar'&&b.move==='charge'&&late){
-   b.mode='feint';b.timer=b.duration=.65;
+   b.mode='feint';b.timer=b.duration=.65*b.trial.warning;
    b.hint='False start · Wait for the gold arrows';
  }
  if(b.watch)mark({x:hero.x+3.4,z:hero.z},2.1);
@@ -88,14 +94,14 @@ function windup(b,hero,cue){
 }
 function opening(b,hero,extra=0){
  clear(b);b.mode='exposed';
- b.timer=b.duration=(b.kind==='kronos'?(hero.deeds.answers.command==='council'?4.5:3.55):1.98)+extra;
+ b.timer=b.duration=(b.kind==='kronos'?(hero.deeds.answers.command==='council'?4.5:3.55):1.98)*b.trial.opening+extra;
  b.hint=b.phase===1?'Sky is open · Strike close':'Charge the sickle · Hold Strike';
  if(b.kind==='kronos'){
    b.breached=b.phase===1;
    b.hint=['','Zeus · Cast lightning','Poseidon · Surge near the king','Hades · Vanish beside the king'][b.phase];
  }
  if(b.kind==='boar'){
-   b.mode='recover';b.timer=b.duration=1.08;
+   b.mode='recover';b.timer=b.duration=1.08*b.trial.opening;
    b.hint=b.flash?'Pillar shattered · Watch its tusks':'Put a pillar between you';
  }
 }
@@ -125,7 +131,7 @@ function release(b,hero,impact,cue){
    opening(b,hero);b.impacts=marks;
    return;
  }
- b.mode='attack';b.timer=b.duration=duration;
+ b.mode='attack';b.timer=b.duration=duration*b.trial.action;
  b.hint=({charge:'Sidestep the tusks',rush:'Sidestep the sickle',hook:'Zeus · Shoot as it returns',wind:'Stand beside a pillar',stomp:'Jump',tide:'Jump or shelter'})[b.move];
 }
 function advanceAttack(b,hero,dt,impact,cue){
@@ -167,7 +173,7 @@ export function breakGuard(b,actor){
   if(b.kind!=='kronos'||b.mode!=='exposed')return false;
   if(b.phase===2&&actor==='poseidon'||b.phase===3&&actor==='hades'){
     b.breached=true;
-    b.timer=b.duration=Math.max(4,b.timer);
+    b.timer=b.duration=Math.max(4*b.trial.opening,b.timer);
     b.hint=actor==='poseidon'?'The tide opens his guard · Switch to Zeus':'Ambush now with Hades';
     return true;
   }
@@ -188,7 +194,7 @@ export function tickEncounter(b,hero,dt,impact,cue=()=>{}){
    const point=along(b.lane.from,b.lane.to,.087*Math.sin(Math.PI*t));
    if(walkable(point.x,point.z))Object.assign(b,point);
    if(b.timer<=0){
-     b.lane=aim(b,hero,10,1.43);b.timer=b.duration=1.19;b.mode='warning';
+     b.lane=aim(b,hero,10,1.43);b.timer=b.duration=1.19*b.trial.warning;b.mode='warning';
      b.hint='Charge · Dodge behind a pillar';cue('duel-snort');
    }
    return;
@@ -214,7 +220,7 @@ export function tickEncounter(b,hero,dt,impact,cue=()=>{}){
  }
  if(b.timer>0)return;
  if(b.mode==='exposed'||b.mode==='recover'){
-   b.mode='approach';b.timer=.64;b.hint=b.kind==='boar'?'Line up the next pillar':'Watch his hands';
+   b.mode='approach';b.timer=.64*b.trial.opening;b.hint=b.kind==='boar'?'Line up the next pillar':'Watch his hands';
  }else windup(b,hero,cue);
 }
 

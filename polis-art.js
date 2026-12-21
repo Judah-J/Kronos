@@ -1,7 +1,7 @@
 // Painted paper pieces on an oblique ground plane. Roofs and walls use the same
 // projection as the plots so even adjacent houses meet at the correct edge.
-import {sources,cells,angleRadius,plans,has,here,same,snap,readyAt,distance,irrigated} from './polis.js?v=20261220-watch1';
-import {portrait} from './figures.js?v=20261220-watch1';
+import {sources,cells,angleRadius,plans,has,here,same,snap,readyAt,distance,irrigated} from './polis.js?v=20261220-clay1';
+import {portrait} from './figures.js?v=20261220-clay1';
 export const iso=({x,z})=>[(x-z)*72,(x+z)*38];
 export const inverse=(x,y)=>({x:x/144+y/76,z:y/76-x/144});
 const charcoal='#38271f',bone='#f3d69f',paints=['#ac4930','#2a6869','#666738','#c88930'];

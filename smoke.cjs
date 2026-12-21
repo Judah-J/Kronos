@@ -19,7 +19,12 @@ if(fixture)await p.route('**/engine.js?*',async route=>{
  await route.fulfill({response:resp,body:await resp.text()+'\nexport function seed(part){Object.assign(state,part);resetMotion();stopTravel();refreshNear();changed();}\n'});
 });
 await p.goto(process.env.KRONOS_URL||'http://localhost:8000/');
-await p.locator('.skip').click();
+await p.locator('[data-trial="'+(fixture?'heroic':'classic')+'"]').click();await p.locator('.skip').click();
+if(fixture){
+ await p.reload();await p.locator('#pause').click();await p.getByRole('button',{name:'Difficulty · Heroic'}).click();
+ await p.locator('[data-trial="story"]').click();await p.locator('#pause').click();
+ await p.getByRole('button',{name:'Difficulty · Story'}).click();await p.locator('[data-trial="classic"]').click();
+}
 await p.waitForTimeout(550);
 await p.evaluate(async()=>{
   const version=new URL(document.querySelector('script[src*="screen.js"]').src).search;
@@ -214,6 +219,13 @@ if(!fixture){
 if(fixture){
  await p.evaluate(()=>{
    shut();test(!s().paused,'cleft closed');
+   const forest=a.nodes.filter(n=>n.wildOlive&&!n.groveTree);
+   test(forest.length>20&&new Set(forest.map(n=>n.id)).size===forest.length,'harvestable olive IDs');
+   const tree=forest.filter(n=>a.landAt(n.x,n.z)==='main').sort((a,b)=>Math.hypot(a.x-s().x,a.z-s().z)-Math.hypot(b.x-s().x,b.z-s().z))[0];
+   const wood=g.count('wood');
+   test(g.goTo(tree,{kind:'node',id:tree.id}),'path to wild olive');waitFor(()=>g.count('wood')===wood+1,'harvest wild olive');
+   test(!g.available(tree),'only cut once');
+   console.log(forest.length,'additional olives');
    g.seed({inventory:{wood:24,flax:24,grain:8,hide:6,wool:5,provisions:5,flint:9,ore:1},actor:'kronos',chapter:1,beat:0});
    gather('clay');gather('clay');gather('flint');gather('grain');
    test(s().inventory.clay===2,'clay');
@@ -244,7 +256,13 @@ if(fixture){
           const box=socket.getBoundingClientRect(),source=grip.getBoundingClientRect();
           svg.setPointerCapture=()=>{};
           const fire=(evt,b,x=0)=>svg.dispatchEvent(new PointerEvent(evt,{pointerId:5,clientX:b.x+b.width/2+x,clientY:b.y+b.height/2,button:0}));
-          fire('pointerdown',source);fire('pointerup',box,id==='bundle'?16*svg.getScreenCTM().a:0);
+          fire('pointerdown',source);
+          const ring=work.querySelector('.loop-guide');
+          if(ring){
+            fire('pointerup',box);test(work.dataset.step===step,'must thread loop before tying');
+            fire('pointerdown',source);fire('pointermove',work.querySelector('.loop-guide').getBoundingClientRect());
+          }
+          fire('pointerup',box,id==='bundle'?16*svg.getScreenCTM().a:0);
         }
         for(let k=0;k<50&&step===work.dataset.step&&!work.classList.contains('inspecting');k++)await sleep(25);
         test(step!==work.dataset.step||work.classList.contains('inspecting'),'motion '+step+' '+id);
@@ -434,6 +452,12 @@ if(fixture){
    const sounds=new Set();
    for(const [kind,id,expected] of [['typhon','altar',['pyre','gale','coil','roar']],['ouranos','altar',['stars','tide','wind']],['kronos','court',['reap','rush','hook','echo']],['boar','arena',['charge','stomp']]]){
      const b=beginEncounter(kind,a.places[id]),moves=new Set();
+     const times=['story','classic','heroic'].map(level=>{
+       const fight=beginEncounter(kind,a.places[id],level);
+       for(let t=0;t<160&&fight.mode!=='warning';t++)tickEncounter(fight,s(),.03,()=>{});
+       test(fight.mode==='warning','first attack '+kind);return fight.duration;
+     });
+     test(times[0]>times[1]&&times[1]>times[2],'different warning times '+kind);
      const hero={...s(),x:b.x+2,z:b.z};
      for(let k=0;k<1100;k++){
        if(k===455)b.phase=kind==='kronos'||kind==='typhon'?3:2;
@@ -507,6 +531,10 @@ if(fixture){
   g.seed({x:45,z:-42,chapter:1,beat:3,actor:'kronos'});
   g.interact({kind:'place',id:'court'});
   test(s().z>280,'palace threshold');
+   for(const x of [-15,15]){
+     test(a.height(x,238)===1&&a.height(x,234.2)>1&&a.height(x,230)===3,'gallery steps');
+     test(!a.walkable(Math.sign(x)*12,231)&&a.walkable(x,231),'gallery accessible from staircase');
+   }
   for(const p of roomSites(s())){
     if(p.key==='out'||p.key==='side'||p.key==='court')continue;
     test(g.goTo(p),'walk to '+p.key);
@@ -543,7 +571,16 @@ if(fixture){
     const d=s().deeds.isles;
     for(const verse of verses){
       waitFor(()=>!calling(d,s().clock),'hear the beat');
-      for(const note of verse)test(g.hitShield(note),'match '+note);
+      for(const [slot,note] of verse.entries()){
+        if(!slot&&!d.beats){
+          test(g.hitShield(1),'lift an incorrect shield');waitFor(()=>d.drum.carried===1,'wrong pickup');
+          test(g.hitShield('rack'),'walk to rack');waitFor(()=>d.drum.carried==null,'reject wrong shield');
+          test(d.drum.index===0&&d.drum.guide,'retry without losing progress');
+        }
+        test(g.hitShield(note),'approach '+note);waitFor(()=>d.drum.carried===note,'lift shield '+note);
+        test(g.hitShield('rack'),'walk to trestle');waitFor(()=>d.drum?.carried==null,'hang shield '+note);
+        test(d.bronze||d.drum.index===(slot+1)%verse.length,'placed in order');
+      }
     }
     test(d.bronze,'parry');shut();
   };

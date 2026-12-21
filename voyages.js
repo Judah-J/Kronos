@@ -1,6 +1,6 @@
-import {escort,calling,verses,shieldNames,heat,vents,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261220-watch1';
-import {places,docks,distance,landAt,shore} from './island.js?v=20261220-watch1';
-import {scene} from './drama.js?v=20261220-watch1';
+import {escort,calling,verses,shieldNames,heat,vents,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261220-clay1';
+import {places,docks,distance,landAt,shore} from './island.js?v=20261220-clay1';
+import {scene} from './drama.js?v=20261220-clay1';
 
 // Steering from one harbour to another must clear the new headlands, even when
 // the direct segment cuts across the middle island. Manual steering stays free.
@@ -43,23 +43,30 @@ export function voyages(s,{clock,notice,cue,save,rest,select,remember,finish,rev
  };
  function play(guide=false){
    const d=book();
-   d.drum={start:clock()+.48,index:0,guide,sound:-1};
+   d.drum={start:clock()+.72,index:0,guide,sound:-1,carried:null};
    save();
  }
  function strike(i){
    const d=book(),r=d.drum;
    if(!r||s.paused)return false;
-   if(i==='listen'){play(r.guide);return true;}
+   if(i==='listen'){r.start=clock()+.48;r.sound=-1;return true;}
+   if(i==='leave'){d.drum=null;save();notice('The watch will keep your place.');return true;}
    if(i==='guide'){r.guide=true;r.until=0;return true;}
    if(calling(d,clock())){notice('Wait for the reply');return false;}
    const pattern=verses[d.beats];
+   if(Number.isInteger(i)&&i>=0&&i<3){
+     r.carried=i;cue('wood');save();notice(shieldNames[i]+' shield · Take it to the wooden rack');return true;
+   }
+   if(i!=='rack'||r.carried==null){notice('Pick up a painted shield first.');return false;}
+   i=r.carried;r.carried=null;
    if(i!==pattern[r.index]){
-     r.guide=true;r.until=0;cue('wood');notice('Hold that beat · Try the lit shield');return false;
+     r.guide=true;r.until=0;cue('wood');save();notice('The sound is wrong. Try the lit shield.');return false;
    }
    cue('shield'+i);r.index++;r.lit=i;r.until=clock()+.25;
+   if(r.index<pattern.length)save();
    if(r.index===pattern.length){
      d.beats++;
-     if(d.beats<verses.length)play(r.guide);
+     if(d.beats<verses.length){play(r.guide);notice('The line rings true. Watch the next call.');}
      else{
        d.drum=null;d.bronze=true;award('wisdom','shields');
        say('A child sleeps','watchman',[
@@ -113,7 +120,7 @@ export function voyages(s,{clock,notice,cue,save,rest,select,remember,finish,rev
        say('The watch on Dicte','watchman',[
          'We clashed bronze around the cave so that Cronus could never pick out one small voice.',
          s.actor==='zeus'?'I can still hear it in my sleep.':'How did you know when to strike?',
-         'Listen for the call. Watch the sun, the wave and the owl, then play them back. Three calls will carry us to morning.'
+         'Watch the bronze flash. Lift a shield from each stack in turn and hang it on the wooden rack. Three calls will carry us to morning.'
        ]);break;
      case 'springBowl':{
        const first=!d.spring;
@@ -144,7 +151,7 @@ export function voyages(s,{clock,notice,cue,save,rest,select,remember,finish,rev
  function tick(){
    const d=book(),t=clock();
    if(d.drum){
-     if(s.aboard||distance(s,places.shields)>5){d.drum=null;save();return;}
+     if(s.aboard||distance(s,places.shields)>7){d.drum=null;save();return;}
      const r=d.drum,i=Math.floor((t-r.start)/.68);
      if(i>=0&&i<verses[d.beats].length&&r.sound!==i){
        cue('shield'+verses[d.beats][i]);r.sound=i;

@@ -1,26 +1,27 @@
-import {heading as pondering,grove,nextStop} from './judah.js?v=20261220-watch1';
-import {duelCue} from './duel-audio.js?v=20261220-watch1';
-import {deep,deepHint,titles} from './depth.js?v=20261220-watch1';
-import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261220-watch1';
-import {makeScore} from './score.js?v=20261220-watch1';
-import {indoors,palace,roomSites} from './districts.js?v=20261220-watch1';
-import {season} from './seasons.js?v=20261220-watch1';
-import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261220-watch1';
-import {traces,crossing} from './hymn.js?v=20261220-watch1';
-import {tales,eligible} from './tales.js?v=20261220-watch1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261220-watch1';
-import {scene,decisions,dawn,opening,later} from './drama.js?v=20261220-watch1';
-import {hallAt,clues,underground} from './vaults.js?v=20261220-watch1';
-import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261220-watch1';
-import {grades,playCraft} from './crafting.js?v=20261220-watch1';
-import {appearance,lead} from './figures.js?v=20261220-watch1';
-import * as game from './engine.js?v=20261220-watch1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261220-watch1';
-import {savePlayers} from './keeper.js?v=20261220-watch1';
-import {kingdoms} from './kingdom.js?v=20261220-watch1';
-import {createView} from './view.js?v=20261220-watch1';
-import {charted,bearing} from './survey.js?v=20261220-watch1';
-import {drawMap} from './map.js?v=20261220-watch1';
+import {heading as pondering,grove,nextStop} from './judah.js?v=20261220-clay1';
+import {duelCue} from './duel-audio.js?v=20261220-clay1';
+import {deep,deepHint,titles} from './depth.js?v=20261220-clay1';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261220-clay1';
+import {makeScore} from './score.js?v=20261220-clay1';
+import {indoors,palace,roomSites} from './districts.js?v=20261220-clay1';
+import {season} from './seasons.js?v=20261220-clay1';
+import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261220-clay1';
+import {traces,crossing} from './hymn.js?v=20261220-clay1';
+import {tales,eligible} from './tales.js?v=20261220-clay1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261220-clay1';
+import {scene,decisions,dawn,opening,later} from './drama.js?v=20261220-clay1';
+import {hallAt,clues,underground} from './vaults.js?v=20261220-clay1';
+import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261220-clay1';
+import {grades,playCraft} from './crafting.js?v=20261220-clay1';
+import {trials} from './combat.js?v=20261220-clay1';
+import {portrait,appearance,lead} from './figures.js?v=20261220-clay1';
+import * as game from './engine.js?v=20261220-clay1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261220-clay1';
+import {savePlayers} from './keeper.js?v=20261220-clay1';
+import {kingdoms} from './kingdom.js?v=20261220-clay1';
+import {createView} from './view.js?v=20261220-clay1';
+import {charted,bearing} from './survey.js?v=20261220-clay1';
+import {drawMap} from './map.js?v=20261220-clay1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.CronusStory;
@@ -344,15 +345,39 @@ function codex(i){
   controls.revisit=()=>dismiss(()=>game.replayChapter(i));
   show('codex',heading('THE PAINTED CHRONICLE · CHAPTER '+numerals[i],ch.title)+'<div class="actions">'+(players.unlocked()&&!state.replay?btn('kingdom','Kingdoms · Build as Zeus',true):'')+btn('saves','Save & players')+btn('archive','Discoveries & family')+btn('tales','Island stories',true)+btn('record','Your choices')+'</div><div class="tabs" role="group" aria-label="Chapters">'+tabs+'</div><div class="chapter-art" style="background-image:url(./art/'+ch.art+'.webp)"></div><p>'+ch.lore+'</p>'+btn('prologue','Replay the prologue')+shortcut+(game.complete()&&!state.replay&&!state.encounter?btn('revisit','Revisit '+ch.title):'')+'<div class="actions">'+btn('resume','Return to the island',true)+'</div>');
 }
+const challenge=document.createElement('dialog');
+challenge.id='challenge';challenge.setAttribute('aria-labelledby','challenge-title');$('#game').append(challenge);
+function chooseTrial(){
+ const fresh=!game.getState().intro;
+ game.pause(true);
+ const options=[
+  ['story','gaia','Longer warnings, easier parries and more time to strike.'],
+  ['classic','kronos','Read each attack, dodge and strike back.'],
+  ['heroic','zeus','Faster attacks, tighter parries and more danger on the ground.']
+ ];
+ challenge.innerHTML='<small>CRONUS &nbsp; ◆ &nbsp; ISLE OF THE TITANS</small><h2 id="challenge-title">Choose your difficulty</h2>'+
+  '<div class="trials">'+options.map(([id,role,help])=>'<button data-trial="'+id+'" type="button"><i aria-hidden="true">'+portrait(role,true)+'</i><strong>'+trials[id].name+'</strong><span>'+help+'</span></button>').join('')+
+  '</div><p>All paths tell the same story. Change difficulty between battles in Pause.</p><button class="journey">'+(fresh?'Load a saved journey':'Keep '+trials[game.getState().difficulty].name)+'</button>';
+ challenge.oncancel=e=>{if(fresh)e.preventDefault();else game.pause(false);};
+ challenge.onclick=e=>{
+  const button=e.target.closest('button');if(!button)return;
+  challenge.close();
+  if(button.dataset.trial){
+    game.chooseDifficulty(button.dataset.trial);
+    if(fresh)intro(0);else game.pause(false);
+  }else if(fresh)players.open();else game.pause(false);
+ };
+ challenge.showModal();challenge.querySelector('[data-trial="'+game.getState().difficulty+'"]').focus({preventScroll:true});
+}
 function returnToStory(){
  lastMap=0;lastNear=null;update(game.getState());
  if(players.unlocked()&&realm.reload())game.pause(true);
- else if(!game.getState().intro)intro(0);
+ else if(!game.getState().intro)chooseTrial();
 }
 const players=savePlayers({game,afterSwitch:returnToStory,notice});
 $('#save-players').onclick=()=>players.open();
 const realm=kingdoms({players,cue,icon,victory:()=>game.complete()&&!game.getState().replay,canBring:game.cargo,deliver:game.sendCargo,toggleSound:()=>$('#sound').click(),
- leave:()=>{game.pause(false);lastMap=0;stage.focus({preventScroll:true});if(!game.getState().intro)intro(0);}
+ leave:()=>{game.pause(false);lastMap=0;stage.focus({preventScroll:true});if(!game.getState().intro)chooseTrial();}
 });
 function buildKingdom(){
  if(!players.unlocked()||game.getState().replay){notice('Complete all eight chapters first.');return;}
@@ -504,7 +529,7 @@ function enterChapter(){
   perform(theatre,{...play,curtain:true,actions:[['Enter '+c.title,leaveConversation]]});
 }
 const controls={
-  kingdom:buildKingdom,
+  kingdom:buildKingdom,trial:()=>dismiss(chooseTrial),
   saves:()=>dismiss(()=>players.open()),
   archive:()=>archive(),record:recordPanel,tales:talePanel,
   aid:()=>dismiss(game.requestAid),prologue:()=>intro(0),map:mapPanel,bag:()=>satchel(),resume:()=>dismiss(),ending,
@@ -515,7 +540,7 @@ const controls={
   tradeSupplies:()=>{if(game.tradeSupplies())satchel('You trade for wood, flax, flint and provisions.');},
   shareTreasury:()=>dismiss(()=>game.royalChoice('share')),
   keepTreasury:()=>dismiss(()=>game.royalChoice('keep')),
-  eat:()=>game.eat(),reset:()=>dismiss(()=>{game.restart();intro(0);})
+  eat:()=>game.eat(),reset:()=>dismiss(()=>{game.restart();chooseTrial();})
 };
 content.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -545,19 +570,20 @@ $('#cast').onclick=e=>{const b=e.target.closest('[data-actor]');if(b)game.select
 $('#advance').onclick=()=>game.complete()?ending():handoff();
 $('#quest').onclick=()=>game.complete()&&!state.replay&&!state.encounter?buildKingdom():stage.dataset.quiet==='true'?game.walkToPlace(nextStop(game.getState().deeds.thought)||'judah'):game.atEnd()&&!localJob(state)?$('#advance').click():mapPanel();
 $('#mini').onclick=mapPanel;$('#map-button').onclick=mapPanel;$('#bag-button').onclick=()=>satchel();$('#inventory-strip').onclick=()=>satchel();$('#codex').onclick=()=>codex(state.chapter);
-function pausePanel(){show('pause',heading('JOURNEY PAUSED',chapters[state.chapter].title)+'<p>Your last checkpoint survives a refresh. Battles restart at the last safe checkpoint.</p><div class="actions">'+btn('resume','Resume',true)+btn('saves','Save & players')+btn('map','Island map')+(state.replay?btn('exitReplay','Leave chapter replay'):btn('restart','Start over'))+'</div>');}
+function pausePanel(){show('pause',heading('JOURNEY PAUSED',chapters[state.chapter].title)+'<p>Your last checkpoint survives a refresh. Battles restart at the last safe checkpoint.</p><div class="actions">'+btn('resume','Resume',true)+btn('saves','Save & players')+(!state.encounter&&!state.replay?btn('trial','Difficulty · '+trials[state.difficulty].name):'')+btn('map','Island map')+(state.replay?btn('exitReplay','Leave chapter replay'):btn('restart','Start over'))+'</div>');}
 $('#pause').onclick=pausePanel;$('#action').onclick=()=>{game.interact();if(!panel.open)stage.focus({preventScroll:true});};
 $('#turn-left').onclick=()=>game.camera(-Math.PI/4);$('#turn-right').onclick=()=>game.camera(Math.PI/4);$('#zoom-out').onclick=()=>game.camera(0,-.15);$('#zoom-in').onclick=()=>game.camera(0,.15);
 $('#expand').onclick=async()=>{const main=$('#game');if(document.fullscreenElement)await document.exitFullscreen();else if(main.classList.contains('expanded'))main.classList.remove('expanded');else try{await main.requestFullscreen();}catch{main.classList.add('expanded');}stage.focus({preventScroll:true});};
 window.addEventListener('keydown',e=>{
-  if(players.visible()||realm.active()||!work.hidden)return;
+  if(challenge.open||players.visible()||realm.active()||!work.hidden)return;
   if(!conversation.hidden){
-    if(e.code==='Escape'){e.preventDefault();if(state.chapter===5&&game.atEnd())handoff();else leaveConversation();}
+    if(e.code==='Escape'){e.preventDefault();if(!state.intro)conversation.querySelector('.skip')?.click();else if(state.chapter===5&&game.atEnd())handoff();else leaveConversation();}
     return;
   }
   if(e.ctrlKey||e.metaKey||e.altKey||panel.open)return;
-  if(state.deeds.isles.drum&&/^Digit[1-3]$/.test(e.code)){
-    if(!e.repeat)game.hitShield(Number(e.code.at(-1))-1);e.preventDefault();return;
+  if(state.deeds.isles.drum&&/^(Digit[1-3]|KeyE|KeyF|Enter|Escape)$/.test(e.code)&&e.target.tagName!=='BUTTON'){
+    const action=e.code==='Escape'?'leave':e.code.startsWith('Digit')?Number(e.code.at(-1))-1:'rack';
+    if(!e.repeat)game.hitShield(action);e.preventDefault();return;
   }
   if(interactionKey[e.code]){e.preventDefault();game.keyMove(interactionKey[e.code],true);return;}
   if(e.repeat)return;
@@ -588,12 +614,11 @@ team.id='team';stage.append(team);
 team.onclick=e=>{if(e.target.dataset.actor!==undefined)game.selectActor(Number(e.target.dataset.actor));};
 const drums=document.createElement('section');
 drums.id='shields';drums.hidden=true;
-drums.innerHTML=shieldNames.map((name,i)=>'<button data-note="'+i+'">'+(i+1)+' · '+name+'</button>').join('')+
-  '<button data-note="listen">Repeat</button><button data-note="guide">Guide</button>';
+drums.innerHTML='<p aria-live="polite"></p><button data-note="listen">Replay call</button><button data-note="guide">Show next</button><button data-note="leave">Leave</button>';
 stage.append(drums);
 drums.onclick=e=>{
  const note=e.target.dataset.note;
- if(note!==undefined)game.hitShield(Number.isNaN(Number(note))?note:Number(note));
+ if(note!==undefined){game.hitShield(note);stage.focus({preventScroll:true});}
 };
 function shoreHud(s){
  const d=s.deeds.isles;
@@ -601,10 +626,11 @@ function shoreHud(s){
  stage.dataset.shields=String(!drums.hidden);
  stage.dataset.rescue=String(rescue(s));
  if(d.drum){
-   for(let i=0;i<3;i++){
-     const b=drums.children[i];
-     b.disabled=calling(d,s.clock);b.classList.toggle('lit',litShield(d,s.clock)===i);
-   }
+   const beat=litShield(d,s.clock);
+   const hint=calling(d,s.clock)?'Watch the call'+(beat<0?'…':' · '+shieldNames[beat]):
+      d.drum.carried!=null?'Carrying '+shieldNames[d.drum.carried]+' · Tap the rack or press E':
+      'Lift a shield · 1 Sun   2 Wave   3 Owl';
+   if(drums.firstChild.textContent!==hint)drums.firstChild.textContent=hint;
  }
  if(s.encounter||s.deeds.thread)return;
  let hint=shoreHint(s);
@@ -684,7 +710,8 @@ const charge=document.createElement('button');
 charge.id='charge';charge.textContent='Charge · X';charge.hidden=true;
 stage.append(charge);charge.onclick=()=>game.bronzeCharge();
 function pointer(e){const r=world.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
-world.addEventListener('pointerup',e=>{if(e.button!==0||panel.open)return;const hit=view.pick(...pointer(e));if(hit){game.goTo(hit.point,hit.target);stage.focus({preventScroll:true});}$('#hover').hidden=true;});
+world.addEventListener('pointerup',e=>{if(e.button!==0||panel.open)return;const hit=view.pick(...pointer(e));if(hit){
+    if(hit.target?.kind==='bronze')game.hitShield(hit.target.slot);else game.goTo(hit.point,hit.target);stage.focus({preventScroll:true});}$('#hover').hidden=true;});
 world.addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse'||panel.open)return;const [x,y]=pointer(e),hit=view.pick(x,y),el=$('#hover');
   if(!hit?.target){el.hidden=true;return;}

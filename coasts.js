@@ -19,6 +19,9 @@ export const crews=['saffron','indigo'];
 export const rescue=s=>s.chapter===6&&s.beat===0;
 export const islandStop={east:'cave',west:'smithy',lamps:'refuge',main:'harbor'};
 export const shieldNames=['Sun','Wave','Owl'];
+// Standing positions leave room for the shield stand and the foreground rack.
+export const shieldSpot=i=>({kind:'bronze',id:'shields',slot:i,
+ x:shoreSites.shields[2]+(i==='rack'?0:(i-1)*2.65),z:shoreSites.shields[3]+(i==='rack'?2.46:.02)});
 export const verses=[[0,2,1],[1,2,0,1],[2,0,2,1,0]];
 export const calling=(d,t)=>d.drum&&t<d.drum.start+verses[d.beats].length*.68;
 export function litShield(d,t){
@@ -70,7 +73,7 @@ export function localJob(s){
 }
 export function shoreHint(s){
  const d=s.deeds.isles,id=localJob(s);
- if(d.drum)return ['Echo the bronze · '+(d.beats+1)+' / 3',calling(d,s.clock)?'Listen and watch the shields':'Repeat the call · '+d.drum.index+' / '+verses[d.beats].length];
+ if(d.drum)return ['Hang the shields · '+(d.beats+1)+' / 3',calling(d,s.clock)?'Watch the order of the flashes':d.drum.carried!=null?'Carry the '+shieldNames[d.drum.carried]+' to the rack':'Pick up a shield · '+d.drum.index+' / '+verses[d.beats].length];
  if(d.hot)return ['Quench at the south pool',d.hot.guide?'Steady hands · Take your time':Math.max(0,Math.ceil(d.hot.until-s.clock))+'s · Avoid the red vents'];
  if(id==='lanternHill'||id==='southLens'){
    const i=Number(id==='southLens');
