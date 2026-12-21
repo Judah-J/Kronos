@@ -1,7 +1,8 @@
-import {cellar} from './sites.js?v=20261221-fleet1';
+import {kiln} from './footprints.js?v=20261221-world1';
+import {cellar} from './sites.js?v=20261221-world1';
 // Optional activities live in a journey, never in a global high score.
-import {places,walkable,shore,distance} from './island.js?v=20261221-fleet1';
-import {rainAt} from './reign.js?v=20261221-fleet1';
+import {places,walkable,shore,distance} from './island.js?v=20261221-world1';
+import {rainAt} from './reign.js?v=20261221-world1';
 
 export const temples=[
  ['Drowned Sanctuary','Tide Cave',86,46,'Pearl keel · faster sailing'],
@@ -13,8 +14,8 @@ export const temples=[
 ];
 export const games=[
  ['Foot race','Myrine','Skip between lanes and hurdle the gates.'],
- ['Archery','Doros','Lead the running deer. Loose five arrows.'],
- ['Discus','Ione','Set the angle, then release at full spin.'],
+ ['Archery','Doros','Lead the moving shield. Loose five arrows.'],
+ ['Discus','Ione','Angle up or down, then release at full spin.'],
  ['Wrestling','Meles','Close the distance and throw your rival out.'],
  ['Javelin','Nereus','Aim high and plant two long throws.'],
  ['Boxing','Lykos','Block the red windup. Step in and strike.'],
@@ -22,11 +23,11 @@ export const games=[
  ['Naval race','Melitta','Slip between rocks and catch the wind.']
 ];
 export const calls=[
- ['Smoke in the olives','Cut out the burning trees or call down rain.',-28,12,'fire'],
- ['A purple sail','Trade a plank for a sailor’s chart and bronze.',5,52,'merchant'],
- ['A cry at the fold','Keep the wolves away from the shepherd’s daughter.',19,34,'wolf'],
- ['The storm recedes','Collect all three fragments before the surf returns.',-9,57,'surf'],
- ['A buried strongbox','Help the potter pry it loose with a flint.',11,14,'hoard'],
+ ['Smoke in the olives','Carry water from the spring or call down rain.',-28,12,'fire'],
+ ['A purple sail','Recover two beams for the sailor’s chart and bronze.',5,52,'merchant'],
+ ['A cry at the fold','Keep the wolves away from the shepherd’s daughter.',18,35,'wolf'],
+ ['The storm recedes','Collect all three fragments before the surf returns.',-10,59,'surf'],
+ ['A buried strongbox','Wedge the stone with flint. Break the lock and return the key.',11,14,'hoard'],
  ['Raiders at the forge','Defend the smith and rebuild the hearth.',-72,-3,'camp'],
  ['The wreath games','Win an event before the festival ends for extra silver.',-18,25,'festival']
 ];
@@ -61,8 +62,16 @@ export const secrets=[
 ];
 export const clockName=t=>['Morning','Noon','Sunset','Midnight'][Math.floor(t/45)%4];
 export const fittings={cart:['Chariot',5],sail:['Linen sail',3],crew:['Rowers',4],ram:['Bronze prow',5]};
-export const freshLegend=()=>({xp:0,skills:{},branch:'storm',wins:{},records:{},seals:{},prizes:{},secrets:{},visits:{},rescues:{},foes:{},trophies:{},gear:{},entries:[],events:[],turn:0,t:0,next:24,ready:0});
-export const restoreLegend=raw=>({...freshLegend(),...raw,events:Array.isArray(raw?.events)?raw.events:[]});
+export const freshLegend=()=>({kiln:0,scraps:{},fruit:{},outing:null,xp:0,skills:{},branch:'storm',wins:{},records:{},seals:{},prizes:{},secrets:{},visits:{},rescues:{},foes:{},trophies:{},gear:{},entries:[],events:[],turn:0,t:0,next:24,ready:0});
+export function restoreLegend(raw){
+ // Old journeys used a call’s Z coordinate as its record key.
+ const d={...freshLegend(),...raw,outing:null,events:Array.isArray(raw?.events)?raw.events:[]};
+ d.rescues={...raw?.rescues};d.scraps={...raw?.scraps};d.fruit={...raw?.fruit};d.kiln=[1,2,3].includes(raw?.kiln)?raw.kiln:0;
+ [12,52,34,57,14,-3,25].forEach((z,i)=>{
+   const key=calls[i][4];if(d.rescues[z])d.rescues[key]??=d.rescues[z];
+ });
+ return d;
+}
 export const renown=s=>2+s.chapter*3+s.deeds.legends.xp-Object.values(s.deeds.legends.skills).reduce((a,b)=>a+b,0);
 export const giftKey=s=>s.actor==='zeus'?s.deeds.legends.branch:s.actor;
 export function gift(s){
@@ -74,7 +83,7 @@ export function log(s,text,points=0){
  d.xp+=points;d.entries.unshift([s.chapter,text]);d.entries.length=Math.min(40,d.entries.length);
 }
 export function settle(s,number,grant){
- const d=s.deeds.legends,id=calls[number][3];
+ const d=s.deeds.legends,id=calls[number][4];
  d.events=d.events.filter(e=>e.i!==number);
  d.rescues[id]=(d.rescues[id]||0)+1;grant('silver',number===6?6:3);
  log(s,calls[number][0]+' · Answered',2);
@@ -127,6 +136,7 @@ export function landmarks(s){
  const d=s.deeds.legends;
  if(!d||s.replay||s.deeds.isles.drum||s.z<-104||s.z>165||!s.intro)return [];
  const pins=temples.map(([name,,x,z],i)=>plot('t'+i,name,x,z,'temple'+i,i===5)).filter(p=>p.id!=='t3'||s.deeds.open.shade);
+ if(d.kiln<kiln.length){const [name,x,z]=kiln[d.kiln];pins.push(plot('r'+d.kiln,name,x,z,'jar'));}
  pins.push(plot('games','Wreath games',-18,25,'games'));
  if(!d.gear.horse)pins.push(plot('stable','Tame the bay mare',-24,29,'horse'));
  for(const {i} of d.events){
@@ -157,6 +167,8 @@ export const householdLines=[
 export function residentLine(s,i){
  const d=s.deeds.legends;
  if(!d)return '';
+ if(d.kiln===3&&i===4&&d.visits[i])return 'Did you light those lamps? My sister sailed in last night. We watched them flicker in the cups on our table.';
+ if(d.kiln>=2&&i===1&&d.visits[i])return 'I used to send my son uphill for water. This morning he had time to teach me to swim.';
  const done=[s.chapter>=3&&d.rescues.wolf,d.secrets[5],d.rescues.fire,d.rescues.camp,d.rescues.merchant,d.rescues.festival][i];
  return done?householdLines[i][1]:d.visits[i]?'You remembered the way here. '+householdLines[i][0]:householdLines[i][0];
 }

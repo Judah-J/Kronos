@@ -1,30 +1,32 @@
-import {counterHint,trophies} from './valor.js?v=20261221-fleet1';
-import {journal} from './journal.js?v=20261221-fleet1';
-import {gift as learnedGift} from './legends.js?v=20261221-fleet1';
-import {heading as pondering,grove,nextStop} from './judah.js?v=20261221-fleet1';
-import {duelCue} from './duel-audio.js?v=20261221-fleet1';
-import {deep,deepHint,titles} from './depth.js?v=20261221-fleet1';
-import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261221-fleet1';
-import {makeScore} from './score.js?v=20261221-fleet1';
-import {indoors,palace,roomSites} from './districts.js?v=20261221-fleet1';
-import {season} from './seasons.js?v=20261221-fleet1';
-import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261221-fleet1';
-import {traces,crossing} from './hymn.js?v=20261221-fleet1';
-import {tales,eligible} from './tales.js?v=20261221-fleet1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261221-fleet1';
-import {scene,decisions,dawn,opening,later} from './drama.js?v=20261221-fleet1';
-import {hallAt,clues,underground} from './vaults.js?v=20261221-fleet1';
-import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261221-fleet1';
-import {grades,playCraft} from './crafting.js?v=20261221-fleet1';
-import {trials} from './combat.js?v=20261221-fleet1';
-import {portrait,appearance,lead} from './figures.js?v=20261221-fleet1';
-import * as game from './engine.js?v=20261221-fleet1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261221-fleet1';
-import {savePlayers} from './keeper.js?v=20261221-fleet1';
-import {kingdoms} from './kingdom.js?v=20261221-fleet1';
-import {createView} from './view.js?v=20261221-fleet1';
-import {charted,bearing} from './survey.js?v=20261221-fleet1';
-import {drawMap} from './map.js?v=20261221-fleet1';
+import {festival} from './festival.js?v=20261221-world1';
+import {trailStep,trailTotal} from './footprints.js?v=20261221-world1';
+import {counterHint,trophies} from './valor.js?v=20261221-world1';
+import {journal} from './journal.js?v=20261221-world1';
+import {gift as learnedGift} from './legends.js?v=20261221-world1';
+import {heading as pondering,grove,nextStop} from './judah.js?v=20261221-world1';
+import {duelCue} from './duel-audio.js?v=20261221-world1';
+import {deep,deepHint,titles} from './depth.js?v=20261221-world1';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261221-world1';
+import {makeScore} from './score.js?v=20261221-world1';
+import {indoors,palace,roomSites} from './districts.js?v=20261221-world1';
+import {season} from './seasons.js?v=20261221-world1';
+import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261221-world1';
+import {traces,crossing} from './hymn.js?v=20261221-world1';
+import {tales,eligible} from './tales.js?v=20261221-world1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261221-world1';
+import {scene,decisions,dawn,opening,later} from './drama.js?v=20261221-world1';
+import {hallAt,clues,underground} from './vaults.js?v=20261221-world1';
+import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261221-world1';
+import {grades,playCraft} from './crafting.js?v=20261221-world1';
+import {trials} from './combat.js?v=20261221-world1';
+import {portrait,appearance,lead} from './figures.js?v=20261221-world1';
+import * as game from './engine.js?v=20261221-world1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261221-world1';
+import {savePlayers} from './keeper.js?v=20261221-world1';
+import {kingdoms} from './kingdom.js?v=20261221-world1';
+import {createView} from './view.js?v=20261221-world1';
+import {charted,bearing} from './survey.js?v=20261221-world1';
+import {drawMap} from './map.js?v=20261221-world1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.CronusStory;
@@ -416,7 +418,7 @@ function explorationPanel(id,feedback=''){
  let body='';
  if(site.kind==='clue')body='<p>Three households signed the pot. A shepherd, a mason and a boatman. When the doors of the vault shut, they left a mark for their children.</p><div class="carved-pattern">'+
    vaultPattern.map(name=>'<span>'+carvedSymbol(name)+'</span>').join('')+'</div>'+
-   '<p>The shepherd’s pen, quarry and shore each have a turning stone. Read them in that order. The vault stands south of the grove.</p>';
+   '<p>At the shepherd’s pen, the quarry and the shore, find the three carvings. Read them in that order. The vault stands south of the grove.</p>';
  else if(site.kind==='glyph'){
    const selected=progress.carvings[site.index];
    body=(progress.signed[site.index]?'<p>'+marks[site.index][1]+'</p>':'')+'<p>Turn this stone to the figure that belongs in the '+['first','second','third'][site.index]+' position.</p>'+
@@ -425,7 +427,7 @@ function explorationPanel(id,feedback=''){
  }else if(site.kind==='vault'){
    body=progress.vault?'<p>The bakers sell at the old price again. Return to the vault to enter the counting house.</p>':
      '<p>The vault listens for the three stones. A painted jar near Titan Court shows the figures in order.</p>'+
-     '<div class="carved-pattern">'+progress.carvings.map(name=>'<span>'+(name?carvedSymbol(name):'Unturned')+'</span>').join('')+'</div><div class="actions">'+btn('claimVault','Try the vault',true)+'</div>';
+     '<div class="carved-pattern">'+progress.carvings.map(name=>'<span>'+(name?carvedSymbol(name):'Unfilled')+'</span>').join('')+'</div>'+(view.isAtlas||game.getState().replay?'<div class="actions">'+btn('claimVault','Try the vault',true)+'</div>':'<p>Find the inlays at the shepherd’s pen, the quarry and the shore. Carry each one back and strike its stone.</p>');
  }else if(site.kind==='hunt')body='<p>The children can take the flock out again. Charge the Crumbling Wall to open the stair for their families.</p>';
  else if(progress.open[id])body='<p>The way is open.</p>';
  else body='<p>'+({cliff:'The reapers need a warning before the fire arrives. Use Zeus’s lightning here and turn the sun stone inside.',tide:'The old sea passage leads to the harbour cistern. Families have nothing to drink. Use Poseidon’s Surge here, then move the counterweight below to fill the cistern and restore your health and power.',shade:'The sentries can see every footfall. Use Hades’s Vanish here and again below. Put out the lamp so families can cross to the grove. Their moon stones will guide you both ways.',brittle:'Families need a path out of the quarry. Earn the boar’s crest, then charge the cracked wall.'})[id]+'</p>';
@@ -593,7 +595,7 @@ window.addEventListener('keydown',e=>{
   }
   if(interactionKey[e.code]){e.preventDefault();game.keyMove(interactionKey[e.code],true);return;}
   if(e.repeat)return;
-  const fn={KeyL:()=>book.open(),KeyH:game.invoke,KeyG:game.talent,KeyC:game.dodge,KeyJ:game.leap,KeyE:()=>game.interact(),KeyF:()=>game.interact(),KeyB:()=>satchel(),KeyM:mapPanel,KeyQ:()=>game.camera(-Math.PI/4),KeyT:()=>game.camera(Math.PI/4),KeyR:()=>game.eat(),KeyV:()=>game.usePower(),KeyX:()=>game.bronzeCharge(),Escape:()=>{if($('#game').classList.contains('expanded'))$('#game').classList.remove('expanded');else if(!document.fullscreenElement)pausePanel();}}[e.code];
+  const fn={KeyL:()=>book.open(),KeyH:game.invoke,KeyG:game.talent,KeyC:game.dodge,KeyJ:game.leap,KeyE:()=>game.interact(),KeyF:()=>game.interact(),KeyB:()=>satchel(),KeyM:mapPanel,KeyQ:()=>game.camera(-Math.PI/4),KeyT:()=>game.camera(Math.PI/4),KeyR:()=>game.eat(),KeyV:()=>game.usePower(),KeyX:()=>game.bronzeCharge(),Escape:()=>{if(game.leaveTrail())return;if($('#game').classList.contains('expanded'))$('#game').classList.remove('expanded');else if(!document.fullscreenElement)pausePanel();}}[e.code];
   if(fn){e.preventDefault();fn();}else if(/^Digit[1-6]$/.test(e.code))game.selectActor(Number(e.code.at(-1))-1);
 });window.addEventListener('keyup',e=>{if(interactionKey[e.code])game.keyMove(interactionKey[e.code],false);});
 const sprint=document.createElement('button');
@@ -742,19 +744,35 @@ function reflect(cast,lines,actions){
   const play=scene('Under the olive','earth',cast,lines);
   perform(theatre,{...play,decision:true,actions:actions.map(([label,act])=>[label,()=>{leaveConversation();act?.();}])});
 }
-const book=journal({game,show,dismiss,panel,cue,notice,players,codex});
+const trail=document.createElement('aside');
+trail.id='road';trail.hidden=true;trail.innerHTML='<div><b></b><span></span></div><button aria-label="Leave trail">Leave</button>';
+stage.append(trail);
+trail.querySelector('button').onclick=()=>{game.leaveTrail();stage.focus({preventScroll:true});};
+function trailHud(s){
+ const a=s.deeds.legends.outing;
+ trail.hidden=!a||s.paused||s.encounter||s.gesture||s.deeds.reign.route||s.replay||s.deeds.isles.drum;
+ stage.classList.toggle('on-road',!trail.hidden);
+ if(trail.hidden)return;
+ const [p,task]=trailStep(a),timer=s.deeds.legends.events.find(e=>'e'+e.i===a.id);
+ const head=a.name+' · '+a.n+'/'+trailTotal(a.id)+(timer?' · '+Math.ceil(timer.end-s.deeds.legends.t)+'s':'');
+ const update=(tag,t)=>{const el=trail.querySelector(tag);if(el.textContent!==t)el.textContent=t;};
+ update('b',head);update('span',task+(a.marks&&!a.carry&&a.n<3?'':' · '+Math.ceil(Math.hypot(s.x-p.x,s.z-p.z))+' m'));
+}
+const field=festival(stage,game,view.venue,cue,view.resize);
+const book=journal({atlas:view.isAtlas,launch:view.venue?field.launch:null,game,show,dismiss,panel,cue,notice,players,codex});
 $('#legends').onclick=()=>book.open();
 const blessing=document.createElement('button');
 blessing.id='blessing';blessing.hidden=true;blessing.onclick=game.invoke;moves.append(blessing);
-game.start({legend:book.open,trial:book.trial,checkpoint:players.checkpoint,reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
+game.start({atlas:view.isAtlas,legend:book.open,trial:book.trial,checkpoint:players.checkpoint,reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
  actions:[['Lead with '+nameOf(id),()=>{game.selectActor(chapters[state.chapter].cast.indexOf(id));leaveConversation();}],['Stay here',leaveConversation]]} )},players.active().story);
 if(!players.boot())returnToStory();
 let previous=performance.now(),lastLabels='',lastRegion='';
 function loop(now){
   const dt=Math.min(.09,Math.max(0,(now-previous)/1000));previous=now;
-  if(!document.hidden&&!realm.active()){
+  if(!document.hidden&&field.active())field.frame(dt);
+  else if(!document.hidden&&!realm.active()){
     game.tick(dt);const s=game.getState(),target=shoreTarget(s),power=game.powerName();
-    combatHud(s);
+    combatHud(s);trailHud(s);
     const spell=learnedGift(s),delay=Math.ceil(s.deeds.legends.ready-s.clock);
     blessing.hidden=!spell||s.replay||underground(s.z)||indoors(s.z)||s.aboard&&s.actor!=='poseidon';
     blessing.disabled=delay>0;

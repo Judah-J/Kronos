@@ -48,15 +48,15 @@ await p.evaluate(async()=>{
  test(g.legend('buy','cart'),'chariot');g.legend('ride','cart');
  waitFor(()=>d.events.length,'first active call');
  test(g.legend('walk','e0'),'fire trail');
- waitFor(()=>s().paused,'fire');
+ waitFor(()=>s().deeds.legends.outing?.id==='e0','fire');
 });
-await click('#go-play');await p.keyboard.press('Escape');
+await click('#road button');
 await p.waitForFunction(()=>!s().paused);
 await p.evaluate(()=>{
  test(g.legend('walk','games'),'route to games');
  waitFor(()=>s().paused,'arrive at stadium');
 });
-await click('[data-legend=play-g1]');await click('#go-play');
+await click('[data-legend=play-g1]');await p.locator('#field').waitFor();
 await click('[data-play=act]');await p.keyboard.press('Escape');
 await p.waitForFunction(()=>!s().paused);
 await p.evaluate(()=>{
@@ -66,12 +66,12 @@ await p.evaluate(()=>{
  const spot=l.landmarks(s()).find(p=>p.id==='s3');
  g.seed({x:spot.x,z:spot.z});g.legend('visit','s3');
 });
-await click('#go-play');
+await p.locator('#field').waitFor();
 await p.evaluate(()=>{
  const press=k=>{const code='Key'+k;for(const e of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(e,{code}));};
  for(const c of 'WWW DDE DDDDDDDD SSSSSS AAE A WW AA WE S DD SS DE DDWWW'.replaceAll(' ',''))press(c);
 });
-await p.waitForSelector('#back-play');await click('#back-play');
+await p.waitForSelector('#retry-play');await click('#back-play');
 await p.waitForFunction(()=>!s().paused);
 await p.evaluate(()=>{
  test(s().deeds.legends.secrets[3],'played song');

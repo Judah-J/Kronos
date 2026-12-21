@@ -1,5 +1,5 @@
-import {companies,company,warrior,stats,stride,volley} from './forces.js?v=20261221-fleet1';
-import {cells,distance,here,snap,route,habitable,has,pay,missing} from './polis.js?v=20261221-fleet1';
+import {companies,company,warrior,stats,stride,volley} from './forces.js?v=20261221-world1';
+import {cells,distance,here,snap,route,habitable,has,pay,missing} from './polis.js?v=20261221-world1';
 
 export const recruit=companies.spear.cost;
 export const repair={flint:1};

@@ -1,24 +1,25 @@
-import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20261221-fleet1';
-import {newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261221-fleet1';
-import {voyages,sailingRoute} from './voyages.js?v=20261221-fleet1';
-import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261221-fleet1';
-import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261221-fleet1';
-import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261221-fleet1';
-import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261221-fleet1';
-import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261221-fleet1';
-import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261221-fleet1';
-import {freshChart,survey,charted} from './survey.js?v=20261221-fleet1';
-import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261221-fleet1';
-import {lampScene} from './lamps.js?v=20261221-fleet1';
-import {inhabitants,homeSites,season} from './seasons.js?v=20261221-fleet1';
-import {tales,eligible,award} from './tales.js?v=20261221-fleet1';
-import {decisions} from './drama.js?v=20261221-fleet1';
-import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261221-fleet1';
-import './story.js?v=20261221-fleet1';
-import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261221-fleet1';
-import {answer,winTrophy,inDanger,restoreKeepsakes} from './valor.js?v=20261221-fleet1';
-import {trials,breakGuard,unleash,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261221-fleet1';
-import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261221-fleet1';
+import {kiln,beginTrail,advanceTrail,beginMarks,tracesOfHome} from './footprints.js?v=20261221-world1';
+import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20261221-world1';
+import {newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261221-world1';
+import {voyages,sailingRoute} from './voyages.js?v=20261221-world1';
+import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261221-world1';
+import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261221-world1';
+import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261221-world1';
+import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261221-world1';
+import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261221-world1';
+import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261221-world1';
+import {freshChart,survey,charted} from './survey.js?v=20261221-world1';
+import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261221-world1';
+import {lampScene,marks as storiesInStone} from './lamps.js?v=20261221-world1';
+import {inhabitants,homeSites,season} from './seasons.js?v=20261221-world1';
+import {tales,eligible,award} from './tales.js?v=20261221-world1';
+import {decisions} from './drama.js?v=20261221-world1';
+import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261221-world1';
+import './story.js?v=20261221-world1';
+import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261221-world1';
+import {answer,winTrophy,inDanger,restoreKeepsakes} from './valor.js?v=20261221-world1';
+import {trials,breakGuard,unleash,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261221-world1';
+import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261221-world1';
 const {chapters,figures}=window.CronusStory;
 const newDeeds=()=>({legends:freshLegend(),chaptersWon:0,isles:newIsles(),traces:0,flame:0,wing:0,glimmer:0,lit:false,storm:false,harvest:false,echoes:0,...newRooms(),thought:newReflections(),reign:newReign(),chart:freshChart(),signed:[false,false,false],lamps:0,quality:{},answers:{},traits:{},discoveries:{},tales:{},history:[],seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
 const range=2.75, regrow=55000;
@@ -477,7 +478,7 @@ function refreshNear(){
     const dist=distance(state,p);
     if(dist<2.65)candidates.push({kind:'villager',id:p.id,dist,priority:1.8});
   }
-  for(const p of landmarks({...state,clock:elapsed}))if(distance(state,p)<2.4)candidates.push({...p,dist:distance(state,p),priority:.71});
+  for(const p of landmarks({...state,clock:elapsed}))if(distance(state,p)<2.4&&!state.deeds.legends.outing)candidates.push({...p,dist:distance(state,p),priority:.71});
   candidates.sort((a,b)=>a.priority-b.priority||a.dist-b.dist);
   const next=candidates[0]||null;
   if(next?.id!==nearest?.id){nearest=next;hooks.near?.(next);}else nearest=next;
@@ -916,6 +917,7 @@ export function tick(dt){
   if(freeze>0){freeze-=dt;return;}
   elapsed+=dt;
   tickLegend(dt);
+  if(state.paused)return;
   voyage.tick();
   if(tickReign(dt))return;
   if(crossing(state)&&elapsed>=hiddenUntil&&shadows(elapsed).some(p=>distance(p,state)<1.5)){
@@ -932,6 +934,7 @@ export function tick(dt){
   }
   if(jump&&elapsed-jump.start>=.51){
     if(!walkable(state.x,state.z)){state.x=jump.x;state.z=jump.z;}
+    else if(!encounter&&!state.replay&&!state.deeds.legends.outing)shakeBranches();
     jump=null;
   }
   if(encounter){
@@ -960,7 +963,7 @@ export function tick(dt){
     }
     if(cycles<n.repeats)return;
     gesture=null;
-    const amount=n.item==='grain'&&state.deeds.answers.works==='canal'?2:n.item==='flax'&&quality('line')===2?2:1;
+    const amount=n.item==='flax'&&state.deeds.legends.kiln>=2?2:n.item==='grain'&&state.deeds.answers.works==='canal'?2:n.item==='flax'&&quality('line')===2?2:1;
     state.inventory[n.item]=count(n.item)+amount;
     if(n.item==='ore')state.deeds.vein=true;
     else{
@@ -1107,6 +1110,15 @@ export function eat(){
 }
 export function attack(id=null,heavy=false){
  if(state.paused||state.aboard||gesture||state.deeds.reign.route||elapsed<attackReady)return false;
+ if(!encounter&&!state.replay&&state.deeds.legends.outing){
+   const p=advanceTrail(state,0,jumpHeight(),{heavy},trailFX);
+   if(p){
+     attackReady=elapsed+(heavy?.48:.31);
+     strike={kind:state.actor==='kronos'?'sickle':'staff',x:state.x,z:state.z,tx:p.x,tz:p.z,heavy,start:elapsed};
+     facing=Math.sign((p.x-state.x)*Math.cos(state.angle)-(p.z-state.z)*Math.sin(state.angle))||facing;
+     impact();return true;
+   }
+ }
  if(fortified()&&distance(state,places.court)<5){
    if(state.actor!=='zeus'||!heavy){tell('Use Zeus · Hold Strike and release at the hinges');return false;}
    const r=state.deeds.reign;
@@ -1170,6 +1182,13 @@ export function attack(id=null,heavy=false){
    return true;
  }
  if(!prey){
+   if(heavy&&!state.replay&&!state.deeds.legends.outing&&!encounter){
+     const rock=nodes.find(n=>n.item==='flint'&&tracesOfHome[n.id]&&!state.deeds.legends.scraps[n.id]&&distance(state,n)<3.5);
+     if(rock){
+       if(available(rock)){give('flint',2);state.depleted[rock.id]=Date.now()+regrow;}
+       impact();readScrap(rock.id);return true;
+     }
+   }
    if(heavy&&state.deeds.reign.bridge&&distance(state,places.ford)<3&&state.x<53){
      const r=state.deeds.reign;r.bridge=false;r.planks=0;r.cartStart=0;stopTravel();changed();save();tell('Rope severed · Use the cord to rebuild');return true;
    }
@@ -1352,6 +1371,11 @@ function inspectSite(id){
    startFight('boar',site);
  }else if(site.kind==='gift'&&state.deeds.open[id]){
    enterHall(id);
+ }else if(!hooks.atlas&&!state.replay&&site.kind==='glyph'){
+   if(state.deeds.vault||state.deeds.carvings[site.index]===vaultPattern[site.index])witness('potter',storiesInStone[site.index][1]);
+   else if(state.deeds.legends.outing?.id!==id)beginMarks(state,id);
+ }else if(!hooks.atlas&&!state.replay&&site.kind==='vault'&&vaultPattern.every((name,i)=>state.deeds.carvings[i]===name)){
+   if(state.deeds.legends.outing?.id!==id)beginMarks(state,id);
  }else hooks.site?.(id);
  changed();save();
 }
@@ -1833,11 +1857,69 @@ function arcThrough(center,radius,damage,exclude){
  for(const a of targets)damageAnimal(a,damage);
  hooks.cue?.('thunder');
 }
+function readScrap(id){
+ const d=state.deeds.legends,record=tracesOfHome[id];
+ if(!record||d.scraps[id])return;
+ d.scraps[id]=true;
+ const all=Object.keys(tracesOfHome).every(key=>d.scraps[key]);
+ log(state,record[0],1);
+ if(all){give('silver',6);give('ore',3);}
+ stopTravel();hooks.cue?.('relic');changed();save();
+ witness(state.actor,record[1]+(all?'  ◆  The quarry family · Six silver and three bronze':'  ◆  '+record[0]+' · +1 renown'));
+}
+function shakeBranches(){
+ const d=state.deeds.legends;
+ const nearby=nodes.filter(n=>n.item==='wood'&&distance(n,state)<2.65);
+ const tree=nearby.find(n=>tracesOfHome[n.id]&&!d.scraps[n.id])||nearby.find(n=>available(n)&&!(d.fruit[n.id]>d.t));
+ if(!tree)return;
+ d.fruit[tree.id]=d.t+95;
+ give('provisions');hooks.cue?.('wood');changed();
+ actionEffect={x:tree.x,z:tree.z,label:'+1 Olives',until:elapsed+1.2};
+ readScrap(tree.id);
+}
+export function leaveTrail(){
+ const d=state.deeds.legends;
+ if(d.outing){d.outing=null;refreshNear();changed();save();return true;}
+ return false;
+}
+const trailFX={
+ note:tell,sound:k=>hooks.cue?.(k),
+ marks(a){
+   stopTravel();
+   if(a.vault){claimVault();return;}
+   const n=exploration[a.id].index;
+   if(setCarving(a.id,a.carry)){
+     if(a.carry===vaultPattern[n]){
+       witness('potter',storiesInStone[n][1]+'  ◆  '+state.deeds.signed.filter(Boolean).length+' of 3 households');
+     }else tell('The shapes do not match. Inspect the stone to try another inlay.');
+   }
+ },
+ finish(a){
+   const d=state.deeds.legends,i=Number(a.id[1]);
+   if(a.id[0]==='e'){
+     if(i===1){give('ore',2);survey(state,30);}
+     if(i===4)give('silver',2);
+     tell(prize(a.id,1)+(i===1?' · Chart & bronze':i===4?' · Two in the chest':''));
+     return;
+   }
+   if(i!==d.kiln)return;
+   stopTravel();if(i===0)jump=null;
+   d.kiln++;
+   const title=kiln[i][0],reward=['Two provisions','Double flax harvest','A sail and eight silver'][i];
+   if(!i)give('provisions',2);
+   if(i===2){d.gear.sail=true;give('silver',8);}
+   log(state,title+' · '+reward,2);refreshNear();changed();hooks.cue?.('relic');
+   witness(i===2?'potter':state.actor,kiln[i][4]+'  ◆  '+reward+' · +2 renown');
+   save();
+ }
+};
 function tickLegend(dt){
  const d=state.deeds.legends??=freshLegend();
+ if(d.outing&&(state.aboard||encounter||state.deeds.reign.route||state.chapter!==d.outing.chapter||distance(state,d.outing)>16))d.outing=null;
  if(!state.intro||state.replay||state.deeds.isles.drum||rescue(state))return;
  if(!encounter&&!gesture&&!underground(state.z)&&!indoors(state.z)&&!state.deeds.reign.route){
    advanceLegends({...state,moving,clock:elapsed},dt,tell);
+   if(d.outing)advanceTrail(state,dt,jump&&elapsed-jump.start>=.51?-1:jumpHeight(),null,trailFX);
    if(d.ashes>d.t&&!d.burned){
      d.burned=true;
      for(const n of nodes)if(n.item==='wood'&&Math.hypot(n.x+28,n.z-12)<9)state.depleted[n.id]=Date.now()+regrow;
@@ -1891,7 +1973,7 @@ export function invoke(){
    d.rain=elapsed+14;flood(state,n>2?14:8);hooks.cue?.('thunder');
    if(n>1)for(const a of state.wildlife)if(distance(a,state)<state.deeds.reign.field.radius){a.mode='recover';a.timer=3;}
    if(n===4)arcThrough(state,14,6);
-   if(d.events.some(e=>e.i===0)&&near({x:calls[0][2],z:calls[0][3]})){settle(state,0,give);label+=' · The grove survives';}
+   if(d.events.some(e=>e.i===0)&&near({x:calls[0][2],z:calls[0][3]})){if(d.outing?.id==='e0')d.outing=null;settle(state,0,give);label+=' · The grove survives';}
  }else if(k==='bolt'){
    if(n>=3&&!encounter)flash(9,false);
    arcThrough(state,13,n+1);
@@ -1961,6 +2043,11 @@ export function legend(action,id){
     'Three coins in an empty bowl. Tomorrow, six loaves.','I thought it was a scratch. The sun turned and the stone said, “I made this for my sister.”'
    ][i],['Stay a moment · +2 renown'],()=>{});
  }
+ if((type==='r'||type==='e')&&!hooks.atlas){
+   if(beginTrail(s,p)){hooks.cue?.('story');return finish();}
+   return true;
+ }
+ if(type==='r')return tell('Explore this trail in 3D mode');
  if(type==='e'&&(i===1||i===4)){
    const cost=i===1?'wood':'flint';
    if(!count(cost))return tell(calls[i][1]);

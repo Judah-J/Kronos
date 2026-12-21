@@ -37,7 +37,7 @@ await p.evaluate(async()=>{
     document.querySelector('.skip:not([hidden])')?.click();
     (document.querySelector('.answer')||[...document.querySelectorAll('.answers button')].find(b=>b.textContent==='Explore with the gods')||document.querySelector('.answers button:not(.main):not(.ask)')||document.querySelector('.answers button'))?.click()
   }};
-  window.travel=id=>{test(g.walkToPlace(id),'travel '+id);waitFor(()=>s().paused||s().encounter||a.distance(a.places[id],s())<.1,'destination '+id)};
+  window.travel=id=>{test(g.walkToPlace(id),'travel '+id);waitFor(()=>s().paused||s().encounter||s().deeds.legends.outing?.id===id||a.distance(a.places[id],s())<.1,'destination '+id)};
   window.gather=item=>{let n=g.count(item);test(g.walkToMaterial(item),'locate '+item);waitFor(()=>g.count(item)>n,'pick '+item)};
   const {charted}=await mod('survey');
   test(charted(s(),a.places.grove)&&!charted(s(),a.places.altar),'chart starts locally');
@@ -302,8 +302,17 @@ if(fixture){
     window.leavePanel=async()=>{const panel=document.querySelector('#panel');if(panel.open)await new Promise(r=>{panel.addEventListener('close',r,{once:true});panel.close();})};
     for(const id of ['amphora','firstStone','secondStone','thirdStone','vault']){
       travel(id);const site=a.exploration[id];
-      if(site.kind==='glyph')test(g.setCarving(id,a.vaultPattern[site.index]),'carve');
-      if(id==='vault')test(g.claimVault(),'open vault');
+      if(site.kind==='glyph'||id==='vault'){
+        const task=s().deeds.legends.outing;
+        test(task?.id===id,'stone trail');
+        const signs=id==='vault'?a.vaultPattern:[a.vaultPattern[site.index]];
+        for(const name of signs){
+          const target=task.objects.find(p=>p.kind===name);
+          test(g.goTo(target),'inlay '+name);
+          waitFor(()=>target.done||task.carry===name,'carry '+name);
+        }
+        test(g.walkToPlace(id),'return '+id);waitFor(()=>a.distance(s(),site)<2.7,'strike range');g.attack();shut();
+      }
       await leavePanel();
     }
     test(s().deeds.signed.every(Boolean),'all signs');

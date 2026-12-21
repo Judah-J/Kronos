@@ -1,26 +1,28 @@
-import {paperHit} from './cutouts.js?v=20261221-fleet1';
-import {legendArt} from './legend-art.js?v=20261221-fleet1';
-import {installDistricts} from './paper-world.js?v=20261221-fleet1';
-import {indoors,roomSites} from './districts.js?v=20261221-fleet1';
-import {coastX,coastZ} from './island.js?v=20261221-fleet1';
-import {installOlive} from './olive.js?v=20261221-fleet1';
-import {installReign} from './empire-art.js?v=20261221-fleet1';
-import {swim,deep,depthSites} from './depth.js?v=20261221-fleet1';
-import {stationArt} from './work-art.js?v=20261221-fleet1';
-import {shoreArt} from './shore-art.js?v=20261221-fleet1';
-import {rescue} from './coasts.js?v=20261221-fleet1';
-import {createSeasons} from './seasons.js?v=20261221-fleet1';
-import {arenaArt} from './arena.js?v=20261221-fleet1';
-import {installLandmarks} from './landmarks.js?v=20261221-fleet1';
-import {animalPortrait,animalKinds} from './animals.js?v=20261221-fleet1';
-import {portrait,appearance,lead} from './figures.js?v=20261221-fleet1';
+import {stadium} from './stadium.js?v=20261221-world1';
+import {roadArt} from './road-art.js?v=20261221-world1';
+import {paperHit} from './cutouts.js?v=20261221-world1';
+import {legendArt} from './legend-art.js?v=20261221-world1';
+import {installDistricts} from './paper-world.js?v=20261221-world1';
+import {indoors,roomSites} from './districts.js?v=20261221-world1';
+import {coastX,coastZ} from './island.js?v=20261221-world1';
+import {installOlive} from './olive.js?v=20261221-world1';
+import {installReign} from './empire-art.js?v=20261221-world1';
+import {swim,deep,depthSites} from './depth.js?v=20261221-world1';
+import {stationArt} from './work-art.js?v=20261221-world1';
+import {shoreArt} from './shore-art.js?v=20261221-world1';
+import {rescue} from './coasts.js?v=20261221-world1';
+import {createSeasons} from './seasons.js?v=20261221-world1';
+import {arenaArt} from './arena.js?v=20261221-world1';
+import {installLandmarks} from './landmarks.js?v=20261221-world1';
+import {animalPortrait,animalKinds} from './animals.js?v=20261221-world1';
+import {portrait,appearance,lead} from './figures.js?v=20261221-world1';
 import * as T from './vendor/three.module.min.js';
-import {footing} from './ridges.js?v=20261221-fleet1';
-import {charted} from './survey.js?v=20261221-fleet1';
-import {flora,illustration} from './flora.js?v=20261221-fleet1';
-import {buildWorld,foliage} from './terrain.js?v=20261221-fleet1';
-import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261221-fleet1';
-import {drawMap} from './map.js?v=20261221-fleet1';
+import {footing} from './ridges.js?v=20261221-world1';
+import {charted} from './survey.js?v=20261221-world1';
+import {flora,illustration} from './flora.js?v=20261221-world1';
+import {buildWorld,foliage} from './terrain.js?v=20261221-world1';
+import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261221-world1';
+import {drawMap} from './map.js?v=20261221-world1';
 
 export function createView(canvas){
   let renderer;
@@ -160,6 +162,7 @@ export function createView(canvas){
   function project(x,y,z){
     point.set(x,y,z).project(camera);return {x:(point.x+1)*w/2,y:(1-point.y)*h/2};
   }
+  const roads=roadArt(scene,tex,clickables,shadow);
   const paintLegend=legendArt(scene,person,tex,clickables);
   let lens=0;
   const still=matchMedia('(prefers-reduced-motion: reduce)');
@@ -244,7 +247,7 @@ export function createView(canvas){
     const strike=s.strike;
     slash.visible=['sickle','staff'].includes(strike?.kind);
     lightning.visible=strike?.kind==='bolt';
-    paintLegend(s,hero,time);
+    paintLegend(s,hero,time);roads(s,time);
     chain.visible=strike?.kind==='chain';surge.visible=strike?.kind==='surge';
     if(chain.visible){
       const positions=chainGeometry.getAttribute('position');
@@ -297,6 +300,7 @@ export function createView(canvas){
     uv.set(x/w*2-1,1-y/h*2);rc.setFromCamera(uv,camera);
     const hit=rc.intersectObjects(clickables.filter(o=>o.visible&&o.parent?.visible!==false&&o.userData.clickable!==false&&(!o.userData.olive||Math.hypot(o.position.x-currentState.x,o.position.z-currentState.z)<90)),false).find(paperHit);
     if(hit){const target=hit.object.userData.target;
+      if(target.kind==='trail')return {point:target,target:null};
       if(target.kind==='bronze'||target.kind==='legend')return {point:target,target};
       const p=target.kind==='inside'||target.kind==='interior'?target:target.kind==='villager'?currentState.locals.find(v=>v.id===target.id):target.kind==='place'?places[target.id]:target.kind==='animal'?currentState.wildlife.find(a=>a.id===target.id):nodes.find(n=>n.id===target.id);return {point:p,target};}
     plane.constant=0;rc.ray.intersectPlane(plane,point);
@@ -352,5 +356,5 @@ export function createView(canvas){
     const rank=p=>p.kind==='gain'?0:p.kind==='objective'?1:p.kind==='chatter'?2:3;
     return list.sort((a,b)=>rank(a)-rank(b)||Math.hypot(a.x-w/2,a.y-h/2)-Math.hypot(b.x-w/2,b.y-h/2)).slice(0,1);
   }
-  return {frame,resize,pick,labels,isAtlas:false};
+  return {frame,resize,pick,labels,isAtlas:false,venue:stadium(renderer,tex)};
 }

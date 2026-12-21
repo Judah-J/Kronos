@@ -1,15 +1,16 @@
-import {technique,trophies} from './valor.js?v=20261221-fleet1';
-import {paths,lore,renown,giftKey,temples,games,calls,clockName,fittings,secrets,landmarks} from './legends.js?v=20261221-fleet1';
-import {pottery} from './amphora.js?v=20261221-fleet1';
-import {distance,landAt} from './island.js?v=20261221-fleet1';
-import {rescue} from './coasts.js?v=20261221-fleet1';
-import {startTrial} from './arena-games.js?v=20261221-fleet1';
+import {kiln,tracesOfHome} from './footprints.js?v=20261221-world1';
+import {technique,trophies} from './valor.js?v=20261221-world1';
+import {paths,lore,renown,giftKey,temples,games,calls,clockName,fittings,secrets,landmarks} from './legends.js?v=20261221-world1';
+import {pottery} from './amphora.js?v=20261221-world1';
+import {distance,landAt} from './island.js?v=20261221-world1';
+import {rescue} from './coasts.js?v=20261221-world1';
+import {startTrial} from './arena-games.js?v=20261221-world1';
 const tabs=['Island','Gifts','Games','Duels','Travel','Secrets','Pottery'];
 const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const button=(id,str,disabled=false)=>'<button data-legend="'+id+'" '+(disabled?'disabled':'')+'>'+str+'</button>';
 const card=(title,desc,action='')=>'<article><strong>'+title+'</strong><p>'+desc+'</p>'+action+'</article>';
-export function journal({game,show,dismiss,panel,cue,notice,players,codex}){
- const trial=id=>startTrial({id,s:game.getState(),panel,show,cue,prize:game.prize,back:()=>id[0]==='g'?open('Games'):dismiss()});
+export function journal({game,show,dismiss,panel,cue,notice,players,codex,atlas,launch}){
+ const trial=id=>launch?dismiss(()=>launch(id)):startTrial({id,s:game.getState(),panel,show,cue,prize:game.prize,back:()=>id[0]==='g'?open('Games'):dismiss()});
  function open(tab='Island'){
    const s=game.getState(),d=s.deeds.legends,spots=landmarks(s);
    if(!s.intro||s.deeds.isles.drum||rescue(s)||s.replay||s.gesture||s.deeds.reign.route)return notice('Return to free exploration to open Legends');
@@ -24,6 +25,14 @@ export function journal({game,show,dismiss,panel,cue,notice,players,codex}){
    let body='';
    if(tab==='Island'){
      body='<p>Island time · '+clockName(d.t)+' · The calls below pass with time. They return on a later day.</p>';
+     if(!atlas){
+       const n=d.kiln;
+       body+=card('The potters’ road · '+n+'/3',n<3?kiln[n][3]:'Two lights burn beside the boatyard.',n<3?walk('r'+n):'');
+       for(let j=0;j<n;j++)body+='<details><summary>'+kiln[j][0]+'</summary><p>'+kiln[j][4]+'</p></details>';
+     }
+     body+='<h3>The quarry family · '+Object.keys(tracesOfHome).filter(k=>d.scraps[k]).length+' / 4</h3>';
+     body+='<p>Jump by an olive tree to shake down food. Look for red cords on two trunks, and strike the golden cracks in two flint beds with a heavy blow. Search the northern hills on both sides of the island.</p>';
+     for(const [id,[name,words]] of Object.entries(tracesOfHome))if(d.scraps[id])body+='<details><summary>'+name+'</summary><p>'+words+'</p></details>';
      for(const {i,end} of d.events)body+=card(calls[i][0]+' · '+Math.ceil(end-d.t)+'s',calls[i][1],walk(i===6?'games':'e'+i));
      if(!d.events.length)body+='<p>Next call in '+Math.ceil(d.next-d.t)+'s of exploration.</p>';
      body+='<h3>Beyond the island</h3><div class="lg-grid">'+temples.map(([name,site,,,benefit],i)=>card((d.seals[i]?'◆ ':'')+name,site+' · '+benefit,walk('t'+i))).join('')+'</div>';
