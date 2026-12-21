@@ -86,3 +86,32 @@ body:has(#realm[open]){overflow:hidden}
 #realm #kr-watch.alarm{background:#812c1e;color:#ffedc4;border-color:#ffb767}
 @media(max-width:800px){#realm #kr-watch{left:9px;top:71px;font-size:12px;min-height:32px}}
 @media(max-height:550px) and (orientation:landscape){#realm #kr-watch{top:51px}}
+
+.kr-chart{width:100%}
+.kr-line,.kr-cards{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kr-cards{margin-top:10px;align-items:stretch}
+#realm .kr-cards button{flex:1;display:flex;align-items:center;text-align:left;gap:8px;justify-content:flex-start;background:linear-gradient(110deg,#1d3937,#30271e);padding:9px 12px}
+#realm .kr-cards button:disabled{opacity:.83}
+#realm .kr-cards button:hover:not(:disabled){border-color:#ffd78b;background:#324e45}
+.kr-cards canvas{width:36%;max-width:125px}
+.kr-cards span{display:grid;gap:3px}
+.kr-cards b{font:600 22px/1.1 var(--serif);color:#ffe0ae}
+#realm .kr-cards small{letter-spacing:.07em;text-transform:uppercase;font-size:10px}
+.kr-cards em{font:500 12px/1.15 var(--sans)}
+.kr-cards strong{color:#ffd58e;font-size:13px}
+#realm button[data-k^=train-]{border-radius:20px}
+#realm button[data-k="clear"]{background:#9a4730;color:white}
+#kr-tools{align-items:safe center;scrollbar-color:#b78451 #211911}
+@media(max-width:920px){
+ .kr-line{flex-wrap:wrap;gap:5px}
+ .kr-cards{overflow-x:auto;scroll-snap-type:x proximity;gap:6px;margin-top:6px}
+ #realm .kr-cards button{min-width:238px;scroll-snap-align:start;padding:8px}
+ .kr-cards b{font-size:19px}
+ #kr-tools .kr-line .kr-row{max-width:100%}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .kr-line{flex-wrap:nowrap}
+ .kr-line .kr-info span{display:none}
+ .kr-cards canvas{width:27%}
+ #kr-tools{align-items:flex-start}
+}

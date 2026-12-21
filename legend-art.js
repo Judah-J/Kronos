@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {height,distance} from './island.js?v=20261221-ink1';
-import {landmarks,mounted} from './legends.js?v=20261221-ink1';
+import {height,distance} from './island.js?v=20261221-fleet1';
+import {landmarks,mounted} from './legends.js?v=20261221-fleet1';
 
 const ink='#291c1a',clay='#ca6740',gold='#ffcf82';
 const carvings={

@@ -1,10 +1,10 @@
-import {laneDistance} from './coasts.js?v=20261221-ink1';
-import {paths} from './island.js?v=20261221-ink1';
-import {roadGap,reserved} from './districts.js?v=20261221-ink1';
-import {shore as margin} from './island.js?v=20261221-ink1';
-import {course,footing,channel,widthAt,smooth} from './ridges.js?v=20261221-ink1';
+import {laneDistance} from './coasts.js?v=20261221-fleet1';
+import {paths} from './island.js?v=20261221-fleet1';
+import {roadGap,reserved} from './districts.js?v=20261221-fleet1';
+import {shore as margin} from './island.js?v=20261221-fleet1';
+import {course,footing,channel,widthAt,smooth} from './ridges.js?v=20261221-fleet1';
 import * as T from './vendor/three.module.min.js';
-import {mainScale,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261221-ink1';
+import {mainScale,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261221-fleet1';
 
 const tau = Math.PI*2;
 const v=(x,y,z)=>[x,y,z];

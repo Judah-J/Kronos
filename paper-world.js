@@ -1,11 +1,11 @@
-import {parapet} from './cutouts.js?v=20261221-ink1';
+import {parapet} from './cutouts.js?v=20261221-fleet1';
 import * as T from './vendor/three.module.min.js';
-import {plots,walls,indoors,palace,hallZ,columns,roomWalls,tables,roomSites,stair,feast,closedBronze,siege} from './districts.js?v=20261221-ink1';
-import {channel,widthAt,surface,lip,smooth} from './ridges.js?v=20261221-ink1';
-import {places,height,terrainHeight,docks,shore} from './island.js?v=20261221-ink1';
-import {Clay,courtyard} from './terrain.js?v=20261221-ink1';
-import {stationArt} from './work-art.js?v=20261221-ink1';
-import {appearance} from './figures.js?v=20261221-ink1';
+import {plots,walls,indoors,palace,hallZ,columns,roomWalls,tables,roomSites,stair,feast,closedBronze,siege} from './districts.js?v=20261221-fleet1';
+import {channel,widthAt,surface,lip,smooth} from './ridges.js?v=20261221-fleet1';
+import {places,height,terrainHeight,docks,shore} from './island.js?v=20261221-fleet1';
+import {Clay,courtyard} from './terrain.js?v=20261221-fleet1';
+import {stationArt} from './work-art.js?v=20261221-fleet1';
+import {appearance} from './figures.js?v=20261221-fleet1';
 
 const ivory='#f8d497',umber='#59382c',ink='#2f2323',clay='#b65030',stone='#cca473',sea='#498789';
 function clayModel(){

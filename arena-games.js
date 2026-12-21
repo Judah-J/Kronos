@@ -1,7 +1,7 @@
-import {competition,expedition,order} from './contests.js?v=20261221-ink1';
-import {portrait,appearance} from './figures.js?v=20261221-ink1';
-import {animalPortrait} from './animals.js?v=20261221-ink1';
-import {temples,games,calls} from './legends.js?v=20261221-ink1';
+import {competition,expedition,order} from './contests.js?v=20261221-fleet1';
+import {portrait,appearance} from './figures.js?v=20261221-fleet1';
+import {animalPortrait} from './animals.js?v=20261221-fleet1';
+import {temples,games,calls} from './legends.js?v=20261221-fleet1';
 const hints=[
  'Work the levers to flood the channel. Drain the floor to lift each pearl.',
  'Take the two gold relics. Sound the horn to stop the bull.',

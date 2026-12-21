@@ -1,4 +1,4 @@
-import {ready,answer,guardDamage} from './valor.js?v=20261221-ink1';
+import {ready,answer,guardDamage} from './valor.js?v=20261221-fleet1';
 // The warning, hit test and painted circles all use the same terrain coordinates.
 const patterns=[null,['pyre','gale'],['coil','pyre','gale'],['roar','coil','gale','pyre']];
 const moves={

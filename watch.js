@@ -1,6 +1,7 @@
-import {cells,distance,here,snap,route,habitable,has,pay,missing} from './polis.js?v=20261221-ink1';
+import {companies,company,warrior,stats,stride,volley} from './forces.js?v=20261221-fleet1';
+import {cells,distance,here,snap,route,habitable,has,pay,missing} from './polis.js?v=20261221-fleet1';
 
-export const recruit={grain:2,wood:1};
+export const recruit=companies.spear.cost;
 export const repair={flint:1};
 export const fortress=q=>q?.type==='wall'||q?.type==='gate';
 export const strength={house:14,gate:10,wall:18};
@@ -19,13 +20,10 @@ export function watchSave(data,t){
    d[k]=data[k].map((p,i)=>{
      if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||Math.abs(p.x)>12||Math.abs(p.z)>12)throw Error('Invalid position');
      if(k==='boats')return {x:p.x,z:p.z};
-     return unit(p,k==='foes',i,Math.max(0,Math.min(12,Number(p.hp)||0)));
+     return warrior(p,k==='foes',i,p.arm,Math.max(0,Number(p.hp)||0));
    });
  }
  return d;
-}
-function unit(p,hostile,index,hp){
- return {x:p.x,z:p.z,index,hostile,soldier:true,role:'watchman',face:hostile?-1:1,trail:[],hp,max:hostile?6:10,attack:0,think:0};
 }
 export function watch(m,update,cue,step){
  const {s}=m,d=s.defense;
@@ -35,8 +33,8 @@ export function watch(m,update,cue,step){
  const hit=(from,to,n)=>{
     if(to.soldier&&!to.hostile&&s.council?.active&&s.council.formation===2)n=Math.max(1,n-1);
     to.hp=Math.max(0,to.hp-n);
-    m.shots.push({a:{x:from.x,z:from.z},b:{x:to.x,z:to.z},until:s.t+.27,storm:from===m.actor,bad:from.hostile});
-    if(from!==m.actor){cue(from.hostile?'wood':'flint');from.attack=s.t+(from.hostile?1.65:1.04);}
+    volley(m.shots,s.t,from,to,from===m.actor);
+    if(from!==m.actor)cue(from.hostile?'wood':from.arm==='bow'?'cloth':'flint');
  };
  function warn(){
    if(!homes().length||d.warning||d.foes.length)return;
@@ -45,7 +43,7 @@ export function watch(m,update,cue,step){
    if(!shore.length)shore.push(...cells.filter(p=>habitable(s,p)).sort((p,q)=>distance(q,s.hero)-distance(p,s.hero)));
    d.boats=shore.slice(0,Math.min(3,2+Math.floor(d.wave/2)));
    d.warning=true;d.due=s.t+25;
-   for(const w of m.walkers){w.trail=route(s,w,w.home)||[];w.work=w.carry=null;}
+   for(const w of m.walkers){w.trail=route(s,w,w.home)||[];w.work=null;w.working=0;}
    cue('knock');update('Sails on the horizon · 25 seconds to prepare',true);
  }
  function land(){
@@ -54,7 +52,7 @@ export function watch(m,update,cue,step){
    for(let i=0;i<Math.min(9,3+d.wave+([0,-1,2][s.council?.relations]||0));i++){
      const p=d.boats[i%d.boats.length]||s.hero;
      const beach=closest(p,open);
-     d.foes.push(unit(beach||p,true,i,6));
+     d.foes.push(warrior(beach||p,true,i));
      if(beach)open.splice(open.indexOf(beach),1);
    }
    d.boats=[];cue('thunder');update('Raid '+d.wave+' · Tap a red shield or use Lightning',true);
@@ -63,7 +61,7 @@ export function watch(m,update,cue,step){
    const reward=Math.max(1,3+Math.min(4,d.wave)-d.injured);
    if(won){d.wins++;s.stock.flint+=reward;s.stock.grain+=2;cue('relic');}
    else{d.wins=0;s.stock.grain=Math.max(0,s.stock.grain-3);cue('knock');}
-   for(const a of d.roster){a.hp=a.max;a.trail=[];a.think=0;}
+   for(const a of d.roster){a.hp=a.max;a.trail=[];a.think=a.charge=0;a.walking=false;}
    d.warning=false;d.boats=[];d.foes=[];const k=s.council;
    if(k?.active&&won&&k.relations===2){k.gold+=10;k.relations=0;}
    d.due=s.t+(k?.relations===1?345:k?.relations===2?115:255);d.end=0;m.focus=m.pursue=null;
@@ -87,12 +85,13 @@ export function watch(m,update,cue,step){
     if(has(s,'temple'))for(const q of foes)if(q!==p&&distance(p,q)<=1.85)hit(m.actor,q,2);
     m.actor.face=p.x-p.z>s.hero.x-s.hero.z?1:-1;
  }
- function hire(post){
+ function hire(post,kind=post.train){
+   const arm=company(kind),{cost,name}=companies[arm];
    if(post.type!=='barracks'||muster(s)<=d.roster.length)return;
-   if(missing(s,recruit))return update('Gather '+missing(s,recruit));
-   pay(s,recruit);
+   if(missing(s,cost))return update('Gather '+missing(s,cost));
+   pay(s,cost);post.train=arm;
    const p=closest(post,cells.filter(q=>habitable(s,q)&&!d.roster.some(a=>distance(a,q)<.6)))||s.hero;
-   d.roster.push(unit(p,false,d.roster.length,10));cue('shield0');update('A guard joins the watch',true);
+   d.roster.push(warrior(p,false,d.roster.length,arm));cue('shield0');update(name+' joins the watch',true);
  }
  function mend(q){
     if(!strength[q.type]||q.hp>=strength[q.type])return;
@@ -112,7 +111,9 @@ export function watch(m,update,cue,step){
        return;
      }
    }
+   const x=a.x,z=a.z;
    step(a,a.trail,dt,speed);
+   stride(a,Math.hypot(a.x-x,a.z-z));
  }
  function tick(dt){
    m.shots=m.shots.filter(q=>q.until>s.t);
@@ -139,10 +140,9 @@ export function watch(m,update,cue,step){
      if(!a.hp)continue;
      const foe=d.foes.includes(m.focus)?m.focus:closest(a,d.foes);
      const k=s.council?.active?s.council:null;
-     const range=(k?.formation===1?4.5:2.2)+(k?.captain===2?.8:0);
-     const damage=2+(k?.captain===0?1:0)+Number(s.sites.some(q=>q.type==='acropolis'))+(k?.captain===3&&k.joy>=65?2:0)-(k?.joy<30?1:0);
-     if(distance(a,foe)<=range){a.walking=false;if(a.attack<=s.t)hit(a,foe,damage);}
-     else targetMove(a,foe,dt,k?.captain===1?2.1:1.45);
+     const {reach,speed,damage}=stats(a,k);
+     if(distance(a,foe)<=reach){a.walking=false;if(a.attack<=s.t)hit(a,foe,damage+Number(has(s,'acropolis')));}
+     else targetMove(a,foe,dt,speed);
    }
    for(const f of d.foes){
      if(!f.hp)continue;

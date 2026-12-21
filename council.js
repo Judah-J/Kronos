@@ -2,7 +2,7 @@
 const jobs=['Steward','Farmer','Miner','Trader'];
 const captains=['Kleon','Thalia','Damon','Kora'];
 const laws=['Free grain','Tithe','War levy'];
-const tactics=['Spears','Archers','Heavy shields'];
+const tactics=['Standard line','Long reach','Heavy shields'];
 const colonies=['Crete','Western shore','Isle of Lamps'];
 const rivals=['Neutral','Treaty','At war'];
 const has=(s,k)=>s.sites.some(q=>q.type===k);
@@ -45,14 +45,15 @@ export function harvestDay(m,update){
 export function vote(m,key){
  const {s,walkers}=m,k=s.council,stock=s.stock;
  if(!walkers.length||s.defense.foes.length||s.defense.warning)return false;
- if(!k.active){
+ if(!k.active&&key!=='ship'){
    if(key!=='begin')return false;
    k.active=true;k.next=Math.floor(s.t)+45;return true;
  }
  if(key.startsWith('work')){
    const i=Number(key.slice(4));if(!walkers[i])return false;
    k.jobs[i]=((k.jobs[i]||0)+1)%jobs.length;
-   const w=walkers[i];w.trail=[];w.work=w.carry=null;w.next=s.t;
+   const w=walkers[i];w.trail=[];w.work=null;w.working=0;w.next=s.t;
+   if(w.house.duties)w.house.duties[w.slot]='';
  }else if(key==='tax')k.tax=(k.tax+1)%3;
  else if(key==='formation')k.formation=(k.formation+1)%3;
  else if(key==='captain')k.captain=(k.captain+1)%(k.hero?4:3);
@@ -70,9 +71,9 @@ export function assembly(m,btn){
  const b=(id,str,lock=false)=>btn('vote-'+id,str,false,lock);
  const end=btn('cancel','Back',true);
  if(!k.active)return '<div class="kr-info"><strong>City council</strong><span>Every 45 seconds households eat barley and pay taxes. Assign work and build a trading fleet. The council stays active once founded.</span></div><div class="kr-row">'+b('begin',walkers.length?'Found council':'Build a house first',!walkers.length)+end+'</div>';
- let text='<div class="kr-info"><strong>'+k.gold+' gold · '+k.joy+'% content · '+(k.hungry?'Shortage':'Harvest in '+Math.max(0,Math.ceil(k.next-s.t))+'s')+'</strong><span>One grain per two people. Farmers need fields, miners need mines and traders need a market. Stewards work the orchards. Free grain builds trust. War levies pay double.</span></div>';
+ let text='<div class="kr-info"><strong>'+k.gold+' gold · '+k.joy+'% content · '+(k.hungry?'Shortage':'Harvest in '+Math.max(0,Math.ceil(k.next-s.t))+'s')+'</strong><span>One grain per two people. Farmers need fields, miners need mines and traders need a market. Choose Workers to send gatherers out. A council job replaces their assignment. Free grain builds trust. War levies pay double.</span></div>';
  text+='<div class="kr-row">'+end+b('tax',laws[k.tax])+b('buy','4 barley · 3 gold',k.gold<3);
- for(const w of walkers)text+=b('work'+w.index,w.name+' · '+jobs[k.jobs[w.index]||0]);
+ for(const w of walkers)text+=b('work'+w.index,w.name+' · '+(w.house.duties?.[w.slot]? 'Gathering':jobs[k.jobs[w.index]||0]));
  text+=b('captain',captains[k.captain]+' · '+['Damage','Speed','Range','Morale'][k.captain])+b('formation',tactics[k.formation]);
  text+=b('ship',has(s,'harbor')?'Fleet '+k.fleet+' · 4 wood + tile':'Build a harbor',!has(s,'harbor')||s.stock.wood<4||!s.stock.tile||k.fleet>=6);
  if(k.outposts<3)text+=b('colony','Settle '+colonies[k.outposts]+' · ship + 6 gold + 3 grain',k.fleet<=k.outposts||k.gold<6||s.stock.grain<3||!has(s,'harbor'));

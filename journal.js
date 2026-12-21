@@ -1,9 +1,9 @@
-import {technique,trophies} from './valor.js?v=20261221-ink1';
-import {paths,lore,renown,giftKey,temples,games,calls,clockName,fittings,secrets,landmarks} from './legends.js?v=20261221-ink1';
-import {pottery} from './amphora.js?v=20261221-ink1';
-import {distance,landAt} from './island.js?v=20261221-ink1';
-import {rescue} from './coasts.js?v=20261221-ink1';
-import {startTrial} from './arena-games.js?v=20261221-ink1';
+import {technique,trophies} from './valor.js?v=20261221-fleet1';
+import {paths,lore,renown,giftKey,temples,games,calls,clockName,fittings,secrets,landmarks} from './legends.js?v=20261221-fleet1';
+import {pottery} from './amphora.js?v=20261221-fleet1';
+import {distance,landAt} from './island.js?v=20261221-fleet1';
+import {rescue} from './coasts.js?v=20261221-fleet1';
+import {startTrial} from './arena-games.js?v=20261221-fleet1';
 const tabs=['Island','Gifts','Games','Duels','Travel','Secrets','Pottery'];
 const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const button=(id,str,disabled=false)=>'<button data-legend="'+id+'" '+(disabled?'disabled':'')+'>'+str+'</button>';

@@ -1,11 +1,11 @@
-import {cutout,sheet} from './cutouts.js?v=20261221-ink1';
-import {hymnArt,typhonPortrait} from './storm-art.js?v=20261221-ink1';
-import {makeTells} from './duel-art.js?v=20261221-ink1';
-import {installHalls} from './halls-art.js?v=20261221-ink1';
+import {cutout,sheet} from './cutouts.js?v=20261221-fleet1';
+import {hymnArt,typhonPortrait} from './storm-art.js?v=20261221-fleet1';
+import {makeTells} from './duel-art.js?v=20261221-fleet1';
+import {installHalls} from './halls-art.js?v=20261221-fleet1';
 import * as T from './vendor/three.module.min.js';
-import {height,skyRing,places} from './island.js?v=20261221-ink1';
+import {height,skyRing,places} from './island.js?v=20261221-fleet1';
 
-import {appearance} from './figures.js?v=20261221-ink1';
+import {appearance} from './figures.js?v=20261221-fleet1';
 export function arenaArt(scene,person,tex,shadow){
   function mesh(geometry,color,alpha=1){
     const o=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:alpha<1,opacity:alpha,side:T.DoubleSide}));

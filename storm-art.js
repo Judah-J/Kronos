@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {height,places} from './island.js?v=20261221-ink1';
-import {crossing,shadows,traces} from './hymn.js?v=20261221-ink1';
+import {height,places} from './island.js?v=20261221-fleet1';
+import {crossing,shadows,traces} from './hymn.js?v=20261221-fleet1';
 
 const ink='#22161c',gold='#ffc669',red='#c9592e',clay='#e9984f';
 const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
