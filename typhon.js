@@ -1,8 +1,9 @@
+import {ready,answer,guardDamage} from './valor.js?v=20261221-ink1';
 // The warning, hit test and painted circles all use the same terrain coordinates.
 const patterns=[null,['pyre','gale'],['coil','pyre','gale'],['roar','coil','gale','pyre']];
 const moves={
  pyre:[1.36,'Serpent fire · Leave the circles','hiss','thunder'],
- gale:[1.24,'Storm breath · Sidestep the lane','whistle','roar'],
+ gale:[1.24,'Strike as the gale reaches you','whistle','roar'],
  coil:[1.18,'Closing coil · Jump the incoming ring','hiss','whistle'],
  roar:[1.8,'Roar · Hold and release Strike to interrupt','roar','crash']
 };
@@ -20,6 +21,7 @@ function open(b,extra=0){
  set(b,'exposed',(b.echo?1.4:1.95)+extra+(b.bellows?.72:0),'Eyes dark · Cast lightning or hold Strike');
 }
 function breathe(b,hero,cue){
+ ready(b);
  const pattern=patterns[b.phase];
  b.move=pattern[b.pattern++%pattern.length];b.hit=false;
  const [seconds,hint,sound]=moves[b.move];
@@ -42,7 +44,7 @@ export function tickStorm(b,hero,hurt,cue){
  function contact(){
    if(b.hit)return;
    b.hit=true;
-   if(hurt(b)==='parry'){open(b,1.1);b.stun=.75;b.glow=.3;}
+   if(hurt(b)==='parry'){answer(b,'Parry');open(b,1.1);b.stun=.75;b.glow=.3;}
  }
  if(b.mode==='attack'){
    const t=Math.min(1,1-b.timer/b.duration);
@@ -69,14 +71,19 @@ export function tickStorm(b,hero,hurt,cue){
 }
 export function strikeStorm(b,heavy,hero,bonus){
  if(hero.actor!=='zeus')return false;
- if(b.mode==='warning'&&b.move==='roar'&&heavy){
+ if(b.mode==='attack'&&b.move==='gale'&&b.shaft&&gap(hero,b.shaft)<3.6){
+   answer(b,'Gale returned');open(b,1);b.stun=.64;b.glow=.4;
+ }else if(b.mode==='warning'&&b.move==='pyre'&&heavy&&b.timer<=b.duration*.52&&b.marks.some(o=>gap(hero,o)<o.r)){
+   answer(b,'Fire stolen');open(b,.7);b.stun=.6;b.glow=.4;
+ }else if(b.mode==='warning'&&b.move==='roar'&&heavy){
+   answer(b,'Roar silenced');
    open(b,.85);b.stun=.72;b.glow=.36;b.hint='Silenced · Keep throwing';
  }
  if(b.mode!=='exposed')return false;
  const bronze=Number(hero.deeds.answers.legacy==='edge');
  const power=heavy?3+bronze+(hero.inventory.seal||0):1;
  const floor=b.max*(3-b.phase)/3;
- b.hp=Math.max(floor,b.hp-power-bonus);
+ b.hp=Math.max(floor,b.hp-guardDamage(b,power+bonus));
  b.flash=.21;
  if(b.hp===floor&&floor){
    b.phase++;b.pattern=0;

@@ -1,29 +1,30 @@
-import {journal} from './journal.js?v=20261221-legend1';
-import {gift as learnedGift} from './legends.js?v=20261221-legend1';
-import {heading as pondering,grove,nextStop} from './judah.js?v=20261221-legend1';
-import {duelCue} from './duel-audio.js?v=20261221-legend1';
-import {deep,deepHint,titles} from './depth.js?v=20261221-legend1';
-import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261221-legend1';
-import {makeScore} from './score.js?v=20261221-legend1';
-import {indoors,palace,roomSites} from './districts.js?v=20261221-legend1';
-import {season} from './seasons.js?v=20261221-legend1';
-import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261221-legend1';
-import {traces,crossing} from './hymn.js?v=20261221-legend1';
-import {tales,eligible} from './tales.js?v=20261221-legend1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261221-legend1';
-import {scene,decisions,dawn,opening,later} from './drama.js?v=20261221-legend1';
-import {hallAt,clues,underground} from './vaults.js?v=20261221-legend1';
-import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261221-legend1';
-import {grades,playCraft} from './crafting.js?v=20261221-legend1';
-import {trials} from './combat.js?v=20261221-legend1';
-import {portrait,appearance,lead} from './figures.js?v=20261221-legend1';
-import * as game from './engine.js?v=20261221-legend1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261221-legend1';
-import {savePlayers} from './keeper.js?v=20261221-legend1';
-import {kingdoms} from './kingdom.js?v=20261221-legend1';
-import {createView} from './view.js?v=20261221-legend1';
-import {charted,bearing} from './survey.js?v=20261221-legend1';
-import {drawMap} from './map.js?v=20261221-legend1';
+import {counterHint,trophies} from './valor.js?v=20261221-ink1';
+import {journal} from './journal.js?v=20261221-ink1';
+import {gift as learnedGift} from './legends.js?v=20261221-ink1';
+import {heading as pondering,grove,nextStop} from './judah.js?v=20261221-ink1';
+import {duelCue} from './duel-audio.js?v=20261221-ink1';
+import {deep,deepHint,titles} from './depth.js?v=20261221-ink1';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261221-ink1';
+import {makeScore} from './score.js?v=20261221-ink1';
+import {indoors,palace,roomSites} from './districts.js?v=20261221-ink1';
+import {season} from './seasons.js?v=20261221-ink1';
+import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261221-ink1';
+import {traces,crossing} from './hymn.js?v=20261221-ink1';
+import {tales,eligible} from './tales.js?v=20261221-ink1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261221-ink1';
+import {scene,decisions,dawn,opening,later} from './drama.js?v=20261221-ink1';
+import {hallAt,clues,underground} from './vaults.js?v=20261221-ink1';
+import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261221-ink1';
+import {grades,playCraft} from './crafting.js?v=20261221-ink1';
+import {trials} from './combat.js?v=20261221-ink1';
+import {portrait,appearance,lead} from './figures.js?v=20261221-ink1';
+import * as game from './engine.js?v=20261221-ink1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261221-ink1';
+import {savePlayers} from './keeper.js?v=20261221-ink1';
+import {kingdoms} from './kingdom.js?v=20261221-ink1';
+import {createView} from './view.js?v=20261221-ink1';
+import {charted,bearing} from './survey.js?v=20261221-ink1';
+import {drawMap} from './map.js?v=20261221-ink1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.CronusStory;
@@ -199,7 +200,9 @@ function satchel(message=''){
   }).join('');
   const treasure=game.count('silver'),crest=game.count('crest');
   const relics=['mirror','ore','seal','heart','energy'].filter(game.count).map(id=>'<p>'+goods[id].name+' · '+({mirror:'perfect dodges heal',ore:'shape at the blacksmith’s forge',seal:'stronger charged strikes',heart:'one extra health point',energy:'faster divine recovery'})[id]+'</p>').join('');
-  const valuables=(treasure||crest||relics)?'<div class="royal-options"><section><h3>Valuables</h3>'+relics+
+  const keepsakes=Object.entries(trophies).filter(([id])=>state.deeds.legends.trophies[id])
+    .map(([, [name,perk]])=>'<p>◆ '+name+' · '+perk+'</p>').join('');
+  const valuables=(treasure||crest||relics||keepsakes)?'<div class="royal-options"><section><h3>Valuables</h3>'+relics+keepsakes+
     (treasure?'<p>'+treasure+' stamped silver</p>'+btn('tradeSupplies','Trade '+(state.edict==='share'||state.deeds.vault?1:2)+' silver for supplies')+(treasure>=4&&!game.count('boots')?btn('buyBoots','Sandals · 4 silver'):''):'')+
     (crest?'<p>Bronze crest · charge with X or the Charge button.</p>':'')+'</section></div>':'';
   const r=game.getState().deeds.reign;
@@ -207,7 +210,7 @@ function satchel(message=''){
     '<section><strong>'+name+' · '+(r.track[k]>=2?'Learned':r.track[k]+' / 2')+'</strong><p>'+(r.track[k]<2?learn+' ':'')+ability+'</p></section>').join('')+'</div>'+
     (r.track.influence>=2&&r.aid!==state.chapter+1?btn('aid','Call for provisions'):'')+
     (r.trim!=='ochre'?'<p>Inlay · '+(r.trim==='sea'?'Sea glass · Faster dodge':'Gold · Healing parry')+'</p>':'');
-  show('bag',heading('GATHERING & CRAFTING','Your satchel')+'<p>Tap Strike or Space to attack. Hold until the ring fills, then release for a heavy blow. Dodge through an impact with C for a counter. Jump over fallen columns with J. Strike in midair to plunge. Press Strike just before a hit to parry, or hold to block. Use G for your special ability.</p>'+(message?'<p role="status">'+message+'</p>':'')+'<div class="items">'+items+'</div>'+valuables+skills+'<h3>Recipes</h3>'+craft+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
+  show('bag',heading('GATHERING & CRAFTING','Your satchel')+'<p>Tap Strike or Space to attack. Hold until the ring fills, then release for a heavy blow. Dodge through an impact with C for a counter. Jump over fallen columns with J. Strike in midair to plunge. Press Strike just before a hit to parry, or hold to block. Use G for your special ability. Counter two boss attacks to earn a Finisher · E. See Legends → Duels for tactics.</p>'+(message?'<p role="status">'+message+'</p>':'')+'<div class="items">'+items+'</div>'+valuables+skills+'<h3>Recipes</h3>'+craft+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
 }
 function crafting(id,finish){
   if(!work.hidden)return;
@@ -353,9 +356,9 @@ function chooseTrial(){
  const fresh=!game.getState().intro;
  game.pause(true);
  const options=[
-  ['story','gaia','Longer warnings, easier parries and more time to strike.'],
-  ['classic','kronos','Read each attack, dodge and strike back.'],
-  ['heroic','zeus','Faster attacks, tighter parries and more danger on the ground.']
+  ['story','gaia','Longer warnings. Deal full damage in any opening.'],
+  ['classic','kronos','Time your dodge or counter for full damage.'],
+  ['heroic','zeus','Faster attacks. Counter to break a boss’s guard.']
  ];
  challenge.innerHTML='<small>CRONUS &nbsp; ◆ &nbsp; ISLE OF THE TITANS</small><h2 id="challenge-title">Choose your difficulty</h2>'+
   '<div class="trials">'+options.map(([id,role,help])=>'<button data-trial="'+id+'" type="button"><i aria-hidden="true">'+portrait(role,true)+'</i><strong>'+trials[id].name+'</strong><span>'+help+'</span></button>').join('')+
@@ -458,9 +461,10 @@ function story(who,beat){
     if(actions&&state.chapter<4)actions.push(['Stay here',()=>dismiss()]);
     const reward=beat.event==='rescue'&&state.deeds.isles.convoy?'Both cargoes saved · Three loaves and a longer opening against Typhon':state.chapter===7&&state.beat===4?(state.deeds.answers.winter==='bread'?'Four loaves · A light below':'A shared hearth · One extra heart')+' · Hermes takes the road':beat.event==='bequest'?(state.deeds.answers.legacy==='shield'?'The old shield · Block Typhon’s first hit':'Bronze points · Stronger charged bolts'):beat.reward;
     correspondence(play,state);legacyLines(play,state);
-    perform(theatre,{...play,curtain:game.atEnd(),kicker:chapters[state.chapter].title,reward,actions});
+    perform(theatre,{...play,curtain:game.atEnd(),kicker:chapters[state.chapter].title,reward:beat.battlePrize||reward,actions});
     return;
   }
+  if(beat.battlePrize)notice(beat.battlePrize);
   speak(who);
 }
 function missing(needs){
@@ -609,8 +613,12 @@ $('#jump').onclick=game.leap;
 $('#dodge').onclick=game.dodge;
 const foe=document.createElement('div');
 foe.id='foe';foe.hidden=true;
-foe.innerHTML='<strong></strong><meter min="0"></meter><span></span>';
+foe.innerHTML='<strong></strong><meter min="0"></meter><small aria-label="Valor"></small><span></span>';
 stage.append(foe);
+const finish=document.createElement('button');
+finish.id='finish';finish.hidden=true;finish.textContent='Finisher · E';
+finish.onclick=()=>{game.finisher();stage.focus({preventScroll:true});};
+moves.append(finish);
 const team=document.createElement('div');
 team.id='team';stage.append(team);
 team.onclick=e=>{if(e.target.dataset.actor!==undefined)game.selectActor(Number(e.target.dataset.actor));};
@@ -692,6 +700,7 @@ function combatHud(s){
   stage.dataset.contemplating=String(s.deeds.thought.waiting);
   $('#mini').hidden=!!b&&innerWidth<500;
   foe.hidden=!b;
+  finish.hidden=b?.valor!==2||s.paused;
   $('#quest').hidden=!!b;
   decree.hidden=true;
   if(b){
@@ -700,7 +709,11 @@ function combatHud(s){
     foe.style.setProperty('--windup',b.duration?Math.min(1,Math.max(0,b.timer/b.duration)):0);
     if(foe.querySelector('strong').textContent!==title)foe.querySelector('strong').textContent=title;
     const bar=foe.querySelector('meter');bar.max=b.max;bar.value=b.hp;
-    if(foe.querySelector('span').textContent!==b.hint)foe.querySelector('span').textContent=b.hint;
+    const meter=foe.querySelector('small'),status=b.cheer>0?b.play:'Valor';
+    const pips=status+' '+['◇◇','◆◇','◆◆'][b.valor];
+    if(meter.textContent!==pips)meter.textContent=pips;
+    const hint=counterHint(b),line=foe.querySelector('span');
+    if(line.textContent!==hint)line.textContent=hint;
   }
   const label=s.counter?'Counter':s.charging===1?'Release':s.charging?'Charging…':'Strike · Space';
   if(hunt.textContent!==label)hunt.textContent=label;

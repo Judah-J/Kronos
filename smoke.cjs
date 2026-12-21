@@ -113,7 +113,7 @@ if(!fixture){
     g.dodge();advance(10);const sky=s().encounter;
      waitFor(()=>sky.mode==='exposed','sky opening',70);g.goTo(sky);advance(20);g.attack(null,true);
   }
-  test(g.atEnd(),'first fight');
+  test(g.atEnd()&&s().deeds.legends.trophies.ouranos?.wins===1,'first fight and Sky feather');
   test(document.querySelector('[data-id=sickle]').dataset.look.startsWith('kronos:'),'crown in scene');
   shut();g.nextChapter();goal();gather('grain');gather('grain');goal();test(s().deeds.answers.works==='canal'&&s().deeds.answers.guard==='shrine','irrigation and shrine');goal();goal();
   g.nextChapter();goal();
@@ -143,7 +143,7 @@ if(!fixture){
     }
     for(let j=0;j<3&&b.mode==='exposed'&&s().encounter;j++){g.attack(null,true);advance(15)}
   }
-  test(s().deeds.fallen,'fallen');
+  test(s().deeds.fallen&&s().deeds.legends.trophies.kronos?.wins===1,'fall of Cronus and Sickle clasp');
   test(document.querySelector('[data-id=kronos]').dataset.look.startsWith('defeated:'),'fallen costume');
   shut();goal();
    test(s().deeds.lots&&s().chapter===5&&a.distance(a.places.gates,s())<4,'taken to gates');
@@ -161,7 +161,8 @@ if(!fixture){
      const phases=new Set();
      for(let i=0;i<1500&&s().encounter;i++){
        phases.add(b.phase);
-       if(b.mode==='exposed'||b.mode==='warning'&&b.move==='roar')g.attack(null,true);
+       if(b.mode==='exposed'||b.mode==='warning'&&(b.move==='roar'||b.move==='pyre'&&b.timer<=b.duration*.5)||
+           b.mode==='attack'&&b.move==='gale'&&b.shaft&&a.distance(b.shaft,s())<3.25)g.attack(null,true);
        if(b.mode==='attack'&&b.wave>0&&Math.abs(b.wave-a.distance(b,s()))<2)g.leap();
        if(s().vitality<3)g.eat();
        g.tick(.04);
@@ -169,7 +170,7 @@ if(!fixture){
      test(!s().encounter&&b.hp===0&&phases.size===3,'three phases');
    };
    stormFight();shut();
-   test(s().chapter===7&&s().deeds.storm&&s().actor==='demeter','storm road earned');
+   test(s().chapter===7&&s().deeds.storm&&s().deeds.legends.trophies.typhon?.wins===1&&s().actor==='demeter','storm road and scale earned');
    act('field');test(s().beat===1&&g.powerName()==='Torchlight','search begins');
    const {traces}=await mod('hymn');
    for(const [i,p] of traces.entries()){
@@ -494,7 +495,64 @@ if(fixture){
    test(b.hp===hp-1,'pillar '+i+' '+b.hint);
  }
  test(!b.hp,'boar all pillars');
-});console.log('Interrupted Sky, turned sickle and baited all three boar charges');
+ const {answer,inDanger,winTrophy}=await mod('valor'),{unleash}=await mod('combat');
+ for(const [level,hp] of [['classic',7],['heroic',8],['story',4]]){
+   const q=beginEncounter('ouranos',a.places.altar,level);
+   hero.actor='kronos';hero.x=q.x+9;hero.z=q.z;
+   runUntil(q,()=>q.mode==='warning');hero.x-=8;runUntil(q,()=>q.mode==='exposed');
+   strikeEncounter(q,true,hero);strikeEncounter(q,true,hero);
+   test(q.hp===hp&&!q.answers,'idle '+level);
+ }
+ test(sky.valor===1,'starfall valor');
+ answer(sky,'repeat');test(sky.valor===1&&!unleash(sky,hero),'one read per attack');
+ runUntil(sky,()=>sky.mode==='warning');answer(sky,'Wave');
+ test(unleash(sky,hero)&&!sky.valor&&sky.hp===4&&sky.phase===2,'phase floor');
+ const rush=beginEncounter('boar',a.places.arena);
+ hero.x=rush.x+3;hero.z=rush.z;
+ runUntil(rush,()=>rush.mode==='warning'&&rush.timer<.15);
+ test(inDanger(rush,hero)&&!inDanger(rush,{x:hero.x,z:hero.z+6}),'only a real near miss scores');
+ test(strikeEncounter(rush,true,hero,false,0,true),'plunge steers the boar');
+ runUntil(rush,()=>rush.hp===2);
+ test(rush.answers===1&&rush.pillars.some(o=>o.broken),'plunge broke post');
+ const lord=beginEncounter('kronos',a.places.court);lord.phase=2;lord.hp=10;lord.valor=2;
+ hero.actor='zeus';runUntil(lord,()=>lord.mode==='warning');
+ test(!unleash(lord,hero)&&lord.valor===2,'respect guard');
+ test(breakGuard(lord,'poseidon',hero)&&unleash(lord,hero)&&lord.hp===5,'interrupt and spend');
+ for(const i of [0,1]){
+   const t=beginEncounter('typhon',a.places.altar);t.pattern=i;hero.x=t.x+5;hero.z=t.z;
+   if(i)runUntil(t,()=>t.shaft&&a.distance(t.shaft,hero)<3.5);else runUntil(t,()=>t.mode==='warning'&&t.timer<t.duration*.48);
+   test(strikeEncounter(t,true,hero)&&t.answers===1&&t.mode==='exposed','turn storm '+i);
+ }
+ const d={legends:{}},gains=[];
+ const pay=(id,n)=>gains.push(id+n);
+ winTrophy(sky,d,pay);sky.answers=0;winTrophy(sky,d,pay);
+ test(d.legends.trophies.ouranos.rank===3&&d.legends.trophies.ouranos.wins===2&&gains.join()==='silver5,silver1','gold retained');
+ const {restoreLegend,landmarks}=await mod('legends'),{sites,cellar}=await mod('sites');
+ test(restoreLegend(JSON.parse(JSON.stringify(d.legends))).trophies.ouranos.best===2&&!!restoreLegend({}).trophies,'new and old trophy saves');
+ g.seed({chapter:4,actor:'hades',beat:1,x:-72,z:-19,intro:true,aboard:false,paused:false});
+ const deeds=s().deeds,wasOpen=deeds.open.shade,wasSafe=deeds.rooms.shade,found=deeds.reign.found.track;
+ deeds.open.shade=false;deeds.rooms.shade=true;deeds.reign.found.track=true;
+ test(!a.terrainOpen(-72,-22)&&!landmarks(s()).some(p=>p.id==='t3'),'shut gate hides descent');
+ deeds.open.shade=true;g.seed({});
+ test(landmarks(s()).some(p=>p.id==='t3'&&a.distance(p,cellar)<.05),'stairs inside yard');
+ for(let z=-20;z>=-32;z-=.5)test(a.walkable(-72,z),'clear to steps '+z);
+ for(const [id,q] of Object.entries(sites)){
+   test(!a.terrainOpen(q.x,q.back)&&a.terrainOpen(q.x,q.z),'facade and doorstep '+id);
+ }
+ deeds.open.shade=wasOpen;deeds.rooms.shade=wasSafe;deeds.reign.found.track=found;g.seed({});
+ const pit=a.places.arena;
+ g.seed({x:pit.x,z:pit.z+2,actor:'zeus',wildlife:[]});
+ g.interact({kind:'place',id:'arena'});
+ const duel=s().encounter;
+ test(duel?.kind==='boar','start the hunt');
+ for(let i=0;i<2;i++){
+   waitFor(()=>duel.mode==='warning','boar windup',150);
+   g.leap();for(let j=0;j<5;j++)g.tick(.04);
+   g.keyMove('attack',true);g.keyMove('attack',false);
+   waitFor(()=>duel.hp===2-i,'leaping hit '+i,40);
+ }
+ test(duel.valor===2&&g.finisher()&&!s().encounter&&s().deeds.legends.trophies.boar&&g.count('crest'),'bronze rush and reward');
+});console.log('Counters, finishers, ranks, the boar hunt, the gate and all cutout thresholds passed');
 }
 if(fixture){
  await p.evaluate(async()=>{
@@ -626,6 +684,8 @@ if(!fixture){
  await p.evaluate(async()=>{
   const ver=new URL(document.querySelector('script[src*="screen.js"]').src).search;
   const g=await import('./engine.js'+ver);
+  const t=g.getState().deeds.legends.trophies;
+  if(!t.ouranos||!t.kronos||t.typhon?.wins!==2)throw Error('lost duel rewards on reload');
   if(!g.complete()||!g.getState().deeds.crownedCity||!g.getState().deeds.echoes)throw Error('lost finished journey');
  });
  await p.locator('#codex').click();await p.locator('[data-act="kingdom"]').click();

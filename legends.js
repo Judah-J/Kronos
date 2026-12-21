@@ -1,12 +1,13 @@
+import {cellar} from './sites.js?v=20261221-ink1';
 // Optional activities live in a journey, never in a global high score.
-import {places,walkable,shore,distance} from './island.js?v=20261221-legend1';
-import {rainAt} from './reign.js?v=20261221-legend1';
+import {places,walkable,shore,distance} from './island.js?v=20261221-ink1';
+import {rainAt} from './reign.js?v=20261221-ink1';
 
 export const temples=[
- ['Drowned Sanctuary','Tide Cave',74,48,'Pearl keel · faster sailing'],
+ ['Drowned Sanctuary','Tide Cave',86,46,'Pearl keel · faster sailing'],
  ['Forgotten Labyrinth','The fig woods',-51,9,'Thread · swifter running'],
  ['Cyclopean Foundry','Cyclopes’ Isle',-112,107,'Hot bronze · stronger blows'],
- ['Whispering Catacombs','Watch Gate',-68,-18,'Shade · one extra heart'],
+ ['Whispering Catacombs','Inside Watch Gate',cellar.x,cellar.z,'Shade · one extra heart'],
  ['Temple of Winds','Eastern heights',72,30,'Feather · quicker dodge'],
  ['Sunken Palace','Southern reef',50,121,'Gold scale · double prize silver']
 ];
@@ -60,7 +61,7 @@ export const secrets=[
 ];
 export const clockName=t=>['Morning','Noon','Sunset','Midnight'][Math.floor(t/45)%4];
 export const fittings={cart:['Chariot',5],sail:['Linen sail',3],crew:['Rowers',4],ram:['Bronze prow',5]};
-export const freshLegend=()=>({xp:0,skills:{},branch:'storm',wins:{},records:{},seals:{},prizes:{},secrets:{},visits:{},rescues:{},foes:{},gear:{},entries:[],events:[],turn:0,t:0,next:24,ready:0});
+export const freshLegend=()=>({xp:0,skills:{},branch:'storm',wins:{},records:{},seals:{},prizes:{},secrets:{},visits:{},rescues:{},foes:{},trophies:{},gear:{},entries:[],events:[],turn:0,t:0,next:24,ready:0});
 export const restoreLegend=raw=>({...freshLegend(),...raw,events:Array.isArray(raw?.events)?raw.events:[]});
 export const renown=s=>2+s.chapter*3+s.deeds.legends.xp-Object.values(s.deeds.legends.skills).reduce((a,b)=>a+b,0);
 export const giftKey=s=>s.actor==='zeus'?s.deeds.legends.branch:s.actor;
@@ -125,7 +126,7 @@ export function plot(id,name,x,z,art,water=false){
 export function landmarks(s){
  const d=s.deeds.legends;
  if(!d||s.replay||s.deeds.isles.drum||s.z<-104||s.z>165||!s.intro)return [];
- const pins=temples.map(([name,,x,z],i)=>plot('t'+i,name,x,z,'temple'+i,i===5));
+ const pins=temples.map(([name,,x,z],i)=>plot('t'+i,name,x,z,'temple'+i,i===5)).filter(p=>p.id!=='t3'||s.deeds.open.shade);
  pins.push(plot('games','Wreath games',-18,25,'games'));
  if(!d.gear.horse)pins.push(plot('stable','Tame the bay mare',-24,29,'horse'));
  for(const {i} of d.events){

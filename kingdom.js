@@ -1,7 +1,7 @@
-import {assembly,vote} from './council.js?v=20261221-legend1';
-import {muster,strength,recruit} from './watch.js?v=20261221-legend1';
-import {plans,names,supplies,here,resource,key,inland,capacity,rank,has,extra,fireCost,allowed,missing,readyAt,irrigated,milestone,snap,village,fresh,restore} from './polis.js?v=20261221-legend1';
-import {painter,thumbnail,iso} from './polis-art.js?v=20261221-legend1';
+import {assembly,vote} from './council.js?v=20261221-ink1';
+import {muster,strength,recruit} from './watch.js?v=20261221-ink1';
+import {plans,names,supplies,here,resource,key,inland,capacity,rank,has,extra,fireCost,allowed,missing,readyAt,irrigated,milestone,snap,village,fresh,restore} from './polis.js?v=20261221-ink1';
+import {painter,thumbnail,iso} from './polis-art.js?v=20261221-ink1';
 const prefix='kronos.kingdom.1.',current='kronos.activeKingdom';
 const ident=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11);
 const clean=s=>String(s).replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');

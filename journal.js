@@ -1,9 +1,10 @@
-import {paths,lore,renown,giftKey,temples,games,calls,clockName,fittings,secrets,landmarks} from './legends.js?v=20261221-legend1';
-import {pottery} from './amphora.js?v=20261221-legend1';
-import {distance,landAt} from './island.js?v=20261221-legend1';
-import {rescue} from './coasts.js?v=20261221-legend1';
-import {startTrial} from './arena-games.js?v=20261221-legend1';
-const tabs=['Island','Gifts','Games','Travel','Secrets','Pottery'];
+import {technique,trophies} from './valor.js?v=20261221-ink1';
+import {paths,lore,renown,giftKey,temples,games,calls,clockName,fittings,secrets,landmarks} from './legends.js?v=20261221-ink1';
+import {pottery} from './amphora.js?v=20261221-ink1';
+import {distance,landAt} from './island.js?v=20261221-ink1';
+import {rescue} from './coasts.js?v=20261221-ink1';
+import {startTrial} from './arena-games.js?v=20261221-ink1';
+const tabs=['Island','Gifts','Games','Duels','Travel','Secrets','Pottery'];
 const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const button=(id,str,disabled=false)=>'<button data-legend="'+id+'" '+(disabled?'disabled':'')+'>'+str+'</button>';
 const card=(title,desc,action='')=>'<article><strong>'+title+'</strong><p>'+desc+'</p>'+action+'</article>';
@@ -15,6 +16,7 @@ export function journal({game,show,dismiss,panel,cue,notice,players,codex}){
    const walk=(id,text='Follow')=>{
      if(s.z<-104||s.z>165)return '<small>Return outside</small>';
      const p=spots.find(o=>o.id===id);
+     if(id==='t3'&&!s.deeds.open.shade)return '<small>Open the gate with Hades</small>';
      if(!p)return '<small>'+(s.aboard?'Land at a dock':'Take the skiff')+'</small>';
      if(!s.aboard&&landAt(s.x,s.z)!==landAt(p.x,p.z))return '<small>Sail to '+(landAt(p.x,p.z)==='main'?'the main island':'Cyclopes’ Isle')+'</small>';
      return button('walk-'+id,distance(s,p)<2.5?'Enter':text+' · '+Math.ceil(distance(s,p))+' m',s.encounter);
@@ -44,6 +46,17 @@ export function journal({game,show,dismiss,panel,cue,notice,players,codex}){
        const lock=i===6&&!d.gear.cart?'Need a chariot':i===7&&!game.boat()?'Repair the skiff':'';
        return card(name+(d.wins[i]?' · ◆ '+d.wins[i]:''),opponent+' · '+rule+(d.records[i]?' Best '+d.records[i]+'.':''),button('play-g'+i,lock||(near?'Compete':'Go to stadium'),!!lock||s.encounter));
      }).join('')+'</div>';
+   }
+   if(tab==='Duels'){
+     body='<p>Tap Strike just before impact to parry. Dodge at the last instant, jump a shock wave or use the tactics below. Each attack can earn one point of Valor. At ◆◆ tap Finisher or press E to stagger your foe and strike through their guard. Face Cronus as Zeus after a brother opens his guard.</p>'+
+       '<p>Counter twice for silver rank. Win with two counters and no wounds for gold. Your rank pays extra silver. Each keepsake works for the rest of this story.</p>';
+     for(const [id,[name,benefit]] of Object.entries(trophies)){
+       const record=d.trophies?.[id];
+       const rank=!record?'Unclaimed':!record.rank?'Kept from an earlier victory':
+         ['','Bronze','Silver','Gold'][record.rank]+' · '+record.wins+' won · Best '+record.best+' counters';
+       body+=card(({ouranos:'Ouranos',boar:'Bronze Boar',kronos:'Cronus',typhon:'Typhon'})[id]+' · '+rank,
+         technique[id]+'<br><b>'+(record?'◆ ':'◇ ')+name+'</b> · '+benefit);
+     }
    }
    if(tab==='Travel'){
      body=card('Bay mare','Bring barley or provisions to the meadow. Riding speeds up travel.',d.gear.horse?button('ride-horse','Ride')+(d.gear.cart?button('ride-cart','Drive'):'')+(d.ride?button('ride-','Dismount'):''):walk('stable','Find her'));

@@ -174,3 +174,27 @@ dialog{color:var(--paper);border:1px solid #97774f;background:#231f19;padding:0;
 #shields p{margin:0;width:100%;text-align:center;padding:5px 8px;font:600 17px/1.25 var(--serif);background:#281811ed;color:#ffe3a7;border:1px solid #d19c51}
 #stage[data-shields=true] :is(#labels,#team,#inventory-strip,#make){display:none}
 @media(max-height:530px){#shields p{font-size:14px;padding:3px}#stage[data-shields=true] #toast{bottom:79px}}
+
+#foe{width:min(468px,65%)}
+#foe strong{font-size:18px}
+#foe small{display:inline-block;margin-left:.65rem;color:#fbcb72;font-size:13px;font-weight:700}
+#foe meter{width:24%;margin-left:8px}
+#moves #finish{background:#f9cb75;color:#34201a;border:3px double #793519;font-weight:bold;grid-column:1/-1}
+#stage:has(#foe:not([hidden])) #team{left:12px;top:12px;transform:none;flex-direction:column}
+#stage:has(#foe:not([hidden])) #team:has(button:nth-child(4)):not([hidden]){display:grid;grid-template-columns:repeat(2,auto)}
+#stage:has(#foe:not([hidden])) #team button{text-align:left}
+@media(max-width:760px){
+ #foe{width:calc(100% - 91px)}
+ #foe small{font-size:11px;margin-left:6px}
+ #foe strong{font-size:15px}
+ #foe meter{width:18%}
+ #foe small:not(:empty){max-width:100%}
+ #stage:has(#foe:not([hidden])) #team{left:7px;top:104px}
+ #stage:has(#foe:not([hidden])) #team button{padding:6px;font-size:12px}
+ #stage:has(#foe:not([hidden])) #team:has(button:nth-child(4)) button{padding:4px 3px;font-size:11px}
+ #stage:has(#foe:not([hidden])) #moves button{padding:4px;font-size:12px}
+ #stage:has(#foe:not([hidden])) #gift{font-size:13px;padding:7px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #stage:has(#foe:not([hidden])) #team{top:7px;left:6px;transform:none;flex-direction:column}
+}

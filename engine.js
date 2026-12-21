@@ -1,23 +1,24 @@
-import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20261221-legend1';
-import {newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261221-legend1';
-import {voyages,sailingRoute} from './voyages.js?v=20261221-legend1';
-import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261221-legend1';
-import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261221-legend1';
-import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261221-legend1';
-import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261221-legend1';
-import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261221-legend1';
-import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261221-legend1';
-import {freshChart,survey,charted} from './survey.js?v=20261221-legend1';
-import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261221-legend1';
-import {lampScene} from './lamps.js?v=20261221-legend1';
-import {inhabitants,homeSites,season} from './seasons.js?v=20261221-legend1';
-import {tales,eligible,award} from './tales.js?v=20261221-legend1';
-import {decisions} from './drama.js?v=20261221-legend1';
-import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261221-legend1';
-import './story.js?v=20261221-legend1';
-import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261221-legend1';
-import {trials,breakGuard,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261221-legend1';
-import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261221-legend1';
+import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20261221-ink1';
+import {newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261221-ink1';
+import {voyages,sailingRoute} from './voyages.js?v=20261221-ink1';
+import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261221-ink1';
+import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261221-ink1';
+import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261221-ink1';
+import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261221-ink1';
+import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261221-ink1';
+import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261221-ink1';
+import {freshChart,survey,charted} from './survey.js?v=20261221-ink1';
+import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261221-ink1';
+import {lampScene} from './lamps.js?v=20261221-ink1';
+import {inhabitants,homeSites,season} from './seasons.js?v=20261221-ink1';
+import {tales,eligible,award} from './tales.js?v=20261221-ink1';
+import {decisions} from './drama.js?v=20261221-ink1';
+import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261221-ink1';
+import './story.js?v=20261221-ink1';
+import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261221-ink1';
+import {answer,winTrophy,inDanger,restoreKeepsakes} from './valor.js?v=20261221-ink1';
+import {trials,breakGuard,unleash,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261221-ink1';
+import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261221-ink1';
 const {chapters,figures}=window.CronusStory;
 const newDeeds=()=>({legends:freshLegend(),chaptersWon:0,isles:newIsles(),traces:0,flame:0,wing:0,glimmer:0,lit:false,storm:false,harvest:false,echoes:0,...newRooms(),thought:newReflections(),reign:newReign(),chart:freshChart(),signed:[false,false,false],lamps:0,quality:{},answers:{},traits:{},discoveries:{},tales:{},history:[],seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
 const range=2.75, regrow=55000;
@@ -31,6 +32,7 @@ let hooks={},gesture=null,attackReady=0,invulnerableUntil=0,strike=null,powerRea
 let encounter=null, held=null, dodgeUntil=0, dodgeReady=0, counterUntil=0, jump=null;
 let freeze=0, shake=0, velocity=0, heading={x:1,z:0};
 const crowned=()=>state.chapter>0||state.beat>=4;
+const hasTrophy=id=>!!state.deeds.legends.trophies?.[id];
 const quality=id=>state.deeds.quality[id]||0;
 export const maxHealth=()=>5+Number(!!state.deeds.legends?.seals[3])+(state.deeds.isles.forged==='clasp'?2:0)+(count('cloak')?2+(quality('cloak')?1:0):0)+(crowned()?1:0)+count('heart');
 function resetMotion(){
@@ -43,8 +45,9 @@ export function dodge(){
   if(state.paused||state.aboard||gesture||state.deeds.reign.route||jump||elapsed<dodgeReady)return;
   stopTravel();
   held=null;
+  if(inDanger(encounter,state))answer(encounter,'Perfect dodge');
   dodgeUntil=elapsed+.31;
-  dodgeReady=elapsed+(state.deeds.legends.seals[4]?.72:1)*(state.deeds.reign.trim==='sea'?.46:quality('boots')===2?.57:.86);
+  dodgeReady=elapsed+(hasTrophy('boar')?.8:1)*(state.deeds.legends.seals[4]?.72:1)*(state.deeds.reign.trim==='sea'?.46:quality('boots')===2?.57:.86);
   rush={...heading,until:elapsed+.18};
   hooks.cue?.('cloth');
 }
@@ -107,15 +110,16 @@ function startFight(kind,p){
   changed();
 }
 function winFight(){
-   log(state,'Defeated '+encounter.name,2);state.deeds.legends.foes[encounter.kind]=true;
+  const first=!hasTrophy(encounter.kind),prize=winTrophy(encounter,state.deeds,give);
+  log(state,'Defeated '+encounter.name,first?2:0);state.deeds.legends.foes[encounter.kind]=true;
   earn('might','win-'+encounter.kind);
   hooks.cue?.('duel-win');
   if(encounter.kind==='boar'){
     encounter=null;
     state.deeds.hunt=true;
     state.inventory.crest=1;
-    state.inventory.hide=count('hide')+2;
-    reward('Bronze crest · Charge through the wall with X');
+    if(first)give('hide',2);
+    reward(prize+(first?' · Charge through the wall with X':''));
     return;
   }
   if(encounter.kind==='kronos'){
@@ -125,15 +129,15 @@ function winFight(){
   }
   if(encounter.kind==='typhon'&&encounter.echo){
     encounter=null;state.deeds.echoes++;
-    if(state.deeds.echoes===1)give('energy');else give('silver',3);
+    if(state.deeds.echoes===1)give('energy');
     state.vitality=maxHealth();
-    reward(state.deeds.echoes===1?'Storm vessel · Your powers recover faster':'Echo silenced · Three silver');
+    reward(prize+(state.deeds.echoes===1?' · Storm vessel':' · Echo silenced'));
     return;
   }
   const current=step();
   encounter=null;
   state.vitality=Math.min(maxHealth()+(current.event==='sky'?1:0),state.vitality+1);
-  advanceObjective(places[current.place],activeResident(current.place,state),current);
+  advanceObjective(places[current.place],activeResident(current.place,state),current,prize);
 }
 const hasGifts=()=>state.chapter>4||state.chapter===4&&state.beat>=1;
 const royalShelters=['grove','field','harbor','court'];
@@ -183,11 +187,11 @@ function setSolid(object,solid){
  if(solid&&index<0)solids.push(object);
  if(!solid&&index>=0)solids.splice(index,1);
 }
-const moonStones=[places.nightGate,places.nightGrove].map(p=>({...p,r:.63}));
-const ventureSolids=['tower','track','den','monument'].map(id=>{
+const ventureSolids=['tower','track','monument'].map(id=>{
   const {x,z}=places[id];
   return {id,x,z:z-(id==='track'?0:.96),r:id==='track'?.46:1.33};
 });
+const huntStand={x:places.arena.x,z:places.arena.z-2.15,r:1.02};
 const beaconSolids=[
  ...['quench','springBowl','lanternHill','southLens','pouring'].map(id=>({...places[id],r:id==='pouring'?1.25:.96})),
  ...[-1,0,1].map(i=>({x:places.shields.x+2.65*i,z:places.shields.z-1.65,r:1})),{x:places.judah.x-.68,z:places.judah.z-.35,r:.62},{...places.well,r:1.33},{...places.lookout,z:places.lookout.z-2.5,r:.94},{x:17,z:123,r:1.3},{x:-2.6,z:112,r:1.05},{x:-13,z:119,r:1}];
@@ -196,7 +200,7 @@ function syncBarrier(){
  for(const o of dungeonSolids)setSolid(o,false);
  dungeonSolids=underground(state.z)?roomBarriers(state.deeds):[];
  solids.push(...dungeonSolids);
- for(const o of moonStones)setSolid(o,!!state.deeds.rooms.shade);
+ setSolid(huntStand,!encounter&&siteAvailable('arena',state));
  for(const mark of beaconSolids)setSolid(mark,true);
  for(const id of Object.keys(shops))setSolid(places[id],true);
  for(const o of ventureSolids)setSolid(o,siteAvailable(o.id,state));
@@ -220,7 +224,8 @@ function restore(){
   state.actor=chapters[state.chapter].cast.includes(data.actor)?data.actor:chapters[state.chapter].cast[0];
   state.intro=data.version===2?!!data.intro:Number.isInteger(data.chapter);state.port=Object.hasOwn(docks,data.port)?data.port:'main';state.aboard=boat()&&data.aboard===true&&shore(data.x,data.z)<0;
   if(data.version!==2){data.x*=1.5;data.z*=1.5;state.beat=([ [0,1,2,3],[0,2,3,3,3,3,3,4],[0,2,3,4],[0,1,2,3],[0,2,3,4,5,6],[0,1,2] ][state.chapter][data.beat])||0;}
-  state.deeds=data.deeds??newDeeds();state.deeds.legends=restoreLegend(state.deeds.legends);state.z=data.z??spawn.z;chargeReady=0;rush=null;
+  state.deeds=data.deeds??newDeeds();state.deeds.legends=restoreLegend(state.deeds.legends);restoreKeepsakes(state);
+  state.z=data.z??spawn.z;chargeReady=0;rush=null;
   syncBarrier();
   const islandSave=state.aboard||Number.isFinite(data.x)&&Number.isFinite(data.z)&&walkable(data.x,data.z);
   // A checkpoint beside an old staircase may now be inside its parapet.
@@ -497,9 +502,10 @@ export function actionLabel(target=nearest){
   if(target.kind==='villager')return 'Talk to '+(inhabitants(state,elapsed).find(p=>p.id===target.id)?.name||'islander');
   if(places[target.id]?.reflection)return actionAt(target.id,state.deeds.thought);
   if(ventures[target.id])return ventureLabel(target.id);
-  if(target.id==='vault'&&state.deeds.vault)return 'Enter the counting house';
+  if(target.id==='vault')return state.deeds.vault?'Enter the counting house':'Match the three seals';
+  if(target.id==='arena')return state.deeds.hunt?'Practise against the boar':'Challenge the Bronze Boar';
   if(target.kind==='inside'||target.kind==='room')return target.title;
-  if(target.id==='brittle'&&state.deeds.open.brittle)return 'Climb to the quarry';
+  if(target.id==='brittle')return state.deeds.open.brittle?'Climb to the quarry':count('crest')?'Break through · Bronze charge':'Find the Bronze Boar';
   if(target.id==='forge'&&state.deeds.open.brittle&&destination()?.place!=='forge')return 'Descend to the boar ring';
   if(target.id==='well')return state.deeds.rooms.tide?'Drink from the cistern':'Inspect dry cistern';
   if(target.id==='lookout')return 'Survey the coast';
@@ -523,8 +529,21 @@ function beginGather(n){
   gesture={...n,start:elapsed,repeats,hit:0,period:repeats>1?.41:.6};
   stopTravel();moving=false;
 }
+export function finisher(){
+  if(!encounter||state.paused||encounter.valor<2)return false;
+  if(!unleash(encounter,state)){
+    tell(encounter.mode==='arrival'||encounter.mode==='feint'?'Wait for the next tell':state.actor!=='zeus'?'Switch to Zeus':'Break the king’s guard first');
+    return false;
+  }
+  held=null;stopTravel();counterUntil=0;attackReady=elapsed+.16;
+  strike={kind:state.actor==='zeus'?'chain':'surge',x:state.x,z:state.z,start:elapsed,targets:[{x:encounter.x,z:encounter.z}]};
+  impact();hooks.cue?.('duel-bolt');
+  if(!encounter.hp)winFight();else changed();
+  return true;
+}
 export function interact(target=nearest){
-  if(state.paused||gesture||!target||encounter||rush)return;
+  if(encounter)return finisher();
+  if(state.paused||gesture||!target||rush)return;
   if(target.kind==='bronze'){
     if(state.deeds.isles.drum&&distance(state,shieldSpot(target.slot))<.52)voyage.strike(target.slot);
     return;
@@ -553,6 +572,7 @@ export function interact(target=nearest){
     if(n.item==='grain'&&state.chapter===0&&state.beat<2){tell('Receive Gaia’s sickle first.');return;}beginGather(n);return;
   }
   const p=places[target.id];if(!p||distance(p,state)>range+.05)return;
+  if(target.id==='brittle'&&!state.deeds.open.brittle&&count('crest')&&!target.follow){bronzeCharge();return;}
   if(state.deeds.open.brittle&&(target.id==='brittle'||target.id==='forge'&&destination()?.place!=='forge')){
     const arriving=target.id==='brittle'?places.forge:places.brittle;
     relocate(arriving);hooks.cue?.('creak');tell('Quarry passage · '+arriving.name);return;
@@ -568,7 +588,9 @@ export function interact(target=nearest){
       state.vitality=maxHealth();powerReady=0;hooks.cue?.('craft');changed();save();
       tell('Fresh water · Health restored and power ready');
     }else{
-      hooks.cue?.('story');tell('Swallows turn southwest, towards the low arches of Tide Cave.');
+      const inlet=places.tide;
+      survey({...state,x:inlet.x,z:inlet.z},13);survey(state,27);changed();save();
+      hooks.cue?.('story');tell('Follow the swallows · Tide Cave and the inlet are now on your chart.');
     }
     return;
   }
@@ -676,7 +698,7 @@ export function remember(speaker,words,alias){
   if(d.history.length>300)d.history.shift();
   dirty=true;
 }
-function advanceObjective(p,who,current){
+function advanceObjective(p,who,current,battlePrize=''){
   const a=state.deeds.answers;
   let key=turningPoints[state.chapter+'.'+state.beat];
   if(key==='stores'&&a.stores)key=!a.works?'works':'guard';
@@ -701,7 +723,7 @@ function advanceObjective(p,who,current){
         tell(courtSpot(state).title+' · Follow the paving');
         return;
       }
-      advanceObjective(p,who,current);
+      advanceObjective(p,who,current,battlePrize);
     });
     return;
   }
@@ -729,7 +751,7 @@ function advanceObjective(p,who,current){
     if(state.beat===5&&d.answers.winter==='bread'){d.lit=true;d.flame=elapsed+10;}
   }
   actionEffect=null;refreshNear();changed();save();hooks.cue?.('story');
-  hooks.story?.(who,current);
+  hooks.story?.(who,battlePrize?{...current,battlePrize}:current);
 }
 function arrival(){
   if(state.chapter<5)return;
@@ -918,7 +940,8 @@ export function tick(dt){
     }else {
       const foe=encounter,old=foe.hp;
       tickEncounter(foe,state,dt,hurt,hooks.cue);
-      if(foe.hp<old){impact();if(!foe.hp)winFight();}
+      if(foe.stamp!==foe.heard){if(foe.stamp&&foe.play!=='Parry'&&foe.play!=='Sky lance reflected')hooks.cue?.('duel-parry');foe.heard=foe.stamp;}
+      if(encounter&&foe.hp<old){impact();if(!foe.hp)winFight();}
     }
   }
   tickWildlife(state.wildlife,state,dt,elapsed,hurt,!!encounter||elapsed<hiddenUntil);
@@ -1029,7 +1052,7 @@ function heightUnderfoot(){
 function hurt(source){
  if(held!==null&&elapsed-held<(state.deeds.isles.bronze?.41:.25)+(encounter?.trial.parry||0)&&!state.aboard&&elapsed>=invulnerableUntil){
    counterUntil=elapsed+2;held=null;invulnerableUntil=elapsed+.4;attackReady=0;
-   if(state.deeds.reign.trim==='gold')state.vitality=Math.min(maxHealth(),state.vitality+1);
+   if(state.deeds.reign.trim==='gold'||hasTrophy('ouranos'))state.vitality=Math.min(maxHealth(),state.vitality+1);
    earn('might','parry');impact();changed();hooks.cue?.('duel-parry');tell('Parried · Strike to riposte');return 'parry';
  }
  if(held!==null&&elapsed-held>=.55&&elapsed>=invulnerableUntil&&!state.aboard){
@@ -1037,12 +1060,13 @@ function hurt(source){
    hooks.cue?.(encounter?'duel-block':'hammer');tell('Blocked · Charge broken');return;
  }
  if(elapsed<dodgeUntil){
+   answer(encounter,'Perfect dodge');
    if(count('mirror')&&elapsed>=counterUntil){state.vitality=Math.min(maxHealth(),state.vitality+1);changed();}
    counterUntil=elapsed+2;earn('might','dodge');
    hooks.cue?.(encounter?'duel-dodge':'craft');tell('Perfect dodge · Counter now');
    return;
  }
- if(jumpHeight()>.52)return;
+ if(jumpHeight()>.52){answer(encounter,'Vaulted strike');return;}
  if(state.deeds.legends.ward&&elapsed>=invulnerableUntil){
    state.deeds.legends.ward=false;invulnerableUntil=elapsed+1;hooks.cue?.('relic');tell('The guard turns the blow');return;
  }
@@ -1051,6 +1075,7 @@ function hurt(source){
  }
  if(rush||elapsed<invulnerableUntil||elapsed<hiddenUntil||state.aboard)return;
  if(source){recoil(state,source,8);stopTravel();}
+ if(encounter)encounter.wounds++;
  impact();state.vitality--;invulnerableUntil=elapsed+(quality('cloak')===2?2:1.2);hooks.cue?.(encounter?'duel-wound':'flint');
  if(state.vitality<=0){
   if(encounter?.rescue){
@@ -1132,13 +1157,14 @@ export function attack(id=null,heavy=false){
  }
  if(encounter){
    if(!aimed){tell('Move closer');return false;}
-   const extra=smithBonus()+(kind==='bolt'&&state.deeds.legends.branch==='bolt'&&(state.deeds.legends.skills.bolt||0)>1?1:0)+comboBonus(encounter,kind)+Number(heavy&&kind==='bolt'&&state.deeds.isles.forged==='barb');
-   const phase=encounter.phase;
+   const extra=smithBonus()+Number(heavy&&hasTrophy('kronos'))+(kind==='bolt'&&state.deeds.legends.branch==='bolt'&&(state.deeds.legends.skills.bolt||0)>1?1:0)+comboBonus(encounter,kind)+Number(heavy&&kind==='bolt'&&state.deeds.isles.forged==='barb');
+   const phase=encounter.phase,health=encounter.hp;
    if(!strikeEncounter(encounter,heavy,state,ambush,extra,plunge)){
      hooks.cue?.('duel-block');return false;
    }
+   if(health===encounter.hp&&!encounter.answered){hooks.cue?.('duel-block');return false;}
    hooks.cue?.(phase!==encounter.phase?'duel-phase':kind==='bolt'?'duel-bolt':'duel-hit');
-   if(extra&&encounter.phase>1)tell('Empowered strike · +'+extra);
+   if(extra&&encounter.phase>1&&encounter.answered)tell('Empowered strike · +'+extra);
    impact();
    if(encounter.hp<=0)winFight();
    return true;
@@ -1156,7 +1182,7 @@ export function attack(id=null,heavy=false){
  if(sweep||plunge)for(const a of candidates.slice(1)){damageAnimal(a,3);recoil(a,state,10);}
  if(kind==='bolt'&&r.field&&r.field.until>elapsed&&distance(prey,r.field)<r.field.radius)arcThrough(r.field,r.field.radius,2,prey);
  const collision=recoil(prey,state,heavy?19:4);impact();
- damageAnimal(prey,smithBonus()+(collision&&heavy?2:0)+(kind==='bolt'?2+(quality('thunderbolt')===2?1:0):1)+(heavy?2+count('seal')+(quality('seal')?1:0):0)+(ambush?2:0)+comboBonus(prey,kind));
+ damageAnimal(prey,smithBonus()+Number(heavy&&hasTrophy('kronos'))+(collision&&heavy?2:0)+(kind==='bolt'?2+(quality('thunderbolt')===2?1:0):1)+(heavy?2+count('seal')+(quality('seal')?1:0):0)+(ambush?2:0)+comboBonus(prey,kind));
  refreshNear();changed();save();return true;
 }
 function damageAnimal(prey,amount){
@@ -1253,7 +1279,7 @@ export function usePower(){
      if(!attack(null,true))return false;
      powerReady=elapsed+3/(1+count('energy')*.5+quality('thunderbolt')*.25);return true;
    }
-   if(!breakGuard(encounter,state.actor)){tell('Wait for the right opening');return false;}
+   if(!breakGuard(encounter,state.actor,state)){tell('Wait for the right opening');return false;}
    if(state.actor==='poseidon')flood(encounter,encounter.canal?8:5);
     powerReady=elapsed+1.4/(1+count('energy')*.5);
    if(state.actor==='hades')hiddenUntil=elapsed+4;
@@ -1322,7 +1348,7 @@ function inspectSite(id){
  if(!siteAvailable(id,state))return;
  if(site.kind==='gift'&&state.chapter>=5&&!state.deeds.harvest){tell('The gifts have passed to the sons of Cronus.');return;}
  state.deeds.seen[id]=true;
- if(site.kind==='hunt'&&!state.deeds.hunt){
+ if(site.kind==='hunt'){
    startFight('boar',site);
  }else if(site.kind==='gift'&&state.deeds.open[id]){
    enterHall(id);
@@ -1891,7 +1917,7 @@ export function invoke(){
    leap();state.deeds.wing=elapsed+5;
    if(n===2&&encounter)for(const a of state.wildlife)if(a.hp&&near(a)&&a.kind!=='bird')damageAnimal(a,4);
  }
- d.ready=elapsed+8;hooks.cue?.('story');refreshNear();changed();save();tell(label);
+ d.ready=elapsed+(hasTrophy('typhon')?5:8);hooks.cue?.('story');refreshNear();changed();save();tell(label);
 }
 
 export function legend(action,id){

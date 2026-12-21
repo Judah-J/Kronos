@@ -1,5 +1,6 @@
-import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261221-legend1';
-import {walkable} from './island.js?v=20261221-legend1';
+import {initialValor,ready,answer,guardDamage} from './valor.js?v=20261221-ink1';
+import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261221-ink1';
+import {walkable} from './island.js?v=20261221-ink1';
 
 export const trials={
  story:{name:'Story',warning:1.55,opening:1.45,action:1.16,parry:.14,marks:-1},
@@ -7,7 +8,7 @@ export const trials={
  heroic:{name:'Heroic',warning:.78,opening:.8,action:.9,parry:-.055,marks:1}
 };
 export function beginEncounter(kind, center, level='classic') {
-  const transient={trial:trials[level]||trials.classic,trail:[],pattern:0,stun:0,pulse:0,glow:0,impacts:[],sample:0};
+  const transient={...initialValor(),trial:trials[level]||trials.classic,trail:[],pattern:0,stun:0,pulse:0,glow:0,impacts:[],sample:0};
   if(kind==='typhon')return storm(center,transient);
   if(kind==='boar')return {
     ...transient,kind,home:center,x:center.x,z:center.z,hp:3,max:3,name:'Bronze Boar',
@@ -44,18 +45,18 @@ function clear(b){
  b.marks=[];b.lane=null;b.wave=0;b.blade=null;b.air=0;b.impacts=[];b.hit=false;b.shaft=null;
 }
 const moves={
- stars:[1.2,'Starfall · Evade or land a charged hit','sky'],
+ stars:[1.2,'Hold Strike to interrupt Starfall','sky'],
  tide:[.97,'Skybreak · Jump the wave','sky'],
- wind:[1.04,'Sky lance · Leave the gold path','sky'],
- reap:[1.19,'Sickle fall · Parry or dodge','steel'],
- rush:[1.03,'King’s rush · Sidestep','steel'],
- hook:[.93,'Returning blade · Dodge twice','steel'],
+ wind:[1.04,'Aim the lance into a gold pillar','sky'],
+ reap:[1.19,'Parry · Press Strike just before impact','steel'],
+ rush:[1.03,'Dodge through the king’s rush','steel'],
+ hook:[.93,'Strike as the blade returns','steel'],
  echo:[1.22,'Echoes · Leave your footsteps','eclipse'],
- charge:[1.33,'Bait the charge into a pillar','snort'],
+ charge:[1.33,'Bait a pillar or jump and strike','snort'],
  stomp:[.84,'Tusk shock · Jump the ring','snort']
 };
 function windup(b,hero,cue){
- clear(b);
+ clear(b);ready(b);b.breached=false;
  const i=b.cycle++,late=b.phase>1;
  if(b.kind==='ouranos')b.move=(late?['wind','tide','stars']:['stars','tide','wind'])[i%3];
  else if(b.kind==='boar')b.move=late&&b.lastMove==='charge'?'stomp':'charge';
@@ -63,6 +64,7 @@ function windup(b,hero,cue){
  b.lastMove=b.move;
  const [duration,hint,sound]=moves[b.move];
  b.mode='warning';b.timer=b.duration=(duration-.065*(b.phase-1))*b.trial.warning;b.hint=hint;
+ if(b.kind==='kronos'&&b.phase>1)b.hint=b.phase===2?'Poseidon · Surge now or turn the blade':'Hades · Vanish near Cronus';
  b.focus=point(hero);b.origin=point(b);
  const mark=(p,r)=>b.marks.push({...point(p),r});
  switch(b.move){
@@ -109,11 +111,11 @@ function contact(b,hero,impact,cue){
  if(b.hit)return false;
  b.hit=true;
  if(b.kind==='ouranos'&&b.pillars.some(p=>gap(hero,p)<1.9)){
-   b.glow=.32;cue('duel-cover');return false;
+   b.glow=.32;answer(b,'Column cover');cue('duel-cover');return false;
  }
  const result=impact(b);
  if(result==='parry'&&b.kind!=='boar'){
-   opening(b,hero,1.15);
+   opening(b,hero,1.15);answer(b,'Parry');
    b.hint='Staggered · '+b.hint;b.stun=.75;b.glow=.3;
    return true;
  }
@@ -151,13 +153,21 @@ function advanceAttack(b,hero,dt,impact,cue){
        if(returning){
          if(u>=.5&&!b.returning){b.hit=false;b.returning=true;b.hint='Zeus · Strike now to turn the blade';cue('duel-whistle');}
          b.blade=p;
-       }else b.shaft=p;
+       }else{
+         b.shaft=p;
+         const mirror=b.pillars?.find(w=>gap(w,p)<1.16);
+         if(mirror){
+           answer(b,'Sky lance reflected');opening(b,hero,1.1);b.flash=.21;b.stun=.8;
+           b.hp=Math.max(b.phase===1?5:1,b.hp-1);b.glow=.4;
+           cue('duel-parry');return;
+         }
+       }
        if(gap(hero,p)<width&&contact(b,hero,impact,cue))return;
      }else{
        const p=along(from,to,u);
        const obstacle=b.pillars?.find(c=>!c.broken&&gap(c,p)<1.26);
        if(obstacle){
-         obstacle.broken=true;b.hp--;b.phase=Math.min(3,b.phase+1);b.flash=.32;b.pulse=.38;
+         obstacle.broken=true;answer(b,'Pillar broken');b.hp--;b.phase=Math.min(3,b.phase+1);b.flash=.32;b.pulse=.38;
          cue('duel-crash');opening(b,hero);return;
        }
        if(!walkable(p.x,p.z)||gap(p,b.home)>(b.kind==='boar'?7.4:b.kind==='kronos'?12:6.6)){b.timer=0;break;}
@@ -169,10 +179,16 @@ function advanceAttack(b,hero,dt,impact,cue){
  if(b.timer<=0)opening(b,hero);
 }
 
-export function breakGuard(b,actor){
-  if(b.kind!=='kronos'||b.mode!=='exposed')return false;
+export function breakGuard(b,actor,hero){
+  if(b.kind!=='kronos')return false;
+  const match=b.phase===2&&actor==='poseidon'||b.phase===3&&actor==='hades';
+  if(hero&&match&&b.mode==='warning'){
+    answer(b,b.phase===2?'Tide reversal':'Shadow reversal');
+    opening(b,hero,.8);b.glow=.33;b.stun=.78;
+  }
+  if(b.mode!=='exposed')return false;
   if(b.phase===2&&actor==='poseidon'||b.phase===3&&actor==='hades'){
-    b.breached=true;
+    answer(b,actor==='poseidon'?'Tide breach':'Night breach');b.breached=true;
     b.timer=b.duration=Math.max(4*b.trial.opening,b.timer);
     b.hint=actor==='poseidon'?'The tide opens his guard · Switch to Zeus':'Ambush now with Hades';
     return true;
@@ -181,7 +197,7 @@ export function breakGuard(b,actor){
 }
 
 export function tickEncounter(b,hero,dt,impact,cue=()=>{}){
- for(const key of ['flash','glow','pulse','stun'])b[key]=Math.max(0,b[key]-dt);
+ for(const key of ['flash','glow','pulse','stun','cheer'])b[key]=Math.max(0,b[key]-dt);
  if(!b.pulse)b.impacts.length=0;
  b.timer-=dt;
  if(b.kind==='typhon')return tickStorm(b,hero,impact,cue);
@@ -229,14 +245,17 @@ export function strikeEncounter(b,heavy,hero,ambush=false,bonus=0,plunge=false){
   // Rewards for attacking during a tell. A missed window never locks a required phase.
   if(b.kind==='boar'){
     if(!plunge||b.mode!=='warning')return false;
-    opening(b,hero);b.timer=1.7;b.stun=1.1;b.flash=.2;
-    b.hint='Stunned · Get behind a pillar';return true;
+    const target=b.pillars.filter(o=>!o.broken).sort((a,c)=>gap(a,b)-gap(c,b))[0];
+    if(!target)return false;
+    answer(b,'Tusk vault');b.lane=aim(b,target,Math.max(10,gap(b,target)+1),1.43);
+    b.marks=[];b.move='charge';b.mode='attack';b.timer=b.duration=.8*b.trial.action;
+    b.hit=true;b.flash=.2;b.hint='The boar turns on the pillar';return true;
   }
   if(b.kind==='ouranos'&&heavy&&b.mode==='warning'&&b.move==='stars'){
-    opening(b,hero,.5);b.glow=.3;b.stun=.61;b.hint='Starfall interrupted · Strike again';
+    answer(b,'Starfall broken');opening(b,hero,.5);b.glow=.3;b.stun=.61;b.hint='Starfall interrupted · Strike again';
   }
   if(b.kind==='kronos'&&b.mode==='attack'&&b.move==='hook'&&b.returning&&hero.actor==='zeus'){
-    opening(b,hero,1.1);
+    answer(b,'Returning blade');opening(b,hero,1.1);
     b.glow=.3;b.stun=.78;b.flash=.25;
     if(!b.breached){
       b.hint='Blade turned · '+(b.phase===2?'Surge with Poseidon':'Vanish with Hades');return true;
@@ -248,7 +267,7 @@ export function strikeEncounter(b,heavy,hero,ambush=false,bonus=0,plunge=false){
     if(hero.actor!=='zeus'&&!(b.phase===3&&hero.actor==='hades'&&ambush))return false;
     const floor=15-b.phase*5;
     const lead=b.phase===1&&hero.deeds.answers.command==='lead'?1:0;
-    b.hp=Math.max(floor,b.hp-lead-bonus-(ambush?4:heavy?3+(hero.inventory.seal||0)+(hero.deeds.quality.seal?1:0):1));
+    b.hp=Math.max(floor,b.hp-guardDamage(b,lead+bonus+(ambush?4:heavy?3+(hero.inventory.seal||0)+(hero.deeds.quality.seal?1:0):1)));
     b.flash=.2;
     if(b.hp===floor&&floor>0){
       b.phase++;b.pattern=0;b.mode='arrival';b.timer=1.7;b.breached=false;
@@ -257,7 +276,7 @@ export function strikeEncounter(b,heavy,hero,ambush=false,bonus=0,plunge=false){
     return true;
   }
   if (b.mode !== 'exposed' || (b.phase === 2 && !heavy)) return false;
-  b.hp = Math.max(b.phase === 1 ? 4 : 0, b.hp - (heavy ? (hero.deeds.answers.promise==='strike'?3:2) : 1));
+  b.hp = Math.max(b.phase === 1 ? 4 : 0, b.hp - guardDamage(b,(heavy ? (hero.deeds.answers.promise==='strike'?3:2) : 1)+bonus));
   b.flash = .2;
   if (b.hp === 4 && b.phase === 1) {
     b.phase = 2;
@@ -266,4 +285,24 @@ export function strikeEncounter(b,heavy,hero,ambush=false,bonus=0,plunge=false){
     b.hint = 'Sky hardens · Charge your sickle';
   }
   return true;
+}
+
+// Spend two reads for an immediate stagger. Damage stops at the next phase,
+// and the king still needs the appropriate brother to remove his guard.
+export function unleash(b,hero){
+ if(!b||b.valor<2||b.mode==='arrival'||b.mode==='feint')return false;
+ if(b.kind==='kronos'&&b.phase>1&&(b.mode!=='exposed'||!b.breached))return false;
+ if(['kronos','typhon'].includes(b.kind)&&hero.actor!=='zeus')return false;
+ b.valor=0;b.finish=true;b.cheer=1.3;b.glow=.42;b.stun=.85;b.flash=.32;
+ b.play=({boar:'Bronze rush',ouranos:'Sever the sky',kronos:'Threefold thunder',typhon:'Eye of the storm'})[b.kind];
+ if(b.kind==='boar'){
+   const post=b.pillars.find(o=>!o.broken);
+   if(post){post.broken=true;b.hp--;b.phase=Math.min(3,b.phase+1);}
+   opening(b,hero);
+ }else{
+   clear(b);b.mode='exposed';b.timer=b.duration=2.3*b.trial.opening;b.breached=true;
+   b.hint='Staggered · Strike again';
+   strikeEncounter(b,true,hero,false,2);
+ }
+ return true;
 }

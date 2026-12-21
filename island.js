@@ -1,11 +1,12 @@
-import {grove,atGrove} from './judah.js?v=20261221-legend1';
-import {ventures,availableVenture} from './reign.js?v=20261221-legend1';
-import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261221-legend1';
-import {relief,ridges,deck,surface,channel,widthAt,smooth} from './ridges.js?v=20261221-legend1';
-import {underground,onFloor} from './vaults.js?v=20261221-legend1';
-import './story.js?v=20261221-legend1';
+import {sites as thresholds} from './sites.js?v=20261221-ink1';
+import {grove,atGrove} from './judah.js?v=20261221-ink1';
+import {ventures,availableVenture} from './reign.js?v=20261221-ink1';
+import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261221-ink1';
+import {relief,ridges,deck,surface,channel,widthAt,smooth} from './ridges.js?v=20261221-ink1';
+import {underground,onFloor} from './vaults.js?v=20261221-ink1';
+import './story.js?v=20261221-ink1';
 // Shared island geometry, gathering sites and story destinations.
-import {shoreSites,coastHeight,coastRoads,rescue} from './coasts.js?v=20261221-legend1';
+import {shoreSites,coastHeight,coastRoads,rescue} from './coasts.js?v=20261221-ink1';
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
   forge:  {name:"Flint Quarry", x:-24, z:-6, npc:"The Stonecutter", sprite:"stonecutter", visit:"“Take loose flint from the pale seams. Leave the hillside standing.”"},
@@ -153,8 +154,8 @@ const shoreWell={x:places.harbor.x+2.25,z:places.harbor.z-9};
 for(const [id,name,x,z,need] of [
  ['lookout',ridges[1].name,ridges[1].x,ridges[1].z],
  ['well','Harbour cistern',shoreWell.x,shoreWell.z],
- ['nightGate','Road to the grove',-66,-18,'shade'],
- ['nightGrove','Road to Watch Gate',-35,10,'shade']
+ ['nightGate','Road to the grove',thresholds.nightGate.x,thresholds.nightGate.z,'shade'],
+ ['nightGrove','Road to Watch Gate',thresholds.nightGrove.x,thresholds.nightGrove.z,'shade']
 ])places[id]={x,z,name,land:'main',site:true,landmark:true,need};
 for(const [id,[name,x,z]] of Object.entries(ventures))places[id]={name,x,z,site:true,venture:true,land:'main'};
 for(const [id,p] of Object.entries(grove))places[id]={...p,site:true,land:'main',reflection:true};
@@ -164,14 +165,14 @@ export const vaultPattern=['Goat','Crescent','Ship'];
 export const exploration={
  amphora:{name:'The Painted Jar',x:31,z:-18,kind:'clue',chapter:1},
  firstStone:{name:'Shepherd’s Carving',x:-13,z:18,kind:'glyph',index:0,chapter:1},
- secondStone:{name:'Quarry Carving',x:-75,z:-5,kind:'glyph',index:1,chapter:1},
+ secondStone:{name:'Quarry Carving',x:thresholds.secondStone.x,z:thresholds.secondStone.z,kind:'glyph',index:1,chapter:1},
  thirdStone:{name:'Shore Carving',x:-12,z:55,kind:'glyph',index:2,chapter:1},
- vault:{name:'The Sealed Vault',x:-40,z:43,kind:'vault',chapter:1},
+ vault:{name:'The Sealed Vault',x:thresholds.vault.x,z:thresholds.vault.z,kind:'vault',chapter:1},
  arena:{name:'Bronze Boar Ring',x:-83,z:30,kind:'hunt',chapter:1},
  cliff:{name:'Thunder Crag',x:ridges[0].x,z:ridges[0].z,kind:'gift',actor:'zeus',r:1.7,chapter:4},
  tide:{name:'Tide Cave',x:77,z:51,kind:'gift',actor:'poseidon',r:1.7,chapter:4},
  shade:{name:'Watch Gate',x:-72,z:-22,kind:'gift',actor:'hades',r:1.6,chapter:4},
- brittle:{name:'Crumbling Wall',x:-69,z:30,kind:'charge',r:1.7,chapter:1}
+ brittle:{name:'Crumbling Wall',x:thresholds.brittle.x,z:thresholds.brittle.z,kind:'charge',r:1.7,chapter:1}
 };
 for(const [id,site] of Object.entries(exploration))places[id]={...site,name:site.name,land:'main',site:true};
 // Scatter only within the original grove or patch, keeping roads and doorways free.
@@ -179,7 +180,7 @@ const used=[];
 for(const n of nodes){
  if(n.id.startsWith('east-')||n.id.startsWith('west-')||n.id.startsWith('lamp'))continue;
  if(n.item==='clay')n.x=n.z>10?72:74;
- const valid=(x,z)=>shore(x,z)>.057&&terrainOpen(x,z)&&!reserved(x,z,n.item==='wood'?1.45:.62)
+ const valid=(x,z)=>!Object.values(docks).some(d=>distance(d.land,{x,z})<2.7)&&shore(x,z)>.057&&terrainOpen(x,z)&&!reserved(x,z,n.item==='wood'?1.45:.62)
    &&!Object.values(places).some(p=>Math.hypot(x-p.x,z-p.z)<2.35)
    &&!used.some(p=>Math.hypot(x-p.x,z-p.z)<2);
  for(let i=0;i<500;i++){

@@ -1,10 +1,11 @@
+import {parapet} from './cutouts.js?v=20261221-ink1';
 import * as T from './vendor/three.module.min.js';
-import {plots,walls,indoors,palace,hallZ,columns,roomWalls,tables,roomSites,stair,feast,closedBronze,siege} from './districts.js?v=20261221-legend1';
-import {channel,widthAt,surface,lip,smooth} from './ridges.js?v=20261221-legend1';
-import {places,height,terrainHeight,docks,shore} from './island.js?v=20261221-legend1';
-import {Clay,courtyard} from './terrain.js?v=20261221-legend1';
-import {stationArt} from './work-art.js?v=20261221-legend1';
-import {appearance} from './figures.js?v=20261221-legend1';
+import {plots,walls,indoors,palace,hallZ,columns,roomWalls,tables,roomSites,stair,feast,closedBronze,siege} from './districts.js?v=20261221-ink1';
+import {channel,widthAt,surface,lip,smooth} from './ridges.js?v=20261221-ink1';
+import {places,height,terrainHeight,docks,shore} from './island.js?v=20261221-ink1';
+import {Clay,courtyard} from './terrain.js?v=20261221-ink1';
+import {stationArt} from './work-art.js?v=20261221-ink1';
+import {appearance} from './figures.js?v=20261221-ink1';
 
 const ivory='#f8d497',umber='#59382c',ink='#2f2323',clay='#b65030',stone='#cca473',sea='#498789';
 function clayModel(){
@@ -247,7 +248,12 @@ export function installDistricts(scene,tex,person,clickables){
    }
    const o=m.finish();scene.add(o);veil(o,x,z,w/2,d/2,h+1);return o;
  }
- for(const q of walls.slice(0,10))buildWall(...q,0,3.4);
+ for(const q of walls.slice(0,5)){
+   const [x,z,w,d]=q;
+   if(z===-22)parapet(scene,[x+Math.sign(x+72)*.54,z,w-1.08,d],height,veil);
+   else parapet(scene,q,height,veil);
+ }
+ for(const q of walls.slice(5,10))buildWall(...q,0,3.4);
  // The west lane ends in a small chamber of the palace, beside the watch post.
  const annex=clayModel(),threshold=height(31,-48);
  annex.box(31,threshold-1.2,-51,6,5.48,6,stone);
@@ -258,8 +264,6 @@ export function installDistricts(scene,tex,person,clickables){
  const wicket=clayModel();wicket.box(31,threshold-.2,-47.79,2.1,3.2,.15,umber);
  for(let i=0;i<5;i++)wicket.box(30.14+i*.43,threshold,-47.68,.065,2.91,.06,stone);
  const bolts=wicket.finish();scene.add(bolts);
- for(const x of [-78,-74,-70,-66])for(let j=0;j<6;j++)fixed.ring(x+j*.4,height(x,-31),-31,.07,.07,3.6,6,ink);
- for(let i=0;i<6;i++)pot(fixed,-81+i*1.45,height(-81+i*1.45,-34),-34,.85);
  const bronze=clayModel(),gY=height(-52,-61);
  for(const x of [-54.8,-49.2])column(bronze,x,gY,-61,5);
  bronze.box(-52,gY+5,-61,7,.83,1.6,umber);fret(bronze,-52,gY+5.1,-60.17,11);
@@ -366,9 +370,8 @@ export function installDistricts(scene,tex,person,clickables){
    fixed.tri([u,h+2.35,z],[u,h+1.53,z],[u+.91,h+1.93,z],new T.Color(clay));
  }
  // Cut a rock arch above the grotto and carry the beach cliff to the cave mouth.
- for(const [x,z] of [[59.5,-8],[77,48]]){
+ for(const [x,z] of [[59.5,-8]]){
    const base=height(x,z+2);
-   if(z>0){for(const k of [-1,1])fixed.boulder(x+k*3.7,base-.99,z-.97,3.35,'#a4896a',k);continue;}
    for(const k of [-1,1])for(let i=0;i<4;i++){
      if(k===1&&z<0&&i>0)continue;
      const u=x+k*(3.1+i*1.86);

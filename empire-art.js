@@ -1,7 +1,8 @@
+import {cutout} from './cutouts.js?v=20261221-ink1';
 import * as T from './vendor/three.module.min.js';
-import {places,height} from './island.js?v=20261221-legend1';
-import {ventures,availableVenture,incidents,road} from './reign.js?v=20261221-legend1';
-import {depthSites,origin,radar,deep} from './depth.js?v=20261221-legend1';
+import {places,height} from './island.js?v=20261221-ink1';
+import {ventures,availableVenture,incidents,road} from './reign.js?v=20261221-ink1';
+import {depthSites,origin,radar,deep} from './depth.js?v=20261221-ink1';
 
 const ink=0x281f21,bronze=0xc66b36,cream=0xe1c38d,red=0xaf3b25,gold=0xffc864,sea=0x54cfca;
 const group=parent=>{const g=new T.Group();parent.add(g);return g;};
@@ -72,7 +73,7 @@ export function installReign(scene,person,clickables){
  };
  function bind(o,target){o.userData.target=target;clickables.push(o);}
  for(const id of Object.keys(ventures)){
-   if(['house','ropeWest','ropeEast','fall','springboard','beach','ford','sideGate','springPath','shop'].includes(id))continue;
+   if(['house','ropeWest','ropeEast','fall','springboard','beach','ford','sideGate','springPath','shop','den'].includes(id))continue;
    const p=places[id],g=group(world);
    g.position.set(p.x,height(p.x,p.z),p.z);
    const target={kind:'place',id};
@@ -95,22 +96,12 @@ export function installReign(scene,person,clickables){
      sapling(g);
      for(const x of [-.68,0,.68])fires.push(shape(g,stone,x?0xff5a1b:gold,x,1,.7,.74,2,1,.92));
    }else if(id==='tower'){
-     const h=5;
-     box(g,cream,0,h/2,-1.26,4.6,h,2.4);
-     box(g,ink,0,1.2,.05,1.53,2.4,.2);
-     for(const side of [-1,1]){
-       column(g,side*1.8,.48,h);
-       box(g,red,side*1.24,h+1.13,-.85,3,.32,4.85).rotation.z=-side*.28;
-     }
-     lintel(g,0,h,.5,5);
+     cutout(g,'tower',0,0,-1,7);
      actor(g,'watchman',2.72,1,1);
    }else if(id==='monument'||id==='camp'){
-     for(const k of [-1,1])column(g,k*1.44,-1);
-     lintel(g,0,3,-1,4.1);box(g,bronze,0,.45,-1,1.9,.86,.8);
-     shape(g,stone,gold,0,1.27,-1,.4,.91,.42);
-   }else if(id==='den'||id==='landslip'){
-     for(let i=0;i<5;i++)shape(g,stone,0x97785b,i-2,.69,-1,1.4,1.4,1.4);
-     if(id==='den')shape(g,stone,ink,0,.32,.12,2.5,3,1.6);
+     cutout(g,id==='camp'?'shelter':'ceremonial',0,0,-1,5.6);
+   }else if(id==='landslip'){
+     cutout(g,'landslip',0,0,-1,6);
    }else if(id==='track')sapling(g);
    else if(id==='reeds')for(let i=0;i<13;i++)shape(g,pillar,0x888240,Math.sin(i),.97,Math.cos(i),.13,1.7+.07*i,.14).rotation.z=.1*Math.sin(i);
    else if(id==='herd')actor(g,'animal-sheep-0',1.65,1,0);

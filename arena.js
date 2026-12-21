@@ -1,32 +1,18 @@
-import {hymnArt,typhonPortrait} from './storm-art.js?v=20261221-legend1';
-import {makeTells} from './duel-art.js?v=20261221-legend1';
-import {installHalls} from './halls-art.js?v=20261221-legend1';
+import {cutout,sheet} from './cutouts.js?v=20261221-ink1';
+import {hymnArt,typhonPortrait} from './storm-art.js?v=20261221-ink1';
+import {makeTells} from './duel-art.js?v=20261221-ink1';
+import {installHalls} from './halls-art.js?v=20261221-ink1';
 import * as T from './vendor/three.module.min.js';
-import {height,skyRing,places} from './island.js?v=20261221-legend1';
+import {height,skyRing,places} from './island.js?v=20261221-ink1';
 
-import {appearance} from './figures.js?v=20261221-legend1';
+import {appearance} from './figures.js?v=20261221-ink1';
 export function arenaArt(scene,person,tex,shadow){
   function mesh(geometry,color,alpha=1){
     const o=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:alpha<1,opacity:alpha,side:T.DoubleSide}));
     scene.add(o);
     return o;
   }
-  const rocks=skyRing.map((p,i)=>{
-    const rock=mesh(new T.DodecahedronGeometry(1),p.thorn?0x743824:i%2?0x504342:0x665354);
-    rock.position.set(p.x,height(p.x,p.z)+.41,p.z);
-    rock.rotation.y=i*1.7;
-    rock.scale.set(1.03,p.thorn?1.35:1.8+.42*Math.cos(i*3),1);
-    const cap=mesh(new T.CylinderGeometry(.55,.68,.14,8),p.thorn?0xffcc69:0xb9895a);
-    cap.position.copy(rock.position);cap.position.y+=rock.scale.y*.8;
-    if(p.thorn){
-      for(let j=-1;j<=1;j++){
-        const stem=mesh(new T.ConeGeometry(.14,1.6,5),0xf5bd5a);
-        rock.add(stem);
-        stem.position.set(j*.29,.86,0);stem.rotation.z=-j*.6;
-      }
-    }
-    return {p,rock,cap};
-  });
+  const rocks=skyRing.map(p=>({p,rock:cutout(scene,p.thorn?'thorn':'stela',p.x,height(p.x,p.z),p.z,p.thorn?4.8:4.3)}));
   function ring(color,opacity){
     const o=mesh(new T.RingGeometry(.86,1,54),color,opacity);
     o.rotation.x=-Math.PI/2;o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=3;
@@ -52,22 +38,20 @@ export function arenaArt(scene,person,tex,shadow){
     return o;
   });
   const decoy=person(0,0,'rhea',3.5);
-  const pillars=Array.from({length:3},()=>mesh(new T.CylinderGeometry(.55,.75,2.6,8),0xe9ac54));
+  const pillars=Array.from({length:3},()=>cutout(scene,'pillar',0,0,0,5.3));
   const shade=shadow(0,0,1.55,.78);
+  const laurel=cutout(scene,'victor',0,0,0,8);
+  laurel.center.set(.5,.5);laurel.material.depthTest=false;laurel.renderOrder=4;
+  const riposte=ring(0x9fffe0,.88);
   const charge=ring(0xffda74,.85);
   const crown=ring(0xffcf67,.9);
   const treasure=person(0,0,'vase.svg',2.2);
   treasure.material.depthTest=false;
   treasure.renderOrder=5;
   const light=ring(0xffda76,.92);
-  const stairs=Array.from({length:6},(_,i)=>{
-    const o=mesh(new T.BoxGeometry(1.7,.25,.4),i%2?0xd2b589:0xb7946b);
-    const {x,z}=places.brittle;o.position.set(x,height(x,z)+i*.16,z-i*.37);return o;
-  });
-  const burst=Array.from({length:13},()=>mesh(new T.OctahedronGeometry(.13),0xffda8b));
+  const burst=Array.from({length:13},()=>mesh(new T.PlaneGeometry(.09,.31),0xffda8b));
   return (s,time)=>{
     updateHalls(s,time);tells(s,motion.matches);
-    for(const o of stairs)o.visible=!!s.deeds.open.brittle;
     treasure.visible=light.visible=!!s.effect?.relic;
     if(treasure.visible){
       const {x,z,left}=s.effect;
@@ -95,11 +79,15 @@ export function arenaArt(scene,person,tex,shadow){
     if(s.decoy){decoy.position.set(s.decoy.x,height(s.decoy.x,s.decoy.z),s.decoy.z);decoy.material.opacity=.7;}
     pillars.forEach((o,i)=>{
       const p=b?.pillars?.[i];
-      o.visible=!!p&&!p.broken;
-      if(o.visible)o.position.set(p.x,height(p.x,p.z)+1.25,p.z);
+      o.visible=!!p;
+      if(o.visible){
+        o.material.map=sheet(p.broken?'broken':'pillar');
+        o.position.set(p.x,height(p.x,p.z)+.05,p.z);
+        o.material.opacity=p.broken?.68:1;
+      }
     });
-    for(const {p,rock,cap} of rocks){
-      rock.visible=cap.visible=!b&&s.chapter===0&&s.beat<(p.thorn?3:4);
+    for(const {p,rock} of rocks){
+      rock.visible=!b&&s.chapter===0&&s.beat<(p.thorn?3:4);
     }
     boss.visible=shade.visible=crown.visible=!!b;
     if(b){
@@ -132,6 +120,21 @@ export function arenaArt(scene,person,tex,shadow){
         o.material.color.set(j?0xffef93:b.move==='echo'?0xb581ff:0xff401a);
       }
     }
+    laurel.visible=b?.finish&&b.cheer>.52;
+    if(laurel.visible){
+      const t=Math.max(0,(1.3-b.cheer)/.78),width=motion.matches?7:5.6+5*Math.sin(t*Math.PI/2);
+      laurel.scale.set(width,width*.675,1);
+      laurel.position.set(b.x,height(b.x,b.z)+(b.kind==='boar'?1.5:2.5),b.z);
+      laurel.material.opacity=Math.min(1,1.7-t*1.7);
+    }
+    riposte.visible=b?.cheer>0||b?.valor===2;
+    if(riposte.visible){
+      const pulse=motion.matches?0:Math.max(0,(b.cheer-.82)/.54);
+      riposte.material.color.set(b.valor===2?0xffdc7c:0x9fffe0);
+      riposte.position.set(s.x,height(s.x,s.z)+.24,s.z);
+      riposte.scale.setScalar(1.12+1.6*pulse);
+      riposte.material.opacity=.8-.55*pulse;
+    }
     charge.visible=s.charging>0||s.counter||s.dodging;
     charge.position.set(s.x,height(s.x,s.z)+.22,s.z);
     charge.scale.setScalar(s.counter?1.46:.56+s.charging*.75);
@@ -142,7 +145,7 @@ export function arenaArt(scene,person,tex,shadow){
       const p=s.strike?.tx!==undefined?{x:s.strike.tx,z:s.strike.tz}:s;
       const k=1-s.shake/.18;
       shard.position.set(p.x+Math.sin(i*7)*k*2,height(p.x,p.z)+1+k*(i%4),p.z+Math.cos(i*7)*k*2);
-      shard.scale.setScalar(1.3-k);
+      shard.rotation.set(-.37,0,i*2.4+k);shard.scale.setScalar(1.3-k);
     }
   };
 }

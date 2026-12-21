@@ -31,7 +31,9 @@ await p.evaluate(async()=>{
   window.waitFor=(predicate,msg,max=2000)=>{for(let i=0;i<max&&!predicate();i++)g.tick(.04);test(predicate(),msg)};
 });
 const click=selector=>mobile?p.tap(selector):p.click(selector);
-await click('#legends');await click('[data-legend=page-Gifts]');
+await click('#legends');await click('[data-legend=page-Duels]');
+await p.getByText(/Storm scale/).first().waitFor();
+await click('[data-legend=page-Gifts]');
 await click('[data-legend=train-kronos]');await click('#close');
 await p.evaluate(async()=>{
  window.l=await mod('legends');
@@ -94,7 +96,9 @@ await p.evaluate(async()=>{
  g.seed({chapter:7,actor:'poseidon',aboard:true,x:50,z:121});
  const ports=l.landmarks(g.getState());
  if(ports.length!==5||ports.some(p=>p.z>=160))throw Error('water positions '+JSON.stringify(ports));
- const legacy=structuredClone(g.getState());delete legacy.deeds.legends;legacy.version=2;g.loadJourney(legacy);
+ const legacy=structuredClone(g.getState());delete legacy.deeds.legends;legacy.deeds.hunt=false;legacy.deeds.fallen=true;legacy.deeds.storm=true;legacy.version=2;g.loadJourney(legacy);
+ const t=g.getState().deeds.legends.trophies;
+ if(!t.kronos||!t.ouranos||!t.typhon||t.boar||t.kronos.rank!==0)throw Error('old trophies');
  if(!g.getState().deeds.legends||g.getState().chapter!==7)throw Error('old save');
 });
 console.log('Gifts, horse, walks, overlapping calls, games, hymn, reload, sea positions and save upgrade passed',mobile);

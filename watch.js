@@ -1,4 +1,4 @@
-import {cells,distance,here,snap,route,habitable,has,pay,missing} from './polis.js?v=20261221-legend1';
+import {cells,distance,here,snap,route,habitable,has,pay,missing} from './polis.js?v=20261221-ink1';
 
 export const recruit={grain:2,wood:1};
 export const repair={flint:1};

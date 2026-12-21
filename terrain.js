@@ -1,10 +1,10 @@
-import {laneDistance} from './coasts.js?v=20261221-legend1';
-import {paths} from './island.js?v=20261221-legend1';
-import {roadGap,reserved} from './districts.js?v=20261221-legend1';
-import {shore as margin} from './island.js?v=20261221-legend1';
-import {course,footing,channel,widthAt,smooth} from './ridges.js?v=20261221-legend1';
+import {laneDistance} from './coasts.js?v=20261221-ink1';
+import {paths} from './island.js?v=20261221-ink1';
+import {roadGap,reserved} from './districts.js?v=20261221-ink1';
+import {shore as margin} from './island.js?v=20261221-ink1';
+import {course,footing,channel,widthAt,smooth} from './ridges.js?v=20261221-ink1';
 import * as T from './vendor/three.module.min.js';
-import {mainScale,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261221-legend1';
+import {mainScale,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261221-ink1';
 
 const tau = Math.PI*2;
 const v=(x,y,z)=>[x,y,z];
@@ -212,7 +212,7 @@ export function buildWorld(){
     const x=rng()*245-109,z=rng()*167-96;
     if(margin(x,z)<.07||reserved(x,z,2.4)||footing(x,z)||Math.abs(ground(x+.8,z+.7)-ground(x-.8,z-.7))>.7)continue;
     const p={x,z};
-    if(worldNodes.some(n=>distance(n,p)<3)||Object.values(worldPlaces).some(n=>distance(n,p)<4)||solids.some(n=>distance(p,n)<3+n.r))continue;
+    if(Object.values(docks).some(d=>distance(d.land,p)<3.5)||worldNodes.some(n=>distance(n,p)<3)||Object.values(worldPlaces).some(n=>distance(n,p)<4)||solids.some(n=>distance(p,n)<3+n.r))continue;
     if(i%6===0)flowers(m,x,z,.77,rng);
     else if(i%5===0)m.boulder(x,ground(x,z)-.19,z,.67+rng()*.76,'#a99173',x);
     else (i%3?olive:cypress)(m,x,z,.69+rng()*.57,rng);

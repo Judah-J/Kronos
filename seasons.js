@@ -1,11 +1,11 @@
-import {residentLine} from './legends.js?v=20261221-legend1';
-import {testimony,rainAt} from './reign.js?v=20261221-legend1';
+import {residentLine} from './legends.js?v=20261221-ink1';
+import {testimony,rainAt} from './reign.js?v=20261221-ink1';
 import * as T from './vendor/three.module.min.js';
-import {courtyard} from './terrain.js?v=20261221-legend1';
-import {memories} from './lamps.js?v=20261221-legend1';
-import {height,places,walkable} from './island.js?v=20261221-legend1';
+import {courtyard} from './terrain.js?v=20261221-ink1';
+import {memories} from './lamps.js?v=20261221-ink1';
+import {height,places,walkable} from './island.js?v=20261221-ink1';
 
-import {inFamine} from './hymn.js?v=20261221-legend1';
+import {inFamine} from './hymn.js?v=20261221-ink1';
 export function season(s){
   if(inFamine(s))return 'famine';
   if(s.deeds.fallen||s.chapter===5)return 'dawn';
@@ -95,9 +95,7 @@ export function createSeasons(scene,canvas,person,clickables,trees){
   }
   shape(light,new T.CylinderGeometry(1.2,.63,.68,12),0x513224,0,3.91,0);
   const fires=Array.from({length:5},(_,j)=>shape(light,new T.OctahedronGeometry(.51),j%2?0xf99029:0xffdc78,Math.cos(j*1.26)*.4,4.7,Math.sin(j*1.26)*.4));
-  const lamps=['firstStone','secondStone','thirdStone','vault','brittle','tide','shade','cliff','gates'].map(id=>{
-    const p=places[id];return shape(scene,new T.OctahedronGeometry(.21),0xffbb52,p.x+.93,height(p.x,p.z)+1.9,p.z+.65);
-  });
+
   const jar=new T.Group();scene.add(jar);jar.position.set(-2.6,height(-2.6,112),112);
   const canvasBand=document.createElement('canvas');canvasBand.width=768;canvasBand.height=112;
   const band=new T.CanvasTexture(canvasBand);band.colorSpace=T.SRGBColorSpace;
@@ -241,8 +239,6 @@ export function createSeasons(scene,canvas,person,clickables,trees){
       drawBand(memories(d).length+1);jar.rotation.y=t*.24;
       fires.forEach((o,j)=>{o.visible=lit;o.scale.y=1.9+.63*Math.sin(j+t*8);});
     }
-    const active=[...d.signed,d.vault,d.open.brittle,d.rooms.tide,d.rooms.shade,d.rooms.cliff,lit];
-    lamps.forEach((o,j)=>{o.visible=!below&&!!active[j];o.scale.y=1.45+.3*Math.sin(t*7+j);});
     ship.visible=!below&&age!=='earth'&&s.chapter!==6;ship.position.set(lit?16+Math.sin(t*.085)*7:Math.sin(t*.045)*55,.1+Math.sin(t*2)*.12,lit?88:85);
     for(const [i,o] of flock.entries()){
       const a=t*.11+i*.65;

@@ -1,4 +1,5 @@
-import {channel,widthAt,course,deck,footing} from './ridges.js?v=20261221-legend1';
+import {keepClear,blocked} from './sites.js?v=20261221-ink1';
+import {channel,widthAt,course,deck,footing} from './ridges.js?v=20261221-ink1';
 
 // Coordinates are world units, +z is south. Door points face their lanes.
 export const plots=[
@@ -20,7 +21,7 @@ export const doors=Object.fromEntries(plots.map(p=>[p.id,p]));
 export const roads=[
  [[-87,-2],[-77,-2],[-62,2],[-45,10],[-24,16],[-10,15],[5,15],[20,15],[34,12],[53,13]],
  [[69,13],[82,13],[94,13],[107,14]],
- [[-79,-2],[-79,-15],[-69,-22],[-60,-32],[-55,-45],[-52,-61],[-56,-69]],
+ [[-79,-2],[-79,-10],[-72,-15],[-61,-19],[-58,-26],[-60,-32],[-55,-45],[-52,-61],[-56,-69]],
  [[-53,-54],[-35,-52],[-20,-55],[-8,-68],[9,-63],[27,-52],[40,-44],[45,-43]],
  [[-42,16],[-42,10],[-49,9]],
  [[-42,10],[-39,-3],[-28,-15],[-28,-29],[-21,-43],[-9,-55],[-8,-60]],
@@ -37,7 +38,13 @@ export const roads=[
  [[-9,15],[-9,11],[18,11],[18,21],[-9,22],[-9,15]],
  [[-91,-2],[-91,-7],[-74,-7],[-70,-3],[-71,6],[-90,6],[-91,-2]],
  [[-10,47],[13,48],[13,56],[-10,57],[-10,47]],
- [[80,13],[80,3],[85,3],[86,7],[101,6],[106,13]]
+ [[80,13],[80,3],[85,3],[86,7],[101,6],[106,13]],
+ [[-72,-15],[-72,-22],[-72,-31.7]],
+ [[-62,-18],[-60,-14],[-58,-14]],
+ [[-71,-3],[-69,-5],[-69,-9]],
+ [[-40,43],[-44,45],[-47,44]],
+ [[-71,6],[-76,9],[-76,13],[-72,12]],
+ [[-83,30],[-74,30],[-69,30]]
 ];
 export const lanes=[];
 for(const [n,pts] of roads.entries()){
@@ -66,7 +73,7 @@ export function roadGap(x,z){
  return min;
 }
 export const inArena=(x,z)=>Math.hypot(x+8,z+68)<12||Math.hypot(x+83,z-30)<12;
-export const reserved=(x,z,r=1)=>inArena(x,z)||Math.hypot(x+63,z-3)<6||roadGap(x,z)<r||plots.some(p=>Math.abs(p.x-x)<4+r&&Math.abs(p.z-z)<4+r)
+export const reserved=(x,z,r=1)=>keepClear(x,z,r)||inArena(x,z)||Math.hypot(x+63,z-3)<6||roadGap(x,z)<r||plots.some(p=>Math.abs(p.x-x)<4+r&&Math.abs(p.z-z)<4+r)
  ||Math.abs(x-54)<8+r&&Math.abs(z+39)<6+r||Math.abs(x+52)<13+r&&z<-57||Math.abs(x-31)<6+r&&z<-40&&z>-54||Math.abs(x-45)<19+r&&Math.abs(z+50)<10+r||Math.abs(x+72)<10+r&&z<-23&&z>-38
  ||z>-16&&z<51&&Math.abs(x-channel(z))<widthAt(z)+r+2;
 export const indoors=z=>z>195;
@@ -166,7 +173,7 @@ export function outdoorOpen(x,z,s){
  if(plots.some(p=>insideRect(x,z,[p.x,p.z,4.15,3.45])))return false;
  if(walls.some(q=>insideRect(x,z,q)))return false;
  if(insideRect(x,z,[59,-8.5,14,2.8])||insideRect(x,z,[77,48,11,2.4]))return false;
- if(insideRect(x,z,[-72,-31,17,1])||insideRect(x,z,[-11,20,4.3,.34]))return false;
+ if(blocked(x,z,s)||insideRect(x,z,[-11,20,4.3,.34]))return false;
  if(insideRect(x,z,[78.6,.5,2.87,.58]))return false;
  if(closedBronze(s)&&insideRect(x,z,[-52,-61,5,1]))return false;
  if(!s.deeds.open.shade&&insideRect(x,z,[-72,-22,4,1]))return false;

@@ -1,4 +1,4 @@
-import {portrait} from './figures.js?v=20261221-legend1';
+import {portrait} from './figures.js?v=20261221-ink1';
 
 export const names={
   kronos:'Cronus',king:'Cronus',

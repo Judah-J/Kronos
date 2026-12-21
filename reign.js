@@ -1,3 +1,4 @@
+import {sites} from './sites.js?v=20261221-ink1';
 // All consequences belong to one journey, including optional events the player passes by.
 export function newReign(){
  return {resolved:{},track:{might:0,wisdom:0,influence:0},feats:{},chambers:{},active:null,route:null,found:{},trim:'ochre',aid:0,dive:0,ready:0,combo:0,hits:0};
@@ -30,7 +31,7 @@ export const ventures={
  springboard:['Swallows’ ledge',78,37,0,'Descend to the beach'],
  track:['Old fig tree',-54,6,0,'Climb the fig tree'],
  ruin:['Sunken colonnade',85,49,1,'Swim to the wreck'],
- den:['Wolf den',-72,11,1,'Search the den'],
+ den:['Wolf den',sites.den.x,sites.den.z,1,'Search the den'],
  landslip:['Fallen ridge',-79,-15,1,'Break the rocks'],
  ford:['Rope bridge',53,13,0,'Catch the messenger cord'],
  camp:['The hidden family',-3,52,2,'Divert the patrol'],
