@@ -1,6 +1,6 @@
-import {inArena,plots} from './districts.js?v=20261220-clay1';
+import {inArena,plots} from './districts.js?v=20261221-legend1';
 const roam=(x,z)=>walkable(x,z)&&!inArena(x,z)&&!(x<-60&&z<-20)&&!(x<-40&&x>-64&&z<-58)&&!(x>-15&&x<22&&z>8&&z<24)&&!(x>-13&&x<16&&z>38&&z<60)&&!(z<-38&&x>30&&x<67)&&!(x>49&&x<78&&z>9&&z<39)&&!plots.some(p=>Math.hypot(x-p.x,z-p.z)<4.5);
-import {mainScale,lands,places,walkable,distance} from './island.js?v=20261220-clay1';
+import {mainScale,lands,places,walkable,distance} from './island.js?v=20261221-legend1';
 export const animalKinds={
  wolf:{name:'Grey wolf',hp:3,speed:4,loot:{hide:1,provisions:1}},
  boar:{name:'Wild boar',hp:4,speed:2.3,loot:{hide:2,provisions:2}},
@@ -69,8 +69,9 @@ export function tickWildlife(animals,hero,dt,time,hurt,veiled=false){
 const cache=new Map();
 export function animalPortrait(kind,frame=0){
  const key=kind+frame;if(cache.has(key))return cache.get(key);
+ const white=kind==='hind';if(white)kind='deer';
  const horse=kind==='horse',boar=kind==='boar',sheep=kind==='sheep',bird=kind==='bird';
- const ink=horse?'#953d1d':'#211717',line=horse?'#fbc67c':'#df9b50',clay='#ba562b';
+ const ink=white?'#f4e1bb':horse?'#953d1d':'#211717',line=white?'#57302a':horse?'#fbc67c':'#df9b50',clay='#ba562b';
  const p=(d,fill=ink,w=1.65,color=line)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
  const etch=(d,w=1.5)=>p(d,'none',w);
  const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');

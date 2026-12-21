@@ -1,27 +1,29 @@
-import {heading as pondering,grove,nextStop} from './judah.js?v=20261220-clay1';
-import {duelCue} from './duel-audio.js?v=20261220-clay1';
-import {deep,deepHint,titles} from './depth.js?v=20261220-clay1';
-import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261220-clay1';
-import {makeScore} from './score.js?v=20261220-clay1';
-import {indoors,palace,roomSites} from './districts.js?v=20261220-clay1';
-import {season} from './seasons.js?v=20261220-clay1';
-import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261220-clay1';
-import {traces,crossing} from './hymn.js?v=20261220-clay1';
-import {tales,eligible} from './tales.js?v=20261220-clay1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261220-clay1';
-import {scene,decisions,dawn,opening,later} from './drama.js?v=20261220-clay1';
-import {hallAt,clues,underground} from './vaults.js?v=20261220-clay1';
-import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261220-clay1';
-import {grades,playCraft} from './crafting.js?v=20261220-clay1';
-import {trials} from './combat.js?v=20261220-clay1';
-import {portrait,appearance,lead} from './figures.js?v=20261220-clay1';
-import * as game from './engine.js?v=20261220-clay1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261220-clay1';
-import {savePlayers} from './keeper.js?v=20261220-clay1';
-import {kingdoms} from './kingdom.js?v=20261220-clay1';
-import {createView} from './view.js?v=20261220-clay1';
-import {charted,bearing} from './survey.js?v=20261220-clay1';
-import {drawMap} from './map.js?v=20261220-clay1';
+import {journal} from './journal.js?v=20261221-legend1';
+import {gift as learnedGift} from './legends.js?v=20261221-legend1';
+import {heading as pondering,grove,nextStop} from './judah.js?v=20261221-legend1';
+import {duelCue} from './duel-audio.js?v=20261221-legend1';
+import {deep,deepHint,titles} from './depth.js?v=20261221-legend1';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261221-legend1';
+import {makeScore} from './score.js?v=20261221-legend1';
+import {indoors,palace,roomSites} from './districts.js?v=20261221-legend1';
+import {season} from './seasons.js?v=20261221-legend1';
+import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261221-legend1';
+import {traces,crossing} from './hymn.js?v=20261221-legend1';
+import {tales,eligible} from './tales.js?v=20261221-legend1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261221-legend1';
+import {scene,decisions,dawn,opening,later} from './drama.js?v=20261221-legend1';
+import {hallAt,clues,underground} from './vaults.js?v=20261221-legend1';
+import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261221-legend1';
+import {grades,playCraft} from './crafting.js?v=20261221-legend1';
+import {trials} from './combat.js?v=20261221-legend1';
+import {portrait,appearance,lead} from './figures.js?v=20261221-legend1';
+import * as game from './engine.js?v=20261221-legend1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261221-legend1';
+import {savePlayers} from './keeper.js?v=20261221-legend1';
+import {kingdoms} from './kingdom.js?v=20261221-legend1';
+import {createView} from './view.js?v=20261221-legend1';
+import {charted,bearing} from './survey.js?v=20261221-legend1';
+import {drawMap} from './map.js?v=20261221-legend1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.CronusStory;
@@ -321,7 +323,7 @@ function speak(who){
   const play=scene(who.name,'earth',hero+' '+person,[
     [person,who.visit.replace(/[“”]/g,''),'speak','listen'],
     [hero,'What do you remember most?','think','listen'],
-    [person,reply,'reach','bow']
+    [person,who.personal||reply,'reach','bow']
   ],[['Ask about the island',[[person,s.deeds.fallen?'At dusk we light lamps in the broken houses, so the people coming home know where to turn.':s.edict==='share'?'At court the bread is shared. Traders ask only one piece of silver for supplies.':'The potter’s jar by the court shows three signs. Look for them at the pen, the quarry and the shore.','point']]]]);
   const roads={
     ferryman:['Where does the water come from?',s.deeds.rooms.tide?'Drink from the lion’s mouth above the pier. I’ve seen it put the strength of a storm back into a man.':'See that dry clay channel above the pier? It runs east to a cave. We used to float little boats down it. My daughter still keeps hers ready.'],
@@ -587,7 +589,7 @@ window.addEventListener('keydown',e=>{
   }
   if(interactionKey[e.code]){e.preventDefault();game.keyMove(interactionKey[e.code],true);return;}
   if(e.repeat)return;
-  const fn={KeyG:game.talent,KeyC:game.dodge,KeyJ:game.leap,KeyE:()=>game.interact(),KeyF:()=>game.interact(),KeyB:()=>satchel(),KeyM:mapPanel,KeyQ:()=>game.camera(-Math.PI/4),KeyT:()=>game.camera(Math.PI/4),KeyR:()=>game.eat(),KeyV:()=>game.usePower(),KeyX:()=>game.bronzeCharge(),Escape:()=>{if($('#game').classList.contains('expanded'))$('#game').classList.remove('expanded');else if(!document.fullscreenElement)pausePanel();}}[e.code];
+  const fn={KeyL:()=>book.open(),KeyH:game.invoke,KeyG:game.talent,KeyC:game.dodge,KeyJ:game.leap,KeyE:()=>game.interact(),KeyF:()=>game.interact(),KeyB:()=>satchel(),KeyM:mapPanel,KeyQ:()=>game.camera(-Math.PI/4),KeyT:()=>game.camera(Math.PI/4),KeyR:()=>game.eat(),KeyV:()=>game.usePower(),KeyX:()=>game.bronzeCharge(),Escape:()=>{if($('#game').classList.contains('expanded'))$('#game').classList.remove('expanded');else if(!document.fullscreenElement)pausePanel();}}[e.code];
   if(fn){e.preventDefault();fn();}else if(/^Digit[1-6]$/.test(e.code))game.selectActor(Number(e.code.at(-1))-1);
 });window.addEventListener('keyup',e=>{if(interactionKey[e.code])game.keyMove(interactionKey[e.code],false);});
 const sprint=document.createElement('button');
@@ -719,14 +721,19 @@ world.addEventListener('pointermove',e=>{
   el.style.left=Math.min(x+12,world.clientWidth-155)+'px';el.style.top=Math.min(y+12,world.clientHeight-38)+'px';el.hidden=false;
 });world.onpointerleave=()=>{$('#hover').hidden=true;};
 function promptIsland(who,words,options,choose){
-  const play=scene('On the road','earth',who+' '+game.getState().actor,[[who,words,'reach','think']]);
+  const actor=game.getState().actor;
+  const play=scene('On the road','earth',who===actor?who:who+' '+actor,[[who,words,'reach','think']]);
   perform(theatre,{...play,decision:true,actions:options.map((label,i)=>[label,()=>{leaveConversation();choose(i); }])});
 }
 function reflect(cast,lines,actions){
   const play=scene('Under the olive','earth',cast,lines);
   perform(theatre,{...play,decision:true,actions:actions.map(([label,act])=>[label,()=>{leaveConversation();act?.();}])});
 }
-game.start({checkpoint:players.checkpoint,reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
+const book=journal({game,show,dismiss,panel,cue,notice,players,codex});
+$('#legends').onclick=()=>book.open();
+const blessing=document.createElement('button');
+blessing.id='blessing';blessing.hidden=true;blessing.onclick=game.invoke;moves.append(blessing);
+game.start({legend:book.open,trial:book.trial,checkpoint:players.checkpoint,reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
  actions:[['Lead with '+nameOf(id),()=>{game.selectActor(chapters[state.chapter].cast.indexOf(id));leaveConversation();}],['Stay here',leaveConversation]]} )},players.active().story);
 if(!players.boot())returnToStory();
 let previous=performance.now(),lastLabels='',lastRegion='';
@@ -735,6 +742,12 @@ function loop(now){
   if(!document.hidden&&!realm.active()){
     game.tick(dt);const s=game.getState(),target=shoreTarget(s),power=game.powerName();
     combatHud(s);
+    const spell=learnedGift(s),delay=Math.ceil(s.deeds.legends.ready-s.clock);
+    blessing.hidden=!spell||s.replay||underground(s.z)||indoors(s.z)||s.aboard&&s.actor!=='poseidon';
+    blessing.disabled=delay>0;
+    const labelBless=spell+(delay>0?' · '+delay+'s':' · H');
+    if(blessing.textContent!==labelBless)blessing.textContent=labelBless;
+    $('#legends').classList.toggle('calling',s.deeds.legends.events.length>0);
     const task=game.destination();
     const ready=s.port==='lamps'&&s.deeds.lamps===2&&!game.count('torch')&&game.enough(recipes.torch.cost)?'torch':Object.keys(task?.needs||{}).find(k=>recipes[k]&&!game.count(k)&&game.enough(recipes[k].cost));
     make.hidden=!ready||s.aboard||!!s.encounter||underground(s.z);

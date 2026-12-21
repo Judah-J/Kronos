@@ -1,4 +1,4 @@
-import {sitter,oliveTree} from './judah-art.js?v=20261220-clay1';
+import {sitter,oliveTree} from './judah-art.js?v=20261221-legend1';
 // Flat silhouettes and incised terracotta lines, drawn at the same scale as the painted cast.
 const ink='#261e1d',clay='#d8a16a',cream='#edc993';
 const path=(d,fill=ink,stroke=clay,w=1.25)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>';

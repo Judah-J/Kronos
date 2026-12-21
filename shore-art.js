@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {places,height} from './island.js?v=20261220-clay1';
-import {shieldSpot,verses,crews,vents,heat,rollers,aligned,litShield,bearingIndex,reef,rescue} from './coasts.js?v=20261220-clay1';
+import {places,height} from './island.js?v=20261221-legend1';
+import {shieldSpot,verses,crews,vents,heat,rollers,aligned,litShield,bearingIndex,reef,rescue} from './coasts.js?v=20261221-legend1';
 
 const ink='#241b1d',clay='#d18148',ivory='#ffdc90',blue='#45777a';
 const path=(d,c=ink,b=ivory,w=1.4)=>'<path d="'+d+'" stroke="'+b+'" stroke-width="'+w+'" fill="'+c+'"/>';

@@ -1,4 +1,4 @@
-import {barStep} from './duel-audio.js?v=20261220-clay1';
+import {barStep} from './duel-audio.js?v=20261221-legend1';
 // Original motifs. D anchors the changing intervals of each age.
 const motifs={
   breakers:[0,7,3,7,8,5,3,0,2,7,10,8,5,3,2,-2],

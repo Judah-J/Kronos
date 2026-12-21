@@ -1,4 +1,4 @@
-import {cells,distance,here,snap,route,habitable,has,pay,missing} from './polis.js?v=20261220-clay1';
+import {cells,distance,here,snap,route,habitable,has,pay,missing} from './polis.js?v=20261221-legend1';
 
 export const recruit={grain:2,wood:1};
 export const repair={flint:1};
@@ -33,6 +33,7 @@ export function watch(m,update,cue,step){
  const closest=(a,points)=>points.reduce((b,p)=>!b||distance(p,a)<distance(b,a)?p:b,null);
  const coast=()=>cells.filter(q=>habitable(s,q)&&Math.hypot(q.x/10.8,q.z/9.5)>.73);
  const hit=(from,to,n)=>{
+    if(to.soldier&&!to.hostile&&s.council?.active&&s.council.formation===2)n=Math.max(1,n-1);
     to.hp=Math.max(0,to.hp-n);
     m.shots.push({a:{x:from.x,z:from.z},b:{x:to.x,z:to.z},until:s.t+.27,storm:from===m.actor,bad:from.hostile});
     if(from!==m.actor){cue(from.hostile?'wood':'flint');from.attack=s.t+(from.hostile?1.65:1.04);}
@@ -50,7 +51,7 @@ export function watch(m,update,cue,step){
  function land(){
    d.warning=false;d.wave++;d.due=0;d.end=s.t+85;d.injured=d.damage=0;
    const open=cells.filter(p=>habitable(s,p));
-   for(let i=0;i<Math.min(9,3+d.wave);i++){
+   for(let i=0;i<Math.min(9,3+d.wave+([0,-1,2][s.council?.relations]||0));i++){
      const p=d.boats[i%d.boats.length]||s.hero;
      const beach=closest(p,open);
      d.foes.push(unit(beach||p,true,i,6));
@@ -63,7 +64,9 @@ export function watch(m,update,cue,step){
    if(won){d.wins++;s.stock.flint+=reward;s.stock.grain+=2;cue('relic');}
    else{d.wins=0;s.stock.grain=Math.max(0,s.stock.grain-3);cue('knock');}
    for(const a of d.roster){a.hp=a.max;a.trail=[];a.think=0;}
-   d.warning=false;d.boats=[];d.foes=[];d.due=s.t+255;d.end=0;m.focus=m.pursue=null;
+   d.warning=false;d.boats=[];d.foes=[];const k=s.council;
+   if(k?.active&&won&&k.relations===2){k.gold+=10;k.relations=0;}
+   d.due=s.t+(k?.relations===1?345:k?.relations===2?115:255);d.end=0;m.focus=m.pursue=null;
    for(const w of m.walkers){w.safe=w.hurt=false;w.trail=[];w.next=s.t+2;}
    const harm=d.damage?' · Repair damaged buildings with flint':'';
    update((won?'Raid repelled · +'+reward+' flint, +2 barley':'Raiders withdrew · Up to 3 barley lost')+harm,true);
@@ -135,8 +138,11 @@ export function watch(m,update,cue,step){
    for(const a of d.roster){
      if(!a.hp)continue;
      const foe=d.foes.includes(m.focus)?m.focus:closest(a,d.foes);
-     if(distance(a,foe)<=2.2){a.walking=false;if(a.attack<=s.t)hit(a,foe,2);}
-     else targetMove(a,foe,dt,1.45);
+     const k=s.council?.active?s.council:null;
+     const range=(k?.formation===1?4.5:2.2)+(k?.captain===2?.8:0);
+     const damage=2+(k?.captain===0?1:0)+Number(s.sites.some(q=>q.type==='acropolis'))+(k?.captain===3&&k.joy>=65?2:0)-(k?.joy<30?1:0);
+     if(distance(a,foe)<=range){a.walking=false;if(a.attack<=s.t)hit(a,foe,damage);}
+     else targetMove(a,foe,dt,k?.captain===1?2.1:1.45);
    }
    for(const f of d.foes){
      if(!f.hp)continue;

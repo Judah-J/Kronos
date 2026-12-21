@@ -1,7 +1,7 @@
 // Painted paper pieces on an oblique ground plane. Roofs and walls use the same
 // projection as the plots so even adjacent houses meet at the correct edge.
-import {sources,cells,angleRadius,plans,has,here,same,snap,readyAt,distance,irrigated} from './polis.js?v=20261220-clay1';
-import {portrait} from './figures.js?v=20261220-clay1';
+import {sources,cells,angleRadius,plans,has,here,same,snap,readyAt,distance,irrigated} from './polis.js?v=20261221-legend1';
+import {portrait} from './figures.js?v=20261221-legend1';
 export const iso=({x,z})=>[(x-z)*72,(x+z)*38];
 export const inverse=(x,y)=>({x:x/144+y/76,z:y/76-x/144});
 const charcoal='#38271f',bone='#f3d69f',paints=['#ac4930','#2a6869','#666738','#c88930'];
@@ -118,6 +118,29 @@ function architecture(c,q,t){
     for(let i=-27;i<=7;i+=7)line([v(i,43,52),v(i,43,62)],ink,2);
     line([v(-28,43,62),v(8,43,62)],ink,2.8);}
   roof(q.high?92:48,41,41,20);return;
+ }
+ if(q.type==='harbor'){
+   for(let j=0;j<7;j++)box(-39+j*13,0,6,40,0,7,'#734535','#482d21','#c89153');
+   for(let j of [-36,36])box(j,36,4,4,0,25,ink);
+   box(-25,-5,2,2,8,99,ink);
+   poly([[-13,-96],[31,-54],[-13,-43]],bone,ink);
+   poly([[-18,-90],[-42,-50],[-18,-44]],red,ink);
+   return;
+ }
+ if(q.type==='mine'){
+   box(0,-10,38,25,0,39,shadow,ink,stone);
+   box(0,-9,28,23,39,55,shadow,ink,stone);
+   face(0,-18,18,16,0,39,ink);
+   for(let x of [-20,20])box(x,18,3,3,0,42,red);
+   box(0,18,25,4,39,44,red);return;
+ }
+ if(q.type==='statue'){
+   for(let j=0;j<3;j++)box(0,0,28-j*6,28-j*6,j*10,j*10+10);
+   const p=image('zeus:g');if(p.naturalWidth)c.drawImage(p,-31,-105,62,78);return;
+ }
+ if(q.type==='acropolis'){
+   for(let j=0;j<4;j++)box(0,0,47-j*3,47-j*3,10*j,10*j+10,stone,shadow);
+   c.save();c.translate(0,-40);c.scale(.76,.76);architecture(c,{...q,type:'temple'},t);c.restore();return;
  }
  if(q.type==='temple'){
   for(let j=0;j<3;j++)box(0,0,46-3*j,46-3*j,j*4,j*4+4);
@@ -283,6 +306,15 @@ export function painter(canvas){
    for(let i=0;i<2;i++){coast(c,1.022+.014*Math.sin(t*1.5+i*2)+i*.035);c.strokeStyle='#fcf3cb99';c.lineWidth=1.8;c.stroke();}
    const visible=(x,y)=>x*unit+dx>-90*unit&&x*unit+dx<w+90*unit&&y*unit+dy>-50*unit&&y*unit+dy<h+150*unit;
    const at=(p,draw)=>{c.save();c.translate(...iso(p));draw();c.restore();};
+   if(s.council?.fleet&&s.sites.some(q=>q.type==='harbor'))for(let i=0;i<s.council.fleet;i++){
+     const a=t*.045+i*TAU/s.council.fleet;
+     at({x:13.3*Math.cos(a),z:12*Math.sin(a)},()=>{
+       poly([[-36,-8],[34,-8],[18,7],[-19,7]],charcoal);
+       line([[0,-7],[0,-65]],charcoal,3);
+       poly([[3,-62],[27,-17],[3,-18]],bone);
+       poly([[-3,-54],[-29,-15],[-3,-19]],'#bb5a39');
+     });
+   }
    for(const q of s.sites)if(q.type==='path')at(q,()=>piece(c,q,t));
    if(build)for(const p of cells){
      const [x,y]=iso(p);if(!visible(x,y))continue;

@@ -1,10 +1,11 @@
-import {testimony,rainAt} from './reign.js?v=20261220-clay1';
+import {residentLine} from './legends.js?v=20261221-legend1';
+import {testimony,rainAt} from './reign.js?v=20261221-legend1';
 import * as T from './vendor/three.module.min.js';
-import {courtyard} from './terrain.js?v=20261220-clay1';
-import {memories} from './lamps.js?v=20261220-clay1';
-import {height,places,walkable} from './island.js?v=20261220-clay1';
+import {courtyard} from './terrain.js?v=20261221-legend1';
+import {memories} from './lamps.js?v=20261221-legend1';
+import {height,places,walkable} from './island.js?v=20261221-legend1';
 
-import {inFamine} from './hymn.js?v=20261220-clay1';
+import {inFamine} from './hymn.js?v=20261221-legend1';
 export function season(s){
   if(inFamine(s))return 'famine';
   if(s.deeds.fallen||s.chapter===5)return 'dawn';
@@ -38,7 +39,7 @@ function protectedHome(d,i){
 export function inhabitants(s,t){
   const age=season(s);
   if(age==='earth'||s.aboard||s.z<-140)return [];
-  return households.map(([home,sprite,first,heir,past,present],i)=>{
+  const people=households.map(([home,sprite,first,heir,past,present],i)=>{
     const older=s.chapter>=3;
     const displaced=age==='war'&&i%2===0&&!protectedHome(s.deeds,[0,1,3,1,2,0][i]);
     const village=places[displaced?'grove':home];
@@ -57,12 +58,19 @@ export function inhabitants(s,t){
       age==='fear'?'Speak softly. The watch asks who comes to the door after dark.':
       i===1&&s.edict==='keep'?'The granary stayed locked. I had to tell my son there would be bread tomorrow.':
       age==='famine'?'The birds have gone. Even the spilled grain is gone.':older?present:past);
-    return {...pos,id:'house'+i,sprite,name:older?heir:first,visit,phase,remark};
+    return {...pos,id:'house'+i,sprite,name:older?heir:first,personal:residentLine(s,i),visit,phase,remark};
   });
+  if(s.deeds.legends?.rescues.wolf&&s.chapter>=3){
+    const a=.31*t,x=23+2.7*Math.cos(a),z=33+Math.sin(a);
+    people.push({x:walkable(x,z)?x:23,z:walkable(x,z)?z:32,phase:a,sprite:'watchman',id:'house6',name:'Kora of the fold',
+      visit:'I used to sleep with my ear against the door. Every branch on the roof was a wolf.',
+      personal:'You stood between me and the pack. I stand the night watch now. If you ever need a captain, ask for Kora.'});
+  }
+  return people;
 }
 
 export function createSeasons(scene,canvas,person,clickables,trees){
-  const villagers=households.map(([,id],i)=>{
+  const villagers=households.concat([['field','watchman']]).map(([,id],i)=>{
     const o=person(0,0,id,2.62);
     o.userData.target={kind:'villager',id:'house'+i};clickables.push(o);return o;
   });
@@ -162,7 +170,7 @@ export function createSeasons(scene,canvas,person,clickables,trees){
   let tint='';
   return function environment(s,t,angle){
     const age=season(s),below=s.z<-140;
-    const night=(1-Math.cos(s.clock*.031))/2;
+    const night=(1-Math.cos((s.deeds.legends.t-66)*Math.PI/90))/2;
     const shower=rainAt(s);
     const color={war:'sepia(.28) saturate(.86)',fear:'saturate(.65)',earth:'sepia(.28)',gold:'saturate(1.12)',dawn:'saturate(1.06)',famine:'grayscale(.82)'}[age];
     const boss=s.encounter;

@@ -1,5 +1,5 @@
-import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261220-clay1';
-import {walkable} from './island.js?v=20261220-clay1';
+import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261221-legend1';
+import {walkable} from './island.js?v=20261221-legend1';
 
 export const trials={
  story:{name:'Story',warning:1.55,opening:1.45,action:1.16,parry:.14,marks:-1},

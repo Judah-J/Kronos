@@ -1,24 +1,25 @@
-import {installDistricts} from './paper-world.js?v=20261220-clay1';
-import {indoors,roomSites} from './districts.js?v=20261220-clay1';
-import {coastX,coastZ} from './island.js?v=20261220-clay1';
-import {installOlive} from './olive.js?v=20261220-clay1';
-import {installReign} from './empire-art.js?v=20261220-clay1';
-import {swim,deep,depthSites} from './depth.js?v=20261220-clay1';
-import {stationArt} from './work-art.js?v=20261220-clay1';
-import {shoreArt} from './shore-art.js?v=20261220-clay1';
-import {rescue} from './coasts.js?v=20261220-clay1';
-import {createSeasons} from './seasons.js?v=20261220-clay1';
-import {arenaArt} from './arena.js?v=20261220-clay1';
-import {installLandmarks} from './landmarks.js?v=20261220-clay1';
-import {animalPortrait,animalKinds} from './animals.js?v=20261220-clay1';
-import {portrait,appearance,lead} from './figures.js?v=20261220-clay1';
+import {legendArt} from './legend-art.js?v=20261221-legend1';
+import {installDistricts} from './paper-world.js?v=20261221-legend1';
+import {indoors,roomSites} from './districts.js?v=20261221-legend1';
+import {coastX,coastZ} from './island.js?v=20261221-legend1';
+import {installOlive} from './olive.js?v=20261221-legend1';
+import {installReign} from './empire-art.js?v=20261221-legend1';
+import {swim,deep,depthSites} from './depth.js?v=20261221-legend1';
+import {stationArt} from './work-art.js?v=20261221-legend1';
+import {shoreArt} from './shore-art.js?v=20261221-legend1';
+import {rescue} from './coasts.js?v=20261221-legend1';
+import {createSeasons} from './seasons.js?v=20261221-legend1';
+import {arenaArt} from './arena.js?v=20261221-legend1';
+import {installLandmarks} from './landmarks.js?v=20261221-legend1';
+import {animalPortrait,animalKinds} from './animals.js?v=20261221-legend1';
+import {portrait,appearance,lead} from './figures.js?v=20261221-legend1';
 import * as T from './vendor/three.module.min.js';
-import {footing} from './ridges.js?v=20261220-clay1';
-import {charted} from './survey.js?v=20261220-clay1';
-import {flora,illustration} from './flora.js?v=20261220-clay1';
-import {buildWorld,foliage} from './terrain.js?v=20261220-clay1';
-import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261220-clay1';
-import {drawMap} from './map.js?v=20261220-clay1';
+import {footing} from './ridges.js?v=20261221-legend1';
+import {charted} from './survey.js?v=20261221-legend1';
+import {flora,illustration} from './flora.js?v=20261221-legend1';
+import {buildWorld,foliage} from './terrain.js?v=20261221-legend1';
+import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261221-legend1';
+import {drawMap} from './map.js?v=20261221-legend1';
 
 export function createView(canvas){
   let renderer;
@@ -61,7 +62,7 @@ export function createView(canvas){
     const cacheKey=name+(mirror?'#left':'');
     if(!textureCache.has(cacheKey)){
       const stride=name.match(/^(.+)-stride-([0-7])$/);
-      const animal=name.match(/^animal-(wolf|boar|goat|sheep|deer|horse|bird)-([0-5])$/);
+      const animal=name.match(/^animal-(wolf|boar|goat|sheep|deer|hind|horse|bird)-([0-5])$/);
       const file=name.startsWith('plant-')?illustration(name.slice(6)):animal?animalPortrait(animal[1],Number(animal[2])):stride?'./art/'+stride[1]+'-stride.webp':name.includes('.')?'./art/'+name:portrait(name);
       const tx=new T.TextureLoader().load(file);tx.colorSpace=T.SRGBColorSpace;tx.minFilter=T.LinearMipmapLinearFilter;if(stride){tx.repeat.x=mirror?-.125:.125;tx.offset.x=(Number(stride[2])+(mirror?1:0))/8;}else if(mirror){tx.repeat.x=-1;tx.offset.x=1;}textureCache.set(cacheKey,tx);
     }
@@ -158,6 +159,7 @@ export function createView(canvas){
   function project(x,y,z){
     point.set(x,y,z).project(camera);return {x:(point.x+1)*w/2,y:(1-point.y)*h/2};
   }
+  const paintLegend=legendArt(scene,person,tex,clickables);
   let lens=0;
   const still=matchMedia('(prefers-reduced-motion: reduce)');
   function frame(s,target,waypoint,dt,time){
@@ -180,7 +182,8 @@ export function createView(canvas){
     hero.visible=heroShadow.visible=!s.conversation;
     const walking=s.moving&&!s.aboard,phase=s.anim*Math.PI/.48;
     let look=appearance(lead(s),s);
-    if(s.deeds.thought.waiting)look+=':rest';
+    if(s.actor==='rhea'&&s.veiled&&s.deeds.legends.disguise>s.clock)look='weaver:';
+    if(s.deeds.thought.waiting||s.deeds.legends.seated>s.clock&&!s.moving)look+=':rest';
     else if(s.deeds.reign.route?.repair)look+=':spindle-step-'+Math.floor((s.deeds.reign.route.t||0)*7);
     else if(s.deeds.reign.route?.swing||s.deeds.reign.route?.ladder)look+=':climb-step-'+(Math.floor(s.anim/.13)%8);
     else if(s.gesture){
@@ -206,7 +209,7 @@ export function createView(canvas){
     updateDistricts(s,time,camAngle);
     scene.fog.color.set(s.chapter===0&&s.beat<4?0x716562:0x83a19a);
     wake.visible=s.aboard&&s.moving;wake.position.set(s.x,.13,s.z);wake.scale.set(1.5+.5*Math.sin(time*4),2.9+.5*Math.sin(time*4),1);
-    waves.uniforms.t.value=time;const moor=docks[s.port].water;regalia.visible=s.edict==='keep'||s.deeds.quality.repair===2;ship.visible=s.chapter>=3||s.chapter===2&&s.beat>=2;ship.position.set(s.aboard?s.x:moor.x,.31+.12*Math.sin(time*2),s.aboard?s.z:moor.z);ship.rotation.z=.045*Math.sin(time*2);if(s.aboard&&s.moving&&boatLast){const yaw=Math.atan2(s.x-boatLast.x,s.z-boatLast.z),diff=Math.atan2(Math.sin(yaw-boatYaw),Math.cos(yaw-boatYaw));boatYaw+=diff*(1-Math.exp(-dt*5));}boatLast={x:s.x,z:s.z};ship.rotation.y=boatYaw;wake.rotation.z=-boatYaw;if(s.aboard)hero.position.y=.62+.12*Math.sin(time*2);
+    waves.uniforms.t.value=time;const moor=docks[s.port].water;regalia.visible=s.deeds.legends.gear.sail||s.edict==='keep'||s.deeds.quality.repair===2;ship.visible=s.chapter>=3||s.chapter===2&&s.beat>=2;ship.position.set(s.aboard?s.x:moor.x,.31+.12*Math.sin(time*2),s.aboard?s.z:moor.z);ship.rotation.z=.045*Math.sin(time*2);if(s.aboard&&s.moving&&boatLast){const yaw=Math.atan2(s.x-boatLast.x,s.z-boatLast.z),diff=Math.atan2(Math.sin(yaw-boatYaw),Math.cos(yaw-boatYaw));boatYaw+=diff*(1-Math.exp(-dt*5));}boatLast={x:s.x,z:s.z};ship.rotation.y=boatYaw;wake.rotation.z=-boatYaw;if(s.aboard)hero.position.y=.62+.12*Math.sin(time*2);
     const g=s.gesture,pulse=g?Math.sin(Math.PI*g.t):0;const contact=g?Math.sin(Math.PI*Math.min(1,g.t/.58)):0;hero.material.rotation=g?contact*({wood:.1,flint:-.13,ore:.16,flax:.07,grain:-.09,clay:.14}[g.item])*s.facing:walking?Math.sin(phase)*.018:0;hero.position.y-=pulse*.14;
     for(const ring of foam){const swell=1.025+.021*Math.sin(time*1.6);ring.scale.set(swell,1,swell);ring.material.opacity=.45+.25*Math.cos(time*1.6);}
     for(const [i,chip] of chips.entries()){
@@ -224,7 +227,7 @@ export function createView(canvas){
     }
     for(const a of s.wildlife||[]){
       const o=wildlife.get(a.id)||animalSprite(a),alive=a.hp>0;o.visible=alive;o.userData.shadow.visible=alive;
-      o.material.map=tex('animal-'+a.kind+'-'+(a.grazing?4+Math.floor(time*2)%2:Math.floor(a.anim*7)%4),a.facing<0);
+      o.material.map=tex('animal-'+(a.kind==='deer'&&s.deeds.legends.follow===a.id?'hind':a.kind)+'-'+(a.grazing?4+Math.floor(time*2)%2:Math.floor(a.anim*7)%4),a.facing<0);
       o.position.set(a.x,height(a.x,a.z)+.03+(a.kind==='bird'?.1*Math.abs(Math.sin(time*4+a.phase)):0),a.z);
       o.material.rotation=a.mode==='windup'?.07*Math.sin(time*15):0;
       o.userData.shadow.position.set(a.x,height(a.x,a.z)+.06,a.z);
@@ -240,6 +243,7 @@ export function createView(canvas){
     const strike=s.strike;
     slash.visible=['sickle','staff'].includes(strike?.kind);
     lightning.visible=strike?.kind==='bolt';
+    paintLegend(s,hero,time);
     chain.visible=strike?.kind==='chain';surge.visible=strike?.kind==='surge';
     if(chain.visible){
       const positions=chainGeometry.getAttribute('position');
@@ -267,7 +271,7 @@ export function createView(canvas){
       slash.scale.setScalar(strike.heavy?2.35:1.65);slash.material.opacity=1-strike.t;
       if(lightning.visible){const attr=lightning.geometry.getAttribute('position');for(let i=0;i<5;i++){const t=i/4;attr.setXYZ(i,strike.x+(strike.tx-strike.x)*t,height(strike.x,strike.z)+1.6+(i%2?.35:0),strike.z+(strike.tz-strike.z)*t+(i%2?.25:0));}attr.needsUpdate=true;}
       const swing=Math.sin(strike.t*Math.PI);
-      hero.material.rotation+=swing*({kronos:-.26,zeus:.12,poseidon:-.18,hades:-.34,rhea:.19})[s.actor]*s.facing;
+      hero.material.rotation+=swing*({kronos:-.26,zeus:.12,poseidon:-.18,hades:-.34,rhea:.19,demeter:.18,hermes:.24,persephone:.2})[s.actor]*s.facing;
       slash.material.color.set(({poseidon:0x9fe8f2,hades:0xd0b5ff,rhea:0xff9766})[s.actor]||0xffda84);
     }
     for(const tree of scenerySprites){
@@ -292,7 +296,7 @@ export function createView(canvas){
     uv.set(x/w*2-1,1-y/h*2);rc.setFromCamera(uv,camera);
     const hit=rc.intersectObjects(clickables.filter(o=>o.visible&&o.parent?.visible!==false&&o.userData.clickable!==false&&(!o.userData.olive||Math.hypot(o.position.x-currentState.x,o.position.z-currentState.z)<90)),false)[0];
     if(hit){const target=hit.object.userData.target;
-      if(target.kind==='bronze')return {point:target,target};
+      if(target.kind==='bronze'||target.kind==='legend')return {point:target,target};
       const p=target.kind==='inside'||target.kind==='interior'?target:target.kind==='villager'?currentState.locals.find(v=>v.id===target.id):target.kind==='place'?places[target.id]:target.kind==='animal'?currentState.wildlife.find(a=>a.id===target.id):nodes.find(n=>n.id===target.id);return {point:p,target};}
     plane.constant=0;rc.ray.intersectPlane(plane,point);
     for(let i=0;i<5;i++){plane.constant=-height(point.x,point.z);rc.ray.intersectPlane(plane,point);}
@@ -311,6 +315,7 @@ export function createView(canvas){
   function labels(){
     if(!currentState||currentState.deeds.isles.drum)return [];
     const list=[],s=currentState;
+    if(s.near?.kind==='legend'&&!s.conversation)list.push({...project(s.near.x,height(s.near.x,s.near.z)+3.4,s.near.z),text:s.near.name,kind:'resident'});
     if(indoors(s.z)){
       if(s.encounter||s.conversation)return [];
       const p=roomSites(s).filter(p=>Math.hypot(p.x-s.x,p.z-s.z)<10).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z))[0];

@@ -102,4 +102,4 @@ export function legacyLines(play,s){
 // The road follows the field down to Trident Cove. Both it and the crop belong to the village.
 export const road=t=>({x:3+.96*t,z:30+31*t});
 export const onRoad=(x,z)=>z>=28&&z<=63&&Math.abs(x-road((z-30)/31).x)<2.2;
-export const rainAt=s=>s.z>-140&&(s.chapter===4&&!s.deeds.fallen||Math.sin(s.clock*.077)<-.78);
+export const rainAt=s=>s.z>-140&&(s.deeds.legends?.rain>s.clock||s.chapter===4&&!s.deeds.fallen||Math.sin(s.clock*.077)<-.78);

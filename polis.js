@@ -1,4 +1,5 @@
-import {watch,watchSave,freshWatch,strength,fortress} from './watch.js?v=20261220-clay1';
+import {council,harvestDay} from './council.js?v=20261221-legend1';
+import {watch,watchSave,freshWatch,strength,fortress} from './watch.js?v=20261221-legend1';
 // The High Shore. One orthographic grid step is one building footprint.
 // The settlement clock advances only during play. A backup never contains story state.
 export const supplies=['wood','flint','clay','grain','tile'];
@@ -18,6 +19,10 @@ export const plans={
  path:plan('Path',{flint:1},'Paved lanes speed your steps and the people who work here.',false),
  lamp:plan('Brazier',{clay:1,wood:1},'Bronze flames light up the coast at dusk.',false),
  garden:plan('Flowers',{grain:1},'A bed of poppies and white asphodel.',false),
+ harbor:plan('Harbor',{wood:5,flint:3,tile:1},'Build on the shore to launch ships from the council.',true,'market'),
+ mine:plan('Silver mine',{wood:4,flint:3},'Assign miners to gather flint and clay.',true,'house'),
+ statue:plan('Victory statue',{clay:4,flint:3},'Raises morale with every harvest.',true,'house'),
+ acropolis:plan('Acropolis',{tile:5,flint:7,wood:5},'Raises morale and strengthens the watch.',true,'temple'),
  pine:plan('Cypress',{wood:1},'Plant a windbreak along a lane.')
 };
 export const extra={wood:2,tile:2};
@@ -76,6 +81,7 @@ export const missing=(s,cost)=>Object.entries(cost).filter(([k,n])=>s.stock[k]<n
 export const pay=(s,cost,sign=-1)=>{for(const [k,n] of Object.entries(cost))s.stock[k]+=sign*n;};
 export function siteError(s,p,type,move=null){
  if(!inland(p))return 'Choose grass inside the shore';
+ if(type==='harbor'&&Math.hypot(p.x/10.8,p.z/9.5)<.67)return 'Build a harbor beside the shore';
  if(resource(p))return 'Keep this gathering spot clear';
  if(here(s,p)&&here(s,p)!==move)return 'That plot is occupied';
  if(!allowed(s,type)&&!move)return 'Build a '+plans[plans[type].requires].label.toLowerCase()+' first';
@@ -105,11 +111,12 @@ export function harvest(s,q){
 export const nearby=s=>sources.concat(s.sites.filter(q=>q.type==='olive'||q.type==='field'||q.type==='kiln'&&q.next))
  .filter(q=>readyAt(s,q)<=s.t).sort((a,b)=>distance(s.hero,a)-distance(s.hero,b))[0];
 export const fireCost={clay:2,wood:1};
-export const fresh=(name,id)=>({name,id,version:1,defense:freshWatch(),hero:{x:0,z:0},t:0,stock:{wood:0,clay:0,flint:0,grain:1,tile:0},sites:[],rest:{},learned:[],tilesMade:false,rain:0,blessed:false,serial:0});
+export const fresh=(name,id)=>({name,id,version:1,council:council(),defense:freshWatch(),hero:{x:0,z:0},t:0,stock:{wood:0,clay:0,flint:0,grain:1,tile:0},sites:[],rest:{},learned:[],tilesMade:false,rain:0,blessed:false,serial:0});
 export function restore(data,id){
  if(!data||data.version!==1||typeof data.name!=='string'||!data.name.trim()||data.name.length>28||!Array.isArray(data.sites)||data.sites.length>cells.length)throw Error('Unknown kingdom');
  const s=fresh(data.name.trim(),id);
  const num=(n,max=1e9)=>{if(!Number.isFinite(n)||n<0||n>max)throw Error('Bad count');return n;};
+ s.council=council(data.council);
  s.t=num(data.t);s.defense=watchSave(data.defense,s.t);s.rain=num(data.rain,s.t+120);
  s.blessed=data.blessed===true;s.tilesMade=data.tilesMade===true;
  for(const k of supplies)s.stock[k]=Math.floor(num(data.stock[k]));
@@ -275,6 +282,7 @@ export function village(s,update,cue,motion=true){
      if(j.progress>=1)j.action();
    }
    guard.tick(dt);
+   harvestDay(m,update);
    if(s.defense.foes.length||s.defense.warning)return;
    for(const w of m.walkers){
      if(!w.house.hp)continue;
@@ -282,6 +290,14 @@ export function village(s,update,cue,motion=true){
      if(w.trail.length||w.next>s.t)continue;
      if(w.work&&!w.carry){w.carry=drop(w.work);w.trail=route(s,w,w.home)||[];w.next=s.t+2;continue;}
      if(w.carry){s.stock[w.carry]++;w.work=null;w.carry=null;w.next=s.t+12;update('',true);continue;}
+     const job=s.council.jobs[w.index]||0;
+     if(s.council.active&&job){
+       const site=s.sites.find(p=>p.type===['','field','mine','market'][job]);
+       w.role=['','reaper','stonecutter','ferryman'][job];
+       w.trail=site&&distance(site,w)>1.5?route(s,w,site,true)||[]:route(s,w,w.home)||[];
+       w.next=s.t+5;continue;
+     }
+     w.role=jobs[w.index%jobs.length];
      const free=s.sites.filter(q=>['field','olive'].includes(q.type)&&!m.walkers.some(o=>o.work===q));
      if(free.length)w.work=free[w.index%free.length];
      const path=s.sites.find(q=>q.type==='path'&&!same(q,w));

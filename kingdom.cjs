@@ -42,6 +42,9 @@ module.exports=async function kingdomChecks(p,mobile){
  const original=await read();assert(original.sites[0]?.type==='house'&&original.stock.wood===3&&original.stock.clay===2,'house cost');
  await p.reload();await p.locator('#kr-view').waitFor();
  assert((await read()).sites.length===1,'refresh restore');
+ await press('council');await press('vote-begin');await press('vote-work0');await press('vote-formation');
+ assert((await read()).council?.jobs[0]===1&&(await read()).council.formation===1,'council jobs and tactics');
+ await press('cancel');
  const canvas=p.locator('#kr-view');
  const clickHouse=async()=>{
     const saved=await read(),q=saved.sites[0],a=saved.hero;
