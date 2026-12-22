@@ -1,28 +1,28 @@
-import {stadium} from './stadium.js?v=20261221-ship1';
-import {roadArt} from './road-art.js?v=20261221-ship1';
-import {paperHit} from './cutouts.js?v=20261221-ship1';
-import {legendArt} from './legend-art.js?v=20261221-ship1';
-import {installDistricts} from './paper-world.js?v=20261221-ship1';
-import {indoors,roomSites} from './districts.js?v=20261221-ship1';
-import {coastX,coastZ} from './island.js?v=20261221-ship1';
-import {installOlive} from './olive.js?v=20261221-ship1';
-import {installReign} from './empire-art.js?v=20261221-ship1';
-import {swim,deep,depthSites} from './depth.js?v=20261221-ship1';
-import {stationArt} from './work-art.js?v=20261221-ship1';
-import {shoreArt} from './shore-art.js?v=20261221-ship1';
-import {rescue} from './coasts.js?v=20261221-ship1';
-import {createSeasons} from './seasons.js?v=20261221-ship1';
-import {arenaArt} from './arena.js?v=20261221-ship1';
-import {installLandmarks} from './landmarks.js?v=20261221-ship1';
-import {animalPortrait,animalKinds} from './animals.js?v=20261221-ship1';
-import {portrait,appearance,lead} from './figures.js?v=20261221-ship1';
+import {stadium} from './stadium.js?v=20261222-tide1';
+import {roadArt} from './road-art.js?v=20261222-tide1';
+import {paperHit} from './cutouts.js?v=20261222-tide1';
+import {legendArt} from './legend-art.js?v=20261222-tide1';
+import {installDistricts} from './paper-world.js?v=20261222-tide1';
+import {indoors,roomSites} from './districts.js?v=20261222-tide1';
+import {coastX,coastZ} from './island.js?v=20261222-tide1';
+import {installOlive} from './olive.js?v=20261222-tide1';
+import {installReign} from './empire-art.js?v=20261222-tide1';
+import {swim,deep,depthSites} from './depth.js?v=20261222-tide1';
+import {stationArt} from './work-art.js?v=20261222-tide1';
+import {shoreArt} from './shore-art.js?v=20261222-tide1';
+import {rescue} from './coasts.js?v=20261222-tide1';
+import {createSeasons} from './seasons.js?v=20261222-tide1';
+import {arenaArt} from './arena.js?v=20261222-tide1';
+import {installLandmarks} from './landmarks.js?v=20261222-tide1';
+import {animalPortrait,animalKinds} from './animals.js?v=20261222-tide1';
+import {portrait,appearance,lead} from './figures.js?v=20261222-tide1';
 import * as T from './vendor/three.module.min.js';
-import {footing} from './ridges.js?v=20261221-ship1';
-import {charted} from './survey.js?v=20261221-ship1';
-import {flora,illustration} from './flora.js?v=20261221-ship1';
-import {buildWorld,foliage} from './terrain.js?v=20261221-ship1';
-import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261221-ship1';
-import {drawMap} from './map.js?v=20261221-ship1';
+import {footing} from './ridges.js?v=20261222-tide1';
+import {charted} from './survey.js?v=20261222-tide1';
+import {flora,illustration} from './flora.js?v=20261222-tide1';
+import {buildWorld,foliage} from './terrain.js?v=20261222-tide1';
+import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261222-tide1';
+import {drawMap} from './map.js?v=20261222-tide1';
 
 export function createView(canvas){
   let renderer;
@@ -182,7 +182,7 @@ export function createView(canvas){
       aim.x+=(s.encounter.x-s.x)*.4;aim.z+=(s.encounter.z-s.z)*.4;
     }
     if(first||Math.abs(focus.z-aim.z)>60){focus.copy(aim);camAngle=s.angle;first=false;}else{focus.lerp(aim,1-Math.exp(-dt*6));camAngle+=(s.angle-camAngle)*(1-Math.exp(-dt*12));}
-    camera.position.set(focus.x+(still.matches?0:s.shake||0)*Math.sin(time*137)+Math.sin(camAngle)*53,focus.y+46,focus.z+Math.cos(camAngle)*53);camera.lookAt(focus);camera.updateMatrixWorld();
+    camera.position.set(focus.x+(s.conversation||still.matches?0:s.shake||0)*Math.sin(time*137)+Math.sin(camAngle)*53,focus.y+46,focus.z+Math.cos(camAngle)*53);camera.lookAt(focus);camera.updateMatrixWorld();
     hero.visible=heroShadow.visible=!s.conversation;
     const walking=s.moving&&!s.aboard,phase=s.anim*Math.PI/.48;
     let look=appearance(lead(s),s);
@@ -213,7 +213,7 @@ export function createView(canvas){
     updateDistricts(s,time,camAngle);
     scene.fog.color.set(s.chapter===0&&s.beat<4?0x716562:0x83a19a);
     wake.visible=s.aboard&&s.moving;wake.position.set(s.x,.13,s.z);wake.scale.set(1.5+.5*Math.sin(time*4),2.9+.5*Math.sin(time*4),1);
-    waves.uniforms.t.value=time;const moor=docks[s.port].water;regalia.visible=s.deeds.legends.gear.sail||s.edict==='keep'||s.deeds.quality.repair===2;ship.visible=s.chapter>=3||s.chapter===2&&s.beat>=2;ship.position.set(s.aboard?s.x:moor.x,.31+.12*Math.sin(time*2),s.aboard?s.z:moor.z);ship.rotation.z=.045*Math.sin(time*2);if(s.aboard&&s.moving&&boatLast){const yaw=Math.atan2(s.x-boatLast.x,s.z-boatLast.z),diff=Math.atan2(Math.sin(yaw-boatYaw),Math.cos(yaw-boatYaw));boatYaw+=diff*(1-Math.exp(-dt*5));}boatLast={x:s.x,z:s.z};ship.rotation.y=boatYaw;wake.rotation.z=-boatYaw;if(s.aboard)hero.position.y=.62+.12*Math.sin(time*2);
+    waves.uniforms.t.value=time;const moor=s.deeds.moor?.water||docks[s.port].water;regalia.visible=s.deeds.legends.gear.sail||s.edict==='keep'||s.deeds.quality.repair===2;ship.visible=s.chapter>=3||s.chapter===2&&s.beat>=2;ship.position.set(s.aboard?s.x:moor.x,.31+.12*Math.sin(time*2),s.aboard?s.z:moor.z);ship.rotation.z=.045*Math.sin(time*2);if(s.aboard&&s.moving&&boatLast){const yaw=Math.atan2(s.x-boatLast.x,s.z-boatLast.z),diff=Math.atan2(Math.sin(yaw-boatYaw),Math.cos(yaw-boatYaw));boatYaw+=diff*(1-Math.exp(-dt*5));}boatLast={x:s.x,z:s.z};ship.rotation.y=boatYaw;wake.rotation.z=-boatYaw;if(s.aboard)hero.position.y=.62+.12*Math.sin(time*2);
     const g=s.gesture,pulse=g?Math.sin(Math.PI*g.t):0;const contact=g?Math.sin(Math.PI*Math.min(1,g.t/.58)):0;hero.material.rotation=g?contact*({wood:.1,flint:-.13,ore:.16,flax:.07,grain:-.09,clay:.14}[g.item])*s.facing:walking?Math.sin(phase)*.018:0;hero.position.y-=pulse*.14;
     for(const ring of foam){const swell=1.025+.021*Math.sin(time*1.6);ring.scale.set(swell,1,swell);ring.material.opacity=.45+.25*Math.cos(time*1.6);}
     for(const [i,chip] of chips.entries()){
@@ -225,7 +225,7 @@ export function createView(canvas){
       chip.scale.setScalar(1.3-f);chip.rotation.x=f*12;
     }
     heroShadow.position.set(s.x,height(s.x,s.z)+.075,s.z);
-    const roster=String(indoors(s.z))+String(s.deeds.thread)+String(!!s.conversation)+String(s.deeds.fallen)+s.chapter+s.actor+s.beat+(s.encounter?.kind||'');if(roster!==lastRoster){
+    const roster=String(indoors(s.z))+String(s.deeds.thread)+String(s.deeds.brothers?.poseidon)+String(s.deeds.brothers?.hades)+String(!!s.conversation)+String(s.deeds.fallen)+s.chapter+s.actor+s.beat+(s.encounter?.kind||'');if(roster!==lastRoster){
       for(const [id,o] of people){o.material.map=tex(appearance(activeResident(id,s).sprite,s));o.visible=(!s.conversation||Math.hypot(s.x-places[id].x,s.z-places[id].z)>9)&&residentVisible(id,s)&&id!==s.encounter?.home.id;o.userData.shadow.visible=o.visible;}
       lastRoster=roster;
     }
@@ -244,7 +244,7 @@ export function createView(canvas){
     hero.material.opacity=swim(s)&&s.deeds.reign.dive>s.clock?.34:s.veiled?.32:s.hurt?.64+.3*Math.cos(time*35):1;
     hero.material.rotation+=(s.charging*.17-(s.dodging?.38:0))*s.facing;
     hero.scale.y=(swim(s)?s.deeds.reign.dive>s.clock?1.35:2.35:3.55)+(s.dodging?-.52:.034*Math.sin(time*3));
-    const strike=s.strike;
+    const strike=s.conversation?null:s.strike;
     slash.visible=['sickle','staff'].includes(strike?.kind);
     lightning.visible=strike?.kind==='bolt';
     paintLegend(s,hero,time);roads(s,time);

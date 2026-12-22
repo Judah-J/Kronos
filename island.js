@@ -1,12 +1,12 @@
-import {sites as thresholds} from './sites.js?v=20261221-ship1';
-import {grove,atGrove} from './judah.js?v=20261221-ship1';
-import {ventures,availableVenture} from './reign.js?v=20261221-ship1';
-import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261221-ship1';
-import {relief,ridges,deck,surface,channel,widthAt,smooth} from './ridges.js?v=20261221-ship1';
-import {underground,onFloor} from './vaults.js?v=20261221-ship1';
-import './story.js?v=20261221-ship1';
+import {sites as thresholds} from './sites.js?v=20261222-tide1';
+import {grove,atGrove} from './judah.js?v=20261222-tide1';
+import {ventures,availableVenture} from './reign.js?v=20261222-tide1';
+import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261222-tide1';
+import {relief,ridges,deck,surface,channel,widthAt,smooth} from './ridges.js?v=20261222-tide1';
+import {underground,onFloor} from './vaults.js?v=20261222-tide1';
+import './story.js?v=20261222-tide1';
 // Shared island geometry, gathering sites and story destinations.
-import {shoreSites,coastHeight,coastRoads,rescue} from './coasts.js?v=20261221-ship1';
+import {shoreSites,coastHeight,coastRoads,rescue} from './coasts.js?v=20261222-tide1';
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
   forge:  {name:"Flint Quarry", x:-24, z:-6, npc:"The Stonecutter", sprite:"stonecutter", visit:"“Take loose flint from the pale seams. Leave the hillside standing.”"},
@@ -93,7 +93,7 @@ export function activeResident(id,s){
  if(id==='grove'&&s.chapter===3){name='Hestia';sprite='hestia';visit='“I have kindled the hearth again. Come sit beside it.”';}
  if(s.chapter>=3&&(s.chapter>3||s.beat>=2)){
  const returned={forge:['Demeter','demeter','“The seed remembers the way out, even in the dark.”'],cleft:['Hera','hera','“I have had my fill of silence.”'],harbor:['Poseidon','poseidon','“Make room for the returning tide.”'],altar:['Hades','hades','“When a door opens, look for the one still waiting behind it.”'],grove:['Hestia','hestia','“Come warm yourself. I kept a place for you.”']}[id];
- if(returned&&returned[1]!==s.actor)[name,sprite,visit]=returned;}
+ if(returned&&returned[1]!==s.actor&&!(s.chapter<=4&&s.deeds.brothers?.[returned[1]]))[name,sprite,visit]=returned;}
  if(!s.deeds.thread){
    if(id==='altar'&&(s.chapter===6||s.deeds.harvest)){name='Gaia';sprite='gaia';visit='The wind still sounds like a voice from below.';}
    if(s.chapter===7){
@@ -114,6 +114,8 @@ export function activeResident(id,s){
 export const journey=window.CronusStory.chapters.map(c=>c.beats);
 
 export function residentVisible(id,state){
+  if(!state.deeds.thread&&state.chapter>=3&&state.chapter<=4&&
+     (id==='harbor'&&state.deeds.brothers?.poseidon||id==='altar'&&state.deeds.brothers?.hades))return false;
   if(!state.deeds.thread&&state.chapter===7&&(
     id==='field'&&state.beat===1||id==='gates'&&state.beat===5
   ))return false;

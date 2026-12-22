@@ -13,18 +13,25 @@ export const technique={
 };
 export const initialValor=()=>({valor:0,answers:0,wounds:0,answered:false,play:'',cheer:0,stamp:0});
 export function ready(b){
- b.answered=false;b.glances=0;b.finish=false;b.play='';b.cheer=0;
+ b.answered=false;b.glances=0;b.hits=0;b.finish=false;b.play='';b.cheer=0;
 }
 export function answer(b,name){
  if(!b||b.answered||!['warning','attack','exposed','recover'].includes(b.mode))return;
  b.answered=true;b.answers++;b.valor=Math.min(2,b.valor+1);
  b.play=name;b.cheer=1.36;b.stamp++;
 }
-export function guardDamage(b,n){
- // Keep an ordinary hit useful for accessibility, but don't reward waiting out an attack with a full combo.
- if(b.answered||b.finish||b.trial.name==='Story')return n;
- b.hint='Glancing hit · Counter the next attack';
- return (b.glances++||b.trial.name==='Heroic')?0:1;
+export function guardDamage(b,n,heavy){
+ if(b.finish||b.trial.name==='Story')return n;
+ // A successful read buys one quick counter and one charged follow-up.
+ const hits=b.hits||0;
+ if(b.answered&&hits<(b.trial.name==='Heroic'?1:2)&&(heavy||!hits)){
+   b.hits=hits+1;return n;
+ }
+ if(!b.answered&&heavy&&b.trial.name!=='Heroic'&&!b.glances++){
+   b.hint='Glancing blow · Dodge at impact for full damage';return 1;
+ }
+ b.hint=b.answered&&hits===1&&b.trial.name!=='Heroic'?'Hold Space and release for a second blow':'Guarded · Dodge or parry the next attack';
+ return 0;
 }
 // Old journeys recorded wins, but no score. Do not infer a rank or pay the purse twice.
 export function restoreKeepsakes(s){

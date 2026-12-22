@@ -21,6 +21,6 @@ The carved stones identify the three vault seals. The Counting House opens behin
 | Cronus | Turn the returning sickle. In the later phases use Poseidon’s surge and Hades’s vanish near the king while he winds up. | Sickle clasp adds one damage to charged blows. |
 | Typhon | Charge in a fire mark and release late, strike an incoming gale, jump the coil or interrupt the roar. | Storm scale cuts the cooldown of trained gifts from eight seconds to five. |
 
-One attack can award one Valor. With two, press E or tap Finisher to interrupt the fight and stagger the boss. Zeus needs his brothers to open the king’s later guards first. Finishers stop at phase boundaries. A missed counter leaves a full opening on Story, a single glancing blow on Classic and a closed guard on Heroic.
+One attack can award one Valor. With two, press F or tap Finisher to interrupt the fight and stagger the boss. Zeus needs his brothers to open the king’s later guards first. Finishers stop at phase boundaries. A missed counter leaves a full opening on Story, a single glancing blow on Classic and a closed guard on Heroic.
 
 Win for bronze. Counter twice for silver and avoid all wounds for gold. The first victory adds two silver to the purse. A rematch pays the rank value and preserves the best record. Earlier victories without combat statistics keep their items without an invented score. Find the keepsakes in the satchel, and tactics and records in Legends → Duels.

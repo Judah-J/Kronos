@@ -1,5 +1,5 @@
-import {appearance,lead,portrait} from './figures.js?v=20261221-ship1';
-import {projects,paint,platform,arm,grip,finished} from './work-art.js?v=20261221-ship1';
+import {appearance,lead,portrait} from './figures.js?v=20261222-tide1';
+import {projects,paint,platform,arm,grip,finished} from './work-art.js?v=20261222-tide1';
 
 // A stroke starts on a physical handle. The final distance to the join determines the fit.
 export const grades=['Standard','Fine','Masterwork'];
@@ -156,12 +156,15 @@ export function playCraft(root,id,s,{cue,finish,leave}){
   on(window,'keydown',e=>{
     if(e.code==='Escape'&&!done){exit();return;}
     if(held!==null||busy||e.altKey||e.metaKey||e.ctrlKey)return;
+    if(e.code==='KeyE'){
+      e.preventDefault();if(!e.repeat)place(true);return;
+    }
     if(!done&&e.key.startsWith('Arrow')){
       e.preventDefault();
       const delta=e.shiftKey?3:10;
       draw({x:Math.max(130,Math.min(410,pt.x+delta*((e.key==='ArrowRight')-(e.key==='ArrowLeft')))),
         y:Math.max(30,Math.min(266,pt.y+delta*((e.key==='ArrowDown')-(e.key==='ArrowUp'))))});
-      help.textContent='Arrow keys to position · Shift for fine steps · Space to fit';
+      help.textContent='Arrow keys to position · Shift for fine steps · Space to fit · E for help';
       floor.focus({preventScroll:true});
     }else if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){
       e.preventDefault();if(!e.repeat)place();

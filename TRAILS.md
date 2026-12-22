@@ -11,11 +11,11 @@ Each stop saves a memory and changes the scenery. The road pays out provisions, 
 ## Reading the landscape
 
 - Jump beside living olive trees for provisions. A tree needs 95 seconds of exploration to bear again.
-- Follow the red cords and the seams of gold across the northern hills. Land beside marked trunks and release a charged strike by split flint. The four pieces tell the story of a family from the quarry.
+- Follow the red cords and the painted potsherds across the northern hills. Land beside marked trunks and release a charged strike by split flint. The four pieces tell the story of a family from the quarry.
 - From chapter two, read the painted jar. At each household stone, work out which sign fits the story. Pick it up by walking over it, carry it back and strike the carving. Trace all three seals in order at the Sealed Vault and strike the door.
 - Listen for village calls. Carry water to fires, salvage beams, protect the fold, beat the tide to the wreckage, break open a buried lock or defend and repair the forge. The people you help remember. Leaving a call grants no prize.
 
-Walk with WASD or arrows, or tap the ground. Jump with J and strike with Space. Hold and release for a heavy blow. Escape or Leave abandons the active trail. Completed steps of the potters’ road, signed stones, discoveries, rescues, records and prizes use the existing journey save. A reload restarts the current encounter. No story materials are lost.
+Walk with WASD or arrows, or tap the ground. Jump with Q and strike with Space. Hold and release for a heavy blow. Escape or Leave abandons the active trail. Completed steps of the potters’ road, signed stones, discoveries, rescues, records and prizes use the existing journey save. A reload restarts the current encounter. No story materials are lost.
 
 ## Fields and halls
 

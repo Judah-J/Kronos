@@ -1,32 +1,32 @@
-import {festival} from './festival.js?v=20261221-ship1';
-import {trailStep,trailTotal} from './footprints.js?v=20261221-ship1';
-import {counterHint,trophies} from './valor.js?v=20261221-ship1';
-import {journal} from './journal.js?v=20261221-ship1';
-import {gift as learnedGift} from './legends.js?v=20261221-ship1';
-import {heading as pondering,grove,nextStop} from './judah.js?v=20261221-ship1';
-import {duelCue} from './duel-audio.js?v=20261221-ship1';
-import {deep,deepHint,titles} from './depth.js?v=20261221-ship1';
-import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261221-ship1';
-import {makeScore} from './score.js?v=20261221-ship1';
-import {indoors,palace,roomSites} from './districts.js?v=20261221-ship1';
-import {season} from './seasons.js?v=20261221-ship1';
-import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261221-ship1';
-import {traces,crossing} from './hymn.js?v=20261221-ship1';
-import {tales,eligible} from './tales.js?v=20261221-ship1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261221-ship1';
-import {scene,decisions,dawn,opening,later} from './drama.js?v=20261221-ship1';
-import {hallAt,clues,underground} from './vaults.js?v=20261221-ship1';
-import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261221-ship1';
-import {grades,playCraft} from './crafting.js?v=20261221-ship1';
-import {trials} from './combat.js?v=20261221-ship1';
-import {portrait,appearance,lead} from './figures.js?v=20261221-ship1';
-import * as game from './engine.js?v=20261221-ship1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261221-ship1';
-import {savePlayers} from './keeper.js?v=20261221-ship1';
-import {kingdoms} from './kingdom.js?v=20261221-ship1';
-import {createView} from './view.js?v=20261221-ship1';
-import {charted,bearing} from './survey.js?v=20261221-ship1';
-import {drawMap} from './map.js?v=20261221-ship1';
+import {festival} from './festival.js?v=20261222-tide1';
+import {trailStep,trailTotal} from './footprints.js?v=20261222-tide1';
+import {counterHint,trophies} from './valor.js?v=20261222-tide1';
+import {journal} from './journal.js?v=20261222-tide1';
+import {gift as learnedGift} from './legends.js?v=20261222-tide1';
+import {heading as pondering,grove,nextStop} from './judah.js?v=20261222-tide1';
+import {duelCue} from './duel-audio.js?v=20261222-tide1';
+import {deep,deepHint,titles} from './depth.js?v=20261222-tide1';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261222-tide1';
+import {makeScore} from './score.js?v=20261222-tide1';
+import {indoors,palace,roomSites} from './districts.js?v=20261222-tide1';
+import {season} from './seasons.js?v=20261222-tide1';
+import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261222-tide1';
+import {traces,crossing} from './hymn.js?v=20261222-tide1';
+import {tales,eligible} from './tales.js?v=20261222-tide1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261222-tide1';
+import {scene,decisions,dawn,opening,later} from './drama.js?v=20261222-tide1';
+import {hallAt,clues,underground} from './vaults.js?v=20261222-tide1';
+import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261222-tide1';
+import {grades,playCraft} from './crafting.js?v=20261222-tide1';
+import {trials} from './combat.js?v=20261222-tide1';
+import {portrait,appearance,lead} from './figures.js?v=20261222-tide1';
+import * as game from './engine.js?v=20261222-tide1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261222-tide1';
+import {savePlayers} from './keeper.js?v=20261222-tide1';
+import {kingdoms} from './kingdom.js?v=20261222-tide1';
+import {createView} from './view.js?v=20261222-tide1';
+import {charted,bearing} from './survey.js?v=20261222-tide1';
+import {drawMap} from './map.js?v=20261222-tide1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.CronusStory;
@@ -173,7 +173,7 @@ function mapPanel(){
   show('map',heading('THE PAINTED CHART','Island paths')+(game.complete()&&!live.replay?'<div class="actions">'+btn('kingdom','Build a kingdom as Zeus',true)+'</div>':'')+(rescue(live)?lights:hint)+resumeStory+task+flights+
     '<div class="chart-tabs"><button id="local-chart">Nearby</button><button id="wide-chart">All waters</button></div>'+
     '<canvas class="map-canvas" id="atlas" aria-label="Discovered terrain and your current position"></canvas>'+
-    '<p class="map-key" id="chart-note" role="status">Gold points the way. Walk to fill the chart or climb for a wider view.</p>'+
+    '<p class="map-key" id="chart-note" role="status">'+(live.deeds.moor?'The white sail marks your skiff. Select it to walk back and launch.':live.aboard&&!rescue(live)?'Steer close to a sandy beach and press E to land.':'Gold points the way. Walk to fill the chart or climb for a wider view.')+'</p>'+
     (rescue(live)?'':lights)+'<div class="destinations">'+rows+'</div>');
   const canvas=$('#atlas');let info;
   const redraw=local=>{
@@ -212,7 +212,7 @@ function satchel(message=''){
     '<section><strong>'+name+' · '+(r.track[k]>=2?'Learned':r.track[k]+' / 2')+'</strong><p>'+(r.track[k]<2?learn+' ':'')+ability+'</p></section>').join('')+'</div>'+
     (r.track.influence>=2&&r.aid!==state.chapter+1?btn('aid','Call for provisions'):'')+
     (r.trim!=='ochre'?'<p>Inlay · '+(r.trim==='sea'?'Sea glass · Faster dodge':'Gold · Healing parry')+'</p>':'');
-  show('bag',heading('GATHERING & CRAFTING','Your satchel')+'<p>Tap Strike or Space to attack. Hold until the ring fills, then release for a heavy blow. Dodge through an impact with C for a counter. Jump over fallen columns with J. Strike in midair to plunge. Press Strike just before a hit to parry, or hold to block. Use G for your special ability. Counter two boss attacks to earn a Finisher · E. See Legends → Duels for tactics.</p>'+(message?'<p role="status">'+message+'</p>':'')+'<div class="items">'+items+'</div>'+valuables+skills+'<h3>Recipes</h3>'+craft+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
+  show('bag',heading('GATHERING & CRAFTING','Your satchel')+'<p>Tap Strike or Space to attack. Hold until the ring fills, then release for a heavy blow. Dodge through an impact with C for a counter. Jump over fallen columns with Q. Strike in midair to plunge. Press Strike just before a hit to parry, or hold to block. Use G for your special ability. Counter two boss attacks to earn a Finisher · F. See Legends → Duels for tactics.</p>'+(message?'<p role="status">'+message+'</p>':'')+'<div class="items">'+items+'</div>'+valuables+skills+'<h3>Recipes</h3>'+craft+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
 }
 function crafting(id,finish){
   if(!work.hidden)return;
@@ -482,7 +482,7 @@ const theatre={
     if(panel.open){afterClose=null;panel.close();}
     conversation.hidden=false;
     conversation.setAttribute('aria-label',play.title);
-    game.pause(true);
+    game.enterDialogue();
     for(const section of document.querySelectorAll('.below,.controls,nav,.utilities button:not(#sound)')){
       section.inert=true;section.dataset.suspended='yes';
     }
@@ -514,7 +514,7 @@ function missing(needs){
   const message=r?'Craft a '+goods[id].name.toLowerCase()+' for this part of the story.':'Gather '+game.shortage(needs)+' for this part of the story.';
   show('missing',heading('STORY OFFERING',goods[id].name)+'<p>'+message+'</p>'+(r?'<p>'+costs(r.cost)+'</p>':'')+'<div class="actions">'+btn('bag','Open satchel',true)+btn('resume','Explore')+'</div>');
 }
-function choices(){return chapters[state.chapter].cast.map((id,i)=>'<button data-actor="'+i+'" aria-pressed="'+(id===state.actor)+'">'+figures[id].name+'</button>').join('');}
+function choices(){return chapters[state.chapter].cast.map((id,i)=>'<button data-actor="'+i+'" aria-pressed="'+(id===state.actor)+'">'+(i+1)+' · '+figures[id].name+'</button>').join('');}
 function update(s){
   const old=state;state=s;const c=chapters[s.chapter],dest=game.destination();
   if(old?.port!==s.port||old?.aboard!==s.aboard||s.deeds.thread||$('#chapter-title').dataset.thread||old?.chapter!==s.chapter||old?.beat!==s.beat||old?.actor!==s.actor){
@@ -523,11 +523,14 @@ function update(s){
     $('#actor').textContent=figures[s.actor].name;$('#actor-icon').setAttribute('href','#i-'+figures[s.actor].sign);
     $('#objective').textContent=c.beats[s.beat]?.label||(game.complete()?'Read the ending':'Begin the next chapter');
     $('#destination').textContent=dest?places[dest.place].name:'Chapter complete';
-    $('#speaker').textContent='THE CHORUS';$('#story-text').textContent=s.beat?c.beats[s.beat-1].text:c.opening;
+    $('#speaker').textContent='THE CHORUS';
+    $('#story-text').textContent=s.chapter===1&&s.beat===2&&s.edict==='keep'?
+      'Only the royal table is laid. Outside, the bakers wait with their empty bowls.':s.beat?c.beats[s.beat-1].text:c.opening;
     $('#advance').hidden=!game.atEnd();$('#advance').textContent=game.complete()?'Read the ending':'Next chapter';
     if(c.cast.length>1)$('#cast').innerHTML=choices();
     lastNear=null;lastMap=0;
   }
+  if(s.chapter===3&&s.beat===2&&!s.deeds.thread)$('#story-text').textContent=dest.why;
   if(dest){$('#objective').textContent=dest.label;const needs=Object.entries(dest.needs).flatMap(([id,n])=>game.count(id)>=n?[[id,n]]:Object.entries(recipes[id]?.cost||{[id]:n}));$('#destination').textContent=places[dest.place].name+(needs.length?' · '+needs.map(([id,n])=>goods[id].name+' '+Math.min(n,game.count(id))+'/'+n).join(' · '):'');$('#story-text').textContent=dest.why;}
   if(s.port==='lamps'&&!s.aboard&&!s.deeds.thread&&s.deeds.lamps<3){
     $('#objective').textContent=errands[s.deeds.lamps][0];
@@ -617,7 +620,7 @@ $('#cast').onclick=e=>{const b=e.target.closest('[data-actor]');if(b)game.select
 $('#advance').onclick=()=>game.complete()?ending():handoff();
 $('#quest').onclick=()=>game.complete()&&!state.replay&&!state.encounter?buildKingdom():stage.dataset.quiet==='true'?game.walkToPlace(nextStop(game.getState().deeds.thought)||'judah'):game.atEnd()&&!localJob(state)?$('#advance').click():mapPanel();
 $('#mini').onclick=mapPanel;$('#map-button').onclick=mapPanel;$('#bag-button').onclick=()=>satchel();$('#inventory-strip').onclick=()=>satchel();$('#codex').onclick=()=>codex(state.chapter);
-function pausePanel(){show('pause',heading('JOURNEY PAUSED',chapters[state.chapter].title)+'<p>Your last checkpoint survives a refresh. Battles restart at the last safe checkpoint.</p><div class="actions">'+btn('resume','Resume',true)+btn('saves','Save & players')+(!state.encounter&&!state.replay?btn('trial','Difficulty · '+trials[state.difficulty].name):'')+btn('map','Island map')+(state.replay?btn('exitReplay','Leave chapter replay'):btn('restart','Start over'))+'</div>');}
+function pausePanel(){show('pause',heading('JOURNEY PAUSED',chapters[state.chapter].title)+'<p>WASD to move · Shift to run · E to interact or advance speech · Arrows to choose · N to craft a ready story item · Q to jump · C to dodge · B for recipes · R to eat · M for map · J / T to rotate</p><p>Hold Space and release to strike hard. Tap just before impact to parry. V uses a gift. Tab cycles allies in battle, E calls the brother you need, and F spends two Valor.</p><p>Your last checkpoint survives a refresh. Battles restart at the last safe checkpoint.</p><div class="actions">'+btn('resume','Resume',true)+btn('saves','Save & players')+(!state.encounter&&!state.replay?btn('trial','Difficulty · '+trials[state.difficulty].name):'')+btn('map','Island map')+(state.replay?btn('exitReplay','Leave chapter replay'):btn('restart','Start over'))+'</div>');}
 $('#pause').onclick=pausePanel;$('#action').onclick=()=>{game.interact();if(!panel.open)stage.focus({preventScroll:true});};
 $('#turn-left').onclick=()=>game.camera(-Math.PI/4);$('#turn-right').onclick=()=>game.camera(Math.PI/4);$('#zoom-out').onclick=()=>game.camera(0,-.15);$('#zoom-in').onclick=()=>game.camera(0,.15);
 $('#expand').onclick=async()=>{const main=$('#game');if(document.fullscreenElement)await document.exitFullscreen();else if(main.classList.contains('expanded'))main.classList.remove('expanded');else try{await main.requestFullscreen();}catch{main.classList.add('expanded');}stage.focus({preventScroll:true});};
@@ -627,14 +630,24 @@ window.addEventListener('keydown',e=>{
     if(e.code==='Escape'){e.preventDefault();if(!state.intro)conversation.querySelector('.skip')?.click();else if(state.chapter===5&&game.atEnd())handoff();else leaveConversation();}
     return;
   }
-  if(e.ctrlKey||e.metaKey||e.altKey||panel.open)return;
-  if(state.deeds.isles.drum&&/^(Digit[1-3]|KeyE|KeyF|Enter|Escape)$/.test(e.code)&&e.target.tagName!=='BUTTON'){
-    const action=e.code==='Escape'?'leave':e.code.startsWith('Digit')?Number(e.code.at(-1))-1:'rack';
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(panel.open){
+    if(e.code==='KeyE'&&!e.repeat&&panel.contains(document.activeElement)&&document.activeElement.matches('button')){
+      e.preventDefault();document.activeElement.click();
+    }
+    return;
+  }
+  if(game.getState().deeds.isles.drum&&/^(Digit[1-3]|KeyE|KeyF|KeyG|KeyL|Enter|Escape)$/.test(e.code)){
+    const action=e.code==='Escape'?'leave':e.code==='KeyG'?'guide':e.code==='KeyL'?'listen':e.code.startsWith('Digit')?Number(e.code.at(-1))-1:'nearest';
     if(!e.repeat)game.hitShield(action);e.preventDefault();return;
   }
-  if(interactionKey[e.code]){e.preventDefault();game.keyMove(interactionKey[e.code],true);return;}
+  if(e.code==='Tab'&&game.getState().encounter&&game.partyOpen()){
+    e.preventDefault();if(!e.repeat)game.swapBrother(true);return;
+  }
+  if(interactionKey[e.code]){e.preventDefault();if(e.repeat&&e.code==='Space')return;game.keyMove(interactionKey[e.code],true);return;}
   if(e.repeat)return;
-  const fn={KeyL:()=>book.open(),KeyH:game.invoke,KeyG:game.talent,KeyC:game.dodge,KeyJ:game.leap,KeyE:()=>game.interact(),KeyF:()=>game.interact(),KeyB:()=>satchel(),KeyM:mapPanel,KeyQ:()=>game.camera(-Math.PI/4),KeyT:()=>game.camera(Math.PI/4),KeyR:()=>game.eat(),KeyV:()=>game.usePower(),KeyX:()=>game.bronzeCharge(),Escape:()=>{if(game.leaveTrail())return;if($('#game').classList.contains('expanded'))$('#game').classList.remove('expanded');else if(!document.fullscreenElement)pausePanel();}}[e.code];
+  if(e.code==='Enter'&&game.atEnd()&&!game.getState().encounter&&!e.target.closest?.('button')){e.preventDefault();$('#advance').click();return;}
+  const fn={KeyN:()=>{if(!make.hidden)make.click();},KeyL:()=>book.open(),KeyH:game.invoke,KeyG:game.talent,KeyC:game.dodge,KeyQ:game.leap,KeyE:()=>game.getState().encounter?game.swapBrother():game.interact(),KeyF:()=>game.finisher(),KeyB:()=>satchel(),KeyM:mapPanel,KeyJ:()=>game.camera(-Math.PI/4),KeyT:()=>game.camera(Math.PI/4),KeyR:()=>game.eat(),KeyV:()=>game.usePower(),KeyX:()=>game.bronzeCharge(),Escape:()=>{if(game.leaveTrail())return;if($('#game').classList.contains('expanded'))$('#game').classList.remove('expanded');else if(!document.fullscreenElement)pausePanel();}}[e.code];
   if(fn){e.preventDefault();fn();}else if(/^Digit[1-6]$/.test(e.code))game.selectActor(Number(e.code.at(-1))-1);
 });window.addEventListener('keyup',e=>{if(interactionKey[e.code])game.keyMove(interactionKey[e.code],false);});
 const sprint=document.createElement('button');
@@ -646,7 +659,7 @@ const hunt=document.createElement('button');
 hunt.id='hunt';hunt.textContent='Strike · Space';hunt.ariaLabel='Tap to strike or hold and release for a heavy attack';
 const moves=document.createElement('div');
 moves.id='moves';
-moves.innerHTML='<button id="dodge">Dodge · C</button><button id="jump">Jump · J</button>';
+moves.innerHTML='<button id="dodge">Dodge · C</button><button id="jump">Jump · Q</button>';
 stage.append(moves);
 moves.prepend(hunt);
 moves.append(sprint);
@@ -657,7 +670,7 @@ foe.id='foe';foe.hidden=true;
 foe.innerHTML='<strong></strong><meter min="0"></meter><small aria-label="Valor"></small><span></span>';
 stage.append(foe);
 const finish=document.createElement('button');
-finish.id='finish';finish.hidden=true;finish.textContent='Finisher · E';
+finish.id='finish';finish.hidden=true;finish.textContent='Finisher · F';
 finish.onclick=()=>{game.finisher();stage.focus({preventScroll:true});};
 moves.append(finish);
 const team=document.createElement('div');
@@ -665,7 +678,7 @@ team.id='team';stage.append(team);
 team.onclick=e=>{if(e.target.dataset.actor!==undefined)game.selectActor(Number(e.target.dataset.actor));};
 const drums=document.createElement('section');
 drums.id='shields';drums.hidden=true;
-drums.innerHTML='<p aria-live="polite"></p><button data-note="listen">Replay call</button><button data-note="guide">Show next</button><button data-note="leave">Leave</button>';
+drums.innerHTML='<p aria-live="polite"></p><button data-note="listen">Replay · L</button><button data-note="guide">Guide · G</button><button data-note="leave">Leave</button>';
 stage.append(drums);
 drums.onclick=e=>{
  const note=e.target.dataset.note;
@@ -676,16 +689,23 @@ function shoreHud(s){
  drums.hidden=!d.drum||s.paused;
  stage.dataset.shields=String(!drums.hidden);
  stage.dataset.rescue=String(rescue(s));
+ stage.dataset.serpent=String(!!d.breaker&&rescue(s));
  if(d.drum){
    const beat=litShield(d,s.clock);
    const hint=calling(d,s.clock)?'Watch the call'+(beat<0?'…':' · '+shieldNames[beat]):
       d.drum.carried!=null?'Carrying '+shieldNames[d.drum.carried]+' · Tap the rack or press E':
-      'Lift a shield · 1 Sun   2 Wave   3 Owl';
+      'Walk to a shield · E to lift · 1 Sun   2 Wave   3 Owl';
    if(drums.firstChild.textContent!==hint)drums.firstChild.textContent=hint;
  }
  if(s.encounter||s.deeds.thread)return;
  let hint=shoreHint(s);
  if(rescue(s)){
+   const b=d.breaker;
+   if(b){
+     $('#objective').textContent='Sea serpent · '+b.hp+' / '+b.max;
+     $('#destination').textContent=b.mode==='exposed'?'Cast the trident · Space or E':b.mode==='circle'?'Watch the wake · Steer away':b.timer<=.62?'V · Still water now!':'Escape the red ring';
+     return;
+   }
    const near=crews.find(id=>!d.saved.includes(id)&&Math.hypot(s.x-places[id].x,s.z-places[id].z)<3.8);
    hint=['Save both crews · '+d.saved.length+' / 2',near?'Use Still water here':d.quiet>s.clock?'Waves calm · Reach the sail':d.saved.length?'Find the '+places[crews.find(k=>!d.saved.includes(k))].name:'Gold · grain     Blue · bellows'];
  }else if(s.port==='lamps'&&!s.aboard&&s.deeds.lamps<3)hint=errands[s.deeds.lamps];
@@ -694,7 +714,18 @@ function shoreHud(s){
    if($('#destination').textContent!==hint[1])$('#destination').textContent=hint[1];
  }
 }
+const lesson=document.createElement('small');
+lesson.id='lesson';$('#quest span').append(lesson);
 function combatHud(s){
+  const touch=matchMedia('(pointer: coarse)').matches;
+  const tip=s.chapter===0&&!s.encounter&&!s.deeds.thread?[
+    touch?'Tap to walk · Tap Gaia to talk':'WASD to walk · Shift to run · E to talk',
+    touch?'Tap a plant to gather · Open Satchel to craft':'E to gather · B for recipes · Q to jump',
+    touch?'Hold Strike and release at full charge':'Hold Space until charged, then release',
+    touch?'Dodge at impact · Spend two Valor to finish':'C to dodge at impact · F at two Valor'
+  ][s.beat]:'';
+  if(lesson.textContent!==(tip||''))lesson.textContent=tip||'';
+  lesson.hidden=!tip;
   const below=underground(s.z);
   const inside=indoors(s.z);
   team.hidden=!game.partyOpen()||!s.encounter&&!below||deep(s.z)&&!['shade','cliff','tide'].includes(s.deeds.reign.room);
@@ -725,7 +756,8 @@ function combatHud(s){
   if(!s.encounter&&!below&&!inside&&!s.deeds.thread&&stage.dataset.quiet!=='true'){
     const step=game.destination();
     let note;
-    if(step?.event==='trace'){
+    if(s.aboard&&!rescue(s)&&s.near?.kind==='beach')note='E to land · Your skiff stays here';
+    else if(step?.event==='trace'){
       const p=traces[s.deeds.traces],near=Math.hypot(s.x-p.x,s.z-p.z)<2.25;
       note=s.deeds.traces+' / 3 · '+(near?'Use Torchlight here':s.deeds.glimmer>s.clock?'Follow gold '+bearing(s,p):'Use Torchlight · V');
     }else if(crossing(s)){
@@ -741,7 +773,7 @@ function combatHud(s){
   stage.dataset.contemplating=String(s.deeds.thought.waiting);
   $('#mini').hidden=!!b&&innerWidth<500;
   foe.hidden=!b;
-  finish.hidden=b?.valor!==2||s.paused;
+  finish.hidden=!game.canFinish()||s.paused;
   $('#quest').hidden=!!b;
   decree.hidden=true;
   if(b){
@@ -753,10 +785,10 @@ function combatHud(s){
     const meter=foe.querySelector('small'),status=b.cheer>0?b.play:'Valor';
     const pips=status+' '+['◇◇','◆◇','◆◆'][b.valor];
     if(meter.textContent!==pips)meter.textContent=pips;
-    const hint=counterHint(b),line=foe.querySelector('span');
+    const hint=game.fightHint()||counterHint(b),line=foe.querySelector('span');
     if(line.textContent!==hint)line.textContent=hint;
   }
-  const label=s.counter?'Counter':s.charging===1?'Release':s.charging?'Charging…':'Strike · Space';
+  const label=rescue(s)&&s.deeds.isles.breaker?'Trident · E':s.counter?'Counter':s.charging===1?'Release':s.charging?'Charging…':'Strike · Space';
   if(hunt.textContent!==label)hunt.textContent=label;
 }
 hunt.onpointerdown=e=>{e.preventDefault();hunt.setPointerCapture(e.pointerId);game.keyMove('attack',true);};
@@ -822,7 +854,7 @@ function loop(now){
     const ready=s.port==='lamps'&&s.deeds.lamps===2&&!game.count('torch')&&game.enough(recipes.torch.cost)?'torch':Object.keys(task?.needs||{}).find(k=>recipes[k]&&!game.count(k)&&game.enough(recipes[k].cost));
     make.hidden=!ready||s.aboard||!!s.encounter||underground(s.z);
     if(ready&&make.dataset.recipe!==ready){
-      make.dataset.recipe=ready;make.textContent=(ready==='repair'?'Go to skiff':'Make '+goods[ready].name);
+      make.dataset.recipe=ready;make.textContent=(ready==='repair'?'Go to skiff':'Make '+goods[ready].name)+' · N';
     }
     if(audioEnabled)score(audioCtx,s,season(s),lastRegion,conversation.querySelector('[data-effect=silence]'));
     charge.hidden=!game.count('crest')||s.aboard||underground(s.z);

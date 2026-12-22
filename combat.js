@@ -1,6 +1,6 @@
-import {initialValor,ready,answer,guardDamage} from './valor.js?v=20261221-ship1';
-import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261221-ship1';
-import {walkable} from './island.js?v=20261221-ship1';
+import {initialValor,ready,answer,guardDamage} from './valor.js?v=20261222-tide1';
+import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261222-tide1';
+import {walkable} from './island.js?v=20261222-tide1';
 
 export const trials={
  story:{name:'Story',warning:1.55,opening:1.45,action:1.16,parry:.14,marks:-1},
@@ -267,7 +267,7 @@ export function strikeEncounter(b,heavy,hero,ambush=false,bonus=0,plunge=false){
     if(hero.actor!=='zeus'&&!(b.phase===3&&hero.actor==='hades'&&ambush))return false;
     const floor=15-b.phase*5;
     const lead=b.phase===1&&hero.deeds.answers.command==='lead'?1:0;
-    b.hp=Math.max(floor,b.hp-guardDamage(b,lead+bonus+(ambush?4:heavy?3+(hero.inventory.seal||0)+(hero.deeds.quality.seal?1:0):1)));
+    b.hp=Math.max(floor,b.hp-guardDamage(b,lead+bonus+(ambush?4:heavy?3+(hero.inventory.seal||0)+(hero.deeds.quality.seal?1:0):1),heavy));
     b.flash=.2;
     if(b.hp===floor&&floor>0){
       b.phase++;b.pattern=0;b.mode='arrival';b.timer=1.7;b.breached=false;
@@ -276,7 +276,7 @@ export function strikeEncounter(b,heavy,hero,ambush=false,bonus=0,plunge=false){
     return true;
   }
   if (b.mode !== 'exposed' || (b.phase === 2 && !heavy)) return false;
-  b.hp = Math.max(b.phase === 1 ? 4 : 0, b.hp - guardDamage(b,(heavy ? (hero.deeds.answers.promise==='strike'?3:2) : 1)+bonus));
+  b.hp = Math.max(b.phase === 1 ? 4 : 0, b.hp - guardDamage(b,(heavy ? (hero.deeds.answers.promise==='strike'?3:2) : 1)+bonus,heavy));
   b.flash = .2;
   if (b.hp === 4 && b.phase === 1) {
     b.phase = 2;

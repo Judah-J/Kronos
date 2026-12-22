@@ -1,11 +1,11 @@
-import {residentLine} from './legends.js?v=20261221-ship1';
-import {testimony,rainAt} from './reign.js?v=20261221-ship1';
+import {residentLine} from './legends.js?v=20261222-tide1';
+import {testimony,rainAt} from './reign.js?v=20261222-tide1';
 import * as T from './vendor/three.module.min.js';
-import {courtyard} from './terrain.js?v=20261221-ship1';
-import {memories} from './lamps.js?v=20261221-ship1';
-import {height,places,walkable} from './island.js?v=20261221-ship1';
+import {courtyard} from './terrain.js?v=20261222-tide1';
+import {memories} from './lamps.js?v=20261222-tide1';
+import {height,places,walkable} from './island.js?v=20261222-tide1';
 
-import {inFamine} from './hymn.js?v=20261221-ship1';
+import {inFamine} from './hymn.js?v=20261222-tide1';
 export function season(s){
   if(inFamine(s))return 'famine';
   if(s.deeds.fallen||s.chapter===5)return 'dawn';
@@ -58,7 +58,10 @@ export function inhabitants(s,t){
       age==='fear'?'Speak softly. The watch asks who comes to the door after dark.':
       i===1&&s.edict==='keep'?'The granary stayed locked. I had to tell my son there would be bread tomorrow.':
       age==='famine'?'The birds have gone. Even the spilled grain is gone.':older?present:past);
-    return {...pos,id:'house'+i,sprite,name:older?heir:first,personal:residentLine(s,i),visit,phase,remark};
+    const grievance=s.chapter===1&&s.edict==='keep'&&i<2&&!s.deeds.amends?.stores?'stores':
+      deed==='take'&&!s.deeds.amends?.[event]&&s.deeds.offender?.[event]===s.actor?event:null;
+    return {...pos,id:'house'+i,sprite,name:older?heir:first,personal:residentLine(s,i),visit,phase,grievance,
+      remark:grievance?(grievance==='stores'?'Give us our grain!':'Bring back our silver!'):remark};
   });
   if(s.deeds.legends?.rescues.wolf&&s.chapter>=3){
     const a=.31*t,x=23+2.7*Math.cos(a),z=33+Math.sin(a);

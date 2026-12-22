@@ -1,11 +1,11 @@
-import {parapet} from './cutouts.js?v=20261221-ship1';
+import {parapet} from './cutouts.js?v=20261222-tide1';
 import * as T from './vendor/three.module.min.js';
-import {plots,walls,indoors,palace,hallZ,columns,roomWalls,tables,roomSites,stair,feast,closedBronze,siege} from './districts.js?v=20261221-ship1';
-import {channel,widthAt,surface,lip,smooth} from './ridges.js?v=20261221-ship1';
-import {places,height,terrainHeight,docks,shore} from './island.js?v=20261221-ship1';
-import {Clay,courtyard} from './terrain.js?v=20261221-ship1';
-import {stationArt} from './work-art.js?v=20261221-ship1';
-import {appearance} from './figures.js?v=20261221-ship1';
+import {plots,walls,indoors,palace,hallZ,columns,roomWalls,tables,roomSites,stair,feast,closedBronze,siege} from './districts.js?v=20261222-tide1';
+import {channel,widthAt,surface,lip,smooth} from './ridges.js?v=20261222-tide1';
+import {places,height,terrainHeight,docks,shore} from './island.js?v=20261222-tide1';
+import {Clay,courtyard} from './terrain.js?v=20261222-tide1';
+import {stationArt} from './work-art.js?v=20261222-tide1';
+import {appearance} from './figures.js?v=20261222-tide1';
 
 const ivory='#f8d497',umber='#59382c',ink='#2f2323',clay='#b65030',stone='#cca473',sea='#498789';
 function clayModel(){
@@ -381,7 +381,7 @@ export function installDistricts(scene,tex,person,clickables){
    fixed.boulder(x,base+2.56,z-.23,2.78,'#ae8e68',.41);
  }
  // The interior is an independent floor. The two side aisles share the same doors as the chart.
- const ground=clayModel(),banquet=clayModel(),house=clayModel();
+ const ground=clayModel(),banquet=clayModel(),spread=clayModel(),royalFare=clayModel(),house=clayModel();
  // The palace is a cutaway, with a dark ceramic ground beyond its footprint.
  const backing=new T.Mesh(new T.PlaneGeometry(270,156),new T.MeshBasicMaterial({color:0x34241e}));
  backing.rotation.x=-Math.PI/2;backing.position.set(43,.35,260);insideGroup.add(backing);
@@ -425,12 +425,14 @@ export function installDistricts(scene,tex,person,clickables){
    for(const k of [-1,1])for(const j of [-1,1])banquet.box(x+k,1,z+260+j*2.8,.33,.72,.33,clay);
    for(let i=-2;i<3;i++){
       banquet.ring(x-.44,2.03,z+260+i,.29,.43,.16,14,ivory);
-      banquet.ring(x-.44,2.19,z+260+i,.28,.21,.14,12,i%2?'#b75426':'#dc923c');
-      if(i%2)pot(banquet,x+.62,2.03,z+260+i,.84);
-      else banquet.ring(x+.62,2.03,z+260+i,.22,.32,.27,12,clay);
+      const food=x>0&&z<0?royalFare:spread;
+      food.ring(x-.44,2.19,z+260+i,.28,.21,.14,12,i%2?'#b75426':'#dc923c');
+      if(i%2)pot(food,x+.62,2.03,z+260+i,.84);
+      else food.ring(x+.62,2.03,z+260+i,.22,.32,.27,12,clay);
    }
  }
- const feastTables=banquet.finish();insideGroup.add(feastTables);
+ const feastTables=banquet.finish(),sharedMeal=spread.finish(),kingMeal=royalFare.finish();
+ insideGroup.add(feastTables,sharedMeal,kingMeal);
  // A lion-footed seat, flanked by oil lamps. The aisle stays clear of collision.
  for(const k of [-1,1]){
    for(const z of [227.54,228.67]){
@@ -558,6 +560,8 @@ export function installDistricts(scene,tex,person,clickables){
      swingRope.position.sub(from.multiplyScalar(scale).applyQuaternion(swingRope.quaternion));
    }
    fires.visible=!!r.chambers.cliff;feastTables.visible=feast(s)&&!s.encounter;
+   kingMeal.visible=feastTables.visible&&(s.beat>=2||d.harvest);
+   sharedMeal.visible=kingMeal.visible&&(s.edict==='share'||d.harvest||!!d.amends?.stores);
    const sites=roomSites(s),goal=sites.find(p=>p.key==='court'),voices=sites.filter(p=>p.words);
    for(const [i,o] of indoorsPeople.entries()){
      const p=i>=2?voices[i-2]:i?goal:sites.find(o=>o.key==='work'||o.key==='kitchen');

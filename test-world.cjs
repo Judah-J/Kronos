@@ -113,7 +113,7 @@ for(const key of ['wood7','flint2','flint5','wood10']){
  },key);
  await p.waitForSelector('#conversation:not([hidden])');await p.keyboard.press('Escape');await p.waitForFunction(()=>!s().paused);
 }
-console.log('Red cords and golden seams passed');
+console.log('Red cords and painted potsherds passed');
 await p.evaluate(()=>{test(g.legend('walk','games'),'stadium path');waitFor(()=>s().paused,'arrive at stadium');});
 await click('[data-legend=play-g2]');await p.waitForSelector('#field');
 const session=mobile?await p.context().newCDPSession(p):null;

@@ -1,4 +1,4 @@
-import {portrait} from './figures.js?v=20261221-ship1';
+import {portrait} from './figures.js?v=20261222-tide1';
 
 export const names={
   kronos:'Cronus',king:'Cronus',
@@ -96,11 +96,38 @@ export function perform(ui,scene){
     clearTimeout(clock);writing=false;speech.textContent=lines[index][1];
     if(index===lines.length-1&&answers.children.length===0)choices();
   }
+  // Measure in the player's font and viewport. Split at a sentence or word boundary.
+  function pages(words){
+    const limit=Math.max(62,content.clientHeight*.247-47);
+    const parts=[];
+    let rest=words.trim();
+    while(rest){
+      speech.textContent=rest;
+      if(speech.offsetHeight<=limit){parts.push(rest);break;}
+      const wordsLeft=rest.split(/\s+/);
+      let lo=1,hi=wordsLeft.length;
+      while(lo<hi){
+        const n=Math.ceil((lo+hi)/2);
+        speech.textContent=wordsLeft.slice(0,n).join(' ');
+        if(speech.offsetHeight<=limit)lo=n;
+        else hi=n-1;
+      }
+      for(let n=lo;n>lo*.6;n--){
+        if(/[.!?…][”’]?$/u.test(wordsLeft[n-1])){lo=n;break;}
+      }
+      parts.push(wordsLeft.slice(0,lo).join(' '));
+      rest=wordsLeft.slice(lo).join(' ');
+    }
+    return parts.length?parts:[''];
+  }
   let cast=[];
   function draw(){
     if(closed)return;
     clearTimeout(clock);
-    const [speaker,words,pose='speak',reaction='listen',effect='']=lines[index];
+    const [speaker,full,pose='speak',reaction='listen',effect='']=lines[index];
+    const [words,...more]=pages(full);
+    lines.splice(index,1,[speaker,words,pose,reaction,effect],...more.map(text=>[speaker,text,pose,reaction]));
+    next.textContent='Continue · E';
     const other=scene.cast.find(id=>id!==speaker);
     if(!cast.length)cast=scene.cast.slice();
     if(speaker!=='chorus'&&!cast.includes(speaker)){
@@ -129,13 +156,13 @@ export function perform(ui,scene){
     find('.speaker').textContent=scene.names?.[speaker]||nameOf(speaker);
     remember?.(speaker,words,scene.names?.[speaker]);
     answers.replaceChildren();next.hidden=skip.hidden=false;
-    speech.textContent='';speech.scrollTop=0;writing=true;
+    speech.textContent='';writing=true;
     cue(effect==='knock'?'knock':effect==='silence'?'silence':'voice-'+speaker);
     const start=performance.now();
     function type(){
       const length=rate?Math.floor((performance.now()-start)/rate)+1:words.length;
       if(length>=words.length){reveal();return;}
-      speech.textContent=words.slice(0,length);speech.scrollTop=speech.scrollHeight;
+      speech.textContent=words.slice(0,length);
       clock=setTimeout(type,rate);
     }
     type();
@@ -145,9 +172,29 @@ export function perform(ui,scene){
     if(changing)return;
     if(scene.onSkip){finish(scene.onSkip);return;}
     if(index!==lines.length-1){index=lines.length-1;draw();}
+    while(index<lines.length-1){index=lines.length-1;draw();}
     reveal();
   });
-  on(content,'keydown',e=>{
+  on(window,'keydown',e=>{
+    if(e.code==='KeyE'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(!e.repeat){
+        if(!next.hidden)next.click();
+        else if(answers.contains(document.activeElement))document.activeElement.click();
+        else if(answers.querySelectorAll('button').length===1)answers.querySelector('button').click();
+        else answers.querySelector('button')?.focus();
+      }
+      return;
+    }
+    if(next.hidden&&['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.code)){
+      const buttons=[...answers.querySelectorAll('button')];
+      if(buttons.length){
+        e.preventDefault();
+        const at=buttons.indexOf(document.activeElement),delta=['ArrowLeft','ArrowUp'].includes(e.code)?-1:1;
+        buttons[at<0?0:(at+buttons.length+delta)%buttons.length].focus();
+      }
+      return;
+    }
     if(e.repeat)return;
     if((e.code==='ArrowRight'||e.code==='Space'&&e.target===content)&&!next.hidden){e.preventDefault();next.click();}
   });

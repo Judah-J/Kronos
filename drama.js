@@ -177,9 +177,9 @@ Object.assign(decisions,{
  },
  command:{
   scene:s=>scene('Three brothers','harvest','prince poseidon',[
-    ['poseidon','I want a ship. A good one. And I expect to steer it.','point','shock'],
-    ['prince',s.deeds.answers.message==='love'?'Mother walked through the night for us. Can you two manage a field without arguing?':'I knew your names before I knew your faces. You sounded easier to manage then.','speak','anger'],
-    ['hades','He means to ask who gets to say when we turn back. Last time, one man spoke for the whole family.','think','bow']
+    ['poseidon','The west wind drops at dawn. We can reach the smiths before it turns.','point','shock'],
+    ['prince','Hades heard prisoners under the mountain. To free them we have to go through Father’s watch.','speak','anger'],
+    ['hades','And if one of us is trapped? Who decides when to turn back? Last time, one man spoke for the whole family.','think','bow']
   ]),
   options:{
    council:['Any of us can call a retreat.','Loyalty','Your brothers hold the openings in the final fight longer.'],
@@ -241,19 +241,20 @@ export function later(s){
     ['kronos','Your mother folded the linen just so. How did you get out?','shock','point'],
     ['prince','I never went in. Drink.','reach','fear'],
     ['chorus','The stone came first. Then five voices, all speaking at once.','speak','fall','flash'],
-    ['hestia','Give them room. Poseidon, move your elbow. Are you the little one?','reach','bow'],
-    ['prince',d.message==='love'?'She walked a whole night with me. I thought about you every step home.':'Hestia. Demeter. Hera. Hades. Poseidon. Did I get it right?','embrace','embrace']
+    ['hestia','Give us a moment in the light. You’re Zeus, aren’t you?','reach','bow'],
+    ['prince',d.message==='love'?'She walked a whole night with me. I thought about you every step home.':'Hestia. Demeter. Hera. Hades. Poseidon. Did I get it right?','embrace','embrace'],
+    ['hestia','Poseidon ran down to the cove. Hades went up to the altar. Find them, then come to the fields. I’ll keep a fire for us.','point']
   ]);
   case '3.3':return scene('Terms of war','harvest','prince hades',[
     ['prince',decisions.command.options[d.command][0],'reach'],
     ['hades',d.command==='council'?'Then I’ll keep the door open until the last of us gets through.':'You have your command. You’ll have to earn the next one.','bow','listen'],
-    ['poseidon','I’m still steering.','joy','joy']
+    ['poseidon','Meet me at the cove. I’ll have the skiff ready.','joy','joy']
   ]);
   case '4.1':return scene('The sound of bronze','olympus','zeus cyclops',[
     ['cyclops','My brothers have finished the trident and the helm. Hold out your hand.','draw','reach'],
     ['zeus','It moves.','shock','joy','flash'],
     ['cyclops',s.deeds.isles.forged?'I recognise that bronze. You carried it down to the sea yourself.':'There’s a second pour on the western ridge. Take it to the salt pool and I’ll make a fitting for you.','reach','think'],
-    ['cyclops','So did you, when they tried to hold you. Aim at the seal above the spring.','point','draw']
+    ['cyclops','See that seam on the Sky Altar? Strike there. The spring below will change course.','point','draw']
   ]);
   case '4.2':return scene('The old scar','olympus','zeus gaia',[
     ['gaia','Your father stood just there. He told me '+(vows[d.promise]||'he was ready.') ,'think','listen'],
@@ -261,13 +262,13 @@ export function later(s){
     ['gaia','Yes. Strike down the seam where his blade fell.','point','draw','flash']
   ]);
   case '4.3':return scene('Under the spring','aegean','poseidon metis',[
-    ['poseidon','My brother cracks a rock and everyone applauds. I have to move an entire river.','anger'],
-    ['metis','You’ll want both hands, then.','point','draw'],
-    ['poseidon','Stairs! Hades, take the torch.','joy','bow','rise']
+    ['poseidon','There’s a stair beneath us. I can feel each step in the current.','anger'],
+    ['metis','Turn the water towards the reeds. Can you hold it while they cross?','point','draw'],
+    ['poseidon','Go, Hades! Feel for the latch beyond the watch.','joy','bow','rise']
   ]);
   case '4.4':return scene('The footfall','underworld','hades keeper',[
     ['keeper','Who goes there?','fear','think'],
-    ['hades','Five of us learned to move in the dark. Only one of us learned to enjoy it.','reach','shock','dark'],
+    ['hades','Two knocks. I hear you. Stand away from the door.','reach','shock','dark'],
     ['chorus','A bronze latch lifted from the inside.','speak','leave']
   ]);
   case '4.5':return scene('One small finger','underworld','hades giant',[

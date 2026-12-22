@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {height,places} from './island.js?v=20261221-ship1';
-import {crossing,shadows,traces} from './hymn.js?v=20261221-ship1';
+import {height,places} from './island.js?v=20261222-tide1';
+import {crossing,shadows,traces} from './hymn.js?v=20261222-tide1';
 
 const ink='#22161c',gold='#ffc669',red='#c9592e',clay='#e9984f';
 const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
@@ -63,7 +63,6 @@ export function hymnArt(scene){
    const o=new T.Sprite(m);o.renderOrder=order;o.scale.set(size*7/6,size,1);root.add(o);return o;
  }
  const clues=[blossom,wheel,hoof].map(art=>make(circle(0,0,35,ink)+art,1.8));
- const bolt=make(path('M11 -34L-16 4L-4 4L-12 33L17 -7L5 -7Z',gold,ink,2),4);
  const lamp=make(flame,1.6),dark=[make(shade,3),make(shade,3)];
  const beads=Array.from({length:11},()=>make(circle(0,0,15,gold),.66));
  const field=Array.from({length:29},(_,i)=>make(i%4?ear:blossom,1.6,1));
@@ -73,10 +72,6 @@ export function hymnArt(scene){
    if(!root.visible)return;
    for(const o of root.children)o.visible=false;
    const d=s.deeds,t=s.clock,p=traces[d.traces];
-   if(t-d.arrived<.7){
-     const a=(t-d.arrived)/.7;
-     place(bolt,s.x,s.z,still?4.5:6-4*a);bolt.material.opacity=1-a;
-   }
    const search=s.beat===1&&d.glimmer>t;
    if(search&&p){
      place(clues[d.traces],p.x,p.z,1.1);

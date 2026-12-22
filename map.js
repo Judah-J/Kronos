@@ -1,12 +1,12 @@
-import {deep,depthSites,origin} from './depth.js?v=20261221-ship1';
-import {indoors,palace,roomSites,plots,roomWalls,roads} from './districts.js?v=20261221-ship1';
-import {coastX,coastZ,paths} from './island.js?v=20261221-ship1';
-import {brook,widthAt} from './ridges.js?v=20261221-ship1';
-import {foliage} from './terrain.js?v=20261221-ship1';
-import {charted} from './survey.js?v=20261221-ship1';
-import {ridges} from './ridges.js?v=20261221-ship1';
-import {underground,halls,fixtures} from './vaults.js?v=20261221-ship1';
-import {places,nodes,coast,lands,siteOnMap} from './island.js?v=20261221-ship1';
+import {deep,depthSites,origin} from './depth.js?v=20261222-tide1';
+import {indoors,palace,roomSites,plots,roomWalls,roads} from './districts.js?v=20261222-tide1';
+import {coastX,coastZ,paths} from './island.js?v=20261222-tide1';
+import {brook,widthAt} from './ridges.js?v=20261222-tide1';
+import {foliage} from './terrain.js?v=20261222-tide1';
+import {charted} from './survey.js?v=20261222-tide1';
+import {ridges} from './ridges.js?v=20261222-tide1';
+import {underground,halls,fixtures} from './vaults.js?v=20261222-tide1';
+import {places,nodes,coast,lands,siteOnMap} from './island.js?v=20261222-tide1';
 const tau=Math.PI*2,colors={clay:'#bb4e22',wood:'#75462c',flint:'#626965',flax:'#435f8f',grain:'#997526'};
 export function drawMap(canvas,state,target,options={}){
   const small=options.small,ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect();
@@ -152,6 +152,14 @@ export function drawMap(canvas,state,target,options={}){
       const pad=ctx.measureText(l.name).width*.5+3,x=Math.max(pad,Math.min(w-pad,l.x)),y=Math.min(l.y,h-5);
       ctx.strokeText(l.name,x,y);ctx.fillText(l.name,x,y);
     }
+  }
+  if(state.deeds.moor&&!state.aboard){
+    const p=state.deeds.moor.land,[x,y]=xy(p.x,p.z);
+    ctx.save();ctx.translate(x,y);if(small)ctx.scale(.67,.67);
+    ctx.fillStyle='#fff6d2';ctx.strokeStyle='#32201b';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(-7,2);ctx.lineTo(8,2);ctx.lineTo(4,6);ctx.lineTo(-4,6);ctx.closePath();
+    ctx.moveTo(-2,1);ctx.lineTo(-2,-10);ctx.lineTo(6,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+    locations.unshift({x,y,id:'beached'});
   }
   const [px,py]=xy(state.x,state.z);
   const objective=places[target];

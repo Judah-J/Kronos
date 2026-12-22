@@ -1,6 +1,7 @@
-import {escort,calling,verses,shieldNames,heat,vents,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261221-ship1';
-import {places,docks,distance,landAt,shore} from './island.js?v=20261221-ship1';
-import {scene} from './drama.js?v=20261221-ship1';
+import {beginBreaker} from './breaker.js?v=20261222-tide1';
+import {escort,calling,verses,shieldNames,heat,vents,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261222-tide1';
+import {places,docks,distance,landAt,shore} from './island.js?v=20261222-tide1';
+import {scene} from './drama.js?v=20261222-tide1';
 
 // Steering from one harbour to another must clear the new headlands, even when
 // the direct segment cuts across the middle island. Manual steering stays free.
@@ -168,7 +169,7 @@ export function voyages(s,{clock,notice,cue,save,rest,select,remember,finish,rev
        }
      }
    }
-   if(rescue(s)&&d.quiet<t&&d.buffet<t&&rollers(t).some(p=>distance(s,p)<2.35)){
+   if(rescue(s)&&!d.breaker&&d.quiet<t&&d.buffet<t&&rollers(t).some(p=>distance(s,p)<2.35)){
      d.buffet=t+1.3;cue('creak');notice('Caught in a breaker · Use Still water');
    }
  }
@@ -176,18 +177,19 @@ export function voyages(s,{clock,notice,cue,save,rest,select,remember,finish,rev
    const d=book(),id=crews.find(k=>!d.saved.includes(k)&&distance(s,places[k])<3.8);
    d.quiet=clock()+(d.pilot?5:2.8);d.buffet=0;cue('creak');
    if(!id){notice('Clear water · Approach either sail and cast again');return true;}
-   d.saved.push(id);cue('relic');save();
+   d.saved.push(id);cue('relic');
    if(d.saved.length===1){
      if(id==='saffron')ready('rations',3);
+     d.breaker=beginBreaker(s);save();
      say('A hand over the gunwale',id==='saffron'?'baker':'stonecutter',id==='saffron'?[
        'I thought we’d have to throw the barley overboard. Take these loaves. The rest will go to the village.',
        'Whose light is that, under the blue sail?',
-       'The smiths. I can still hear them striking the mast. Hurry.'
+       'The smiths! Something is circling their hull. Steer out of its wake and strike when it surfaces.'
      ]:[
        'Get the bellows above water. The straps are soaked through.',
        'You kept hold of a pair of bellows in this sea?',
-       'With these I can mend the whole village. Go after that gold sail. She’s carrying the flour.'
-     ],id==='saffron'?'Three loaves · Reach the indigo sail':'Dry bellows · A longer opening against Typhon');
+       'The grain boat needs us. Look at the wake behind her! When the serpent lunges, turn aside and cast your trident.'
+     ],id==='saffron'?'Three loaves · Guard the indigo sail':'Dry bellows · Guard the saffron sail');
    }else{
      d.convoy=escort(d);
      if(d.convoy&&d.saved[0]==='indigo')ready('rations',3);

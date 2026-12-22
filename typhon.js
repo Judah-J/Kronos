@@ -1,4 +1,4 @@
-import {ready,answer,guardDamage} from './valor.js?v=20261221-ship1';
+import {ready,answer,guardDamage} from './valor.js?v=20261222-tide1';
 // The warning, hit test and painted circles all use the same terrain coordinates.
 const patterns=[null,['pyre','gale'],['coil','pyre','gale'],['roar','coil','gale','pyre']];
 const moves={
@@ -83,7 +83,7 @@ export function strikeStorm(b,heavy,hero,bonus){
  const bronze=Number(hero.deeds.answers.legacy==='edge');
  const power=heavy?3+bronze+(hero.inventory.seal||0):1;
  const floor=b.max*(3-b.phase)/3;
- b.hp=Math.max(floor,b.hp-guardDamage(b,power+bonus));
+ b.hp=Math.max(floor,b.hp-guardDamage(b,power+bonus,heavy));
  b.flash=.21;
  if(b.hp===floor&&floor){
    b.phase++;b.pattern=0;

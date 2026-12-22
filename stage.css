@@ -42,12 +42,12 @@
 .side1[data-pose=embrace]{transform:translateX(-34%)}
 [data-pose=draw]{--raise:-83deg;--rear:66deg;--back:24deg;--step:-11deg}
 [data-pose=fall]{transform:rotate(68deg) translateX(30%);transform-origin:50% 88%;--raise:-96deg}
-[data-pose=leave]{animation:leave 2.2s ease-in forwards;--step:-24deg;--back:20deg}
+[data-pose=leave]{animation:leave 1.2s ease-in-out;--step:-24deg;--back:20deg}
 [data-pose=leave] .puppet{transform:scaleX(-1)}.side1[data-pose=leave] .puppet{transform:scaleX(1)}
 .drape{position:absolute;inset:0 49% 0 0;z-index:3;background:repeating-linear-gradient(93deg,#451313,#942e20 9%,#4d100e 16%);border-inline:5px double #d9a359;animation:openDrape .72s ease-in-out both;--exit:-101%}
 .drape.right{inset:0 0 0 49%;--exit:101%}
 .closing .drape{animation:shutDrape .35s both}
-[data-effect=knock] .company{animation:rumble .28s 2}
+
 
 .knees,[data-pose=kneel] .front-leg,[data-pose=kneel] .back-leg,[data-pose=sit] .front-leg,[data-pose=sit] .back-leg{display:none}
 [data-pose=kneel] .knees,[data-pose=sit] .knees{display:block}
@@ -58,9 +58,9 @@
 .bubble{box-sizing:border-box;--size:min(490px,94cqw);--center:clamp(calc(var(--size)/2 + 6px),var(--anchor),calc(100% - var(--size)/2 - 6px));left:var(--center);transform:translateX(-50%);bottom:74%;width:var(--size);padding:12px 20px;background:#fff0cc;border:2px solid #432d20;border-radius:18px;box-shadow:inset 0 0 0 3px #e5ba80,0 5px 12px #1f120e55;color:#321f17;cursor:pointer}
 .bubble:before{position:absolute;content:'';bottom:-10px;left:50%;border:solid #432d20;border-width:0 2px 2px 0;width:16px;height:16px;background:#fff0cc;transform:translateX(-50%) rotate(45deg)}
 .speaker{font:800 11px var(--sans);letter-spacing:.13em;text-transform:uppercase;color:#8c4022}
-.speech{font:650 clamp(18px,3.6cqh,24px)/1.13 var(--serif);margin:4px 0 0;max-height:16cqh;overflow:auto}
+.speech{font:650 clamp(18px,3.6cqh,24px)/1.13 var(--serif);margin:4px 0 0;overflow-wrap:anywhere;overflow:visible}
 .answers,.play-controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
-.answers{bottom:50px;left:50%;transform:translateX(-50%);width:min(770px,98%);max-height:calc(36cqh - 52px);overflow:auto;overscroll-behavior:contain}
+.answers{bottom:50px;left:50%;transform:translateX(-50%);width:min(770px,98%);max-height:calc(36cqh - 52px);overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
 .play-controls{bottom:5px;left:0;right:0}
 .script button,.tales button,.tree button{background:#302118f5;border:1px solid #d09961;border-radius:5px;padding:8px 13px;color:#ffe4b7;font-size:14px}
 .answers .answer{flex:1 1 43%;text-align:left;font:700 18px/1.1 var(--serif);align-self:stretch;border-radius:12px}
@@ -69,14 +69,14 @@
 .script .main,.script .read{background:#f1c386;color:#261b17;font-weight:700}
 .script .main:hover,.script .read:hover{background:#f6c993}
 .answers .reward{padding:7px 12px;background:#302118f5;color:#fbe4b1;margin:0;border-radius:5px}
-.theatre[data-effect=knock] .puppet{animation:rumble .28s 2}
+
 @keyframes skyFlash{from{background:#fff4cdab}to{background:transparent}}
 @keyframes entrance{from{opacity:0;transform:translateY(12%)}}
 @keyframes gesture{to{transform:rotate(calc(var(--wrist,0deg) + 12deg))}}
 @keyframes say{to{transform:translateY(2px)}}
 @keyframes tears{to{transform:translate(4px,26px);opacity:0}}
-@keyframes leave{to{opacity:0;translate:0 15%}}
-@keyframes rumble{50%{transform:translateY(4px)}}
+@keyframes leave{50%{translate:0 -3%}}
+
 @keyframes openDrape{to{transform:translateX(var(--exit))}}
 @keyframes shutDrape{from{transform:translateX(var(--exit))}}
 

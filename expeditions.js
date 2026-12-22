@@ -1,4 +1,4 @@
-import {warrior,stats,stride,volley,companies} from './forces.js?v=20261221-ship1';
+import {warrior,stats,stride,volley,companies} from './forces.js?v=20261222-tide1';
 const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 
 // Each island has a beachhead, roads, civilian plots, a defended stronghold and a storehouse.

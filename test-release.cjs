@@ -68,7 +68,10 @@ const {chromium}=require('playwright');
       await page.keyboard.press('Escape');
     }
   }
-  await page.getByRole('button',{name:'Try the sail',exact:true}).click();
+  // A narrow screen can split the potter’s speech across several pages.
+  const sail=page.getByRole('button',{name:'Try the sail',exact:true});
+  for(let i=0;i<12&&!await sail.isVisible();i++)await page.keyboard.press('e');
+  await sail.click();
   await page.locator('#field').waitFor();
   assert.match(await page.locator('#field .field-head b').textContent(),/potter’s skiff/);
   assert.equal(await page.evaluate(()=>g.boat()),false);

@@ -1,6 +1,6 @@
-import {inArena,plots} from './districts.js?v=20261221-ship1';
+import {inArena,plots} from './districts.js?v=20261222-tide1';
 const roam=(x,z)=>walkable(x,z)&&!inArena(x,z)&&!(x<-60&&z<-20)&&!(x<-40&&x>-64&&z<-58)&&!(x>-15&&x<22&&z>8&&z<24)&&!(x>-13&&x<16&&z>38&&z<60)&&!(z<-38&&x>30&&x<67)&&!(x>49&&x<78&&z>9&&z<39)&&!plots.some(p=>Math.hypot(x-p.x,z-p.z)<4.5);
-import {mainScale,lands,places,walkable,distance} from './island.js?v=20261221-ship1';
+import {mainScale,lands,places,walkable,distance} from './island.js?v=20261222-tide1';
 export const animalKinds={
  wolf:{name:'Grey wolf',hp:3,speed:4,loot:{hide:1,provisions:1}},
  boar:{name:'Wild boar',hp:4,speed:2.3,loot:{hide:2,provisions:2}},
@@ -23,6 +23,11 @@ export function makeWildlife(saved){
  for(const [i,[kind,x,z]] of [['goat',129,114],['goat',97,110],['bird',122,120],['bird',-132,120],['sheep',-109,118],['bird',-22,128],['horse',-6,120],['horse',-9,117],['horse',7,126],['bird',5,110],['bird',3,109],['sheep',14,119],['horse',-26,24],['horse',19,23],['goat',-33,24]].entries()){
    animals.push({id:'herd-'+i,kind,x,z,homeX:x,homeZ:z,hp:animalKinds[kind].hp,phase:i*.94,mode:'roam',timer:2+i%4,downUntil:0,facing:1,anim:0});
  }
+ // These packs hunt independently of the two caravan wolves.
+ for(const [i,[x,z]] of [[-38,-10],[-48,-9],[35,28],[29,31],[-25,-34],[24,-28],[70,-3],[-10,40],[-60,28]].entries()){
+   const kind=i%3===1?'boar':'wolf';
+   animals.push({id:'hunter-'+i,wild:true,kind,x,z,homeX:x,homeZ:z,hp:animalKinds[kind].hp,phase:i,mode:'roam',timer:1,downUntil:0,facing:1,anim:0});
+ }
  for(const side of [-1,1]){
    const x=places.caravan.x+side*2.2,z=places.caravan.z+.6;
    animals.push({id:'wolf-'+side,kind:'wolf',x,z,homeX:x,homeZ:z,hp:0,phase:0,mode:'roam',timer:0,downUntil:0,facing:-side,anim:0});
@@ -31,36 +36,45 @@ export function makeWildlife(saved){
  return animals.map(a=>{const old=saved?.find(s=>s.id===a.id);if(old&&Number.isFinite(old.x)&&Number.isFinite(old.z)&&Number.isFinite(old.hp)&&roam(old.x,old.z))return {...a,...old};return a;});
 }
 function move(a,dx,dz,speed,dt){
- const len=Math.hypot(dx,dz)||1,steps=Math.max(1,Math.ceil(speed*dt/.15));let moved=false;
- for(let i=0;i<steps;i++){const x=a.x+dx/len*speed*dt/steps,z=a.z+dz/len*speed*dt/steps;if(!roam(x,z)){a.phase+=1.7;break;}a.x=x;a.z=z;moved=true;}
- if(moved){a.facing=dx<0?-1:1;a.anim+=dt;}return moved;
+ if(a.blocked>0)return false;
+ const len=Math.hypot(dx,dz)||1;
+ if(a.mode!=='charge')speed=Math.min(speed,len/dt);
+ const steps=Math.max(1,Math.ceil(speed*dt/.15));let moved=false;
+ for(let i=0;i<steps;i++){const x=a.x+dx/len*speed*dt/steps,z=a.z+dz/len*speed*dt/steps;if(!roam(x,z)){a.phase+=1.7;a.blocked=.55;break;}a.x=x;a.z=z;moved=true;}
+ if(moved){if(Math.abs(dx)>.22*len&&a.facing!==Math.sign(dx)&&!(a.turn>0)){a.turn=.62;a.facing=Math.sign(dx);}a.anim+=dt;}return moved;
 }
 export function tickWildlife(animals,hero,dt,time,hurt,veiled=false){
  for(const a of animals){
   const wolf=a.kind==='wolf';
-  if(wolf&&(a.hp<=0||hero.deeds.reign.active!=='caravan')){a.hp=0;continue;}
+  if(wolf&&!a.wild&&(a.hp<=0||hero.deeds.reign.active!=='caravan')){a.hp=0;continue;}
   if(a.hp<=0){if(time<a.downUntil)continue;Object.assign(a,{hp:animalKinds[a.kind].hp,x:a.homeX,z:a.homeZ,mode:'roam',timer:3,downUntil:0});}
-  a.grazing=false;a.timer-=dt;const gap=distance(a,hero),safe=!wolf&&Object.values(places).some(p=>!p.venture&&distance(hero,p)<4),near=!hero.aboard&&!veiled&&!safe&&gap<7;
+  a.turn=(a.turn||0)-dt;a.blocked=(a.blocked||0)-dt;
+  const predator=wolf||a.kind==='boar',easy=hero.difficulty==='story';
+  a.grazing=false;a.timer-=dt;const gap=distance(a,hero),safe=(!wolf||a.wild)&&(hero.chapter===0&&hero.beat===0||hero.deeds.isles.drum||Object.values(places).some(p=>!p.venture&&distance(hero,p)<4)),near=!hero.aboard&&!veiled&&!safe&&gap<(predator?(easy?7:hero.difficulty==='heroic'?13:10)+(a.alert?2:0):a.alert?9:6);
+  a.alert=near;
+  const homeGap=Math.hypot(a.homeX-a.x,a.homeZ-a.z);
+  a.returning=homeGap>(a.returning?3:8);
   if(a.kind==='boar'||wolf){
    if(a.mode==='windup'){
     if(veiled){a.mode='recover';a.timer=1.3;continue;}
     if(a.timer<=0){a.mode='charge';a.timer=wolf?.42:.8;}continue;
    }
    if(a.mode==='charge'){
-    move(a,a.dx,a.dz,11,dt);if(!hero.aboard&&!veiled&&!safe&&distance(a,hero)<1.3)hurt();
+    move(a,a.dx,a.dz,11,dt);if(!hero.aboard&&!veiled&&!safe&&distance(a,hero)<1.5){hurt();a.timer=0;}
     if(a.timer<=0){a.mode='recover';a.timer=1.4;}continue;
    }
    if(a.mode==='recover'){if(a.timer<=0)a.mode='roam';continue;}
    if(wolf){
       const to=near?hero:{x:a.homeX,z:a.homeZ};
-      if(distance(a,to)>(near?2.8:.45)){move(a,to.x-a.x,to.z-a.z,4,dt);continue;}
+      if(distance(a,to)>(near?2.8:.45)){move(a,to.x-a.x,to.z-a.z,a.wild&&!easy?6.8:4,dt);continue;}
       if(!near)continue;
     }
-    if(near){a.mode='windup';a.dx=hero.x-a.x;a.dz=hero.z-a.z;a.timer=.75;continue;}
+    if(near&&gap>7){move(a,hero.x-a.x,hero.z-a.z,4.8,dt);continue;}
+    if(near){a.mode='windup';a.dx=hero.x-a.x;a.dz=hero.z-a.z;a.timer=easy?.85:wolf?.48:.63;continue;}
   }
   let dx=Math.cos(a.phase+time*.14),dz=Math.sin(a.phase+time*.14),speed=animalKinds[a.kind].speed;
-  if(near&&a.kind!=='boar'){dx=a.x-hero.x;dz=a.z-hero.z;speed*=1.7;}
-  else if(distance(a,{x:a.homeX,z:a.homeZ})>8){dx=a.homeX-a.x;dz=a.homeZ-a.z;}
+  if(near&&a.kind!=='boar'&&homeGap<14){dx=a.x-hero.x;dz=a.z-hero.z;speed*=1.7;}
+  else if(a.returning){dx=a.homeX-a.x;dz=a.homeZ-a.z;}
   else if(a.timer>1.3){a.grazing=true;continue;}
   if(a.timer<=0){a.timer=2+Math.abs(Math.sin(a.phase))*2;a.phase+=1.1;}
   move(a,dx,dz,speed,dt);
