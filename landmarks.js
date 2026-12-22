@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
-import {exploration,siteAvailable,places,height,solids,glyphs} from './island.js?v=20261222-loom2';
-import {cutout,sheet} from './cutouts.js?v=20261222-loom2';
-import {sites,cellar} from './sites.js?v=20261222-loom2';
+import {exploration,siteAvailable,places,height,solids,glyphs} from './island.js?v=20261222-hunt3';
+import {cutout,sheet} from './cutouts.js?v=20261222-hunt3';
+import {sites,cellar} from './sites.js?v=20261222-hunt3';
 function painting(width,height,body){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" width="'+width*120+'" height="'+height*120+'" viewBox="0 0 240 120">'+body+'</svg>';
  const map=new T.TextureLoader().load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));

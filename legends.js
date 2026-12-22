@@ -1,8 +1,8 @@
-import {kiln} from './footprints.js?v=20261222-loom2';
-import {cellar} from './sites.js?v=20261222-loom2';
+import {kiln} from './footprints.js?v=20261222-hunt3';
+import {cellar} from './sites.js?v=20261222-hunt3';
 // Optional activities live in a journey, never in a global high score.
-import {places,walkable,shore,distance} from './island.js?v=20261222-loom2';
-import {rainAt} from './reign.js?v=20261222-loom2';
+import {places,walkable,shore,distance} from './island.js?v=20261222-hunt3';
+import {rainAt} from './reign.js?v=20261222-hunt3';
 
 export const temples=[
  ['Drowned Sanctuary','Tide Cave',86,46,'Pearl keel · faster sailing'],
@@ -52,7 +52,7 @@ export const lore={
  persephone:'Heal and bloom • restore a second heart.'
 };
 export const secrets=[
- ['White hind','Keep pace with a deer for six seconds.'],
+ ['The silent hind','Keep pace with a deer for six seconds.'],
  ['Moon jar','Stand by the painted jar at midnight.'],
  ['Spray','Dive at the waterfall.'],
  ['The lost hymn','Play the notes of the olive shrine.'],
@@ -105,9 +105,9 @@ export function advanceLegends(s,dt,notice){
    const deer=s.wildlife.find(a=>a.kind==='deer'&&a.hp>0&&distance(a,s)<6);
    if(deer&&s.moving&&d.follow===deer.id)d.trail=(d.trail||0)+dt;
    else if(!deer||d.follow!==deer?.id)d.trail=0;
-   if(!d.follow&&deer)notice('A white hind · Follow her without striking');
+   if(!d.follow&&deer)notice('Keep pace with the deer · Six seconds without striking');
    d.follow=deer?.id;
-   if(d.trail>=6){unveil(s,0);notice('White hind · A new painting and two renown');}
+   if(d.trail>=6){d.follow=null;unveil(s,0);notice('The silent hind · A new painting and two renown');}
  }
 }
 export function unveil(s,i){

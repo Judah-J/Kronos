@@ -1,28 +1,28 @@
-import {stadium} from './stadium.js?v=20261222-loom2';
-import {roadArt} from './road-art.js?v=20261222-loom2';
-import {paperHit} from './cutouts.js?v=20261222-loom2';
-import {legendArt} from './legend-art.js?v=20261222-loom2';
-import {installDistricts} from './paper-world.js?v=20261222-loom2';
-import {indoors,roomSites} from './districts.js?v=20261222-loom2';
-import {coastX,coastZ} from './island.js?v=20261222-loom2';
-import {installOlive} from './olive.js?v=20261222-loom2';
-import {installReign} from './empire-art.js?v=20261222-loom2';
-import {swim,deep,depthSites} from './depth.js?v=20261222-loom2';
-import {stationArt} from './work-art.js?v=20261222-loom2';
-import {shoreArt} from './shore-art.js?v=20261222-loom2';
-import {rescue} from './coasts.js?v=20261222-loom2';
-import {createSeasons} from './seasons.js?v=20261222-loom2';
-import {arenaArt} from './arena.js?v=20261222-loom2';
-import {installLandmarks} from './landmarks.js?v=20261222-loom2';
-import {animalPortrait,animalKinds} from './animals.js?v=20261222-loom2';
-import {portrait,appearance,lead} from './figures.js?v=20261222-loom2';
+import {stadium} from './stadium.js?v=20261222-hunt3';
+import {roadArt} from './road-art.js?v=20261222-hunt3';
+import {paperHit} from './cutouts.js?v=20261222-hunt3';
+import {legendArt} from './legend-art.js?v=20261222-hunt3';
+import {installDistricts} from './paper-world.js?v=20261222-hunt3';
+import {indoors,roomSites} from './districts.js?v=20261222-hunt3';
+import {coastX,coastZ} from './island.js?v=20261222-hunt3';
+import {installOlive} from './olive.js?v=20261222-hunt3';
+import {installReign} from './empire-art.js?v=20261222-hunt3';
+import {swim,deep,depthSites} from './depth.js?v=20261222-hunt3';
+import {stationArt} from './work-art.js?v=20261222-hunt3';
+import {shoreArt} from './shore-art.js?v=20261222-hunt3';
+import {rescue} from './coasts.js?v=20261222-hunt3';
+import {createSeasons} from './seasons.js?v=20261222-hunt3';
+import {arenaArt} from './arena.js?v=20261222-hunt3';
+import {installLandmarks} from './landmarks.js?v=20261222-hunt3';
+import {animalPortrait,animalKinds,chargeSpeed} from './animals.js?v=20261222-hunt3';
+import {portrait,appearance,lead} from './figures.js?v=20261222-hunt3';
 import * as T from './vendor/three.module.min.js';
-import {footing} from './ridges.js?v=20261222-loom2';
-import {charted} from './survey.js?v=20261222-loom2';
-import {flora,illustration} from './flora.js?v=20261222-loom2';
-import {buildWorld,foliage} from './terrain.js?v=20261222-loom2';
-import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261222-loom2';
-import {drawMap} from './map.js?v=20261222-loom2';
+import {footing} from './ridges.js?v=20261222-hunt3';
+import {charted} from './survey.js?v=20261222-hunt3';
+import {flora,illustration} from './flora.js?v=20261222-hunt3';
+import {buildWorld,foliage} from './terrain.js?v=20261222-hunt3';
+import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261222-hunt3';
+import {drawMap} from './map.js?v=20261222-hunt3';
 
 export function createView(canvas){
   let renderer;
@@ -65,7 +65,7 @@ export function createView(canvas){
     const cacheKey=name+(mirror?'#left':'');
     if(!textureCache.has(cacheKey)){
       const stride=name.match(/^(.+)-stride-([0-7])$/);
-      const animal=name.match(/^animal-(wolf|boar|goat|sheep|deer|hind|horse|bird)-([0-5])$/);
+      const animal=name.match(/^animal-(wolf|boar|goat|sheep|deer|horse|bird)-([0-5])$/);
       const file=name.startsWith('plant-')?illustration(name.slice(6)):animal?animalPortrait(animal[1],Number(animal[2])):stride?'./art/'+stride[1]+'-stride.webp':name.includes('.')?'./art/'+name:portrait(name);
       const tx=new T.TextureLoader().load(file);tx.colorSpace=T.SRGBColorSpace;tx.minFilter=T.LinearMipmapLinearFilter;if(stride){tx.repeat.x=mirror?-.125:.125;tx.offset.x=(Number(stride[2])+(mirror?1:0))/8;}else if(mirror){tx.repeat.x=-1;tx.offset.x=1;}textureCache.set(cacheKey,tx);
     }
@@ -231,12 +231,18 @@ export function createView(canvas){
     }
     for(const a of s.wildlife||[]){
       const o=wildlife.get(a.id)||animalSprite(a),alive=a.hp>0;o.visible=alive;o.userData.shadow.visible=alive;
-      o.material.map=tex('animal-'+(a.kind==='deer'&&s.deeds.legends.follow===a.id?'hind':a.kind)+'-'+(a.grazing?4+Math.floor(time*2)%2:Math.floor(a.anim*7)%4),a.facing<0);
+      o.material.map=tex('animal-'+a.kind+'-'+(a.grazing?4+Math.floor(time*2)%2:Math.floor(a.anim*7)%4),a.facing<0);
       o.position.set(a.x,height(a.x,a.z)+.03+(a.kind==='bird'?.1*Math.abs(Math.sin(time*4+a.phase)):0),a.z);
       o.material.rotation=a.mode==='windup'?.07*Math.sin(time*15):0;
       o.userData.shadow.position.set(a.x,height(a.x,a.z)+.06,a.z);
       const warning=o.userData.warning;warning.visible=alive&&a.mode==='windup';
-      if(warning.visible){const len=Math.hypot(a.dx,a.dz)||1,attr=warning.geometry.getAttribute('position');attr.setXYZ(0,a.x,height(a.x,a.z)+.16,a.z);attr.setXYZ(1,a.x+a.dx/len*6,height(a.x+a.dx/len*6,a.z+a.dz/len*6)+.16,a.z+a.dz/len*6);attr.needsUpdate=true;}
+      if(warning.visible){
+        const scale=chargeSpeed*animalKinds[a.kind].charge/(Math.hypot(a.dx,a.dz)||1);
+        const x=a.x+a.dx*scale,z=a.z+a.dz*scale,attr=warning.geometry.getAttribute('position');
+        attr.setXYZ(0,a.x,height(a.x,a.z)+.16,a.z);
+        attr.setXYZ(1,x,height(x,z)+.16,z);
+        attr.needsUpdate=true;warning.geometry.computeBoundingSphere();
+      }
     }
     hero.renderOrder=2;
     // Painted walls can pass between the camera and the hero in the siege or a small room.
@@ -345,7 +351,7 @@ export function createView(canvas){
       const q=project(p.x,height(p.x,p.z)+(p.site?(['tide','shade','cliff','well','brittle','den','vault','tower'].includes(id)?8.2:['arena','nightGate','nightGrove'].includes(id)?6.4:3.8):id===dest?4.53:3.55),p.z);
       if(q.x>28&&q.x<w-28&&q.y>15&&q.y<h-20)list.push({...q,text:id==='vault'&&s.deeds.vault?'Counting House':id==='brittle'&&s.deeds.open.brittle?'Quarry stair':p.site||id==='court'?p.name:activeResident(id,s).name,kind:id===dest?'objective':'resident'});
     }
-    for(const a of (s.wildlife||[]).filter(a=>a.hp>0&&a.kind!=='bird'&&Math.hypot(a.x-s.x,a.z-s.z)<(a.kind==='boar'?13:a.hp<animalKinds[a.kind].hp?10:3.8)).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z)).slice(0,2)){const q=project(a.x,height(a.x,a.z)+2.7,a.z);if(q.x>20&&q.x<w-20&&q.y>20&&q.y<h-20)list.push({...q,text:animalKinds[a.kind].name+' · '+a.hp+'/'+animalKinds[a.kind].hp,kind:a.kind==='boar'?'enemy':'resident'});}
+    for(const a of (s.wildlife||[]).filter(a=>a.hp>0&&a.kind!=='bird'&&Math.hypot(a.x-s.x,a.z-s.z)<(animalKinds[a.kind].charge?13:a.hp<animalKinds[a.kind].hp?10:3.8)).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z)).slice(0,2)){const q=project(a.x,height(a.x,a.z)+2.7,a.z);if(q.x>20&&q.x<w-20&&q.y>20&&q.y<h-20)list.push({...q,text:animalKinds[a.kind].name+' · '+a.hp+'/'+animalKinds[a.kind].hp,kind:animalKinds[a.kind].charge?'enemy':'resident'});}
     if(!s.encounter)for(const p of s.locals){
       const d=Math.hypot(p.x-s.x,p.z-s.z);
       if(p.remark&&d<9)list.push({...project(p.x,height(p.x,p.z)+3.6,p.z),text:p.remark,kind:'chatter'});

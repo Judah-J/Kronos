@@ -1,9 +1,14 @@
-import {inArena,plots} from './districts.js?v=20261222-loom2';
+import {inArena,plots} from './districts.js?v=20261222-hunt3';
 const roam=(x,z)=>walkable(x,z)&&!inArena(x,z)&&!(x<-60&&z<-20)&&!(x<-40&&x>-64&&z<-58)&&!(x>-15&&x<22&&z>8&&z<24)&&!(x>-13&&x<16&&z>38&&z<60)&&!(z<-38&&x>30&&x<67)&&!(x>49&&x<78&&z>9&&z<39)&&!plots.some(p=>Math.hypot(x-p.x,z-p.z)<4.5);
-import {mainScale,lands,places,walkable,distance} from './island.js?v=20261222-loom2';
+import {mainScale,lands,places,spawn,walkable,distance} from './island.js?v=20261222-hunt3';
+const hostile=a=>a.kind==='wolf'||a.kind==='boar';
+// Grazing areas keep herds clear of roads. A hunter can pursue across a road,
+// but still has to navigate solid scenery, banks, closed gates and arena walls.
+const huntingGround=(x,z)=>!inArena(x,z)&&walkable(x,z);
+export const chargeSpeed=11;
 export const animalKinds={
- wolf:{name:'Grey wolf',hp:3,speed:4,loot:{hide:1,provisions:1}},
- boar:{name:'Wild boar',hp:4,speed:2.3,loot:{hide:2,provisions:2}},
+ wolf:{name:'Grey wolf',hp:3,speed:4,charge:.42,loot:{hide:1,provisions:1}},
+ boar:{name:'Wild boar',hp:4,speed:2.3,charge:.8,loot:{hide:2,provisions:2}},
  goat:{name:'Goat',hp:3,speed:2.1,loot:{hide:1,provisions:1}},
  sheep:{name:'Sheep',hp:2,speed:1.4,loot:{wool:2,provisions:1}},
  deer:{name:'Deer',hp:3,speed:2.8,loot:{hide:1,provisions:2}},
@@ -33,59 +38,127 @@ export function makeWildlife(saved){
    animals.push({id:'wolf-'+side,kind:'wolf',x,z,homeX:x,homeZ:z,hp:0,phase:0,mode:'roam',timer:0,downUntil:0,facing:-side,anim:0});
  }
  for(const a of animals)if(!roam(a.x,a.z)){let found=false;for(let r=.6;r<=18&&!found;r+=.6)for(let i=0;i<16;i++){const x=a.homeX+Math.cos(i*Math.PI/8)*r,z=a.homeZ+Math.sin(i*Math.PI/8)*r;if(roam(x,z)){Object.assign(a,{x,z,homeX:x,homeZ:z});found=true;break;}}}
- return animals.map(a=>{const old=saved?.find(s=>s.id===a.id);if(old&&Number.isFinite(old.x)&&Number.isFinite(old.z)&&Number.isFinite(old.hp)&&roam(old.x,old.z))return {...a,...old};return a;});
+ return animals.map(a=>{const old=saved?.find(s=>s.id===a.id);if(old&&Number.isFinite(old.x)&&Number.isFinite(old.z)&&Number.isFinite(old.hp)&&(hostile(a)?huntingGround:roam)(old.x,old.z))return {...a,...old};return a;});
 }
-function move(a,dx,dz,speed,dt){
- if(a.blocked>0)return false;
- const len=Math.hypot(dx,dz)||1;
- if(a.mode!=='charge')speed=Math.min(speed,len/dt);
- const steps=Math.max(1,Math.ceil(speed*dt/.15));let moved=false;
- for(let i=0;i<steps;i++){const x=a.x+dx/len*speed*dt/steps,z=a.z+dz/len*speed*dt/steps;if(!roam(x,z)){a.phase+=1.7;a.blocked=.55;break;}a.x=x;a.z=z;moved=true;}
- if(moved){if(Math.abs(dx)>.22*len&&a.facing!==Math.sign(dx)&&!(a.turn>0)){a.turn=.62;a.facing=Math.sign(dx);}a.anim+=dt;}return moved;
+function face(a,dx,dz,force=false){
+ if(Math.abs(dx)>.22*Math.hypot(dx,dz)&&a.facing!==Math.sign(dx)&&(force||!(a.turn>0))){
+   a.turn=.62;a.facing=Math.sign(dx);
+ }
+}
+function move(a,dx,dz,speed,dt,open=roam){
+ const len=Math.hypot(dx,dz);
+ if(!len||dt<=0)return false;
+ const travel=a.mode==='charge'?speed*dt:Math.min(speed*dt,len);
+ const steps=Math.ceil(travel/.15),scale=travel/steps/len;
+ let moved=false;
+ for(let i=0;i<steps;i++){
+   const x=a.x+dx*scale,z=a.z+dz*scale;
+   if(!open(x,z))break;
+   a.x=x;a.z=z;moved=true;
+ }
+ if(moved){face(a,dx,dz);a.anim+=dt;}
+ return moved;
+}
+// Commit to a short sidestep when a tree or rock obstructs the chase.
+// Reversing the turn each frame would pin the animal against the obstacle.
+function pursue(a,dx,dz,speed,dt){
+ if(a.steer>0){
+   a.steer-=dt;
+   if(move(a,a.sideX,a.sideZ,speed,dt,huntingGround))return;
+   a.steer=0;
+ }
+ if(move(a,dx,dz,speed,dt,huntingGround))return;
+ const side=a.side||1;
+ for(const turn of [side,-side,2*side,-2*side]){
+   const angle=Math.atan2(dz,dx)+turn*Math.PI/3;
+   const x=Math.cos(angle),z=Math.sin(angle);
+   if(!huntingGround(a.x+x*.45,a.z+z*.45))continue;
+   if(move(a,x,z,speed,dt,huntingGround)){
+     a.side=Math.sign(turn);a.sideX=x;a.sideZ=z;a.steer=.22;
+     return;
+   }
+ }
+}
+function clearRun(a,hero){
+ const count=Math.ceil(distance(a,hero)/.22);
+ for(let i=1;i<count;i++){
+   const t=i/count;
+   if(!huntingGround(a.x+(hero.x-a.x)*t,a.z+(hero.z-a.z)*t))return false;
+ }
+ return true;
+}
+function recover(a,duration){
+ a.mode='recover';a.timer=duration;
+}
+function hunt(a,hero,dt,gap,hurt,protectedHero){
+ const wolf=a.kind==='wolf',easy=hero.difficulty==='story';
+ if(a.mode==='recover'){if(a.timer<=0)a.mode='roam';return;}
+ if(a.mode==='windup'||a.mode==='charge'){
+   if(protectedHero){recover(a,.7);return;}
+   if(a.mode==='windup'){
+     if(a.timer<=0){a.mode='charge';a.timer=animalKinds[a.kind].charge;}
+     return;
+   }
+   const moved=move(a,a.dx,a.dz,chargeSpeed,dt,huntingGround);
+   if(distance(a,hero)<1.5&&clearRun(a,hero)){
+     recover(a,1.4);hurt(a);
+   }else if(!moved||a.timer<=0)recover(a,1.4);
+   return;
+ }
+ const dx=hero.x-a.x,dz=hero.z-a.z;
+ if(a.alert){
+   if(gap>(wolf?3.3:6.5)||!clearRun(a,hero)){
+     pursue(a,dx,dz,easy?4:wolf?6.8:5.3,dt);
+     return;
+   }
+   a.mode='windup';a.timer=easy?.85:wolf?.48:.63;
+   a.dx=gap?dx:a.facing;a.dz=dz;a.steer=0;
+   face(a,a.dx,a.dz,true);
+   return;
+ }
+ // Patrol the home range between encounters, including before meeting Gaia.
+ if(a.returning){
+   pursue(a,a.homeX-a.x,a.homeZ-a.z,3.4,dt);
+   return;
+ }
+ if(a.timer<=0){a.phase+=1.8;a.timer=2.4;}
+ if(a.timer<.38)return;
+ if(!move(a,Math.cos(a.phase),Math.sin(a.phase),wolf?1.85:1.35,dt,roam)){
+   if(!roam(a.x,a.z)){a.returning=true;pursue(a,a.homeX-a.x,a.homeZ-a.z,3.4,dt);}
+   else a.timer=0;
+ }
 }
 export function tickWildlife(animals,hero,dt,time,hurt,veiled=false){
+ const quiet=hero.aboard||veiled||hero.deeds.isles.drum;
+ const shelter=hero.chapter===0&&hero.beat===0&&distance(hero,spawn)<10||
+   Object.values(places).some(p=>!p.venture&&!p.site&&distance(hero,p)<3);
  for(const a of animals){
   const wolf=a.kind==='wolf';
   if(wolf&&!a.wild&&(a.hp<=0||hero.deeds.reign.active!=='caravan')){a.hp=0;continue;}
   if(a.hp<=0){if(time<a.downUntil)continue;Object.assign(a,{hp:animalKinds[a.kind].hp,x:a.homeX,z:a.homeZ,mode:'roam',timer:3,downUntil:0});}
   a.turn=(a.turn||0)-dt;a.blocked=(a.blocked||0)-dt;
-  const predator=wolf||a.kind==='boar',easy=hero.difficulty==='story';
-  a.grazing=false;a.timer-=dt;const gap=distance(a,hero),safe=(!wolf||a.wild)&&(hero.chapter===0&&hero.beat===0||hero.deeds.isles.drum||Object.values(places).some(p=>!p.venture&&distance(hero,p)<4)),near=!hero.aboard&&!veiled&&!safe&&gap<(predator?(easy?7:hero.difficulty==='heroic'?13:10)+(a.alert?2:0):a.alert?9:6);
-  a.alert=near;
+  const predator=hostile(a),easy=hero.difficulty==='story';
+  const protectedHero=quiet||shelter&&(!wolf||a.wild);
+  a.grazing=false;a.timer-=dt;
+  const gap=distance(a,hero),range=predator?(easy?7:hero.difficulty==='heroic'?13:10)+(a.alert?2:0):a.alert?9:6;
+  a.alert=!protectedHero&&gap<range;
   const homeGap=Math.hypot(a.homeX-a.x,a.homeZ-a.z);
   a.returning=homeGap>(a.returning?3:8);
-  if(a.kind==='boar'||wolf){
-   if(a.mode==='windup'){
-    if(veiled){a.mode='recover';a.timer=1.3;continue;}
-    if(a.timer<=0){a.mode='charge';a.timer=wolf?.42:.8;}continue;
-   }
-   if(a.mode==='charge'){
-    move(a,a.dx,a.dz,11,dt);if(!hero.aboard&&!veiled&&!safe&&distance(a,hero)<1.5){hurt();a.timer=0;}
-    if(a.timer<=0){a.mode='recover';a.timer=1.4;}continue;
-   }
-   if(a.mode==='recover'){if(a.timer<=0)a.mode='roam';continue;}
-   if(wolf){
-      const to=near?hero:{x:a.homeX,z:a.homeZ};
-      if(distance(a,to)>(near?2.8:.45)){move(a,to.x-a.x,to.z-a.z,a.wild&&!easy?6.8:4,dt);continue;}
-      if(!near)continue;
-    }
-    if(near&&gap>7){move(a,hero.x-a.x,hero.z-a.z,4.8,dt);continue;}
-    if(near){a.mode='windup';a.dx=hero.x-a.x;a.dz=hero.z-a.z;a.timer=easy?.85:wolf?.48:.63;continue;}
-  }
+  if(predator){hunt(a,hero,dt,gap,hurt,protectedHero);continue;}
+  if(a.blocked>0)continue;
   let dx=Math.cos(a.phase+time*.14),dz=Math.sin(a.phase+time*.14),speed=animalKinds[a.kind].speed;
-  if(near&&a.kind!=='boar'&&homeGap<14){dx=a.x-hero.x;dz=a.z-hero.z;speed*=1.7;}
+  if(a.alert&&homeGap<14){dx=a.x-hero.x;dz=a.z-hero.z;speed*=1.7;}
   else if(a.returning){dx=a.homeX-a.x;dz=a.homeZ-a.z;}
   else if(a.timer>1.3){a.grazing=true;continue;}
   if(a.timer<=0){a.timer=2+Math.abs(Math.sin(a.phase))*2;a.phase+=1.1;}
-  move(a,dx,dz,speed,dt);
+  if(!move(a,dx,dz,speed,dt)){a.phase+=1.7;a.blocked=.55;}
  }
 }
 const cache=new Map();
 export function animalPortrait(kind,frame=0){
  const key=kind+frame;if(cache.has(key))return cache.get(key);
- const white=kind==='hind';if(white)kind='deer';
  const horse=kind==='horse',boar=kind==='boar',sheep=kind==='sheep',bird=kind==='bird';
- const ink=white?'#f4e1bb':horse?'#953d1d':'#211717',line=white?'#57302a':horse?'#fbc67c':'#df9b50',clay='#ba562b';
+ const ink=horse?'#953d1d':'#211717',line=horse?'#fbc67c':'#df9b50',clay='#ba562b';
  const p=(d,fill=ink,w=1.65,color=line)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
  const etch=(d,w=1.5)=>p(d,'none',w);
  const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');

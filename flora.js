@@ -1,6 +1,6 @@
-import {random,height,distance,shore,places,nodes,solids,walkable} from './island.js?v=20261222-loom2';
-import {reserved} from './districts.js?v=20261222-loom2';
-import {ridgeAt} from './ridges.js?v=20261222-loom2';
+import {random,height,distance,shore,places,nodes,solids,walkable} from './island.js?v=20261222-hunt3';
+import {reserved} from './districts.js?v=20261222-hunt3';
+import {ridgeAt} from './ridges.js?v=20261222-hunt3';
 
 // Cut paper flora. Each cluster shares a texture, including fine ochre incisions.
 const art={};
