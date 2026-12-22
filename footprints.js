@@ -1,5 +1,5 @@
 // A route belongs to the current journey. Positions are island coordinates, also used by the renderer.
-import {walkable,height,distance,nodes,exploration,glyphs,vaultPattern} from './island.js?v=20261221-world1';
+import {walkable,height,distance,nodes,exploration,glyphs,vaultPattern} from './island.js?v=20261221-ship1';
 
 // Scraps of the same account are hidden on ordinary resources, away from quest pins.
 export const tracesOfHome={
@@ -19,7 +19,7 @@ export const kiln=[
 const water='Fill the jar at the blue spring';
 const tile=(kind,x,z)=>({kind,x,z});
 const layouts={
- r0:[['shard',3,2],['shard',2,6],['print',-3,4]],
+ r0:[['shard',2.5,1],['print',-2.7,2]],
  r1:[['plug',-2,-4],['spring',-2,-4],['bowl',4,3],['bowl',-4,2]],
  r2:[['fire',-4,-3],['lamp',3,-2],['lamp',-2,4],['lamp',5,3]],
  e0:[['spring',-4,2],['fire',-3,-3],['fire',3,3],['fire',4,-2]],
@@ -92,7 +92,7 @@ export function trailStep(a){
    return [a,carry?'Carry the '+carry+' back and strike the carving':riddles[exploration[id].index]];
  }
  switch(id){
- case 'r0':return n<2?[o[n],'Follow the small footprints · Find the painted shard']:[o[2],'Jump on the clay print to lift the buried tile'];
+ case 'r0':return n===0?[o[0],'Walk to the painted shard']:[o[1],'Stand on the handprint and jump to lift the buried tile'];
  case 'r1':return !n?[o[0],'Strike the cracked stone to free the spring']:carry?[o[n+1],'Carry water to the glowing bowl']:[o[1],water];
  case 'r2':return carry?[o[n+1],'Run the flame to the next lamp · '+Math.ceil(a.heat)+'s']:[o[0],'Take a coal from the kiln'];
  case 'e0':return carry?[o[n+1],'Douse the marked fire']:[o[0],water];
@@ -102,7 +102,7 @@ export function trailStep(a){
  default:return n<3?[o.filter(b=>b.hp>0).sort((u,v)=>distance(u,a)-distance(v,a))[0],'Strike to drive them back · Guard '+a.health+'/4']:carry?[o[0],'Take the timber to the forge']:[o[4],'Find a beam to rebuild the hearth'];
  }
 }
-export function trailTotal(id){return ({firstStone:2,secondStone:2,thirdStone:2,vault:4,r0:3,r1:3,r2:3,e0:3,e1:2,e2:3,e3:3,e4:3,e5:4})[id];}
+export function trailTotal(id){return ({firstStone:2,secondStone:2,thirdStone:2,vault:4,r0:2,r1:3,r2:3,e0:3,e1:2,e2:3,e3:3,e4:3,e5:4})[id];}
 export function trailVisible(a,p){
  if(p.done)return false;
  if(a.id==='r1'&&p.kind==='spring')return a.n>0;

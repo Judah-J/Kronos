@@ -1,6 +1,6 @@
-import {escort,calling,verses,shieldNames,heat,vents,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261221-world1';
-import {places,docks,distance,landAt,shore} from './island.js?v=20261221-world1';
-import {scene} from './drama.js?v=20261221-world1';
+import {escort,calling,verses,shieldNames,heat,vents,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261221-ship1';
+import {places,docks,distance,landAt,shore} from './island.js?v=20261221-ship1';
+import {scene} from './drama.js?v=20261221-ship1';
 
 // Steering from one harbour to another must clear the new headlands, even when
 // the direct segment cuts across the middle island. Manual steering stays free.

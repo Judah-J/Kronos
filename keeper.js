@@ -1,4 +1,4 @@
-export function savePlayers({game,afterSwitch,notice}){
+export function savePlayers({game,afterSwitch,notice,saved,describe}){
  const nameKey='cronus.journeys.2.',slot=nameKey+'tab',linked=nameKey+'service',cloudKey='cronus.players.v2';
  const mem=new Map(),load=(key,store=localStorage)=>{try{return store.getItem(key);}catch{return null;}};
  function put(key,value,storage=localStorage){
@@ -16,7 +16,7 @@ export function savePlayers({game,afterSwitch,notice}){
    try{const record=mem.get(id)||JSON.parse(load(nameKey+id));return valid(record)?record:null;}catch{return null;}
  }
  const menu=document.createElement('dialog');menu.id='players';menu.ariaLabel='Player saves';
- menu.innerHTML=`<div class="kr-sheet"><small>SAVE &amp; PLAYERS</small><h2></h2><p id="ps-status" role="status"></p>
+ menu.innerHTML=`<div class="kr-sheet"><small>SAVE &amp; PLAYERS</small><h2></h2><p id="ps-status" role="status"></p><p id="ps-objective" hidden></p>
  <div class="kr-row"><button id="ps-save" class="kr-gold">Save now</button><button id="ps-back">Resume</button></div>
  <hr><h3>Across devices</h3><p id="ps-help">Sign in with Puter to save this story and your kingdoms in your account across devices. Your first connection copies this journey to your account. An existing cloud save opens instead.</p>
  <div class="kr-row"><button id="ps-auth">Sign in with Puter</button><button id="ps-pull" hidden>Load cloud copy</button></div>
@@ -32,7 +32,11 @@ export function savePlayers({game,afterSwitch,notice}){
    if(text)label=text;
    find('h2').textContent=player.name;
    const chapter=player.story?.chapter??0;
+   find('#ps-back').textContent=player.story?'Continue journey':'Return to Cronus';
    find('#ps-status').textContent='Chapter '+(chapter+1)+(player.won?' · Kingdoms unlocked':' · Kingdoms unlock after Chapter VIII')+' · '+label;
+   const objective=find('#ps-objective');
+   objective.textContent=player.story?describe(player.story):'';
+   objective.hidden=!objective.textContent;
    find('#ps-local').hidden=cloud()||locked;
    find('#ps-pull').hidden=!cloud();
    find('#ps-auth').disabled=locked;
@@ -59,11 +63,21 @@ export function savePlayers({game,afterSwitch,notice}){
      if(!saveTimer)saveTimer=setTimeout(()=>sync(),2700);
    }else status(stored?'Saved on this device':'Storage full or unavailable · Keep this tab open');
  }
+ let lastSaveMessage=0;
  function checkpoint(story){
-   if(locked||!story.intro)return;
+   if(locked||!story.intro)return false;
+   const previous=player.story;
    player.story=story;
    if(story.deeds.crownedCity&&story.deeds.harvest&&story.deeds.chaptersWon===127&&story.chapter===7)player.won=true;
    change();
+   const now=performance.now();
+   const milestone=!previous||previous.chapter!==story.chapter||previous.beat!==story.beat||
+     previous.deeds?.legends?.kiln!==story.deeds.legends?.kiln||previous.interrupted?.kind!==story.interrupted?.kind;
+   if(stored&&!document.hidden&&(milestone||now-lastSaveMessage>23000)){
+     lastSaveMessage=now;
+     saved?.();
+   }
+   return stored;
  }
  function town(s){
    if(!player.won||locked)return false;
@@ -125,18 +139,21 @@ export function savePlayers({game,afterSwitch,notice}){
      if(id.startsWith('user-'))continue;
      const data=get(id);if(!data)continue;
      const b=document.createElement('button');
-     b.textContent=data.name+' · Chapter '+((data.story?.chapter||0)+1)+' · '+new Date(data.stamp).toLocaleString();
+     b.textContent=data.name;
+     const details=document.createElement('small');
+     details.textContent=data.story?describe(data.story):'New journey';
+     b.append(details);
      b.disabled=data.id===player.id;
      b.onclick=()=>{if(!cloud()&&!locked)switchTo(data);};box.append(b);
    }
  }
- function switchTo(data){
+ function switchTo(data,fromBoot=false){
    player=data;cache();locked=false;status(owner?'Synced with Puter':'This device');menu.close();
-   game.loadJourney(player.story);afterSwitch();
+   game.loadJourney(player.story);afterSwitch(fromBoot);
  }
- function open(){
+ function open(persist=true){
    if(menu.open)return;
-   game.pause(true);slots();status();menu.showModal();
+   game.pause(true,persist);slots();status();menu.showModal();
  }
  function back(){
    if(locked)return;
@@ -160,10 +177,10 @@ export function savePlayers({game,afterSwitch,notice}){
      owner=id;epoch++;put(linked,'yes');base=resumeLocal?local.base||'':remote?.revision||'';
      delete data.pending;delete data.base;conflict=!!(resumeLocal&&remote&&remote.revision!==base);
      pending=!remote||!!resumeLocal;
-     switchTo(data);
+     switchTo(data,auto);
      if(conflict)status('Another device saved. Your changes are kept here.');
      else if(pending){if(!player.revision)change();await sync();}
-     notice(conflict?'Open Saves to resolve changes on another device':'Signed in · '+player.name);
+     if(!auto||conflict)notice(conflict?'Open Saves to resolve changes on another device':'Signed in · '+player.name);
    }catch{
      locked=false;status('Could not connect. Check your connection, allow the sign-in popup and retry.');slots();
    }
@@ -179,7 +196,7 @@ export function savePlayers({game,afterSwitch,notice}){
  }
  find('#ps-save').onclick=async()=>{
    if(locked)return;
-   const ok=game.saveNow();if(owner)await sync();slots();if(!ok)status('Complete the prologue to make your first save');
+   const ok=game.saveNow();if(owner)await sync();slots();if(!ok)status(stored?'Save at a safe point in the journey':'Storage unavailable · Keep this tab open');
  };
  find('#ps-auth').onclick=async()=>{
    if(locked)return;
@@ -200,7 +217,7 @@ export function savePlayers({game,afterSwitch,notice}){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)sync();});
  function boot(){
    if(load(linked)!=='yes')return false;
-   open();connect(true);return true;
+   open(false);connect(true);return true;
  }
  return {active,checkpoint,town,open,boot,sync,visible:()=>menu.open,unlocked:()=>!!player.won};
 }

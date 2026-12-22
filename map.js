@@ -1,12 +1,12 @@
-import {deep,depthSites,origin} from './depth.js?v=20261221-world1';
-import {indoors,palace,roomSites,plots,roomWalls,roads} from './districts.js?v=20261221-world1';
-import {coastX,coastZ,paths} from './island.js?v=20261221-world1';
-import {brook,widthAt} from './ridges.js?v=20261221-world1';
-import {foliage} from './terrain.js?v=20261221-world1';
-import {charted} from './survey.js?v=20261221-world1';
-import {ridges} from './ridges.js?v=20261221-world1';
-import {underground,halls,fixtures} from './vaults.js?v=20261221-world1';
-import {places,nodes,coast,lands,siteOnMap} from './island.js?v=20261221-world1';
+import {deep,depthSites,origin} from './depth.js?v=20261221-ship1';
+import {indoors,palace,roomSites,plots,roomWalls,roads} from './districts.js?v=20261221-ship1';
+import {coastX,coastZ,paths} from './island.js?v=20261221-ship1';
+import {brook,widthAt} from './ridges.js?v=20261221-ship1';
+import {foliage} from './terrain.js?v=20261221-ship1';
+import {charted} from './survey.js?v=20261221-ship1';
+import {ridges} from './ridges.js?v=20261221-ship1';
+import {underground,halls,fixtures} from './vaults.js?v=20261221-ship1';
+import {places,nodes,coast,lands,siteOnMap} from './island.js?v=20261221-ship1';
 const tau=Math.PI*2,colors={clay:'#bb4e22',wood:'#75462c',flint:'#626965',flax:'#435f8f',grain:'#997526'};
 export function drawMap(canvas,state,target,options={}){
   const small=options.small,ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect();

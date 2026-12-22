@@ -1,8 +1,8 @@
-import {kiln} from './footprints.js?v=20261221-world1';
-import {cellar} from './sites.js?v=20261221-world1';
+import {kiln} from './footprints.js?v=20261221-ship1';
+import {cellar} from './sites.js?v=20261221-ship1';
 // Optional activities live in a journey, never in a global high score.
-import {places,walkable,shore,distance} from './island.js?v=20261221-world1';
-import {rainAt} from './reign.js?v=20261221-world1';
+import {places,walkable,shore,distance} from './island.js?v=20261221-ship1';
+import {rainAt} from './reign.js?v=20261221-ship1';
 
 export const temples=[
  ['Drowned Sanctuary','Tide Cave',86,46,'Pearl keel · faster sailing'],
@@ -137,6 +137,7 @@ export function landmarks(s){
  if(!d||s.replay||s.deeds.isles.drum||s.z<-104||s.z>165||!s.intro)return [];
  const pins=temples.map(([name,,x,z],i)=>plot('t'+i,name,x,z,'temple'+i,i===5)).filter(p=>p.id!=='t3'||s.deeds.open.shade);
  if(d.kiln<kiln.length){const [name,x,z]=kiln[d.kiln];pins.push(plot('r'+d.kiln,name,x,z,'jar'));}
+ else pins.push(plot('sail','Try the sail',kiln[2][1]+1.6,kiln[2][2]+1.8,'sample-sail'));
  pins.push(plot('games','Wreath games',-18,25,'games'));
  if(!d.gear.horse)pins.push(plot('stable','Tame the bay mare',-24,29,'horse'));
  for(const {i} of d.events){

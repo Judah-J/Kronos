@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {height,distance} from './island.js?v=20261221-world1';
-import {landmarks,mounted} from './legends.js?v=20261221-world1';
+import {height,distance} from './island.js?v=20261221-ship1';
+import {landmarks,mounted} from './legends.js?v=20261221-ship1';
 
 const ink='#291c1a',clay='#ca6740',gold='#ffcf82';
 const carvings={
@@ -39,7 +39,7 @@ export function legendArt(scene,person,tex,clickables){
  return (s,hero,time)=>{
    const d=s.deeds.legends;
    if(!d)return;
-   const near=landmarks(s).filter(p=>!p.id.startsWith('r')&&(!d.outing||!p.id.startsWith('e'))&&p.id!==d.outing?.id&&p.id!=='t3'&&distance(p,s)<32&&!(p.id==='stable'&&d.gear.horse)&&!s.encounter&&!s.conversation);
+   const near=landmarks(s).filter(p=>p.id!=='sail'&&!p.id.startsWith('r')&&(!d.outing||!p.id.startsWith('e'))&&p.id!==d.outing?.id&&p.id!=='t3'&&distance(p,s)<32&&!(p.id==='stable'&&d.gear.horse)&&!s.encounter&&!s.conversation);
    for(const o of sprites)o.visible=false;
    near.forEach((p,i)=>{
      if(!sprites[i]){const m=person(0,0,'animal-horse-0',3);sprites.push(m);clickables.push(m);}

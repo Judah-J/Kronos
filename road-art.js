@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {height,distance,nodes} from './island.js?v=20261221-world1';
-import {kiln,trailStep,trailVisible,tracesOfHome} from './footprints.js?v=20261221-world1';
+import {height,distance,nodes} from './island.js?v=20261221-ship1';
+import {kiln,trailStep,trailVisible,tracesOfHome} from './footprints.js?v=20261221-ship1';
 const ink='#281b1b',slip='#b94e26',gold='#ffcf74',sea='#57b6b4';
 const band='<path fill="none" stroke="'+gold+'" stroke-width="3" d="M24 51h10v9h-5v-4h13v-5h10v9h-5v-4h13v-5h10v9h-5v-4h10"/>';
 const flame='<path fill="#ff7739" d="M48 62Q20 58 33 22L41 37Q55 18 47 4Q70 20 58 36L70 26Q79 58 48 62"/><path fill="#ffeb88" stroke="none" d="M50 59Q34 51 50 30Q67 51 50 59"/>';
@@ -23,6 +23,7 @@ const icons={
  bull:'<path d="M90 26Q81 36 70 27Q43 16 30 31L9 30 18 42 9 67 27 65 34 51 45 61 31 87H43L56 61 74 61 83 88H94L87 55Q99 42 90 26"/><path fill="'+gold+'" d="M24 36Q8 33 10 13Q16 25 35 24ZM42 29Q39 16 51 12L49 31Z"/><path stroke="'+gold+'" d="M14 52L22 50M44 43L55 34 76 43 67 52 58 44"/>',
  serpent:'<path d="M2 80Q29 23 55 65Q76 84 74 40L50 52 39 32 65 14Q103 35 89 75Q76 97 44 76Q22 61 2 80Z"/><path stroke="'+gold+'" d="M54 32L61 29M22 67Q35 54 56 76T83 49"/>',
  pillar:'<path fill="#c3845c" d="M24 25H76V79H24Z"/><path fill="#f6d69e" d="M18 7H82V25H18ZM14 81H86V95H14Z"/><path fill="none" stroke-width="4" d="M20 16H80M34 27V78M46 27V78M58 27V78M68 27V78M17 87H83"/>',
+ mended:jar.replace('M40 29L56 41 49 49 61 69','M40 29L56 41 49 49 61 69M47 33L51 29M47 42L51 45M53 54L58 52M57 63L62 62'),
  urn:jar,jar,boat,chest,bowl,lamp,fire:lamp+flame,forge:kilnBase,kiln:kilnBase+'<g transform="translate(20 49) scale(.6)">'+flame+'</g>',
  coal:flame,lit:lamp+flame,water:bowl+'<ellipse fill="'+sea+'" cx="50" cy="53" rx="30" ry="7"/>',
  shard:'<path fill="'+slip+'" stroke="'+gold+'" d="M25 35L75 31 84 64 47 85 19 62Z"/><path d="M25 49H76V63H25Z"/>'+band,
@@ -80,14 +81,18 @@ export function roadArt(scene,tex,clickables,shadow){
      kiln.forEach(([name,x,z],i)=>{
        if(i>d.kiln||Math.hypot(x-s.x,z-s.z)>27)return;
        const done=i<d.kiln,target=!done&&!a?{id:'r'+i,name,kind:'legend',x,z}:null;
-       draw(i===0?'jar':i===1?done?'spring':'bowl':done?'kiln':'forge',x,z,i===2?3.6:2.4,0,target);
+       draw(i===0?done?'mended':'jar':i===1?done?'spring':'bowl':done?'kiln':'forge',x,z,i===2?3.6:2.4,0,target);
        if(target)draw('prize',x,z,.76,(i===2?3.5:2.4)+.12*Math.sin(3*t));
        if(done){
-         if(!i)draw('print',x+1,z+.4,1.3);
+         if(!i){draw('print',x+1,z+.4,1.3);draw('bowl',x-1.22,z+.4,1.46);}
          if(i===1)for(let j=0;j<5;j++)draw('herb',x+Math.sin(j*2)*1.7,z+.7+.3*Math.cos(j),.86);
          if(i===2)for(const dx of [-1.8,1.8])draw('lit',x+dx,z+.2,2.1);
        }
      });
+     if(!a&&d.kiln===3&&distance(s,{x:kiln[2][1],z:kiln[2][2]})<26){
+       const x=kiln[2][1]+1.6,z=kiln[2][2]+1.8;
+       draw('boat',x,z,2.95,0,{id:'sail',name:'Try the sail',kind:'legend',x,z});
+     }
      if(a){
        const [point]=trailStep(a);
        for(const p of a.objects){

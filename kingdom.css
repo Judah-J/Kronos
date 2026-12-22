@@ -115,3 +115,16 @@ body:has(#realm[open]){overflow:hidden}
  .kr-cards canvas{width:27%}
  #kr-tools{align-items:flex-start}
 }
+
+#ps-slots button{text-align:left}
+#ps-slots small{display:block;margin-top:5px;color:#ebc997}
+#ps-slots button:hover small{color:inherit}
+#ps-objective{color:#ffe7ba}
+#resume-journey{width:min(480px,94vw);background:#211a16}
+#resume-journey .kr-sheet{width:100%;padding:clamp(18px,4vw,32px);border:0}
+#resume-journey h2{font-size:clamp(26px,6vw,36px);margin:0 0 12px}
+#resume-objective{font-size:19px;color:#ffdd9c}
+#resume-recovery{border-left:2px solid #c88651;padding-left:12px}
+#continue-journey{min-height:44px;margin-top:8px;padding:8px 18px;background:#efbb73;border:1px solid #ac7a48;color:#29180f;font-weight:700}
+.save-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#save-players{min-width:65px}

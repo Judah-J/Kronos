@@ -1,5 +1,5 @@
-import {keepClear,blocked} from './sites.js?v=20261221-world1';
-import {channel,widthAt,course,deck,footing} from './ridges.js?v=20261221-world1';
+import {keepClear,blocked} from './sites.js?v=20261221-ship1';
+import {channel,widthAt,course,deck,footing} from './ridges.js?v=20261221-ship1';
 
 // Coordinates are world units, +z is south. Door points face their lanes.
 export const plots=[

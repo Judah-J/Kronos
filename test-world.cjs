@@ -17,7 +17,7 @@ if(fixture)await p.route('**/engine.js?*',async route=>{
 await p.goto(process.env.KRONOS_URL||'http://localhost:8000/');
 await p.locator('[data-trial="'+(fixture?'heroic':'classic')+'"]').click();await p.locator('.skip').click();
 if(fixture){
- await p.reload();await p.locator('#pause').click();await p.getByRole('button',{name:'Difficulty · Heroic'}).click();
+ await p.reload();await p.locator('#continue-journey').click();await p.locator('#pause').click();await p.getByRole('button',{name:'Difficulty · Heroic'}).click();
  await p.locator('[data-trial="story"]').click();await p.locator('#pause').click();
  await p.getByRole('button',{name:'Difficulty · Story'}).click();await p.locator('[data-trial="classic"]').click();
 }

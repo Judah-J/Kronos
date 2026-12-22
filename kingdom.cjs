@@ -78,7 +78,7 @@ module.exports=async function kingdomChecks(p,mobile){
  await press('exit');await p.locator('#save-players').click();await p.locator('#ps-new input').fill('Another player');await p.locator('#ps-new button').click();
  await p.locator('[data-trial="classic"]').click();await p.locator('.skip').click();await p.locator('#codex').click();
  assert(!await p.locator('[data-act="kingdom"],[data-act="after"]').count(),'new player locked');
- await p.locator('#close').click();await p.reload();await p.locator('#codex').click();
+ await p.locator('#close').click();await p.reload();await p.locator('#continue-journey').click();await p.locator('#codex').click();
  assert(!await p.locator('[data-act="kingdom"]').count(),'locked after reload');
  console.log('Real walking, gathering, editing, recruiting, raids, player isolation, story lock and backups passed',mobile);
 };

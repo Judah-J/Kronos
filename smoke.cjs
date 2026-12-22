@@ -21,7 +21,7 @@ if(fixture)await p.route('**/engine.js?*',async route=>{
 await p.goto(process.env.KRONOS_URL||'http://localhost:8000/');
 await p.locator('[data-trial="'+(fixture?'heroic':'classic')+'"]').click();await p.locator('.skip').click();
 if(fixture){
- await p.reload();await p.locator('#pause').click();await p.getByRole('button',{name:'Difficulty · Heroic'}).click();
+ await p.reload();await p.locator('#continue-journey').click();await p.locator('#pause').click();await p.getByRole('button',{name:'Difficulty · Heroic'}).click();
  await p.locator('[data-trial="story"]').click();await p.locator('#pause').click();
  await p.getByRole('button',{name:'Difficulty · Story'}).click();await p.locator('[data-trial="classic"]').click();
 }
@@ -689,7 +689,7 @@ if(fixture){
  });console.log('Shield rhythm, cooling, recasting, pilot, sea rescue and shared hearth passed');
 }
 if(!fixture){
- await p.reload();await p.locator('#advance').waitFor();
+ await p.reload();await p.locator('#continue-journey').click();await p.locator('#advance').waitFor();
  await p.evaluate(async()=>{
   const ver=new URL(document.querySelector('script[src*="screen.js"]').src).search;
   const g=await import('./engine.js'+ver);

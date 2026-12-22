@@ -1,7 +1,7 @@
-import {expedition,order} from './contests.js?v=20261221-world1';
-import {athletics,sportRules} from './agon.js?v=20261221-world1';
-import {temples,games} from './legends.js?v=20261221-world1';
-import {hints} from './arena-games.js?v=20261221-world1';
+import {expedition,order} from './contests.js?v=20261221-ship1';
+import {athletics,sportRules} from './agon.js?v=20261221-ship1';
+import {temples,games} from './legends.js?v=20261221-ship1';
+import {hints} from './arena-games.js?v=20261221-ship1';
 const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'act',KeyE:'act',KeyC:'guard',KeyJ:'act'};
 const echoes=[
  'The tide rubbed away every name on the wall except one, carved above a child’s reach.',
@@ -11,6 +11,7 @@ const echoes=[
  'Lengths of linen knotted to the posts tell a sailor which way the air is moving.',
  'The last diver scratched a map of the air pockets inside a shell.'
 ];
+const sailRule='Steer through the gold markers to catch the wind. Row for a burst of speed.';
 const sportActions=['Jump','Draw','Spin','Throw','Run up','Punch','Gallop','Row'];
 const tileActions=['Use','Take / Horn','Turn','Speak','Jump / Take','Dive','Strike','Cut','Play'];
 function caption(m){
@@ -26,11 +27,14 @@ function caption(m){
  if(m.flash>0)return m.text;
  if(m.kind==='throw'||m.kind==='aim')return m.held?'Release · '+Math.round(m.power*100)+'% power':m.kind==='aim'?'Drag to aim or use ← →. Hold and release.':'Adjust with ↑ ↓. Hold and release near full power.';
  if(m.wind)return 'Guard or sidestep the rush!';
- return sportRules[m.i];
+ return m.practice?sailRule:sportRules[m.i];
 }
 function tally(m){
  if(m.kind==='tiles')return (m.rooms>1?'Hall '+(m.room+1)+' / '+m.rooms+'    ·    ':'')+m.points+' / '+m.goal+(m.q===5?'    ·    Air '+Math.ceil(m.air):m.q===6?'    ·    Health '+m.hp:'');
- if(m.kind==='race')return Math.floor(m.dist)+' / 90 m   ·   '+m.points+' gates   ·   '+Math.round(Math.abs(m.dist-m.theirs))+' m '+(m.dist>=m.theirs?'ahead':'behind');
+ if(m.kind==='race'){
+   const progress=Math.min(m.finish,Math.floor(m.dist))+' / '+m.finish+' m   ·   '+m.points+' gates';
+   return m.practice?progress:progress+'   ·   '+Math.round(Math.abs(m.dist-m.theirs))+' m '+(m.dist>=m.theirs?'ahead':'behind');
+ }
  if(m.kind==='duel')return m.i===3?'Keep inside the white ring':'Health '+m.hp+'   ·   Rival '+Math.max(m.enemy,0);
  if(m.kind==='aim')return m.shots+' / 5 arrows   ·   '+m.points+' / 8 points';
  return Math.round(m.tilt)+'°    ·    '+m.shots+' / 2 throws    ·    '+m.points+' / '+(m.i===4?90:70)+' m';
@@ -53,15 +57,18 @@ export function festival(stage,game,venue,cue,resize){
    clear();round=null;
    root.hidden=true;root.replaceChildren();stage.classList.remove('in-field');
    document.querySelectorAll('[data-standby]').forEach(el=>{el.inert=false;delete el.dataset.standby;});
+   game.checkpointTrial(null);
    resize();game.pause(false);stage.focus({preventScroll:true});
    if(stage.getBoundingClientRect().top<0)stage.scrollIntoView({block:'center'});
  }
  function launch(id){
    clear();
    game.leaveTrail();game.pause(true);
-   const s=game.getState(),i=Number(id[1]),sport=id[0]==='g',gear=s.deeds.legends.gear;
-   const title=({t:temples[i]?.[0],g:games[i]?.[0],s:i===2?'Beneath the waterfall':'The lost hymn',v:['Shell island','The sea serpent','Cave of pearls','Fisher’s isle'][i]})[id[0]];
-   const sim=sport?athletics(i,gear):expedition(id,gear),{m}=sim;
+   const practice=id==='sail';
+   const s=game.getState(),i=practice?7:Number(id[1]),sport=practice||id[0]==='g',gear=s.deeds.legends.gear;
+   const title=practice?'The potter’s skiff':({t:temples[i]?.[0],g:games[i]?.[0],s:i===2?'Beneath the waterfall':'The lost hymn',v:['Shell island','The sea serpent','Cave of pearls','Fisher’s isle'][i]})[id[0]];
+   const sim=sport?athletics(i,gear,practice):expedition(id,gear),{m}=sim;
+   game.checkpointTrial(title);
    round={id,s,sim,title,keys:new Set(),started:false,done:false};
    let actions=sport?sportActions[i]:tileActions[m.q];
    const guard=m.kind==='duel'||m.q===6;
@@ -72,8 +79,8 @@ export function festival(stage,game,venue,cue,resize){
      '<div class="field-actions">'+(guard?'<button data-play="guard">Guard <kbd>C</kbd></button>':'')+
      '<button data-play="act">'+actions+' <kbd>Space</kbd></button></div>';
    get('b').textContent=title;get('small').textContent=tally(m);get('#back-play').onclick=leave;
-   get('strong').textContent=sport?'Against '+games[i][1]+'  ·  Move or act to begin':id[0]==='t'?echoes[i]:'Move or act to begin';
-   get('.field-help span').textContent=sport?sportRules[i]:hints[m.q];
+   get('strong').textContent=practice?'Move or row to launch':sport?'Against '+games[i][1]+'  ·  Move or act to begin':id[0]==='t'?echoes[i]:'Move or act to begin';
+   get('.field-help span').textContent=practice?sailRule:sport?sportRules[i]:hints[m.q];
    stage.classList.add('in-field');root.hidden=false;
    for(let branch=stage;branch.parentElement&&branch!==document.body;branch=branch.parentElement){
      for(const el of branch.parentElement.children)if(el!==branch&&!el.inert&&el.matches('nav,header,footer,section,div,main,button,aside')){
@@ -136,8 +143,9 @@ export function festival(stage,game,venue,cue,resize){
      const meter=get('meter');meter.hidden=!m.held;meter.value=m.power||0;
      if(m.won||m.lost){
        round.done=true;clear();meter.hidden=true;
-       update('strong',m.won?'Victory · '+m.won:'Try again');
-       update('.field-help span',m.won?game.prize(id,m.won):m.lost);
+       game.checkpointTrial(null);
+       update('strong',m.won?(m.practice?'Back in harbor':'Victory · '+m.won):'Try again');
+       update('.field-help span',m.won?(m.practice?'Your sail is ready. It will give the story skiff extra speed.':game.prize(id,m.won)):m.lost);
        get('.directions').remove();get('.field-actions').innerHTML='<button id="retry-play">Play again</button>';
        get('#retry-play').onclick=()=>launch(id);get('#back-play').textContent='Return';
      }

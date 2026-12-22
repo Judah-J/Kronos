@@ -1,25 +1,25 @@
-import {kiln,beginTrail,advanceTrail,beginMarks,tracesOfHome} from './footprints.js?v=20261221-world1';
-import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20261221-world1';
-import {newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261221-world1';
-import {voyages,sailingRoute} from './voyages.js?v=20261221-world1';
-import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261221-world1';
-import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261221-world1';
-import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261221-world1';
-import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261221-world1';
-import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261221-world1';
-import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261221-world1';
-import {freshChart,survey,charted} from './survey.js?v=20261221-world1';
-import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261221-world1';
-import {lampScene,marks as storiesInStone} from './lamps.js?v=20261221-world1';
-import {inhabitants,homeSites,season} from './seasons.js?v=20261221-world1';
-import {tales,eligible,award} from './tales.js?v=20261221-world1';
-import {decisions} from './drama.js?v=20261221-world1';
-import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261221-world1';
-import './story.js?v=20261221-world1';
-import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261221-world1';
-import {answer,winTrophy,inDanger,restoreKeepsakes} from './valor.js?v=20261221-world1';
-import {trials,breakGuard,unleash,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261221-world1';
-import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261221-world1';
+import {kiln,beginTrail,advanceTrail,beginMarks,tracesOfHome} from './footprints.js?v=20261221-ship1';
+import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20261221-ship1';
+import {newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261221-ship1';
+import {voyages,sailingRoute} from './voyages.js?v=20261221-ship1';
+import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261221-ship1';
+import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261221-ship1';
+import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261221-ship1';
+import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261221-ship1';
+import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261221-ship1';
+import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261221-ship1';
+import {freshChart,survey,charted} from './survey.js?v=20261221-ship1';
+import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261221-ship1';
+import {lampScene,marks as storiesInStone} from './lamps.js?v=20261221-ship1';
+import {inhabitants,homeSites,season} from './seasons.js?v=20261221-ship1';
+import {tales,eligible,award} from './tales.js?v=20261221-ship1';
+import {decisions} from './drama.js?v=20261221-ship1';
+import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261221-ship1';
+import './story.js?v=20261221-ship1';
+import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261221-ship1';
+import {answer,winTrophy,inDanger,restoreKeepsakes} from './valor.js?v=20261221-ship1';
+import {trials,breakGuard,unleash,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261221-ship1';
+import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261221-ship1';
 const {chapters,figures}=window.CronusStory;
 const newDeeds=()=>({legends:freshLegend(),chaptersWon:0,isles:newIsles(),traces:0,flame:0,wing:0,glimmer:0,lit:false,storm:false,harvest:false,echoes:0,...newRooms(),thought:newReflections(),reign:newReign(),chart:freshChart(),signed:[false,false,false],lamps:0,quality:{},answers:{},traits:{},discoveries:{},tales:{},history:[],seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
 const range=2.75, regrow=55000;
@@ -30,6 +30,7 @@ const keys=new Set(), state={chapter:0,beat:0,actor:'kronos',x:spawn.x,z:spawn.z
 setTerrainState(state);
 let route=[],intent=null, moving=false,facing=1,elapsed=0,savedAt=0,dirty=false,anim=0,actionEffect=null,nearest=null;
 let hooks={},gesture=null,attackReady=0,invulnerableUntil=0,strike=null,powerReady=0,hiddenUntil=0,windUntil=0,chargeReady=0,rush=null;
+let fieldCheckpoint=null;
 let encounter=null, held=null, dodgeUntil=0, dodgeReady=0, counterUntil=0, jump=null;
 let freeze=0, shake=0, velocity=0, heading={x:1,z:0};
 const crowned=()=>state.chapter>0||state.beat>=4;
@@ -37,6 +38,7 @@ const hasTrophy=id=>!!state.deeds.legends.trophies?.[id];
 const quality=id=>state.deeds.quality[id]||0;
 export const maxHealth=()=>5+Number(!!state.deeds.legends?.seals[3])+(state.deeds.isles.forged==='clasp'?2:0)+(count('cloak')?2+(quality('cloak')?1:0):0)+(crowned()?1:0)+count('heart');
 function resetMotion(){
+  fieldCheckpoint=null;
   encounter=null; held=null; jump=null; rush=null; strike=null;
   freeze=shake=velocity=dodgeUntil=dodgeReady=counterUntil=attackReady=invulnerableUntil=0;
   keys.clear();
@@ -76,7 +78,9 @@ function impact(){
 }
 function startFight(kind,p){
   stopTravel();
-  encounter=beginEncounter(kind,{...p,id:kind==='boar'?'arena':step()?.place},state.difficulty);
+  const fight=beginEncounter(kind,{...p,id:kind==='boar'?'arena':step()?.place},state.difficulty);
+  saveCheckpoint({kind:'battle',name:fight.name});
+  encounter=fight;
   powerReady=0;
   if(kind==='typhon'){
     // Leave room for the wings and for the first dodge, independent of camera yaw.
@@ -211,11 +215,22 @@ function syncBarrier(){
 }
 function changed(){survey(state);syncBarrier();dirty=true;hooks.change?.(getState());}
 function tell(text){hooks.notice?.(text);}
-function save(){
+function saveCheckpoint(activity=null){
+  dirty=true;
+  return save(activity);
+}
+export function checkpointTrial(name){
+  fieldCheckpoint=name?{kind:'trial',name}:null;
+  saveCheckpoint();
+}
+export function resumeActivity(){return savedJourney?.interrupted;}
+function save(activity=null){
   if(!dirty||state.replay||encounter||state.deeds.reign.route||jump)return;
-  savedJourney=structuredClone({difficulty:state.difficulty,clock:elapsed,chapter:state.chapter,beat:state.beat,actor:state.actor,x:state.x,z:state.z,inventory:state.inventory,depleted:state.depleted,angle:state.angle,zoom:state.zoom,version:2,aboard:state.aboard,port:state.port,intro:state.intro,vitality:state.vitality,wildlife:state.wildlife,edict:state.edict,deeds:state.deeds});
+  const outing=state.deeds.legends.outing;
+  const interrupted=activity||fieldCheckpoint||(outing?{kind:'trail',name:outing.name}:null);
+  savedJourney=structuredClone({interrupted,difficulty:state.difficulty,clock:elapsed,chapter:state.chapter,beat:state.beat,actor:state.actor,x:state.x,z:state.z,inventory:state.inventory,depleted:state.depleted,angle:state.angle,zoom:state.zoom,version:2,aboard:state.aboard,port:state.port,intro:state.intro,vitality:state.vitality,wildlife:state.wildlife,edict:state.edict,deeds:state.deeds});
   dirty=false;savedAt=elapsed;
-  hooks.checkpoint?.(savedJourney);
+  return hooks.checkpoint?.(savedJourney)!==false;
 }
 function restore(){
   const data=savedJourney?structuredClone(savedJourney):{};
@@ -273,10 +288,7 @@ export function ferry(id){
   if(!relocate(docks[id].land)){state.port=prev;return false;}
   hooks.cue?.('creak');reward('Passage with the pilot · '+ports[id]);return true;
 }
-export function saveNow(){
- if(!state.replay){dirty=true;save();}
- return !!savedJourney;
-}
+export function saveNow(){return !state.replay&&!!saveCheckpoint();}
 export function loadJourney(data){
  if(data&&data.version!==2)throw Error('Unknown journey');
  savedJourney=data||null;
@@ -286,11 +298,11 @@ export function loadJourney(data){
 }
 export function start(callbacks,data){
   savedJourney=data||null;hooks=callbacks;restore();refreshNear();changed();
-  window.addEventListener('pagehide',save);
+  window.addEventListener('pagehide',()=>save());
   window.addEventListener('blur',()=>{held=null;keys.clear();save();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){held=null;keys.clear();save();}});
 }
-export function pause(value){state.paused=value;held=null;keys.clear();moving=false;if(value)save();}
+export function pause(value,persist=true){state.paused=value;held=null;keys.clear();moving=false;if(value&&persist)save();}
 export function keyMove(key,pressed){if(key==='attack'){
     if(pressed&&!state.paused){if(held===null)held=elapsed;}
     else if(!pressed&&held!==null){
@@ -1909,7 +1921,10 @@ const trailFX={
    if(!i)give('provisions',2);
    if(i===2){d.gear.sail=true;give('silver',8);}
    log(state,title+' · '+reward,2);refreshNear();changed();hooks.cue?.('relic');
-   witness(i===2?'potter':state.actor,kiln[i][4]+'  ◆  '+reward+' · +2 renown');
+   const words=kiln[i][4]+'  ◆  '+reward+' · +2 renown';
+   if(i===2&&!hooks.atlas){
+     hooks.prompt('potter',words+' Take my skiff around the harbor. See what that sail can do.',['Try the sail','Stay ashore'],choice=>{if(!choice)hooks.trial('sail');});
+   }else witness(state.actor,words);
    save();
  }
 };
@@ -2027,6 +2042,7 @@ export function legend(action,id){
  stopTravel();
  const i=Number(id[1]),type=id[0];
  if(id==='games')return hooks.legend?.('Games');
+ if(id==='sail')return hooks.atlas?tell('Try the sail in 3D mode'):hooks.trial('sail');
  if(id==='stable'){
    if(!d.gear.horse&&!count('grain')&&!count('provisions'))return tell('Bring barley or provisions to tame her');
    if(!d.gear.horse){taken(count('grain')?'grain':'provisions',1);log(s,'Tamed the bay mare',2);}

@@ -11,13 +11,19 @@ export const sportRules=[
  'Steer between posts. Gallop through gold arches and dodge barricades.',
  'Steer clear of reefs. Row through gold arches to catch the wind.'
 ];
-export function athletics(i,gear={}){
+export function athletics(i,gear={},practice=false){
  const kind=['race','aim','throw','duel','throw','duel','race','race'][i];
  const m={kind,i,x:0,z:0,time:0,points:0,cool:0,boost:0,lift:0,shots:0,aim:0,target:0,
    tilt:32,power:0,held:false,charge:0,dist:0,theirs:0,hp:5,enemy:6,guard:0,punch:0,flash:0,wait:0};
  const say=(words,sound='relic')=>{m.text=words;m.flash=1.3;m.sound=sound;};
  if(kind==='race'){
    m.track=Array.from({length:13},(_,n)=>({dist:10+6*n,x:[0,3,3,0,-3,-3,3,0,0,-3,3,3,0][n],gold:n%3!==1}));
+   m.practice=practice;
+   m.finish=practice?42:90;
+   if(practice)m.track=[
+     {dist:8,x:0,gold:true},{dist:17,x:2.7,gold:true},
+     {dist:26,x:2.7,gold:false},{dist:35,x:-2.7,gold:true}
+   ];
    m.z=4.3;
  }else if(kind==='duel'){
    Object.assign(m,{x:-2.6,foe:{x:2.4,z:0},cycle:0,stun:0,face:1});
@@ -65,7 +71,7 @@ export function athletics(i,gear={}){
      m.x=limit(m.x+u*dt*(i===6?7:6.3),-4.6,4.6);
      const pace=i===6?7.4:6;
      m.dist+=dt*pace*(.95+(m.boost>0?(i===0?.11:.25):0)+(i===7&&gear.sail?.05:0));
-     m.theirs+=dt*pace*(1.105+.06*Math.sin(m.time*1.85));
+     if(!practice)m.theirs+=dt*pace*(1.105+.06*Math.sin(m.time*1.85));
      for(const p of m.track)if(!p.used&&m.dist>=p.dist){
        p.used=true;
        if(Math.abs(p.x-m.x)>1.35)continue;
@@ -73,8 +79,8 @@ export function athletics(i,gear={}){
        else if(m.lift<.48){m.dist-=3;say('Clipped!','flint');}
        else{m.dist+=.7;say('Clear!');}
      }
-     if(m.dist>=90)m.won=Math.round(10000/m.time)+20*m.points;
-     else if(m.theirs>=90)m.lost='Your rival crossed first. Steer into the gold arches and use your burst.';
+     if(m.dist>=m.finish)m.won=Math.round(10000/m.time)+20*m.points;
+     else if(!practice&&m.theirs>=m.finish)m.lost='Your rival crossed first. Steer into the gold arches and use your burst.';
    }else if(kind==='duel'){
      const b=m.foe;
      m.guard-=dt;m.punch-=dt;m.stun-=dt;

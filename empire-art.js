@@ -1,8 +1,8 @@
-import {cutout} from './cutouts.js?v=20261221-world1';
+import {cutout} from './cutouts.js?v=20261221-ship1';
 import * as T from './vendor/three.module.min.js';
-import {places,height} from './island.js?v=20261221-world1';
-import {ventures,availableVenture,incidents,road} from './reign.js?v=20261221-world1';
-import {depthSites,origin,radar,deep} from './depth.js?v=20261221-world1';
+import {places,height} from './island.js?v=20261221-ship1';
+import {ventures,availableVenture,incidents,road} from './reign.js?v=20261221-ship1';
+import {depthSites,origin,radar,deep} from './depth.js?v=20261221-ship1';
 
 const ink=0x281f21,bronze=0xc66b36,cream=0xe1c38d,red=0xaf3b25,gold=0xffc864,sea=0x54cfca;
 const group=parent=>{const g=new T.Group();parent.add(g);return g;};

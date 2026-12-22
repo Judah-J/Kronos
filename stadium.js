@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {lead,appearance} from './figures.js?v=20261221-world1';
-import {paint} from './road-art.js?v=20261221-world1';
+import {lead,appearance} from './figures.js?v=20261221-ship1';
+import {paint} from './road-art.js?v=20261221-ship1';
 
 const gold=0xffcf75,ivory=0xffedbe,night=0x281e22,red=0xbc4e2b,teal=0x468383;
 const step=1.62;
@@ -195,7 +195,7 @@ export function stadium(renderer,tex){
          art('prize',p.x,z,1,.93,.5);
        }else{shadow(p.x,z,1.37);art(m.i===7?'rock':'hurdle',p.x,z,1.43,2.78);}
      }
-     if(m.dist>78)floor('plane',0,m.z+m.dist-90,12,.21,ivory);
+     if(m.dist>m.finish-12)floor('plane',0,m.z+m.dist-m.finish,12,.21,ivory);
      const racer=(x,z,player)=>{
        if(z< -8||z>8)return;
        if(m.i===7)art('boat',x,z,2.28,2.86);
@@ -206,7 +206,8 @@ export function stadium(renderer,tex){
        }else athlete(player?hero:'watchman',x,z,false,true,2.33,player?m.lift:0);
        ring(x,z,1.12,player?ivory:red);
      };
-     racer(2.3+Math.sin(m.time)*1.6,m.z+m.dist-m.theirs,false);racer(m.x,m.z,true);
+     if(!m.practice)racer(2.3+Math.sin(m.time)*1.6,m.z+m.dist-m.theirs,false);
+     racer(m.x,m.z,true);
    }else if(m.kind==='duel'){
      floor('disc',0,0,5.35,5.35,0x975538,.84);ring(0,0,5.35,ivory);ring(0,0,4.92,gold);ring(0,0,1.43,gold);
      const b=m.foe;

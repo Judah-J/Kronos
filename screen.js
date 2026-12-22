@@ -1,32 +1,32 @@
-import {festival} from './festival.js?v=20261221-world1';
-import {trailStep,trailTotal} from './footprints.js?v=20261221-world1';
-import {counterHint,trophies} from './valor.js?v=20261221-world1';
-import {journal} from './journal.js?v=20261221-world1';
-import {gift as learnedGift} from './legends.js?v=20261221-world1';
-import {heading as pondering,grove,nextStop} from './judah.js?v=20261221-world1';
-import {duelCue} from './duel-audio.js?v=20261221-world1';
-import {deep,deepHint,titles} from './depth.js?v=20261221-world1';
-import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261221-world1';
-import {makeScore} from './score.js?v=20261221-world1';
-import {indoors,palace,roomSites} from './districts.js?v=20261221-world1';
-import {season} from './seasons.js?v=20261221-world1';
-import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261221-world1';
-import {traces,crossing} from './hymn.js?v=20261221-world1';
-import {tales,eligible} from './tales.js?v=20261221-world1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261221-world1';
-import {scene,decisions,dawn,opening,later} from './drama.js?v=20261221-world1';
-import {hallAt,clues,underground} from './vaults.js?v=20261221-world1';
-import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261221-world1';
-import {grades,playCraft} from './crafting.js?v=20261221-world1';
-import {trials} from './combat.js?v=20261221-world1';
-import {portrait,appearance,lead} from './figures.js?v=20261221-world1';
-import * as game from './engine.js?v=20261221-world1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261221-world1';
-import {savePlayers} from './keeper.js?v=20261221-world1';
-import {kingdoms} from './kingdom.js?v=20261221-world1';
-import {createView} from './view.js?v=20261221-world1';
-import {charted,bearing} from './survey.js?v=20261221-world1';
-import {drawMap} from './map.js?v=20261221-world1';
+import {festival} from './festival.js?v=20261221-ship1';
+import {trailStep,trailTotal} from './footprints.js?v=20261221-ship1';
+import {counterHint,trophies} from './valor.js?v=20261221-ship1';
+import {journal} from './journal.js?v=20261221-ship1';
+import {gift as learnedGift} from './legends.js?v=20261221-ship1';
+import {heading as pondering,grove,nextStop} from './judah.js?v=20261221-ship1';
+import {duelCue} from './duel-audio.js?v=20261221-ship1';
+import {deep,deepHint,titles} from './depth.js?v=20261221-ship1';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261221-ship1';
+import {makeScore} from './score.js?v=20261221-ship1';
+import {indoors,palace,roomSites} from './districts.js?v=20261221-ship1';
+import {season} from './seasons.js?v=20261221-ship1';
+import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261221-ship1';
+import {traces,crossing} from './hymn.js?v=20261221-ship1';
+import {tales,eligible} from './tales.js?v=20261221-ship1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261221-ship1';
+import {scene,decisions,dawn,opening,later} from './drama.js?v=20261221-ship1';
+import {hallAt,clues,underground} from './vaults.js?v=20261221-ship1';
+import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261221-ship1';
+import {grades,playCraft} from './crafting.js?v=20261221-ship1';
+import {trials} from './combat.js?v=20261221-ship1';
+import {portrait,appearance,lead} from './figures.js?v=20261221-ship1';
+import * as game from './engine.js?v=20261221-ship1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261221-ship1';
+import {savePlayers} from './keeper.js?v=20261221-ship1';
+import {kingdoms} from './kingdom.js?v=20261221-ship1';
+import {createView} from './view.js?v=20261221-ship1';
+import {charted,bearing} from './survey.js?v=20261221-ship1';
+import {drawMap} from './map.js?v=20261221-ship1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.CronusStory;
@@ -376,12 +376,51 @@ function chooseTrial(){
  };
  challenge.showModal();challenge.querySelector('[data-trial="'+game.getState().difficulty+'"]').focus({preventScroll:true});
 }
-function returnToStory(){
+const resumeDialog=document.createElement('dialog');
+resumeDialog.id='resume-journey';
+resumeDialog.setAttribute('aria-labelledby','resume-chapter');
+resumeDialog.innerHTML='<div class="kr-sheet"><h2 id="resume-chapter"></h2><p id="resume-objective"></p><p id="resume-recovery" hidden></p><button id="continue-journey" class="kr-gold">Continue</button></div>';
+$('#game').append(resumeDialog);
+const saveLabel=$('#save-players');
+const saveAnnouncement=document.createElement('span');
+saveAnnouncement.className='save-announcement';
+saveAnnouncement.setAttribute('role','status');
+saveLabel.after(saveAnnouncement);
+let saveMessageTimer;
+function announceSave(){
+ saveLabel.textContent='Saved ✓';
+ saveAnnouncement.textContent='Journey saved on this device';
+ clearTimeout(saveMessageTimer);
+ saveMessageTimer=setTimeout(()=>{saveLabel.textContent='Saves';saveAnnouncement.textContent='';},2400);
+}
+function describeSave(story){
+ const chapter=chapters[story.chapter];
+ const title='Chapter '+numerals[story.chapter]+' · '+chapter.title;
+ const objective=story.objective||chapter.beats[story.beat]?.label||(story.chapter===7?'Read the ending':'Begin the next chapter');
+ return title+'  /  '+objective;
+}
+function continueJourney(){
+ const s=game.getState(),chapter=chapters[s.chapter],activity=game.resumeActivity();
+ $('#resume-chapter').textContent='Chapter '+numerals[s.chapter]+' · '+chapter.title;
+ $('#resume-objective').textContent=$('#objective').textContent;
+ const recovery=$('#resume-recovery');
+ recovery.hidden=!activity;
+ if(activity){
+   const type=activity.kind==='battle'?'battle':activity.kind==='trial'?'challenge':'side quest';
+   recovery.textContent=activity.name+' will restart when you enter the '+type+' again. You’ll return to your checkpoint.';
+ }
+ game.pause(true,false);
+ resumeDialog.onclose=()=>{game.pause(false);stage.focus({preventScroll:true});};
+ $('#continue-journey').onclick=()=>resumeDialog.close();
+ resumeDialog.showModal();
+}
+function returnToStory(fromBoot=false){
  lastMap=0;lastNear=null;update(game.getState());
  if(players.unlocked()&&realm.reload())game.pause(true);
  else if(!game.getState().intro)chooseTrial();
+ else if(fromBoot)continueJourney();
 }
-const players=savePlayers({game,afterSwitch:returnToStory,notice});
+const players=savePlayers({game,afterSwitch:returnToStory,notice,saved:announceSave,describe:describeSave});
 $('#save-players').onclick=()=>players.open();
 const realm=kingdoms({players,cue,icon,victory:()=>game.complete()&&!game.getState().replay,canBring:game.cargo,deliver:game.sendCargo,toggleSound:()=>$('#sound').click(),
  leave:()=>{game.pause(false);lastMap=0;stage.focus({preventScroll:true});if(!game.getState().intro)chooseTrial();}
@@ -583,7 +622,7 @@ $('#pause').onclick=pausePanel;$('#action').onclick=()=>{game.interact();if(!pan
 $('#turn-left').onclick=()=>game.camera(-Math.PI/4);$('#turn-right').onclick=()=>game.camera(Math.PI/4);$('#zoom-out').onclick=()=>game.camera(0,-.15);$('#zoom-in').onclick=()=>game.camera(0,.15);
 $('#expand').onclick=async()=>{const main=$('#game');if(document.fullscreenElement)await document.exitFullscreen();else if(main.classList.contains('expanded'))main.classList.remove('expanded');else try{await main.requestFullscreen();}catch{main.classList.add('expanded');}stage.focus({preventScroll:true});};
 window.addEventListener('keydown',e=>{
-  if(challenge.open||players.visible()||realm.active()||!work.hidden)return;
+  if(challenge.open||resumeDialog.open||players.visible()||realm.active()||!work.hidden)return;
   if(!conversation.hidden){
     if(e.code==='Escape'){e.preventDefault();if(!state.intro)conversation.querySelector('.skip')?.click();else if(state.chapter===5&&game.atEnd())handoff();else leaveConversation();}
     return;
@@ -763,9 +802,9 @@ const book=journal({atlas:view.isAtlas,launch:view.venue?field.launch:null,game,
 $('#legends').onclick=()=>book.open();
 const blessing=document.createElement('button');
 blessing.id='blessing';blessing.hidden=true;blessing.onclick=game.invoke;moves.append(blessing);
-game.start({atlas:view.isAtlas,legend:book.open,trial:book.trial,checkpoint:players.checkpoint,reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
+game.start({atlas:view.isAtlas,legend:book.open,trial:book.trial,checkpoint:story=>players.checkpoint({...story,objective:$('#objective').textContent}),reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
  actions:[['Lead with '+nameOf(id),()=>{game.selectActor(chapters[state.chapter].cast.indexOf(id));leaveConversation();}],['Stay here',leaveConversation]]} )},players.active().story);
-if(!players.boot())returnToStory();
+if(!players.boot())returnToStory(true);
 let previous=performance.now(),lastLabels='',lastRegion='';
 function loop(now){
   const dt=Math.min(.09,Math.max(0,(now-previous)/1000));previous=now;

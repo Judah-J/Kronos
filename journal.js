@@ -1,10 +1,10 @@
-import {kiln,tracesOfHome} from './footprints.js?v=20261221-world1';
-import {technique,trophies} from './valor.js?v=20261221-world1';
-import {paths,lore,renown,giftKey,temples,games,calls,clockName,fittings,secrets,landmarks} from './legends.js?v=20261221-world1';
-import {pottery} from './amphora.js?v=20261221-world1';
-import {distance,landAt} from './island.js?v=20261221-world1';
-import {rescue} from './coasts.js?v=20261221-world1';
-import {startTrial} from './arena-games.js?v=20261221-world1';
+import {kiln,tracesOfHome} from './footprints.js?v=20261221-ship1';
+import {technique,trophies} from './valor.js?v=20261221-ship1';
+import {paths,lore,renown,giftKey,temples,games,calls,clockName,fittings,secrets,landmarks} from './legends.js?v=20261221-ship1';
+import {pottery} from './amphora.js?v=20261221-ship1';
+import {distance,landAt} from './island.js?v=20261221-ship1';
+import {rescue} from './coasts.js?v=20261221-ship1';
+import {startTrial} from './arena-games.js?v=20261221-ship1';
 const tabs=['Island','Gifts','Games','Duels','Travel','Secrets','Pottery'];
 const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const button=(id,str,disabled=false)=>'<button data-legend="'+id+'" '+(disabled?'disabled':'')+'>'+str+'</button>';
@@ -27,7 +27,7 @@ export function journal({game,show,dismiss,panel,cue,notice,players,codex,atlas,
      body='<p>Island time · '+clockName(d.t)+' · The calls below pass with time. They return on a later day.</p>';
      if(!atlas){
        const n=d.kiln;
-       body+=card('The potters’ road · '+n+'/3',n<3?kiln[n][3]:'Two lights burn beside the boatyard.',n<3?walk('r'+n):'');
+       body+=card('The potters’ road · '+n+'/3',n<3?kiln[n][3]:'Two lights burn beside the boatyard.',n<3?walk('r'+n):walk('sail','Try the sail'));
        for(let j=0;j<n;j++)body+='<details><summary>'+kiln[j][0]+'</summary><p>'+kiln[j][4]+'</p></details>';
      }
      body+='<h3>The quarry family · '+Object.keys(tracesOfHome).filter(k=>d.scraps[k]).length+' / 4</h3>';

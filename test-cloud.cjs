@@ -33,6 +33,7 @@ const assert=require('node:assert/strict');
  assert.ok(original[0]>0);
  await a.waitForFunction(()=>document.querySelector('#ps-status').textContent.includes('Synced'));
  await a.reload();await a.waitForFunction(()=>document.querySelector('#ps-status').textContent.includes('Synced'));
+ await a.locator('#continue-journey').click();
  assert.deepEqual(await read(a),original);
  const b=await device('A');await sign(b);assert.deepEqual(await read(b),original);
  await b.locator('#save-players').click();await b.locator('#ps-auth').click();
