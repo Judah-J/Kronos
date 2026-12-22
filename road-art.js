@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {height,distance,nodes,places} from './island.js?v=20261222-tide1';
-import {kiln,trailStep,trailVisible,tracesOfHome} from './footprints.js?v=20261222-tide1';
+import {height,distance,nodes,places} from './island.js?v=20261222-loom2';
+import {kiln,trailStep,trailVisible,tracesOfHome} from './footprints.js?v=20261222-loom2';
 const ink='#281b1b',slip='#b94e26',gold='#ffcf74',sea='#57b6b4';
 const band='<path fill="none" stroke="'+gold+'" stroke-width="3" d="M24 51h10v9h-5v-4h13v-5h10v9h-5v-4h13v-5h10v9h-5v-4h10"/>';
 const flame='<path fill="#ff7739" d="M48 62Q20 58 33 22L41 37Q55 18 47 4Q70 20 58 36L70 26Q79 58 48 62"/><path fill="#ffeb88" stroke="none" d="M50 59Q34 51 50 30Q67 51 50 59"/>';

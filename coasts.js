@@ -7,7 +7,7 @@ export const ports={main:'Trident Cove',east:'Crete',west:'Cyclopes’ Isle',lam
 export const shoreSites={
  shields:['Shield Terrace','east',128,101,'Play the shields'],
  springBowl:['Shepherd’s Spring','east',122,122,'Drink at the spring'],
- pouring:['The Red Mouth','west',-133,96,'Lift the casting'],
+ pouring:['The Red Mouth','west',-133,96,'Pour the bronze'],
  quench:['Saltwater Foundry','west',-133,117,'Temper the bronze'],
  lanternHill:['Hill of the Heron','lamps',-21,126,'Turn the hill lamp'],
  southLens:['Dolphin Point','lamps',-6,137,'Turn the sea lamp'],
@@ -81,5 +81,5 @@ export function shoreHint(s){
  }
  if(id==='shields')return ['Answer the Curetes','Follow the ridge to Shield Terrace'];
  if(id==='springBowl')return ['Drink at the spring','South of the bronze shields'];
- if(id==='pouring')return ['Temper a casting','Climb to the Red Mouth'];
+ if(id==='pouring')return ['Pour the bronze','Follow the path to the Red Mouth'];
 }

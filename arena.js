@@ -1,11 +1,11 @@
-import {cutout,sheet} from './cutouts.js?v=20261222-tide1';
-import {hymnArt,typhonPortrait} from './storm-art.js?v=20261222-tide1';
-import {makeTells} from './duel-art.js?v=20261222-tide1';
-import {installHalls} from './halls-art.js?v=20261222-tide1';
+import {cutout,sheet} from './cutouts.js?v=20261222-loom2';
+import {hymnArt,typhonPortrait} from './storm-art.js?v=20261222-loom2';
+import {makeTells} from './duel-art.js?v=20261222-loom2';
+import {installHalls} from './halls-art.js?v=20261222-loom2';
 import * as T from './vendor/three.module.min.js';
-import {height,skyRing,places} from './island.js?v=20261222-tide1';
+import {height,skyRing,places} from './island.js?v=20261222-loom2';
 
-import {appearance} from './figures.js?v=20261222-tide1';
+import {appearance} from './figures.js?v=20261222-loom2';
 export function arenaArt(scene,person,tex,shadow){
   function mesh(geometry,color,alpha=1){
     const o=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:alpha<1,opacity:alpha,side:T.DoubleSide}));
@@ -30,7 +30,7 @@ export function arenaArt(scene,person,tex,shadow){
   const boss=person(0,0,'ouranos',5);
   const tells=makeTells(scene,person),motion=matchMedia('(prefers-reduced-motion: reduce)');
   const updateHalls=installHalls(scene,person);
-  const guards=Array.from({length:4},()=>({soldier:person(0,0,'watchman',3.4),field:ring(0xffb450,.7)}));
+  const guards=Array.from({length:6},()=>({soldier:person(0,0,'watchman',3.4),field:ring(0xffb450,.7)}));
   const reeds=Array.from({length:24},(_,i)=>{
     const o=mesh(new T.ConeGeometry(.15,1.55,5),i%2?0x827737:0xc29346);
     const x=places.boatyard.x+2.75*Math.cos(i*2.4),z=places.boatyard.z+2.75*Math.sin(i*2.4);
@@ -72,8 +72,10 @@ export function arenaArt(scene,person,tex,shadow){
       const {x,z}=guard;
       soldier.position.set(x,height(x,z),z);
       field.position.set(x,height(x,z)+.08,z);
-      field.material.color.set(s.decoy?0x8effdd:0xff9540);
-      field.scale.setScalar(2.9);
+      field.material.color.set(guard.lured?0x80ecf5:0xff4335);
+      field.scale.setScalar(guard.radius);
+      field.material.opacity=guard.lured?.48:.92;
+      soldier.material.rotation=guard.lured?-.1:0;
     });
     decoy.visible=!!s.decoy;
     if(s.decoy){decoy.position.set(s.decoy.x,height(s.decoy.x,s.decoy.z),s.decoy.z);decoy.material.opacity=.7;}

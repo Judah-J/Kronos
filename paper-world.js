@@ -1,11 +1,11 @@
-import {parapet} from './cutouts.js?v=20261222-tide1';
+import {parapet} from './cutouts.js?v=20261222-loom2';
 import * as T from './vendor/three.module.min.js';
-import {plots,walls,indoors,palace,hallZ,columns,roomWalls,tables,roomSites,stair,feast,closedBronze,siege} from './districts.js?v=20261222-tide1';
-import {channel,widthAt,surface,lip,smooth} from './ridges.js?v=20261222-tide1';
-import {places,height,terrainHeight,docks,shore} from './island.js?v=20261222-tide1';
-import {Clay,courtyard} from './terrain.js?v=20261222-tide1';
-import {stationArt} from './work-art.js?v=20261222-tide1';
-import {appearance} from './figures.js?v=20261222-tide1';
+import {plots,walls,indoors,palace,hallZ,columns,roomWalls,tables,roomSites,stair,feast,closedBronze,siege} from './districts.js?v=20261222-loom2';
+import {channel,widthAt,surface,lip,smooth} from './ridges.js?v=20261222-loom2';
+import {places,height,terrainHeight,docks,shore} from './island.js?v=20261222-loom2';
+import {Clay,courtyard} from './terrain.js?v=20261222-loom2';
+import {stationArt} from './work-art.js?v=20261222-loom2';
+import {appearance} from './figures.js?v=20261222-loom2';
 
 const ivory='#f8d497',umber='#59382c',ink='#2f2323',clay='#b65030',stone='#cca473',sea='#498789';
 function clayModel(){
@@ -88,6 +88,58 @@ function waterArt(scene){
    sheet.quad([x-.17,y,z],[x+.21,y,z-.04],[x+.25,y,z+.12],[x+.03,y,z+.22+.13*Math.sin(j)],new T.Color(j%3?'#efe3b7':'#c5d7b5'));
  }
  scene.add(sheet.finish());return tex;
+}
+// Cut-paper textiles are hung against existing walls or laid flat on the walking surface.
+function dressCourt(parent){
+ const loader=new T.TextureLoader(),gold='#f1ba6c',black='#291e20';
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ const fabric=(body)=>{
+   const src='<svg xmlns="http://www.w3.org/2000/svg" width="768" height="384" viewBox="0 0 400 200">'+body+'</svg>';
+   const t=loader.load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src));t.colorSpace=T.SRGBColorSpace;return t;
+ };
+ const border='<g fill="none" stroke="'+gold+'" stroke-width="3"><path d="M8 8H392V192H8Z"/>'+
+   repeat(2,i=>'<g transform="translate(20 '+(i?186:14)+') scale(1 '+(i?-1:1)+')">'+repeat(12,j=>'<path transform="translate('+30*j+' 0)" d="M0 0h21v12H7V6h23v10"/>')+'</g>')+'</g>';
+ const rosette='<g fill="'+gold+'">'+repeat(12,i=>'<path transform="rotate('+i*30+')" d="M0 -6Q-10-21 0-31Q10-21 0-6"/>')+'<circle r="5"/></g>';
+ const sprig='<path fill="none" stroke="'+gold+'" stroke-width="3" d="M0 64V-52"/>'+repeat(5,i=>'<path fill="'+gold+'" transform="translate(0 '+(44-20*i)+')" d="M0 0Q-25 2-32-22Q-10-20 0 0Q10-20 32-22Q25 2 0 0"/>');
+ const beasts='<g fill="'+black+'" stroke="'+gold+'" stroke-width="1.7"><path d="M27 132Q9 96 46 84Q67 79 91 90Q113 96 124 65L123 44 137 56 151 43 149 61 168 72 162 82 143 79Q149 113 122 126L146 149 156 150 158 156 139 156 108 129 88 121 67 119 51 129 37 150 49 154 47 158 24 158 34 132Z"/><path d="M52 124L79 148 94 152 90 156 73 156 42 132M113 125L102 150 115 154 110 158 89 158 98 124"/><path d="M43 91Q14 42 63 57Q77 64 65 73Q55 79 51 66" fill="none" stroke-width="4"/><path d="M117 100Q104 51 29 37L72 82Q91 104 117 100Z"/><path fill="none" d="M106 95L47 48M89 89L47 53M112 87L71 54M115 114Q138 92 139 67M40 110Q57 94 59 109Q57 118 47 111"/><circle cx="142" cy="67" r="2.8" fill="'+gold+'"/></g>';
+ const mural=fabric('<path fill="#ae4d2c" d="M0 0H400V200H0Z"/><path fill="'+black+'" d="M0 0H400V34H0ZM0 166H400V200H0Z"/>'+border+beasts+'<g transform="translate(400 0) scale(-1 1)">'+beasts+'</g><g transform="translate(200 99)">'+sprig+'</g>');
+ function rug(x,z,w,d,bg){
+   const mat=fabric('<path fill="'+bg+'" d="M0 0H400V200H0Z"/>'+border+
+     '<g fill="none" stroke="'+gold+'" stroke-width="2"><path d="M24 100L103 42 200 100 297 42 376 100 297 158 200 100 103 158Z"/></g>'+
+     repeat(3,i=>'<g transform="translate('+(102+i*98)+' 100)"><circle fill="'+black+'" stroke="'+gold+'" stroke-width="4" r="41"/>'+rosette+'</g>'));
+   const o=panel(parent,mat,x,1.037,z,w,d);o.rotation.x=-Math.PI/2;
+ }
+ const shelf=clayModel();
+ for(const x of [-28,28]){
+   rug(x,249,10,5,x<0?'#934528':'#644057');
+   rug(x,270,9,4.5,x<0?'#795031':'#2d5558');
+   panel(parent,mural,x,2.62,240.58,10.6,3.01);
+   for(const dx of [-4.75,4.75])column(shelf,x+dx,1,242.3,3.25);
+   shelf.box(x,4.25,242.3,10.9,.4,.85,clay);fret(shelf,x,4.27,242.79,18);
+ }
+ // Tall vessels on the storage ledge, woven cushions on the family bench.
+ for(let i=0;i<5;i++){
+   shelf.box(-32+i*2,1,244,1.8,.46,1.4,umber);
+   pot(shelf,-32+i*2,1.47,244,i%2?1.28:1.57);
+   shelf.box(24.8+i*1.64,1.89,242.1,1.38,.23,1.22,i%2?'#68445a':'#2a5557');
+ }
+ const loom=fabric('<path d="M12 194V20H388V194M0 23H400" fill="none" stroke="#4a2920" stroke-width="14"/>'+
+   repeat(36,i=>'<path stroke="#efd1a1" stroke-width="3" d="M'+(24+10*i)+' 25v145"/><circle fill="#53312a" r="4" cx="'+(24+i*10)+'" cy="170"/>')+
+   '<g transform="translate(21 28) scale(.89 .59)"><path fill="#68445a" d="M0 0H400V200H0Z"/>'+border+repeat(5,i=>'<g transform="translate('+(56+72*i)+' 100)">'+rosette+'</g>')+'</g>');
+ panel(parent,loom,31,2.8,244.5,5.6,3.6);
+ const harvest=fabric('<g transform="translate(53 88)">'+repeat(5,i=>'<g transform="translate('+(i*73)+' 0) rotate('+(i-2)*7+')">'+sprig+'</g>')+'</g><path fill="#a64d26" stroke="#402423" stroke-width="6" d="M18 138H382L350 198H50Z"/><path stroke="#ffe4ac" stroke-width="4" d="M35 151H365M42 168H358"/>');
+ panel(parent,harvest,-27,2.29,274.95,5.4,2.6);
+ rug(0,234,11,5.5,'#92342d');
+ for(const sign of [-1,1]){
+   for(const x of [8.5,14.5]){
+     panel(parent,mural,x*sign,2.62,240.6,5.7,2.85);
+   }
+   for(const z of [256.8,263.2]){
+     const o=panel(parent,mural,sign*19.42,2.62,z,5.9,2.95);o.rotation.y=-sign*Math.PI/2;
+   }
+
+ }
+ parent.add(shelf.finish());
 }
 // Painted paving. The motif has no collision and fades under attack warnings.
 function pavement(){
@@ -418,7 +470,7 @@ export function installDistricts(scene,tex,person,clickables){
      ground.box(a,1,260+b,1.45,.026,1.45,i%2?umber:clay);
      if(i>0&&i<21)ground.box(b,1,260+a,1.45,.026,1.45,i%2?umber:clay);
    }
-   for(let i=0;i<8;i++)pot(ground,-33+i*1.39,1,side*18+260,1.13);
+   for(let i=0;i<8;i++)pot(ground,-32+i*1.17,1,side*18+260,1.13);
  }
  for(const [x,z,w,d] of tables){
    banquet.box(x,1.71,z+260,w,.32,d,umber);
@@ -479,13 +531,13 @@ export function installDistricts(scene,tex,person,clickables){
  }
  ground.box(28,5.75,278,12,.61,1.42,ivory);fret(ground,28,5.83,278.73,19);
  ground.box(28,1,242,8,.88,1.6,umber);
- for(const k of [-1,1])ground.box(27+k*.32,1.91,242,.38,.14,.78,clay);
  for(let i=0;i<3;i++)ground.ring(-28+i,1,275,.66,.5,1,12,clay);
  house.box(103,.7,260,17,.3,16,'#d9b789');
  for(const [x,z,w,d] of [[103,252,17,.6],[94.6,260,.5,16],[111.4,260,.5,16],[98,268,6,.6],[108,268,6,.6]])buildWall(x,z,w,d,1,3.6,true);
  house.box(103,1,255,3.3,1.18,1.55,umber);
  for(let i=0;i<5;i++)pot(house,96+i*1.2,1,253.2,.8);
  for(let i=0;i<11;i++)house.box(103,1,258+i*.55,4.5,.019,.54,i%3?clay:umber);
+ dressCourt(insideGroup);
  const paving=pavement(),interiors=furnishHomes(insideGroup,tex);
  insideGroup.add(ground.finish(),house.finish(),paving);
  scene.add(fixed.finish());

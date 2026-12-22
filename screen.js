@@ -1,32 +1,32 @@
-import {festival} from './festival.js?v=20261222-tide1';
-import {trailStep,trailTotal} from './footprints.js?v=20261222-tide1';
-import {counterHint,trophies} from './valor.js?v=20261222-tide1';
-import {journal} from './journal.js?v=20261222-tide1';
-import {gift as learnedGift} from './legends.js?v=20261222-tide1';
-import {heading as pondering,grove,nextStop} from './judah.js?v=20261222-tide1';
-import {duelCue} from './duel-audio.js?v=20261222-tide1';
-import {deep,deepHint,titles} from './depth.js?v=20261222-tide1';
-import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261222-tide1';
-import {makeScore} from './score.js?v=20261222-tide1';
-import {indoors,palace,roomSites} from './districts.js?v=20261222-tide1';
-import {season} from './seasons.js?v=20261222-tide1';
-import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261222-tide1';
-import {traces,crossing} from './hymn.js?v=20261222-tide1';
-import {tales,eligible} from './tales.js?v=20261222-tide1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261222-tide1';
-import {scene,decisions,dawn,opening,later} from './drama.js?v=20261222-tide1';
-import {hallAt,clues,underground} from './vaults.js?v=20261222-tide1';
-import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261222-tide1';
-import {grades,playCraft} from './crafting.js?v=20261222-tide1';
-import {trials} from './combat.js?v=20261222-tide1';
-import {portrait,appearance,lead} from './figures.js?v=20261222-tide1';
-import * as game from './engine.js?v=20261222-tide1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261222-tide1';
-import {savePlayers} from './keeper.js?v=20261222-tide1';
-import {kingdoms} from './kingdom.js?v=20261222-tide1';
-import {createView} from './view.js?v=20261222-tide1';
-import {charted,bearing} from './survey.js?v=20261222-tide1';
-import {drawMap} from './map.js?v=20261222-tide1';
+import {festival} from './festival.js?v=20261222-loom2';
+import {trailStep,trailTotal} from './footprints.js?v=20261222-loom2';
+import {counterHint,trophies} from './valor.js?v=20261222-loom2';
+import {journal} from './journal.js?v=20261222-loom2';
+import {gift as learnedGift} from './legends.js?v=20261222-loom2';
+import {heading as pondering,grove,nextStop} from './judah.js?v=20261222-loom2';
+import {duelCue} from './duel-audio.js?v=20261222-loom2';
+import {deep,deepHint,titles} from './depth.js?v=20261222-loom2';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261222-loom2';
+import {makeScore} from './score.js?v=20261222-loom2';
+import {indoors,palace,roomSites} from './districts.js?v=20261222-loom2';
+import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261222-loom2';
+import {traces,crossing} from './hymn.js?v=20261222-loom2';
+import {tales,eligible} from './tales.js?v=20261222-loom2';
+import {handiwork} from './handiwork.js?v=20261222-loom2';
+import {perform,stopScene,nameOf} from './stage.js?v=20261222-loom2';
+import {scene,decisions,dawn,opening,later} from './drama.js?v=20261222-loom2';
+import {hallAt,clues,underground} from './vaults.js?v=20261222-loom2';
+import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261222-loom2';
+import {grades,playCraft} from './crafting.js?v=20261222-loom2';
+import {trials} from './combat.js?v=20261222-loom2';
+import {portrait,appearance,lead} from './figures.js?v=20261222-loom2';
+import * as game from './engine.js?v=20261222-loom2';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261222-loom2';
+import {savePlayers} from './keeper.js?v=20261222-loom2';
+import {kingdoms} from './kingdom.js?v=20261222-loom2';
+import {createView} from './view.js?v=20261222-loom2';
+import {charted,bearing} from './survey.js?v=20261222-loom2';
+import {drawMap} from './map.js?v=20261222-loom2';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.CronusStory;
@@ -86,15 +86,13 @@ function cue(type){
   // Short, spatially timed sounds follow contact with the material.
   if(!audioEnabled||!audioCtx||audioCtx.state!=='running')return;
   if(type.startsWith('duel-'))return duelCue(audioCtx,type.slice(5));
-  if(type==='silence'){music.volume=.04;return;}
-  if(type.startsWith('voice-')||type==='knock'){
-    const knock=type==='knock';
-    const pitch=knock?95:165+[...type].reduce((a,b)=>a+b.charCodeAt(0)*7,0)%240;
+  if(type==='silence'||type.startsWith('voice-'))return;
+  if(type==='knock'){
     for(const i of [0,1]){
-      const at=audioCtx.currentTime+i*(knock?.22:.09);
+      const at=audioCtx.currentTime+i*.22;
       const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-      o.frequency.value=pitch*(i?1.125:1);o.type=knock?'triangle':'sine';
-      g.gain.setValueAtTime(knock?.14:.028,at);g.gain.exponentialRampToValueAtTime(.0001,at+.15);
+      o.frequency.value=95*(i?1.125:1);o.type='triangle';
+      g.gain.setValueAtTime(.14,at);g.gain.exponentialRampToValueAtTime(.0001,at+.15);
       o.connect(g).connect(audioCtx.destination);o.start(at);o.stop(at+.16);
     }
     return;
@@ -213,6 +211,16 @@ function satchel(message=''){
     (r.track.influence>=2&&r.aid!==state.chapter+1?btn('aid','Call for provisions'):'')+
     (r.trim!=='ochre'?'<p>Inlay · '+(r.trim==='sea'?'Sea glass · Faster dodge':'Gold · Healing parry')+'</p>':'');
   show('bag',heading('GATHERING & CRAFTING','Your satchel')+'<p>Tap Strike or Space to attack. Hold until the ring fills, then release for a heavy blow. Dodge through an impact with C for a counter. Jump over fallen columns with Q. Strike in midair to plunge. Press Strike just before a hit to parry, or hold to block. Use G for your special ability. Counter two boss attacks to earn a Finisher · F. See Legends → Duels for tactics.</p>'+(message?'<p role="status">'+message+'</p>':'')+'<div class="items">'+items+'</div>'+valuables+skills+'<h3>Recipes</h3>'+craft+'<div class="actions">'+btn('resume','Back to the island')+'</div>');
+}
+function challengeByHand(id,finish){
+  if(!work.hidden)return;
+  leaveConversation();game.enterDialogue();work.hidden=false;
+  const outside=document.querySelectorAll('.below,.controls,nav,.utilities button:not(#sound)');
+  outside.forEach(el=>el.inert=true);
+  handiwork(work,id,game.getState(),{cue,finish,leave(){
+    outside.forEach(el=>el.inert=false);
+    work.hidden=true;work.className='';work.replaceChildren();game.pause(false);stage.focus({preventScroll:true});
+  }});
 }
 function crafting(id,finish){
   if(!work.hidden)return;
@@ -618,9 +626,9 @@ content.addEventListener('click',e=>{
 });
 $('#cast').onclick=e=>{const b=e.target.closest('[data-actor]');if(b)game.selectActor(Number(b.dataset.actor));};
 $('#advance').onclick=()=>game.complete()?ending():handoff();
-$('#quest').onclick=()=>game.complete()&&!state.replay&&!state.encounter?buildKingdom():stage.dataset.quiet==='true'?game.walkToPlace(nextStop(game.getState().deeds.thought)||'judah'):game.atEnd()&&!localJob(state)?$('#advance').click():mapPanel();
+$('#quest').onclick=()=>lessonAction?lessonAction():game.complete()&&!state.replay&&!state.encounter?buildKingdom():stage.dataset.quiet==='true'?game.walkToPlace(nextStop(game.getState().deeds.thought)||'judah'):game.atEnd()&&!localJob(state)?$('#advance').click():mapPanel();
 $('#mini').onclick=mapPanel;$('#map-button').onclick=mapPanel;$('#bag-button').onclick=()=>satchel();$('#inventory-strip').onclick=()=>satchel();$('#codex').onclick=()=>codex(state.chapter);
-function pausePanel(){show('pause',heading('JOURNEY PAUSED',chapters[state.chapter].title)+'<p>WASD to move · Shift to run · E to interact or advance speech · Arrows to choose · N to craft a ready story item · Q to jump · C to dodge · B for recipes · R to eat · M for map · J / T to rotate</p><p>Hold Space and release to strike hard. Tap just before impact to parry. V uses a gift. Tab cycles allies in battle, E calls the brother you need, and F spends two Valor.</p><p>Your last checkpoint survives a refresh. Battles restart at the last safe checkpoint.</p><div class="actions">'+btn('resume','Resume',true)+btn('saves','Save & players')+(!state.encounter&&!state.replay?btn('trial','Difficulty · '+trials[state.difficulty].name):'')+btn('map','Island map')+(state.replay?btn('exitReplay','Leave chapter replay'):btn('restart','Start over'))+'</div>');}
+function pausePanel(){show('pause',heading('JOURNEY PAUSED',chapters[state.chapter].title)+'<p>WASD to move · Shift to run · E to interact · Space to continue dialogue · Arrows to choose · N to craft a ready story item · Q to jump · C to dodge · B for recipes · R to eat · M for map · J / T to rotate</p><p>Hold Space and release to strike hard. Tap just before impact to parry. V uses a gift. Tab cycles allies in battle, E calls the brother you need, and F spends two Valor.</p><p>Your last checkpoint survives a refresh. Battles restart at the last safe checkpoint.</p><div class="actions">'+btn('resume','Resume',true)+btn('saves','Save & players')+(!state.encounter&&!state.replay?btn('trial','Difficulty · '+trials[state.difficulty].name):'')+btn('map','Island map')+(state.replay?btn('exitReplay','Leave chapter replay'):btn('restart','Start over'))+'</div>');}
 $('#pause').onclick=pausePanel;$('#action').onclick=()=>{game.interact();if(!panel.open)stage.focus({preventScroll:true});};
 $('#turn-left').onclick=()=>game.camera(-Math.PI/4);$('#turn-right').onclick=()=>game.camera(Math.PI/4);$('#zoom-out').onclick=()=>game.camera(0,-.15);$('#zoom-in').onclick=()=>game.camera(0,.15);
 $('#expand').onclick=async()=>{const main=$('#game');if(document.fullscreenElement)await document.exitFullscreen();else if(main.classList.contains('expanded'))main.classList.remove('expanded');else try{await main.requestFullscreen();}catch{main.classList.add('expanded');}stage.focus({preventScroll:true});};
@@ -647,7 +655,7 @@ window.addEventListener('keydown',e=>{
   if(interactionKey[e.code]){e.preventDefault();if(e.repeat&&e.code==='Space')return;game.keyMove(interactionKey[e.code],true);return;}
   if(e.repeat)return;
   if(e.code==='Enter'&&game.atEnd()&&!game.getState().encounter&&!e.target.closest?.('button')){e.preventDefault();$('#advance').click();return;}
-  const fn={KeyN:()=>{if(!make.hidden)make.click();},KeyL:()=>book.open(),KeyH:game.invoke,KeyG:game.talent,KeyC:game.dodge,KeyQ:game.leap,KeyE:()=>game.getState().encounter?game.swapBrother():game.interact(),KeyF:()=>game.finisher(),KeyB:()=>satchel(),KeyM:mapPanel,KeyJ:()=>game.camera(-Math.PI/4),KeyT:()=>game.camera(Math.PI/4),KeyR:()=>game.eat(),KeyV:()=>game.usePower(),KeyX:()=>game.bronzeCharge(),Escape:()=>{if(game.leaveTrail())return;if($('#game').classList.contains('expanded'))$('#game').classList.remove('expanded');else if(!document.fullscreenElement)pausePanel();}}[e.code];
+  const fn={KeyZ:()=>lessonAction?.(),KeyN:()=>{if(!make.hidden)make.click();},KeyL:()=>book.open(),KeyH:game.invoke,KeyG:game.talent,KeyC:game.dodge,KeyQ:game.leap,KeyE:()=>game.getState().encounter?game.swapBrother():game.interact(),KeyF:()=>game.finisher(),KeyB:()=>satchel(),KeyM:mapPanel,KeyJ:()=>game.camera(-Math.PI/4),KeyT:()=>game.camera(Math.PI/4),KeyR:()=>game.eat(),KeyV:()=>game.usePower(),KeyX:()=>game.bronzeCharge(),Escape:()=>{if(game.leaveTrail())return;if($('#game').classList.contains('expanded'))$('#game').classList.remove('expanded');else if(!document.fullscreenElement)pausePanel();}}[e.code];
   if(fn){e.preventDefault();fn();}else if(/^Digit[1-6]$/.test(e.code))game.selectActor(Number(e.code.at(-1))-1);
 });window.addEventListener('keyup',e=>{if(interactionKey[e.code])game.keyMove(interactionKey[e.code],false);});
 const sprint=document.createElement('button');
@@ -673,6 +681,9 @@ const finish=document.createElement('button');
 finish.id='finish';finish.hidden=true;finish.textContent='Finisher · F';
 finish.onclick=()=>{game.finisher();stage.focus({preventScroll:true});};
 moves.append(finish);
+const call=document.createElement('button');
+call.id='call-ally';call.hidden=true;call.onclick=()=>{game.swapBrother();stage.focus({preventScroll:true});};
+stage.append(call);
 const team=document.createElement('div');
 team.id='team';stage.append(team);
 team.onclick=e=>{if(e.target.dataset.actor!==undefined)game.selectActor(Number(e.target.dataset.actor));};
@@ -715,21 +726,67 @@ function shoreHud(s){
  }
 }
 const lesson=document.createElement('small');
+const guide=document.createElement('i');
+guide.id='trail-pointer';guide.hidden=true;stage.append(guide);
+let lessonAction=null,guidePoint=null;
+function guidance(s,touch){
+  lessonAction=null;guidePoint=null;
+  const escape=game.destination()?.event==='escape';
+  stage.classList.toggle('escape-run',escape&&!s.diversion);
+  if(s.encounter||s.deeds.thread||s.deeds.legends.outing||s.aboard||indoors(s.z)||underground(s.z))return '';
+  if(escape){
+    $('#objective').textContent=s.diversion?'Reach the ferryman':'Leave a decoy first';
+    $('#destination').textContent=s.alertTime?'Move! The watch can see you':s.diversion?'Avoid red rings · '+Math.ceil(s.diversion)+'s left':'Away from the pier · '+(touch?'Tap Decoy':'Press V');
+    guidePoint=places.harbor;
+    return s.diversion?'Blue guards are distracted':'Draw the dock watch away';
+  }
+  if(s.chapter!==0||s.beat>3)return '';
+  const missing=s.beat===1&&!game.count('line')&&['wood','flax'].find(k=>!game.count(k));
+  const craft=s.beat===1&&!missing&&!game.count('line');
+  const id=['grove','cleft','thorn','altar'][s.beat];
+  const point=craft?null:missing?game.nearbyMaterial(missing):places[id];
+  const heading=craft?'Bind your handline':missing?'Gather '+goods[missing].name.toLowerCase():game.destination()?.label;
+  if(!heading)return '';
+  guidePoint=point;
+  const near=point&&Math.hypot(point.x-s.x,point.z-s.z)<2.6;
+  lessonAction=craft?()=>game.craft('line'):missing?()=>game.walkToMaterial(missing):()=>game.walkToPlace(id);
+  $('#objective').textContent=heading;
+  $('#destination').textContent=craft?'Wood and flax ready · '+(touch?'Tap here':'Press N'):
+    (missing?'At the grove':places[id].name)+(point&&!near?' · '+bearing(s,point):'');
+  const hint=craft?'':near?missing?(touch?'Tap the material':'E to gather'):s.beat===2?'Hold Strike or Space, then release':touch?'Tap the figure':'E to interact':
+    touch?'Tap here to follow the trail':s.beat===0?'WASD to walk · Z to follow':'Z to follow · Q to jump';
+  return hint;
+}
+function pointGuide(s){
+  const p=guidePoint&&view.screenPoint?.(guidePoint);
+  guide.hidden=!p||s.gesture||Math.hypot(s.x-guidePoint.x,s.z-guidePoint.z)<2;
+  if(guide.hidden)return;
+  const w=stage.clientWidth,h=stage.clientHeight,dx=p.x-w/2,dy=p.y-h/2;
+  const f=Math.min(1,w*.37/Math.max(1,Math.abs(dx)),h*.225/Math.max(1,Math.abs(dy)));
+  guide.style.left=w/2+dx*f+'px';guide.style.top=h/2+dy*f+'px';
+  guide.style.transform='translate(-50%,-50%) rotate('+(f===1?Math.PI/2:Math.atan2(dy,dx))+'rad)';
+}
 lesson.id='lesson';$('#quest span').append(lesson);
 function combatHud(s){
   const touch=matchMedia('(pointer: coarse)').matches;
-  const tip=s.chapter===0&&!s.encounter&&!s.deeds.thread?[
-    touch?'Tap to walk · Tap Gaia to talk':'WASD to walk · Shift to run · E to talk',
-    touch?'Tap a plant to gather · Open Satchel to craft':'E to gather · B for recipes · Q to jump',
-    touch?'Hold Strike and release at full charge':'Hold Space until charged, then release',
-    touch?'Dodge at impact · Spend two Valor to finish':'C to dodge at impact · F at two Valor'
-  ][s.beat]:'';
+  const tip=guidance(s,touch);
   if(lesson.textContent!==(tip||''))lesson.textContent=tip||'';
   lesson.hidden=!tip;
   const below=underground(s.z);
   const inside=indoors(s.z);
   team.hidden=!game.partyOpen()||!s.encounter&&!below||deep(s.z)&&!['shade','cliff','tide'].includes(s.deeds.reign.room);
-  if(!team.hidden&&team.dataset.actor!==s.actor){team.dataset.actor=s.actor;team.innerHTML=choices();}
+  const needed=s.encounter?.kind==='kronos'?game.neededBrother():null;
+  const key=s.chapter+'-'+s.actor+'-'+needed;
+  if(!team.hidden&&team.dataset.actor!==key){
+    team.dataset.actor=key;team.innerHTML=choices();
+    if(needed&&needed!==s.actor)team.children[chapters[s.chapter].cast.indexOf(needed)]?.classList.add('needed');
+  }
+  const switching=needed&&needed!==s.actor;
+  call.hidden=!needed||s.paused||!switching&&(needed==='zeus'||!['warning','exposed'].includes(s.encounter.mode));
+  if(!call.hidden){
+    const text=switching?'E · Call '+figures[needed].name:'E · '+(needed==='poseidon'?'Surge':'Vanish');
+    if(call.textContent!==text)call.textContent=text;
+  }
   if(inside&&!s.encounter){
     stage.dataset.quiet='false';
     const meal=game.destination()?.place===s.deeds.reign.house&&s.chapter===7&&s.beat===3;
@@ -834,7 +891,7 @@ const book=journal({atlas:view.isAtlas,launch:view.venue?field.launch:null,game,
 $('#legends').onclick=()=>book.open();
 const blessing=document.createElement('button');
 blessing.id='blessing';blessing.hidden=true;blessing.onclick=game.invoke;moves.append(blessing);
-game.start({atlas:view.isAtlas,legend:book.open,trial:book.trial,checkpoint:story=>players.checkpoint({...story,objective:$('#objective').textContent}),reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
+game.start({challengeByHand,atlas:view.isAtlas,legend:book.open,trial:book.trial,checkpoint:story=>players.checkpoint({...story,objective:$('#objective').textContent}),reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
  actions:[['Lead with '+nameOf(id),()=>{game.selectActor(chapters[state.chapter].cast.indexOf(id));leaveConversation();}],['Stay here',leaveConversation]]} )},players.active().story);
 if(!players.boot())returnToStory(true);
 let previous=performance.now(),lastLabels='',lastRegion='';
@@ -856,7 +913,7 @@ function loop(now){
     if(ready&&make.dataset.recipe!==ready){
       make.dataset.recipe=ready;make.textContent=(ready==='repair'?'Go to skiff':'Make '+goods[ready].name)+' · N';
     }
-    if(audioEnabled)score(audioCtx,s,season(s),lastRegion,conversation.querySelector('[data-effect=silence]'));
+    if(audioEnabled)score(audioCtx,s,conversation.querySelector('[data-effect=silence]'));
     charge.hidden=!game.count('crest')||s.aboard||underground(s.z);
     const wait=Math.ceil(game.chargeWait());
     charge.disabled=wait>0;const label=wait?'Charge · '+wait+'s':'Charge · X';if(charge.textContent!==label)charge.textContent=label;
@@ -871,7 +928,7 @@ function loop(now){
       view.frame({...s,conversation:true,working:true},null,null,dt,now/1000);
     }else if(!conversation.hidden){
       view.frame({...s,conversation:true},null,null,dt,now/1000);
-    }else if(!s.paused||lastMap===0){view.frame(s,target,game.waypoint(),dt,now/1000);
+    }else if(!s.paused||lastMap===0){view.frame(s,target,game.waypoint(),dt,now/1000);pointGuide(s);
       const next=view.labels().map(l=>'<span class="world-label '+l.kind+'" style="left:'+Math.round(l.x)+'px;top:'+Math.round(l.y)+'px">'+l.text+'</span>').join('');
       if(lastLabels!==next){$('#labels').innerHTML=next;lastLabels=next;}
       if(now-lastMap>140||lastMap===0){drawMap($('#mini-map'),s,target,{small:true});lastMap=now;}

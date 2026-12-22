@@ -1,7 +1,7 @@
-import {beginBreaker} from './breaker.js?v=20261222-tide1';
-import {escort,calling,verses,shieldNames,heat,vents,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261222-tide1';
-import {places,docks,distance,landAt,shore} from './island.js?v=20261222-tide1';
-import {scene} from './drama.js?v=20261222-tide1';
+import {beginBreaker} from './breaker.js?v=20261222-loom2';
+import {escort,calling,verses,shieldNames,heat,vents,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261222-loom2';
+import {places,docks,distance,landAt,shore} from './island.js?v=20261222-loom2';
+import {scene} from './drama.js?v=20261222-loom2';
 
 // Steering from one harbour to another must clear the new headlands, even when
 // the direct segment cuts across the middle island. Manual steering stays free.
@@ -36,7 +36,7 @@ export function sailingRoute(from,to){
  return [];
 }
 
-export function voyages(s,{clock,notice,cue,save,rest,select,remember,finish,reveal,award,ready,travel}){
+export function voyages(s,{clock,notice,cue,save,rest,work,select,remember,finish,reveal,award,ready,travel}){
  const book=()=>s.deeds.isles;
  const say=(title,who,lines,reward)=>{
    save();
@@ -136,14 +136,16 @@ export function voyages(s,{clock,notice,cue,save,rest,select,remember,finish,rev
      }
      case 'pouring':
        if(d.forged)return notice('Recast your fitting at the Saltwater Foundry');
-       select('cyclops','Carry it down the dark slope to the pool. On red ground the vents spit cinders. Wait for ash or go around. Clear all three without a burn for star bronze, or take the covered ladle for a steady run.',
+       if(d.hot)return notice('The casting is ready · Take it south to the pool');
+       work('pour',()=>select('cyclops','Take the mould south to the pool. The vents glow red before they spit. A clean run earns star bronze. The covered ladle keeps the metal hot as long as you need.',
          ['Run the casting','Covered ladle · No time limit'],i=>{
            if(book()!==d||distance(s,places.pouring)>3)return;
            d.hot={guide:i===1,until:clock()+9,next:0,burns:0};cue('hammer');save();
            notice('To the sea · Follow the path south');
-         });break;
+         }));break;
      case 'quench':
-       if(d.hot||d.forged)temper();
+       if(d.forged)temper();
+       else if(d.hot)work('quench',temper);
        else notice('Lift a casting from the Red Mouth to the north');break;
      case 'lanternHill':turn(0);break;
      case 'southLens':turn(1);break;

@@ -207,3 +207,13 @@ dialog{color:var(--paper);border:1px solid #97774f;background:#231f19;padding:0;
 #stage[data-serpent=true] #hunt{min-width:7em}
 #stage[data-serpent=true] #toast{top:auto;bottom:31%;max-width:90%;width:max-content}
 @media(max-width:510px){#stage:has(#lesson:not([hidden])) #quest small:first-child{display:none}}
+
+#call-ally{position:absolute;z-index:7;top:104px;left:50%;transform:translateX(-50%);padding:.55em 1.1em;border:4px double #562409;border-radius:5px;background:#ffcf76;box-shadow:0 3px 14px #35180866;color:#301a11;font-weight:800;white-space:nowrap}
+#team button.needed{border-color:#ffdd80;color:#ffe2a0;box-shadow:inset 4px 0 #ffcb62;background:#703725}
+@media(max-width:620px){#call-ally{top:80px;font-size:13px;left:61%}}
+@media(max-height:510px){#call-ally{top:auto;bottom:12px;font-size:13px}}
+
+#trail-pointer{position:absolute;pointer-events:none;z-index:3;width:28px;height:25px;filter:drop-shadow(0 2px 2px #23130b)}
+#trail-pointer::before,#trail-pointer::after{content:"";position:absolute;inset:0;background:#562617;clip-path:polygon(0 0,100% 50%,0 100%,20% 50%)}
+#trail-pointer::after{inset:4px 6px;background:#ffdc80}
+#stage.escape-run #gift{background:#ffcf76;color:#37150c;box-shadow:0 0 0 3px #5b321d}

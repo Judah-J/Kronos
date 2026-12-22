@@ -159,3 +159,27 @@
 .frieze.hearth.hidden-children{background:#251c19;overflow:hidden}
 .frieze.hearth.hidden-children>div{opacity:.36;translate:0 31%}
 .frieze.roots>div:nth-child(2n) .body{transform-origin:92px 149px;transform:rotate(calc(7deg - var(--i) * 4deg))}
+
+.miracle{position:absolute;left:50%;transform:translateX(-50%);width:min(96%,82cqh);height:100%;overflow:visible;pointer-events:none}
+.miracle .spark,.miracle .chip,.miracle .smoke{opacity:0}
+.miracle .left{transform:translateX(-16px)}.miracle .right{transform:translateX(16px)}
+.miracle .curl{transform:translate(92px,20px)}
+[data-invocation=mist] .side0{opacity:.27}
+.miracle .bar{transform:translateY(-34px)}
+@media(prefers-reduced-motion:no-preference){
+ [data-invocation=skybolt] .side0 .arm,[data-invocation=waters] .side0 .arm{animation:cast-gift 1.4s ease both}
+ .miracle .spark{animation:sunder 1.55s ease;filter:drop-shadow(0 0 14px #ffd450)}
+ .miracle .half{animation:rift .58s .63s both}
+ .miracle .chip{animation:spall .66s .68s ease-out}
+ .miracle .curl{animation:breaker 1.8s ease-out both}
+ [data-invocation=mist] .side0{animation:veil 2s both}
+ .miracle .bar{animation:rift .65s 1.42s both}
+ .miracle .smoke{animation:disperse 1.6s ease-out}
+ @keyframes cast-gift{0%,100%{transform:rotate(0)}38%{transform:rotate(-116deg)}55%{transform:rotate(-33deg)}}
+ @keyframes sunder{0%,33%{opacity:0;translate:0 -85%}43%,60%{opacity:1;translate:0 0}100%{opacity:0}}
+ @keyframes spall{0%{opacity:1}70%{opacity:.9;transform:translate(var(--dx),var(--dy)) rotate(12deg)}100%{opacity:0;transform:translate(var(--dx),15px)}}
+ @keyframes rift{from{transform:translate(0,0)}}
+ @keyframes breaker{0%,15%{transform:translate(-48px,26px)}53%{transform:translate(56px,-36px)}}
+ @keyframes veil{0%,24%{opacity:1}68%{opacity:0;translate:20% 0}100%{opacity:.27;translate:0 0}}
+ @keyframes disperse{0%{opacity:0}45%{opacity:.84}100%{opacity:0;translate:19% -9%}}
+}

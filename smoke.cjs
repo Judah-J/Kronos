@@ -48,6 +48,19 @@ await p.evaluate(async()=>{
     }
     test(s().deeds.isles.serpentSlain&&!s().deeds.isles.breaker,'serpent beaten');
   };
+  window.solveTask=()=>{
+    const task=document.querySelector('#work').dataset.task;
+    if(!task)return;
+    const button=i=>document.querySelector('[data-object="'+i+'"]').click();
+    if(task==='water')[0,1,1,2,2,3,1,2,0,1,1,2].forEach(button);
+    else if(task==='lamps')[0,2,4].forEach(button);
+    else for(const steps of task==='pour'?[15]:[10,16]){
+      for(let i=0;i<steps;i++)window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowUp'}));
+      for(const type of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(type,{code:'KeyE'}));
+    }
+    const accept=document.querySelector('#work .accept');
+    test(accept&&!accept.hidden,'solve '+task);accept.click();
+  };
   window.travel=id=>{test(g.walkToPlace(id),'travel '+id);waitFor(()=>s().paused||s().encounter||s().deeds.legends.outing?.id===id||a.distance(a.places[id],s())<.1,'destination '+id)};
   window.gather=item=>{let n=g.count(item);test(g.walkToMaterial(item),'locate '+item);waitFor(()=>g.count(item)>n,'pick '+item)};
   const {charted}=await mod('survey');
@@ -91,7 +104,12 @@ if(!fixture){
   window.goal=()=>{
    const item=g.destination(),prev=s().beat;
    if(item.actor)g.selectActor(window.CronusStory.chapters[s().chapter].cast.indexOf(item.actor));
-   if(item.event==='escape')test(g.usePower(),'decoy');
+   if(item.event==='escape'){
+     test(g.usePower(),'decoy');
+     for(const point of [{x:16,z:50},{x:15,z:56}]){
+       test(g.goTo(point),'evade market patrol');waitFor(()=>a.distance(s(),point)<.4,'clear red rings');
+     }
+   }
    for(let i=0;i<10&&s().beat===prev&&!s().paused&&!s().encounter;i++){
      const boat=s().aboard,inside=s().z>195;
      test(g.walkToPlace(item.place),'go '+item.place);
@@ -101,7 +119,7 @@ if(!fixture){
      if(['bolt','shade','tide'].includes(item.event)&&s().beat===prev)g.usePower();
    }
    if(item.forge||item.encounter)return;
-   shut();test(s().beat!==prev,'complete '+item.label);
+   solveTask();shut();test(s().beat!==prev,'complete '+item.label);
   };
   window.makeItem=async(id)=>{
     for(let [k,n] of Object.entries(a.recipes[id].cost))while(g.count(k)<n)gather(k);
@@ -679,12 +697,12 @@ if(fixture){
   playAll();
   arrive('springBowl',()=>s().paused);shut();test(s().deeds.isles.spring,'spring');
   cross('smithy');test(s().port==='west','West');
-  arrive('pouring',()=>s().paused);take(0);test(s().deeds.isles.hot,'took bronze');
+  arrive('pouring',()=>s().paused);solveTask();take(0);test(s().deeds.isles.hot,'took bronze');
   advance(255);test(!s().deeds.isles.hot,'cooling is recoverable');
-  arrive('pouring',()=>s().paused);take(1);advance(275);test(s().deeds.isles.hot.guide,'no timer route');
-  arrive('quench',()=>s().paused);take(1);
+  arrive('pouring',()=>s().paused);solveTask();take(1);advance(275);test(s().deeds.isles.hot.guide,'no timer route');
+  arrive('quench',()=>s().paused);solveTask();take(1);
   test(s().deeds.isles.forged==='clasp','clasp');const hp=g.maxHealth();
-  arrive('quench',()=>s().paused);take(0);test(g.maxHealth()===hp-2&&s().vitality===g.maxHealth(),'free recast');
+  arrive('quench',()=>s().paused);solveTask();take(0);test(g.maxHealth()===hp-2&&s().vitality===g.maxHealth(),'free recast');
   cross('refuge');test(s().port==='lamps','lamps');
   s().deeds.lamps=3;
   const d=s().deeds.isles;

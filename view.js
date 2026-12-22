@@ -1,28 +1,28 @@
-import {stadium} from './stadium.js?v=20261222-tide1';
-import {roadArt} from './road-art.js?v=20261222-tide1';
-import {paperHit} from './cutouts.js?v=20261222-tide1';
-import {legendArt} from './legend-art.js?v=20261222-tide1';
-import {installDistricts} from './paper-world.js?v=20261222-tide1';
-import {indoors,roomSites} from './districts.js?v=20261222-tide1';
-import {coastX,coastZ} from './island.js?v=20261222-tide1';
-import {installOlive} from './olive.js?v=20261222-tide1';
-import {installReign} from './empire-art.js?v=20261222-tide1';
-import {swim,deep,depthSites} from './depth.js?v=20261222-tide1';
-import {stationArt} from './work-art.js?v=20261222-tide1';
-import {shoreArt} from './shore-art.js?v=20261222-tide1';
-import {rescue} from './coasts.js?v=20261222-tide1';
-import {createSeasons} from './seasons.js?v=20261222-tide1';
-import {arenaArt} from './arena.js?v=20261222-tide1';
-import {installLandmarks} from './landmarks.js?v=20261222-tide1';
-import {animalPortrait,animalKinds} from './animals.js?v=20261222-tide1';
-import {portrait,appearance,lead} from './figures.js?v=20261222-tide1';
+import {stadium} from './stadium.js?v=20261222-loom2';
+import {roadArt} from './road-art.js?v=20261222-loom2';
+import {paperHit} from './cutouts.js?v=20261222-loom2';
+import {legendArt} from './legend-art.js?v=20261222-loom2';
+import {installDistricts} from './paper-world.js?v=20261222-loom2';
+import {indoors,roomSites} from './districts.js?v=20261222-loom2';
+import {coastX,coastZ} from './island.js?v=20261222-loom2';
+import {installOlive} from './olive.js?v=20261222-loom2';
+import {installReign} from './empire-art.js?v=20261222-loom2';
+import {swim,deep,depthSites} from './depth.js?v=20261222-loom2';
+import {stationArt} from './work-art.js?v=20261222-loom2';
+import {shoreArt} from './shore-art.js?v=20261222-loom2';
+import {rescue} from './coasts.js?v=20261222-loom2';
+import {createSeasons} from './seasons.js?v=20261222-loom2';
+import {arenaArt} from './arena.js?v=20261222-loom2';
+import {installLandmarks} from './landmarks.js?v=20261222-loom2';
+import {animalPortrait,animalKinds} from './animals.js?v=20261222-loom2';
+import {portrait,appearance,lead} from './figures.js?v=20261222-loom2';
 import * as T from './vendor/three.module.min.js';
-import {footing} from './ridges.js?v=20261222-tide1';
-import {charted} from './survey.js?v=20261222-tide1';
-import {flora,illustration} from './flora.js?v=20261222-tide1';
-import {buildWorld,foliage} from './terrain.js?v=20261222-tide1';
-import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261222-tide1';
-import {drawMap} from './map.js?v=20261222-tide1';
+import {footing} from './ridges.js?v=20261222-loom2';
+import {charted} from './survey.js?v=20261222-loom2';
+import {flora,illustration} from './flora.js?v=20261222-loom2';
+import {buildWorld,foliage} from './terrain.js?v=20261222-loom2';
+import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261222-loom2';
+import {drawMap} from './map.js?v=20261222-loom2';
 
 export function createView(canvas){
   let renderer;
@@ -241,7 +241,7 @@ export function createView(canvas){
     hero.renderOrder=2;
     // Painted walls can pass between the camera and the hero in the siege or a small room.
     hero.material.depthTest=!(indoors(s.z)||s.deeds.reign.route||deep(s.z)||s.encounter||s.near&&places[s.near.id]?.venture);
-    hero.material.opacity=swim(s)&&s.deeds.reign.dive>s.clock?.34:s.veiled?.32:s.hurt?.64+.3*Math.cos(time*35):1;
+    hero.material.opacity=swim(s)&&s.deeds.reign.dive>s.clock?.34:s.diversion?1:s.veiled?.32:s.hurt?.64+.3*Math.cos(time*35):1;
     hero.material.rotation+=(s.charging*.17-(s.dodging?.38:0))*s.facing;
     hero.scale.y=(swim(s)?s.deeds.reign.dive>s.clock?1.35:2.35:3.55)+(s.dodging?-.52:.034*Math.sin(time*3));
     const strike=s.conversation?null:s.strike;
@@ -356,5 +356,6 @@ export function createView(canvas){
     const rank=p=>p.kind==='gain'?0:p.kind==='objective'?1:p.kind==='chatter'?2:3;
     return list.sort((a,b)=>rank(a)-rank(b)||Math.hypot(a.x-w/2,a.y-h/2)-Math.hypot(b.x-w/2,b.y-h/2)).slice(0,1);
   }
-  return {frame,resize,pick,labels,isAtlas:false,venue:stadium(renderer,tex)};
+  const screenPoint=p=>project(p.x,height(p.x,p.z)+.25,p.z);
+  return {frame,resize,pick,labels,screenPoint,isAtlas:false,venue:stadium(renderer,tex)};
 }

@@ -118,13 +118,13 @@ export function opening(s){
     case '0.1':return scene('A line into the earth','earth','gaia young',[
       ['young',vows[d.promise],'reach','think'],
       ['gaia',({free:'Here is flax from the roots he tapped. When you pull, think of his hand.',guard:'Then take my blessing. When Sky first strikes you, I will bear the weight.',strike:'You have his temper. If you use it, make the first cut count.',rule:'Two silver pieces, then. Enough to pay one man to call you king.'})[d.promise],'speak','listen'],
-      ['gaia','Bind olive wood with flax. Lower the line at the cleft. My hands are too deep to pass you the sickle here.','point','bow']
+      ['gaia','The sickle is on a shelf in the cleft. Twist flax around an olive branch to make a handline. I’ll guide you down.','point','bow']
     ]);
     case '0.2':return scene('Adamant','earth','gaia sickle',[
       ['sickle','The handle is warm.','kneel','reach'],
       ['gaia','I shaped it against my palm. See the hollow where my thumb was? Put yours there.','reach','draw'],
       ['sickle','How will I know when to strike?','think'],
-      ['gaia','Cut the amber roots and wait. He always lowers his face to kiss the earth.','bow','listen']
+      ['gaia','Follow the path north to the altar. Cut the amber roots with a heavy stroke. When the sky comes down, wait for him to strike first.','bow','listen']
     ],[['Who is still below?', [['gaia','The Cyclopes and the Hundred-Handed Ones. One family makes things. The other can move mountains. Keep faith with both.','point']]]]);
     case '0.3':return scene('Under the thorns','olympus','sickle ouranos',[
       ['sickle','Quiet. The stars have stopped moving.','kneel','reach','dark'],
@@ -133,13 +133,13 @@ export function opening(s){
     ]);
     case '0.4':return scene('Daylight','earth','sickle ouranos',[
       ['ouranos','There. In your hand. Is that how you mean to keep them safe?','fall','shock','flash'],
-      ['sickle','I can see the far end of the valley. There’s a river there.','joy','fall','rise'],
+      ['sickle','Look at the valley. For the first time there’s daylight all the way to the river.','joy','fall','rise'],
       ['chorus','Sky drew back. In the first light, every face turned toward the hand that held the blade.','speak','bow']
     ]);
     case '1.1':return scene('The first place at the table','harvest','kronos rhea',[
-      ['rhea','You’ve been crowned for a day and you’ve already ruined my best basket.','point','shock'],
-      ['kronos','I brought you the whole hillside.','joy','reach'],
-      ['rhea','You brought me dirt. Come here. I missed you.','embrace','embrace'],
+      ['rhea','The bakers lit their ovens before sunrise. Who gets the first loaf, my king?','point','shock'],
+      ['kronos','You do. You stood beside me when no one else would.','joy','reach'],
+      ['rhea','Then I’ll give it to the boy outside the granary. Come, help me feed the rest.','embrace','embrace'],
       ['rhea','Cut us two sheaves. I want to see that blade do something kind.','reach','bow']
     ],[['What did Gaia say?', [['rhea','She told me your first words to her. '+(vows[d.promise]||'She still worries for you.'),'think'],['kronos',king?'She remembers the price of every gift.':'Did she tell you how badly my hands shook?','bow']]]]);
     case '1.2':return scene('Bread for the crossing','harvest','kronos baker',[
@@ -188,7 +188,7 @@ Object.assign(decisions,{
  },
  farewell:{
    scene:s=>scene('A king on his knees','olympus','zeus kronos',[
-     ['kronos','When I held the sickle I could see my father in the blade. Can you see me in yours?','kneel','think'],
+     ['kronos','I stood over my father once, certain I would rule better. Are you so sure of yourself, Zeus?','kneel','think'],
      ['zeus',s.deeds.answers.command==='council'?'There are three of us standing here.':'I gave the order. Look at me.','point','kneel'],
      ['kronos','Tell me what you will do when one of your children raises a hand.','kneel','fear','silence']
    ]),
@@ -204,19 +204,19 @@ export function later(s){
  const shared=s.edict==='share';
  switch(s.chapter+'.'+s.beat){
   case '2.1':return scene('A debt at the water','aegean','rhea ferryman',[
-   ['ferryman',shared?'Myrine was my grandmother. We still have the bowl she took to your table.':'I crewed the king’s ship. We ate well. My family on shore had to sell our nets.','bow','listen'],
-   ['rhea','If I tell you what I carry, they can make you tell them too.','fear','listen'],
-   ['ferryman',shared?'Then say nothing. I can lose a guard in the fish market. Bring the timbers to the boatyard.':'I know what a hungry child sounds like. Mend the skiff and I’ll take my chances.','reach','bow']
+   ['ferryman',shared?'My sister Myrine says the king once let her boy eat at his table. I owe your house a kindness.':'I crewed the king’s ship. We ate well. My family on shore had to sell our nets.','bow','listen'],
+   ['rhea','Can you get us to Crete before the watch changes? The king must never know who sailed with me.','fear','listen'],
+   ['ferryman',shared?'I’ll draw one of the guards away. The skiff needs mending. Take two lengths of olive wood and two bundles of flax to the reed yard.':'I know what it costs to defy him. I’ll sail if you mend the skiff. Take two lengths of olive wood and two bundles of flax to the reed yard.','reach','bow']
   ]);
   case '2.2':return scene('The watch','aegean','rhea weaver',[
-    ['weaver','Two torches below the reeds. When you move, leave a bundle in your place.','point','kneel'],
-    ['rhea',({seek:'Two taps. Wait. I can keep them listening a little longer.',trust:'I cut these timbers the night he woke me. I thought we might leave together.',hide:'A third guard. He said it would be a good harvest.'})[d.omen]||'I know the way through the reeds.','think'],
-    ['weaver',shared?'Philon’s led one away. Use your decoy and run.':'When the little one draws breath, go. Use your decoy.','point','reach']
+    ['weaver','Philon can’t risk speaking to you while the guards are watching. They’re searching the road as well as the pier.','point','kneel'],
+    ['rhea','Give me that scrap of linen. From the watchtower a wrapped bundle in the reeds will look just like a sleeping child.','think'],
+    ['weaver','Leave the decoy here, then run south. The dock watch will turn away. Keep clear of the patrol on the road.','point','reach']
   ]);
   case '2.3':return scene('Out of earshot','aegean','rhea ferryman',[
-   ['rhea','He’s crying. Turn back. They’ll hear us.','fear'],
+   ['rhea','The bundle fooled them. But if he cries while we push off, the whole pier will hear.','fear'],
    ['ferryman','Listen to the waves against the hull. Even I can barely hear him.','speak','bow'],
-   ['ferryman','East, toward that pale cave. Don’t look back at the fires.','point','listen','rise']
+   ['ferryman','Take the tiller. Launch here and steer east to Crete. Look for the pale cave above the beach.','point','listen','rise']
   ]);
   case '2.4':return scene('The hollow of her arm','aegean','rhea ida',[
    ['rhea',decisions.message.options[d.message][0],'embrace','embrace'],
@@ -231,11 +231,11 @@ export function later(s){
    ['rhea','Now I can breathe.','cry','leave']
   ]);
   case '3.1':return scene('A question at the spring','olympus','prince metis',[
-   ['metis','Suppose I give you a sword. Where do you strike?','think','draw'],
-   ['prince','Through his heart.','anger','fear'],
-   ['metis','And where, precisely, is your sister?','point','shock','silence'],
-   ['prince','Put the sword away. What’s in the cup?','bow','reach'],
-   ['metis','A way to bring them back. See that he drinks it all.','reach','listen']
+   ['metis','Four cups, exactly. Before I stir in the herbs, tell me how you meant to free your brothers and sisters.','think','draw'],
+   ['prince','I thought I could strike my father through the heart.','anger','fear'],
+   ['metis','And if your blade reaches Hestia first?','point','shock','silence'],
+   ['prince','I hadn’t thought of that. What will the herbs do?','bow','reach'],
+   ['metis','They’ll make him bring up everything he swallowed. Take this cup to the throne hall. See that he drinks it all.','reach','listen']
   ],[['Why help me?', [['metis','I want a king who can change his mind before the blade comes down. Today you did.','think']]]]);
   case '3.2':return scene('The first breath','earth','prince kronos',[
     ['kronos','Your mother folded the linen just so. How did you get out?','shock','point'],
@@ -257,39 +257,40 @@ export function later(s){
     ['cyclops','See that seam on the Sky Altar? Strike there. The spring below will change course.','point','draw']
   ]);
   case '4.2':return scene('The old scar','olympus','zeus gaia',[
-    ['gaia','Your father stood just there. He told me '+(vows[d.promise]||'he was ready.') ,'think','listen'],
-    ['zeus','Did you believe him?','bow'],
-    ['gaia','Yes. Strike down the seam where his blade fell.','point','draw','flash']
+    ['zeus','There! The seam runs from the altar to the spring. Stand clear.','draw','fear','skybolt'],
+    ['gaia','Your father struck at this very spot. He wanted his brothers to see daylight.','think','listen'],
+    ['zeus','Then let’s finish what he began. Poseidon, the water is rising at the spring.','point','bow']
   ]);
   case '4.3':return scene('Under the spring','aegean','poseidon metis',[
-    ['poseidon','There’s a stair beneath us. I can feel each step in the current.','anger'],
-    ['metis','Turn the water towards the reeds. Can you hold it while they cross?','point','draw'],
+    ['poseidon','I can feel steps under the current. Give me room to turn the water.','draw','shock','waters'],
+    ['metis','There’s the road to the bronze gates! Can you hold the water back while they cross?','point','draw'],
     ['poseidon','Go, Hades! Feel for the latch beyond the watch.','joy','bow','rise']
   ]);
   case '4.4':return scene('The footfall','underworld','hades keeper',[
-    ['keeper','Who goes there?','fear','think'],
+    ['hades','Keep the light behind me. The guard mustn’t see us lift the latch.','reach','listen','mist'],
+    ['keeper','Who goes there? I heard footsteps.','fear','think'],
     ['hades','Two knocks. I hear you. Stand away from the door.','reach','shock','dark'],
-    ['chorus','A bronze latch lifted from the inside.','speak','leave']
+    ['chorus','The latch lifted from inside. Beyond the gate, five lamps marked the way to the prisoners.','speak','leave']
   ]);
   case '4.5':return scene('One small finger','underworld','hades giant',[
     ['giant','Two knocks. Did anyone hear?','kneel','listen','knock'],
-    ['hades','I heard you from inside my father. I thought it was his heart.','bow','reach'],
+    ['hades','I heard you knocking through the stone at the altar. Follow the lamps. My brothers are holding the gate.','bow','reach'],
     ['giant','Bring the light nearer. Let me see what a free hand can do.','joy','draw','rise'],
     ['chorus','Kottos, Briareos and Gyes hurled a storm of stone. The Titans broke ranks.','speak','draw','flash']
   ]);
   case '4.6':return scene('When the thunder stops','olympus','zeus kronos',[
     ['zeus','Stay down. Please.','draw','fall'],
-    ['kronos','That last word. Your mother used to say it just like that.','kneel','bow','silence']
+    ['kronos','Your mother said “please” when I reached for each of you. I wish I had listened.','kneel','bow','silence']
   ]);
   case '4.7':return scene('Three lots','olympus','zeus kronos',[
     ['zeus',decisions.farewell.options[d.farewell][0],'bow','kneel'],
     ['kronos',d.farewell==='doubt'?'I was afraid too. I should have said so.':'Keep those words somewhere you can find them.','leave','think'],
-    ['poseidon','The sea! You can all get off my boat.','joy','speak'],
+    ['poseidon','My lot bears the wave. I’ll take the sea and keep the crossings open.','joy','speak'],
     ['hades','The dark below for me. The sky for Zeus. Read the last line aloud.','point','listen'],
     ['zeus','Earth and high Olympus belong to us all.','reach','bow','rise'],
-    ['poseidon','Raise the sail. See if you can catch me now.','joy','point'],
+    ['poseidon','I’ll take the first watch in the channel. There are still ships out in that storm.','joy','point'],
     ['hades','If I see you at my door, brother, I’ll turn you away. Once.','bow','think'],
-    ['zeus','From up here I can throw a bolt clear across the ring. I may need to.','draw','listen','flash']
+    ['zeus','First we take our father to the bronze gates. He has a right to speak before they close.','draw','listen','flash']
   ]);
   case '5.1':{
     const last=epilogue(s);
