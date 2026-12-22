@@ -1,4 +1,4 @@
-import {deepFloor} from './depth.js?v=20261222-hunt3';
+import {deepFloor} from './depth.js?v=20261222-trail4';
 // Coordinates below the island use a separate floor beyond sailing range.
 export const halls=[
   {id:'cliff',name:'Temple of the Sun',x:-20,color:0xb86a38},

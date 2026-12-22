@@ -1,4 +1,4 @@
-import {sites} from './sites.js?v=20261222-hunt3';
+import {sites} from './sites.js?v=20261222-trail4';
 // All consequences belong to one journey, including optional events the player passes by.
 export function newReign(){
  return {resolved:{},track:{might:0,wisdom:0,influence:0},feats:{},chambers:{},active:null,route:null,found:{},trim:'ochre',aid:0,dive:0,ready:0,combo:0,hits:0};

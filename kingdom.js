@@ -1,9 +1,9 @@
-import {assembly,vote} from './council.js?v=20261222-hunt3';
-import {companies} from './forces.js?v=20261222-hunt3';
-import {depart,expedition,destinations,capacity as hold,load,passage} from './expeditions.js?v=20261222-hunt3';
-import {muster,strength} from './watch.js?v=20261222-hunt3';
-import {plans,names,supplies,here,resource,nearby,turnable,orientation,key,inland,capacity,rank,has,extra,fireCost,allowed,missing,readyAt,irrigated,milestone,snap,village,fresh,restore} from './polis.js?v=20261222-hunt3';
-import {painter,thumbnail,iso,chart} from './polis-art.js?v=20261222-hunt3';
+import {assembly,vote} from './council.js?v=20261222-trail4';
+import {companies} from './forces.js?v=20261222-trail4';
+import {depart,expedition,destinations,capacity as hold,load,passage} from './expeditions.js?v=20261222-trail4';
+import {muster,strength} from './watch.js?v=20261222-trail4';
+import {plans,names,supplies,here,resource,nearby,turnable,orientation,key,inland,capacity,rank,has,extra,fireCost,allowed,missing,readyAt,irrigated,milestone,snap,village,fresh,restore} from './polis.js?v=20261222-trail4';
+import {painter,thumbnail,iso,chart} from './polis-art.js?v=20261222-trail4';
 const prefix='kronos.kingdom.1.',current='kronos.activeKingdom';
 const ident=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11);
 const clean=s=>String(s).replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');

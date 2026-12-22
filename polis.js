@@ -1,7 +1,7 @@
-import {restoreFleet} from './expeditions.js?v=20261222-hunt3';
-import {company,companies} from './forces.js?v=20261222-hunt3';
-import {council,harvestDay} from './council.js?v=20261222-hunt3';
-import {watch,watchSave,freshWatch,strength,fortress} from './watch.js?v=20261222-hunt3';
+import {restoreFleet} from './expeditions.js?v=20261222-trail4';
+import {company,companies} from './forces.js?v=20261222-trail4';
+import {council,harvestDay} from './council.js?v=20261222-trail4';
+import {watch,watchSave,freshWatch,strength,fortress} from './watch.js?v=20261222-trail4';
 // The High Shore. One orthographic grid step is one building footprint.
 // The settlement clock advances only during play. A backup never contains story state.
 export const supplies=['wood','flint','clay','grain','tile'];

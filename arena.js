@@ -1,11 +1,11 @@
-import {cutout,sheet} from './cutouts.js?v=20261222-hunt3';
-import {hymnArt,typhonPortrait} from './storm-art.js?v=20261222-hunt3';
-import {makeTells} from './duel-art.js?v=20261222-hunt3';
-import {installHalls} from './halls-art.js?v=20261222-hunt3';
+import {cutout,sheet} from './cutouts.js?v=20261222-trail4';
+import {hymnArt,typhonPortrait} from './storm-art.js?v=20261222-trail4';
+import {makeTells} from './duel-art.js?v=20261222-trail4';
+import {installHalls} from './halls-art.js?v=20261222-trail4';
 import * as T from './vendor/three.module.min.js';
-import {height,skyRing,places} from './island.js?v=20261222-hunt3';
+import {height,skyRing,places} from './island.js?v=20261222-trail4';
 
-import {appearance} from './figures.js?v=20261222-hunt3';
+import {appearance} from './figures.js?v=20261222-trail4';
 export function arenaArt(scene,person,tex,shadow){
   function mesh(geometry,color,alpha=1){
     const o=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:alpha<1,opacity:alpha,side:T.DoubleSide}));
@@ -41,6 +41,7 @@ export function arenaArt(scene,person,tex,shadow){
   const pillars=Array.from({length:3},()=>cutout(scene,'pillar',0,0,0,5.3));
   const shade=shadow(0,0,1.55,.78);
   const laurel=cutout(scene,'victor',0,0,0,8);
+  laurel.visible=false;
   laurel.center.set(.5,.5);laurel.material.depthTest=false;laurel.renderOrder=4;
   const riposte=ring(0x9fffe0,.88);
   const charge=ring(0xffda74,.85);
@@ -122,7 +123,8 @@ export function arenaArt(scene,person,tex,shadow){
         o.material.color.set(j?0xffef93:b.move==='echo'?0xb581ff:0xff401a);
       }
     }
-    laurel.visible=b?.finish&&b.cheer>.52;
+    // Three.js only hides explicit false. An absent encounter must hide the victory art too.
+    laurel.visible=!!b?.finish&&b.cheer>.52;
     if(laurel.visible){
       const t=Math.max(0,(1.3-b.cheer)/.78),width=motion.matches?7:5.6+5*Math.sin(t*Math.PI/2);
       laurel.scale.set(width,width*.675,1);

@@ -213,7 +213,7 @@ dialog{color:var(--paper);border:1px solid #97774f;background:#231f19;padding:0;
 @media(max-width:620px){#call-ally{top:80px;font-size:13px;left:61%}}
 @media(max-height:510px){#call-ally{top:auto;bottom:12px;font-size:13px}}
 
-#trail-pointer{position:absolute;pointer-events:none;z-index:3;width:28px;height:25px;filter:drop-shadow(0 2px 2px #23130b)}
-#trail-pointer::before,#trail-pointer::after{content:"";position:absolute;inset:0;background:#562617;clip-path:polygon(0 0,100% 50%,0 100%,20% 50%)}
-#trail-pointer::after{inset:4px 6px;background:#ffdc80}
+#trail-pointer{position:absolute;pointer-events:none;z-index:3;width:17px;height:15px;opacity:.82}
+#trail-pointer::before,#trail-pointer::after{content:"";position:absolute;inset:0;background:#4b3022;clip-path:polygon(0 0,100% 50%,0 100%,20% 50%)}
+#trail-pointer::after{inset:2.5px 3.5px;background:#c1965f}
 #stage.escape-run #gift{background:#ffcf76;color:#37150c;box-shadow:0 0 0 3px #5b321d}

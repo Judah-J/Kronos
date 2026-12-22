@@ -1,12 +1,12 @@
-import {sites as thresholds} from './sites.js?v=20261222-hunt3';
-import {grove,atGrove} from './judah.js?v=20261222-hunt3';
-import {ventures,availableVenture} from './reign.js?v=20261222-hunt3';
-import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261222-hunt3';
-import {relief,ridges,deck,surface,channel,widthAt,smooth} from './ridges.js?v=20261222-hunt3';
-import {underground,onFloor} from './vaults.js?v=20261222-hunt3';
-import './story.js?v=20261222-hunt3';
+import {sites as thresholds} from './sites.js?v=20261222-trail4';
+import {grove,atGrove} from './judah.js?v=20261222-trail4';
+import {ventures,availableVenture} from './reign.js?v=20261222-trail4';
+import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261222-trail4';
+import {relief,ridges,deck,surface,channel,widthAt,smooth} from './ridges.js?v=20261222-trail4';
+import {underground,onFloor} from './vaults.js?v=20261222-trail4';
+import './story.js?v=20261222-trail4';
 // Shared island geometry, gathering sites and story destinations.
-import {shoreSites,coastHeight,coastRoads,rescue} from './coasts.js?v=20261222-hunt3';
+import {shoreSites,coastHeight,coastRoads,rescue} from './coasts.js?v=20261222-trail4';
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
   forge:  {name:"Flint Quarry", x:-24, z:-6, npc:"The Stonecutter", sprite:"stonecutter", visit:"“Take loose flint from the pale seams. Leave the hillside standing.”"},
