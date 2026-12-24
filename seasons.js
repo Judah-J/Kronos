@@ -1,11 +1,11 @@
-import {residentLine} from './legends.js?v=20261222-trail4';
-import {testimony,rainAt} from './reign.js?v=20261222-trail4';
+import {residentLine} from './legends.js?v=20261224-strait1';
+import {testimony,rainAt} from './reign.js?v=20261224-strait1';
 import * as T from './vendor/three.module.min.js';
-import {courtyard} from './terrain.js?v=20261222-trail4';
-import {memories} from './lamps.js?v=20261222-trail4';
-import {height,places,walkable} from './island.js?v=20261222-trail4';
+import {courtyard} from './terrain.js?v=20261224-strait1';
+import {memories} from './lamps.js?v=20261224-strait1';
+import {height,places,walkable} from './island.js?v=20261224-strait1';
 
-import {inFamine} from './hymn.js?v=20261222-trail4';
+import {inFamine} from './hymn.js?v=20261224-strait1';
 export function season(s){
   if(inFamine(s))return 'famine';
   if(s.deeds.fallen||s.chapter===5)return 'dawn';

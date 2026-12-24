@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {height,distance,nodes,places} from './island.js?v=20261222-trail4';
-import {kiln,trailStep,trailVisible,tracesOfHome} from './footprints.js?v=20261222-trail4';
+import {height,distance,nodes,places} from './island.js?v=20261224-strait1';
+import {kiln,trailStep,trailVisible,tracesOfHome} from './footprints.js?v=20261224-strait1';
 const ink='#281b1b',slip='#b94e26',gold='#ffcf74',sea='#57b6b4';
 const band='<path fill="none" stroke="'+gold+'" stroke-width="3" d="M24 51h10v9h-5v-4h13v-5h10v9h-5v-4h13v-5h10v9h-5v-4h10"/>';
 const flame='<path fill="#ff7739" d="M48 62Q20 58 33 22L41 37Q55 18 47 4Q70 20 58 36L70 26Q79 58 48 62"/><path fill="#ffeb88" stroke="none" d="M50 59Q34 51 50 30Q67 51 50 59"/>';
@@ -19,11 +19,6 @@ const icons={
  freed:'<path fill="#bd6333" d="M3 88L11 40 31 19 47 18 36 47 45 57 25 92ZM61 28L83 31 96 83 59 92 66 62 51 53Z"/><path stroke="#efd18c" fill="none" d="M12 68L30 67 28 77 21 77 21 73M70 68L88 66M69 75L90 74M20 43L31 32M72 37L82 55"/>',
  steps:'<path fill="#c37244" d="M29 32H71V44H80V58H89V72H98V88H2V72H11V58H20V44H29Z"/><path stroke="#ffe09a" d="M29 36H71M20 48H80M11 62H89M4 76H96"/>',
  fork:'<path fill="#ffda66" stroke="#742c1d" d="M46 93V42L27 37 22 12 34 20 35 32 46 34 50 4 54 34 65 32 66 20 78 12 73 37 54 42V93Z"/>',
- ketos:'<path fill="#aa4927" d="M41 34Q28 15 55 3L53 15 77 6 69 22 92 22 78 38 95 50 77 56 88 74 59 72Z"/>'+
-   '<path stroke="#f7bb71" d="M4 88Q10 60 30 70T62 76Q68 56 47 41L13 42 7 30 27 23Q44 1 62 23Q97 73 71 87Q53 98 32 83Q17 70 4 88Z"/>'+
-   '<path fill="#c35025" stroke="#ffcb7c" d="M47 41L14 43 24 58 52 49Z"/><path stroke-width="1" fill="#ffe4a3" d="M16 41L21 49 25 41 29 47 32 41 38 46 40 40ZM29 29Q40 17 49 26Q39 36 29 29Z"/>'+
-   '<circle cx="39" cy="27" r="4"/><path stroke="#efb570" stroke-width="1.6" fill="none" d="M21 31L14 33M31 22Q44 10 53 25M53 29Q68 33 59 39T53 34L56 35M59 46L69 41M62 51L72 47M65 56L75 52M68 61L78 57M70 66L79 62M70 71L79 68M45 78Q67 92 76 76M18 74Q27 68 40 79"/>'+
-   '<path fill="#438e90" stroke="#c7f6dc" stroke-width="1.6" d="M4 91Q9 79 18 86Q29 97 37 86Q48 99 61 90Q74 82 79 86Q90 93 97 83L93 94H7Z"/>',
  Goat:'<path d="M15 80L28 50 22 32 9 24 27 25Q10 2 40 8Q24 13 39 25L54 33 45 41 34 39 39 52Q64 63 82 41L78 54 68 66 79 83 69 83 55 68 42 68 29 86H20L32 64Z"/><path fill="none" stroke="'+gold+'" d="M32 48L46 63 65 60M34 30L41 32"/>',
  Crescent:'<path d="M79 71A39 39 0 1 1 45 11Q18 66 79 71Z" fill="'+gold+'"/><path d="M67 15L73 33 90 39 73 45 67 61 61 45 45 39 61 33Z"/>',
  Ship:boat,Sun:motif,
@@ -87,17 +82,7 @@ export function roadArt(scene,tex,clickables,shadow){
  }
  return (s,t)=>{
    used=n=0;danger.visible=false;
-   const b=s.deeds.isles.breaker,v=s.volley,signs=s.deeds.signs||{};
-   if(b&&s.aboard&&!s.conversation){
-     const body=draw('ketos',b.x,b.z,7.7,.12+.11*Math.sin(s.clock*4));
-     body.material.rotation=b.mode==='exposed'?.32:.065*Math.sin(s.clock*3);
-     if(b.mode==='warning')mark(b.mark,b.radius,b.timer<=.62);
-     if(b.mode==='exposed')draw('sight',b.x,b.z,2.1,2.6);
-   }
-   if(s.strike?.kind==='trident'&&!s.conversation){
-      const a=s.strike,f=a.t;
-      draw('fork',a.x+(a.tx-a.x)*f,a.z+(a.tz-a.z)*f,2.6,1.6+Math.sin(f*Math.PI)*2).material.rotation=-Math.sign(a.tx-a.x)*1.24;
-   }
+   const v=s.volley,signs=s.deeds.signs||{};
    if(v&&!v.landed&&!s.conversation){
      mark(v,1.65);
      const f=Math.max(0,1-(v.hit-s.clock)/.86);

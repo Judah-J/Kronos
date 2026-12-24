@@ -49,6 +49,7 @@ export const projects={
  thunderbolt:{title:'Thunderbolt',perks:['Call chain lightning with your gift.','Recover lightning more quickly.','Golden arcs · Faster recovery and stronger bolts against beasts.'],steps:[
    ['Draw air into the bellows',208,163,205,78,'creak'],
    ['Press down to stoke the coals',205,78,207,163,'wood'],
+   ['Lay the dragon scale in the bronze',187,93,270,168,'flint'],
    ['Hammer the first point',171,82,182,176,'hammer','hammer'],
    ['Drive the center into a fork',211,77,217,175,'hammer','hammer'],
    ['Draw out the lightning tip',248,69,253,166,'hammer','hammer'],
@@ -186,10 +187,16 @@ function forge(i,t,p){
     stroke('M203 '+p.y+'L276 174',dark,10)+at(329,194,.48+heat,flames)+
     block(286,149,98,19,'hsl(25 95% '+(12+heat*47)+'%)');
  }
- if(i<5){
-   const progress=i-2+t;
+ if(i===2){
+   const scale=shape('M-27 -12Q0 -29 27 -12Q27 16 0 28Q-27 16 -27 -12Z','#174f4d',gold,3)+
+     times(3,j=>stroke('M-20 '+(-12+j*7)+'Q0 '+(10+j*7)+' 20 '+(-12+j*7),gold,2));
+   return block(224,155,127,24,'#ffab32')+at(p.x,p.y,1-t*.38,scale,20*(1-t));
+ }
+ if(i<6){
+   const progress=i-3+t;
    return shape('M220 162L'+(257-progress*7)+' '+(156-progress*4)+'L267 161L250 175L303 159L299 168L'+(330+progress*11)+' 156L306 184L308 175L256 190L262 181L216 185Z','#ffa427','#ffdf76')+
-    times(3,j=>oval(237+j*36,171,6,3,j<progress?'#fff5bf':'#b45212'));
+    times(3,j=>oval(237+j*36,171,6,3,j<progress?'#fff5bf':'#b45212'))+
+    shape('M260 161Q273 157 286 161Q281 176 273 178Q265 174 260 161Z','#215254',gold,1.8);
  }
  return stroke('M165 13L238 23L218 36L334 99L301 53L317 36L282 1','#fff6c9',5)+
    at(p.x,p.y,.82,bolt,(1-t)*54)+oval(p.x,p.y,23,23,'#fffbbc44');

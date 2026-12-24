@@ -251,7 +251,7 @@ export function later(s){
     ['poseidon','Meet me at the cove. I’ll have the skiff ready.','joy','joy']
   ]);
   case '4.1':return scene('The sound of bronze','olympus','zeus cyclops',[
-    ['cyclops','My brothers have finished the trident and the helm. Hold out your hand.','draw','reach'],
+    ['cyclops','The scale holds. See the lightning running along its edge? My brothers have finished the trident and helm. Open your hand, Zeus.','draw','reach'],
     ['zeus','It moves.','shock','joy','flash'],
     ['cyclops',s.deeds.isles.forged?'I recognise that bronze. You carried it down to the sea yourself.':'There’s a second pour on the western ridge. Take it to the salt pool and I’ll make a fitting for you.','reach','think'],
     ['cyclops','See that seam on the Sky Altar? Strike there. The spring below will change course.','point','draw']

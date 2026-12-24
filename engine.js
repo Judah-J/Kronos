@@ -1,26 +1,25 @@
-import {kiln,beginTrail,advanceTrail,beginMarks,tracesOfHome} from './footprints.js?v=20261222-trail4';
-import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20261222-trail4';
-import {newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261222-trail4';
-import {voyages,sailingRoute} from './voyages.js?v=20261222-trail4';
-import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261222-trail4';
-import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261222-trail4';
-import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261222-trail4';
-import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261222-trail4';
-import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261222-trail4';
-import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261222-trail4';
-import {freshChart,survey,charted} from './survey.js?v=20261222-trail4';
-import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261222-trail4';
-import {lampScene,marks as storiesInStone} from './lamps.js?v=20261222-trail4';
-import {tickBreaker,answerBreaker} from './breaker.js?v=20261222-trail4';
-import {inhabitants,homeSites,season} from './seasons.js?v=20261222-trail4';
-import {tales,eligible,award} from './tales.js?v=20261222-trail4';
-import {decisions} from './drama.js?v=20261222-trail4';
-import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261222-trail4';
-import './story.js?v=20261222-trail4';
-import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261222-trail4';
-import {answer,winTrophy,inDanger,restoreKeepsakes} from './valor.js?v=20261222-trail4';
-import {trials,breakGuard,unleash,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261222-trail4';
-import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261222-trail4';
+import {kiln,beginTrail,advanceTrail,beginMarks,tracesOfHome} from './footprints.js?v=20261224-strait1';
+import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20261224-strait1';
+import {newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261224-strait1';
+import {voyages,sailingRoute} from './voyages.js?v=20261224-strait1';
+import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261224-strait1';
+import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261224-strait1';
+import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261224-strait1';
+import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261224-strait1';
+import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261224-strait1';
+import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261224-strait1';
+import {freshChart,survey,charted} from './survey.js?v=20261224-strait1';
+import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261224-strait1';
+import {lampScene,marks as storiesInStone} from './lamps.js?v=20261224-strait1';
+import {inhabitants,homeSites,season} from './seasons.js?v=20261224-strait1';
+import {tales,eligible,award} from './tales.js?v=20261224-strait1';
+import {decisions} from './drama.js?v=20261224-strait1';
+import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261224-strait1';
+import './story.js?v=20261224-strait1';
+import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261224-strait1';
+import {answer,winTrophy,inDanger,restoreKeepsakes} from './valor.js?v=20261224-strait1';
+import {trials,breakGuard,unleash,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261224-strait1';
+import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261224-strait1';
 const {chapters,figures}=window.CronusStory;
 const newDeeds=()=>({legends:freshLegend(),chaptersWon:0,isles:newIsles(),traces:0,flame:0,wing:0,glimmer:0,lit:false,storm:false,harvest:false,echoes:0,...newRooms(),thought:newReflections(),reign:newReign(),chart:freshChart(),signed:[false,false,false],lamps:0,quality:{},answers:{},traits:{},discoveries:{},tales:{},history:[],seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
 const range=2.75, regrow=55000;
@@ -188,7 +187,9 @@ function familyCall(){
  if(!joined.hades)return {...step(),place:'altar',label:'Meet Hades at the Sky Altar',why:'Follow the sound beneath the stone. Ask Hades what he heard.'};
  return null;
 }
-export const destination=()=>errand()||familyCall()||(rescue(state)?{...step(),place:crews.find(id=>!state.deeds.isles.saved.includes(id))||crews[0]}:state.deeds.thread?tales[state.deeds.thread].stops[state.deeds.part]:journey[state.chapter][state.beat] || null);
+const needsScale=()=>siteAvailable('dragon',state);
+const crossingGoal={place:'dragon',event:'dragon',actor:'zeus',needs:{},label:'Hunt the sea dragon',why:'Take the skiff to Dragon Strait. Evade the jaws, leap over white water and duck the spray. Cast the ship’s spear into the golden throat. Brontes needs a scale for your lightning.'};
+export const destination=()=>errand()||familyCall()||(needsScale()&&crossingGoal)||(rescue(state)?{...step(),place:crews.find(id=>!state.deeds.isles.saved.includes(id))||crews[0]}:state.deeds.thread?tales[state.deeds.thread].stops[state.deeds.part]:journey[state.chapter][state.beat] || null);
 export const atEnd=()=>!state.deeds.thread&&!step();
 export const complete=()=>state.chapter===chapters.length-1&&atEnd();
 export const partyOpen=()=>!state.deeds.isles.drum&&!state.deeds.thread&&(state.chapter===4||state.chapter===3&&atEnd()||state.deeds.harvest)&&encounter?.kind!=='typhon';
@@ -256,7 +257,7 @@ function restore(){
   state.actor=chapters[state.chapter].cast.includes(data.actor)?data.actor:chapters[state.chapter].cast[0];
   state.intro=data.version===2?!!data.intro:Number.isInteger(data.chapter);state.port=Object.hasOwn(docks,data.port)?data.port:'main';state.aboard=boat()&&data.aboard===true&&shore(data.x,data.z)<.005;
   if(data.version!==2){data.x*=1.5;data.z*=1.5;state.beat=([ [0,1,2,3],[0,2,3,3,3,3,3,4],[0,2,3,4],[0,1,2,3],[0,2,3,4,5,6],[0,1,2] ][state.chapter][data.beat])||0;}
-  state.deeds=data.deeds??newDeeds();state.deeds.legends=restoreLegend(state.deeds.legends);restoreKeepsakes(state);
+  state.deeds=data.deeds??newDeeds();state.deeds.isles??=newIsles();delete state.deeds.isles.breaker;state.deeds.legends=restoreLegend(state.deeds.legends);restoreKeepsakes(state);
   state.z=data.z??spawn.z;chargeReady=0;rush=null;
   syncBarrier();
   const islandSave=state.aboard||Number.isFinite(data.x)&&Number.isFinite(data.z)&&walkable(data.x,data.z);
@@ -505,9 +506,11 @@ function refreshNear(){
   const target=destination();const candidates=[];
   if(target?.event==='trace'&&distance(state,traces[state.deeds.traces])<=2.25)candidates.push({id:'trace',kind:'trace',dist:0,priority:-1});
   if(rescue(state)){
-    if(state.deeds.isles.breaker){nearest=null;return;}
     const id=crews.find(k=>!state.deeds.isles.saved.includes(k)&&distance(state,places[k])<3.8);
     nearest=id?{kind:'place',id}:null;return;
+  }
+  if(state.aboard&&needsScale()&&distance(state,places.dragon)<5){
+    nearest={kind:'place',id:'dragon'};return;
   }
   if(boat()&&!state.deeds.isles.drum){
     const moor=state.deeds.moor;
@@ -646,7 +649,7 @@ function beach(){
 }
 export function interact(target=nearest){
   if(encounter)return swapBrother();
-  if(!state.paused&&rescue(state)&&state.deeds.isles.breaker)return attack();
+  if(!state.paused&&target?.id==='dragon'&&needsScale()&&state.aboard&&distance(state,places.dragon)<5)return meetDragon();
   if(state.paused||gesture||!target||rush)return;
   if(target.kind==='bronze'){
     if(state.deeds.isles.drum&&distance(state,shieldSpot(target.slot))<.52)voyage.strike(target.slot);
@@ -764,6 +767,9 @@ export function interact(target=nearest){
 }
 function storyAt(id,p){
   const target={id},dest=destination(),current=step(),who=activeResident(id,state);
+  if(id==='smithy'&&needsScale()){
+    hooks.prompt('cyclops','Ordinary bronze splits when the current enters it. Bring me a scale from the dragon east of here. The ship has a spear under the forward bench.',['Return to Dragon Strait'],()=>walkToPlace('dragon'));return;
+  }
   if(familyCall()&&['harbor','altar'].includes(id)){
     const sea=id==='harbor',brother=sea?'poseidon':'hades',joined=state.deeds.brothers??={};
     if(joined[brother])return;
@@ -1034,6 +1040,13 @@ export function goTo(point,target=null){
 }
 function closedAtGates(){return !terrainOpen(-52,-61);}
 export function walkToPlace(id){
+ if(id==='dragon'){
+   if(!needsScale())return false;
+   if(indoors(state.z))return walkInside('out');
+   if(!state.aboard)return walkToPlace(state.port==='west'?'harbor':'smithy');
+   if(distance(state,places.dragon)<5){interact({id,kind:'place'});return true;}
+   return goTo(places.dragon,{kind:'place',id});
+ }
  if(id==='beached'&&state.deeds.moor&&!state.aboard){
    const p=state.deeds.moor.land;
    return goTo(p,{kind:'beach',id:'sand',...p});
@@ -1104,7 +1117,6 @@ export function tick(dt){
   tickLegend(dt);
   if(state.paused)return;
   voyage.tick();
-  if(rescue(state))tickBreaker(state,dt,breakerFx);
   if(tickReign(dt))return;
   if(crossing(state)&&elapsed>=hiddenUntil&&shadows(elapsed).some(p=>distance(p,state)<1.5)){
     const d=state.deeds;
@@ -1301,15 +1313,23 @@ export function eat(){
  if(!count(item)){tell('Hunt for provisions, or make travel rations.');return;}
  taken(item,1);state.vitality=Math.min(maxHealth(),state.vitality+(item==='rations'?maxHealth():2));changed();save();hooks.cue?.('craft');tell('Health restored · '+state.vitality+' / '+maxHealth());
 }
-const breakerFx={
- clock:()=>elapsed,health:()=>maxHealth(),stop:stopTravel,cue:k=>hooks.cue?.(k),tell,
- wave:()=>{strike={x:state.x,z:state.z,kind:'surge',start:elapsed};},
- strike:b=>{strike={kind:'trident',x:state.x,z:state.z,tx:b.x,tz:b.z,start:elapsed};},
- reward:()=>{give('silver',6);state.vitality=maxHealth();tell('Sea serpent defeated · Six silver · Reach the remaining sail');},
- checkpoint:()=>{changed();refreshNear();save();}
-};
+function meetDragon(){
+ if(!needsScale()||!state.aboard||state.paused||gesture||encounter)return;
+ stopTravel();state.actor='zeus';hiddenUntil=powerReady=0;
+ const run=state.deeds;
+ pause(true,false);changed();saveCheckpoint({kind:'battle',name:'Dragon Strait'});
+ hooks.crossing(getState(),()=>{
+   if(run!==state.deeds||!needsScale()||!state.paused)return;
+   give('scale');give('ore');give('flint',2);give('silver',6);
+   run.isles.dragon=true;state.vitality=maxHealth();
+   log(state,'Dragon Strait · Recovered the scale',2);
+   refreshNear();changed();saveCheckpoint();
+ },()=>{
+   pause(false);refreshNear();changed();saveCheckpoint();
+   if(count('scale'))tell('The scale is yours · Sail west to Brontes');
+ });
+}
 export function attack(id=null,heavy=false){
- if(!state.paused&&rescue(state)&&state.deeds.isles.breaker)return answerBreaker(state,false,breakerFx);
  if(state.paused||state.aboard||gesture||state.deeds.reign.route||elapsed<attackReady)return false;
  if(!encounter&&!state.replay&&state.deeds.legends.outing){
    const p=advanceTrail(state,0,jumpHeight(),{heavy},trailFX);
@@ -1463,7 +1483,6 @@ export function usePower(){
  const name=powerName();
  if(!name||state.paused||gesture||state.deeds.reign.route||elapsed<powerReady)return false;
  if(rescue(state)){
-   if(state.deeds.isles.breaker)return answerBreaker(state,true,breakerFx);
    stopTravel();return voyage.cast();
  }
  if(state.aboard&&state.actor!=='poseidon')return false;

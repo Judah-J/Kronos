@@ -1,7 +1,6 @@
-import {beginBreaker} from './breaker.js?v=20261222-trail4';
-import {escort,calling,verses,shieldNames,heat,vents,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261222-trail4';
-import {places,docks,distance,landAt,shore} from './island.js?v=20261222-trail4';
-import {scene} from './drama.js?v=20261222-trail4';
+import {escort,calling,verses,shieldNames,heat,vents,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261224-strait1';
+import {places,docks,distance,landAt,shore} from './island.js?v=20261224-strait1';
+import {scene} from './drama.js?v=20261224-strait1';
 
 // Steering from one harbour to another must clear the new headlands, even when
 // the direct segment cuts across the middle island. Manual steering stays free.
@@ -171,7 +170,7 @@ export function voyages(s,{clock,notice,cue,save,rest,work,select,remember,finis
        }
      }
    }
-   if(rescue(s)&&!d.breaker&&d.quiet<t&&d.buffet<t&&rollers(t).some(p=>distance(s,p)<2.35)){
+   if(rescue(s)&&d.quiet<t&&d.buffet<t&&rollers(t).some(p=>distance(s,p)<2.35)){
      d.buffet=t+1.3;cue('creak');notice('Caught in a breaker · Use Still water');
    }
  }
@@ -182,15 +181,15 @@ export function voyages(s,{clock,notice,cue,save,rest,work,select,remember,finis
    d.saved.push(id);cue('relic');
    if(d.saved.length===1){
      if(id==='saffron')ready('rations',3);
-     d.breaker=beginBreaker(s);save();
+     save();
      say('A hand over the gunwale',id==='saffron'?'baker':'stonecutter',id==='saffron'?[
        'I thought we’d have to throw the barley overboard. Take these loaves. The rest will go to the village.',
        'Whose light is that, under the blue sail?',
-       'The smiths! Something is circling their hull. Steer out of its wake and strike when it surfaces.'
+       'The smiths! Their mast has snapped. Still the waves beside the blue sail before they go under.'
      ]:[
        'Get the bellows above water. The straps are soaked through.',
        'You kept hold of a pair of bellows in this sea?',
-       'The grain boat needs us. Look at the wake behind her! When the serpent lunges, turn aside and cast your trident.'
+       'The grain boat needs us. Quiet the water beneath the gold sail. I’ll throw them a line.'
      ],id==='saffron'?'Three loaves · Guard the indigo sail':'Dry bellows · Guard the saffron sail');
    }else{
      d.convoy=escort(d);

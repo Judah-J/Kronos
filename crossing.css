@@ -1,0 +1,29 @@
+#crossing{--edge:#bc8252;--gold:#ffd494;width:min(1100px,98vw,calc((100dvh - 165px)*2.08));max-width:none;max-height:99dvh;overflow:auto;padding:0;color:#ffe2ad;background:#24191b;border:4px double var(--edge);box-shadow:0 12px 60px #100c0ddd;font:600 clamp(14px,1.8vw,19px)/1.2 Georgia,serif;touch-action:none;user-select:none}
+#crossing::backdrop{background:#110e13e8}
+#crossing [hidden]{display:none!important}
+#crossing header,#crossing .helm{display:flex;align-items:center;gap:clamp(6px,2vw,24px);padding:9px 2.4%}
+#crossing header div{flex:1}
+#crossing header span{display:flex;align-items:center;justify-content:space-between}
+#crossing b,#crossing kbd{font:600 .74em system-ui;color:#deb480}
+#crossing meter{display:block;width:100%;height:11px;margin-top:5px;appearance:none;border:1px solid #876044;border-radius:0;background:#0f1013;--fill:#6ebdab}
+#crossing header div:last-child meter{--fill:#de7448}
+#crossing meter::-webkit-meter-bar{border:none;border-radius:0;background:#0f1013}
+#crossing meter::-webkit-meter-optimum-value{background:var(--fill)}
+#crossing meter::-moz-meter-bar{background:var(--fill)}
+#crossing .marine{border-block:2px solid var(--edge)}
+#crossing canvas{display:block;width:100%;height:auto;aspect-ratio:1000/480}
+#crossing .orders{text-align:center;padding:8px;position:relative;min-height:33px;background:#382326}
+#crossing .orders i{position:absolute;bottom:0;left:0;width:100%;height:4px;transform-origin:left;background:#ff7952}
+#crossing[data-mode=open] .orders i{background:var(--gold)}
+#crossing footer{text-align:center;background:#23181a;margin:0;padding:0}
+#crossing .helm{gap:6px}
+#crossing .brief{padding:8px}
+#crossing .brief p{font:500 .79em/1.25 system-ui;margin:0 0 7px;color:#eed3ae}
+#crossing button{touch-action:none;flex:1;text-transform:none;letter-spacing:normal;font:700 .9em system-ui;border:1px solid #a26d45;border-radius:4px;background:#432d26;color:#ffe0ae;padding:8px 12px;min-height:36px;white-space:nowrap}
+#crossing button.lit,#crossing button[data-start]{background:var(--gold);color:#281b1b}
+#crossing button.lit kbd{color:#64341a}
+#crossing button.held{background:#795235;color:white}
+#crossing button[data-pause]{flex:none;min-width:36px}
+#crossing button:focus-visible{outline:2px solid white;outline-offset:1px}
+@media(pointer:coarse),(max-width:660px){#crossing kbd{display:none}#crossing .helm button{min-height:49px;padding:6px 3px}#crossing .helm{padding:7px}#crossing .orders{min-height:44px}#crossing .brief p{font-size:13px}}
+@media(max-height:540px){#crossing{width:min(99vw,calc((100dvh - 122px)*2.08));font-size:13px}#crossing .brief p{display:none}#crossing .brief,#crossing .helm,#crossing header{padding:3px 6px}#crossing .orders{min-height:23px;padding:5px}#crossing .helm button{min-height:38px}#crossing button{padding:5px 9px}}

@@ -5,6 +5,7 @@ export const newIsles=()=>({
 });
 export const ports={main:'Trident Cove',east:'Crete',west:'Cyclopes’ Isle',lamps:'Isle of Lamps'};
 export const shoreSites={
+ dragon:['Dragon Strait','sea',-53,90,'Face the sea dragon'],
  shields:['Shield Terrace','east',128,101,'Play the shields'],
  springBowl:['Shepherd’s Spring','east',122,122,'Drink at the spring'],
  pouring:['The Red Mouth','west',-133,96,'Pour the bronze'],

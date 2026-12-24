@@ -1,4 +1,4 @@
-import {barStep} from './duel-audio.js?v=20261222-trail4';
+import {barStep} from './duel-audio.js?v=20261224-strait1';
 
 // The recorded soundtrack plays alone outside combat. Schedule only a short lookahead.
 export function makeScore(music){

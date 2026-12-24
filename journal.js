@@ -1,10 +1,10 @@
-import {kiln,tracesOfHome} from './footprints.js?v=20261222-trail4';
-import {technique,trophies} from './valor.js?v=20261222-trail4';
-import {paths,lore,renown,giftKey,temples,games,calls,clockName,fittings,secrets,landmarks} from './legends.js?v=20261222-trail4';
-import {pottery} from './amphora.js?v=20261222-trail4';
-import {distance,landAt} from './island.js?v=20261222-trail4';
-import {rescue} from './coasts.js?v=20261222-trail4';
-import {startTrial} from './arena-games.js?v=20261222-trail4';
+import {kiln,tracesOfHome} from './footprints.js?v=20261224-strait1';
+import {technique,trophies} from './valor.js?v=20261224-strait1';
+import {paths,lore,renown,giftKey,temples,games,calls,clockName,fittings,secrets,landmarks} from './legends.js?v=20261224-strait1';
+import {pottery} from './amphora.js?v=20261224-strait1';
+import {distance,landAt} from './island.js?v=20261224-strait1';
+import {rescue} from './coasts.js?v=20261224-strait1';
+import {startTrial} from './arena-games.js?v=20261224-strait1';
 const tabs=['Island','Gifts','Games','Duels','Travel','Secrets','Pottery'];
 const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const button=(id,str,disabled=false)=>'<button data-legend="'+id+'" '+(disabled?'disabled':'')+'>'+str+'</button>';

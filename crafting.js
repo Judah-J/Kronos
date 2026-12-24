@@ -1,5 +1,5 @@
-import {appearance,lead,portrait} from './figures.js?v=20261222-trail4';
-import {projects,paint,platform,arm,grip,finished} from './work-art.js?v=20261222-trail4';
+import {appearance,lead,portrait} from './figures.js?v=20261224-strait1';
+import {projects,paint,platform,arm,grip,finished} from './work-art.js?v=20261224-strait1';
 
 // A stroke starts on a physical handle. The final distance to the join determines the fit.
 export const grades=['Standard','Fine','Masterwork'];
@@ -49,14 +49,14 @@ export function playCraft(root,id,s,{cue,finish,leave}){
     busy=false;
     const [instruction,x,y,u,v]=steps[index];
     root.dataset.step=index;
-    if(sky&&index===5)cue('thunder');
-    root.classList.toggle('storm',sky&&index>=5);
+    if(sky&&index===6)cue('thunder');
+    root.classList.toggle('storm',sky&&index>=6);
     start={x,y};end={x:u,y:v};
     const via=steps[index][7];bend=via?{x:via[0],y:via[1]}:null;passed=false;
     head.querySelector('small').textContent=title+'  ·  '+(index+1)+' / '+steps.length;
     head.querySelector('h2').textContent=instruction;
     $('.stitches').innerHTML=steps.map((_,i)=>'<i class="'+(i<index?'made':i===index?'now':'')+'"></i>').join('');
-    const calls=['Let the leather fill with air.','Feed the fire!','Strike while the core is white.','Give it a second edge.','One more blow.','Raise it where the forks meet!','Hold the tip to the sky!'];
+    const calls=['Let the leather fill with air.','Feed the fire!','Scales down. The ridges will catch the current.','Strike while the core is white.','Give it a second edge.','One more blow.','Raise it where the forks meet!','Hold the tip to the sky!'];
     help.textContent=sky&&index?'Brontes  ·  “'+calls[index]+'”':'Drag the gold ring to the cross. Aim for the center.';
     if(id==='bundle')help.textContent=bend?'Thread the cord through the ring on the way to the cross.':'Drag the material with Rhea’s hand. Arrow keys and Space also work.';
     steady.textContent='Guide my hand';

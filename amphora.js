@@ -1,4 +1,4 @@
-import {portrait} from './figures.js?v=20261222-trail4';
+import {portrait} from './figures.js?v=20261224-strait1';
 const figures=[['young','gaia'],['kronos','baker'],['rhea','ida'],['prince','mariner'],['zeus','kronos'],['defeated','keeper'],['poseidon','zeus'],['demeter','persephone']];
 const ink='#211917',yellow='#efa967';
 const path='M200 48 Q290 36 380 48 L384 65 L363 72 Q332 135 426 166 Q560 226 475 446 Q445 543 359 628 L349 662 L395 679 L388 699 L192 699 L185 679 L231 662 L221 628 Q135 543 105 446 Q20 226 154 166 Q248 135 217 72 L196 65Z';

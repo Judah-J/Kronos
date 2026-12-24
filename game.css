@@ -201,11 +201,6 @@ dialog{color:var(--paper);border:1px solid #97774f;background:#231f19;padding:0;
 
 #quest #lesson{color:#f7ca8e;letter-spacing:normal;text-transform:none;white-space:normal;line-height:1.3;margin-top:.35em;font-size:clamp(11px,1.36cqw,16px)}
 #quest #lesson[hidden]{display:none}
-#stage[data-serpent=true] #hunt{visibility:visible}
-#stage[data-serpent=true] #moves{grid-template-columns:auto}
-#stage[data-serpent=true] #moves > :not(#hunt){display:none}
-#stage[data-serpent=true] #hunt{min-width:7em}
-#stage[data-serpent=true] #toast{top:auto;bottom:31%;max-width:90%;width:max-content}
 @media(max-width:510px){#stage:has(#lesson:not([hidden])) #quest small:first-child{display:none}}
 
 #call-ally{position:absolute;z-index:7;top:104px;left:50%;transform:translateX(-50%);padding:.55em 1.1em;border:4px double #562409;border-radius:5px;background:#ffcf76;box-shadow:0 3px 14px #35180866;color:#301a11;font-weight:800;white-space:nowrap}

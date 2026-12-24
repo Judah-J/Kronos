@@ -1,8 +1,8 @@
-import {kiln} from './footprints.js?v=20261222-trail4';
-import {cellar} from './sites.js?v=20261222-trail4';
+import {kiln} from './footprints.js?v=20261224-strait1';
+import {cellar} from './sites.js?v=20261224-strait1';
 // Optional activities live in a journey, never in a global high score.
-import {places,walkable,shore,distance} from './island.js?v=20261222-trail4';
-import {rainAt} from './reign.js?v=20261222-trail4';
+import {places,walkable,shore,distance} from './island.js?v=20261224-strait1';
+import {rainAt} from './reign.js?v=20261224-strait1';
 
 export const temples=[
  ['Drowned Sanctuary','Tide Cave',86,46,'Pearl keel · faster sailing'],
@@ -148,7 +148,7 @@ export function landmarks(s){
    const p=places[secretSites[i]];
    if(p&&secretReady(s,i))pins.push(plot('s'+i,secrets[i][0],p.x+2,p.z+1,'star'));
  }
- for(const [i,[name,x,z,art]] of [['Shell island',67,80,'islet'],['The sea serpent',-53,90,'serpent'],['Cave of pearls',-75,125,'cave'],['Fisher’s isle',-7,153,'islet']].entries()){
+ for(const [i,name,x,z,art] of [[0,'Shell island',67,80,'islet'],[2,'Cave of pearls',-75,125,'cave'],[3,'Fisher’s isle',-7,153,'islet']]){
    pins.push(plot('v'+i,name,x,z,art,true));
  }
  return pins.filter(p=>p.water===s.aboard);

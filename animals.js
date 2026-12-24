@@ -1,6 +1,6 @@
-import {inArena,plots} from './districts.js?v=20261222-trail4';
+import {inArena,plots} from './districts.js?v=20261224-strait1';
 const roam=(x,z)=>walkable(x,z)&&!inArena(x,z)&&!(x<-60&&z<-20)&&!(x<-40&&x>-64&&z<-58)&&!(x>-15&&x<22&&z>8&&z<24)&&!(x>-13&&x<16&&z>38&&z<60)&&!(z<-38&&x>30&&x<67)&&!(x>49&&x<78&&z>9&&z<39)&&!plots.some(p=>Math.hypot(x-p.x,z-p.z)<4.5);
-import {mainScale,lands,places,spawn,walkable,distance} from './island.js?v=20261222-trail4';
+import {mainScale,lands,places,spawn,walkable,distance} from './island.js?v=20261224-strait1';
 const hostile=a=>a.kind==='wolf'||a.kind==='boar';
 // Grazing areas keep herds clear of roads. A hunter can pursue across a road,
 // but still has to navigate solid scenery, banks, closed gates and arena walls.

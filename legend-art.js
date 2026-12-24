@@ -1,6 +1,7 @@
+import {seaPortrait} from './dragon.js?v=20261224-strait1';
 import * as T from './vendor/three.module.min.js';
-import {height,distance} from './island.js?v=20261222-trail4';
-import {landmarks,mounted} from './legends.js?v=20261222-trail4';
+import {height,distance,places} from './island.js?v=20261224-strait1';
+import {landmarks,mounted} from './legends.js?v=20261224-strait1';
 
 const ink='#291c1a',clay='#ca6740',gold='#ffcf82';
 const carvings={
@@ -11,7 +12,6 @@ const carvings={
  merchant:'M9 68H89L80 87H25ZM49 67V8L89 60H53ZM45 18L15 60H45Z',
  islet:'M3 85L26 49L43 61L68 25L97 85ZM54 80L69 48L83 80ZM5 91H96',
  cave:'M2 89L11 48L33 27L70 35L91 52L99 89ZM31 89Q50 19 69 89Z',
- serpent:'M5 89Q22 24 60 76Q80 89 72 43L45 52L39 33L68 11L81 24Q118 98 68 89Q28 67 5 89ZM60 34L67 27L71 34Z',
  camp:'M9 88L49 23L93 88ZM41 9L58 36M62 9L42 36M33 88L49 50L63 88',
  hoard:'M15 33H85V87H15ZM16 50H85M26 34V87M74 34V87M43 44H57V63H43Z',
  surf:'M2 75Q52 88 42 62Q19 8 85 40Q42 49 98 85H2Z',
@@ -19,6 +19,13 @@ const carvings={
 };
 export function legendArt(scene,person,tex,clickables){
  const sprites=[],materials={};
+ const surface=document.createElement('canvas');surface.width=480;surface.height=360;
+ const sea=surface.getContext('2d'),scales=new T.CanvasTexture(surface);
+ scales.colorSpace=T.SRGBColorSpace;scales.generateMipmaps=false;scales.minFilter=T.LinearFilter;
+ const beast=person(places.dragon.x,places.dragon.z,'animal-horse-0',7);
+ beast.material.map=scales;beast.scale.x=9.33;beast.center.y=.09;
+ beast.userData.target={kind:'place',id:'dragon'};clickables.push(beast);
+ let lastFrame=-1;
  function art(id){
    if(id==='wolf'||id==='horse')return tex('animal-'+id+'-0');
    if(materials[id])return materials[id];
@@ -37,6 +44,12 @@ export function legendArt(scene,person,tex,clickables){
  const allies=Array.from({length:3},()=>person(0,0,'watchman',2.6));
  const leaves=Array.from({length:5},()=>person(0,0,'old-olive',3.6));
  return (s,hero,time)=>{
+   const spot=places.dragon;
+   beast.visible=!!(s.aboard&&!s.conversation&&!s.encounter&&distance(spot,s)<35&&!s.deeds.isles.dragon&&s.chapter<=4&&!(s.chapter===4&&s.beat>0));
+   if(beast.visible&&lastFrame!==Math.floor(time*24)){
+     beast.position.set(spot.x+.54*Math.sin(time),.08,spot.z+.35*Math.cos(time*.9));
+     seaPortrait(sea,time);scales.needsUpdate=true;lastFrame=Math.floor(time*24);
+   }
    const d=s.deeds.legends;
    if(!d)return;
    const near=landmarks(s).filter(p=>p.id!=='sail'&&!p.id.startsWith('r')&&(!d.outing||!p.id.startsWith('e'))&&p.id!==d.outing?.id&&p.id!=='t3'&&distance(p,s)<32&&!(p.id==='stable'&&d.gear.horse)&&!s.encounter&&!s.conversation);

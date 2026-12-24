@@ -1,28 +1,28 @@
-import {stadium} from './stadium.js?v=20261222-trail4';
-import {roadArt} from './road-art.js?v=20261222-trail4';
-import {paperHit} from './cutouts.js?v=20261222-trail4';
-import {legendArt} from './legend-art.js?v=20261222-trail4';
-import {installDistricts} from './paper-world.js?v=20261222-trail4';
-import {indoors,roomSites} from './districts.js?v=20261222-trail4';
-import {coastX,coastZ} from './island.js?v=20261222-trail4';
-import {installOlive} from './olive.js?v=20261222-trail4';
-import {installReign} from './empire-art.js?v=20261222-trail4';
-import {swim,deep,depthSites} from './depth.js?v=20261222-trail4';
-import {stationArt} from './work-art.js?v=20261222-trail4';
-import {shoreArt} from './shore-art.js?v=20261222-trail4';
-import {rescue} from './coasts.js?v=20261222-trail4';
-import {createSeasons} from './seasons.js?v=20261222-trail4';
-import {arenaArt} from './arena.js?v=20261222-trail4';
-import {installLandmarks} from './landmarks.js?v=20261222-trail4';
-import {animalPortrait,animalKinds,chargeSpeed} from './animals.js?v=20261222-trail4';
-import {portrait,appearance,lead} from './figures.js?v=20261222-trail4';
+import {stadium} from './stadium.js?v=20261224-strait1';
+import {roadArt} from './road-art.js?v=20261224-strait1';
+import {paperHit} from './cutouts.js?v=20261224-strait1';
+import {legendArt} from './legend-art.js?v=20261224-strait1';
+import {installDistricts} from './paper-world.js?v=20261224-strait1';
+import {indoors,roomSites} from './districts.js?v=20261224-strait1';
+import {coastX,coastZ} from './island.js?v=20261224-strait1';
+import {installOlive} from './olive.js?v=20261224-strait1';
+import {installReign} from './empire-art.js?v=20261224-strait1';
+import {swim,deep,depthSites} from './depth.js?v=20261224-strait1';
+import {stationArt} from './work-art.js?v=20261224-strait1';
+import {shoreArt} from './shore-art.js?v=20261224-strait1';
+import {rescue} from './coasts.js?v=20261224-strait1';
+import {createSeasons} from './seasons.js?v=20261224-strait1';
+import {arenaArt} from './arena.js?v=20261224-strait1';
+import {installLandmarks} from './landmarks.js?v=20261224-strait1';
+import {animalPortrait,animalKinds,chargeSpeed} from './animals.js?v=20261224-strait1';
+import {portrait,appearance,lead} from './figures.js?v=20261224-strait1';
 import * as T from './vendor/three.module.min.js';
-import {footing} from './ridges.js?v=20261222-trail4';
-import {charted} from './survey.js?v=20261222-trail4';
-import {flora,illustration} from './flora.js?v=20261222-trail4';
-import {buildWorld,foliage} from './terrain.js?v=20261222-trail4';
-import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261222-trail4';
-import {drawMap} from './map.js?v=20261222-trail4';
+import {footing} from './ridges.js?v=20261224-strait1';
+import {charted} from './survey.js?v=20261224-strait1';
+import {flora,illustration} from './flora.js?v=20261224-strait1';
+import {buildWorld,foliage} from './terrain.js?v=20261224-strait1';
+import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261224-strait1';
+import {drawMap} from './map.js?v=20261224-strait1';
 
 export function createView(canvas){
   let renderer;
@@ -341,7 +341,7 @@ export function createView(canvas){
       return list;
     }
     for(const [id,p] of Object.entries(places)){
-      if(s.deeds.isles.drum||p.shoreSite&&p.land!=='sea'&&Math.hypot(s.x-p.x,s.z-p.z)<3)continue;
+      if(id==='dragon'||s.deeds.isles.drum||p.shoreSite&&p.land!=='sea'&&Math.hypot(s.x-p.x,s.z-p.z)<3)continue;
       if(s.chapter===7&&!s.deeds.thread&&((s.beat===1&&id==='field')||(s.beat===5&&id==='gates')))continue;
       if(p.reflection&&(!s.deeds.thought.met||s.deeds.thought.waiting)||s.z<-140||s.encounter||id==='thorn'&&dest!=='thorn')continue;
       const sq=(s.x-p.x)**2+(s.z-p.z)**2;

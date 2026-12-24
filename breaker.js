@@ -1,65 +1,74 @@
-// Poseidon's crossing. The first rescued boat is the checkpoint, whichever sail the player chose.
-export function beginBreaker(s){
- const hp={story:2,classic:3,heroic:4}[s.difficulty]||3;
- return {hp,max:hp,round:0,mode:'circle',timer:1.6,x:s.x+(s.x>47?-6:6),z:s.z-3};
+// Deck coordinates are relative to the mast. The hull carries Zeus with it as it rolls.
+export const phases=['The hunting jaws','The rising sea','The storm throat'];
+const patterns=[
+ [['bite'],['wave'],['bite']],
+ [['breath'],['bite','wave'],['wave'],['breath','bite']],
+ [['wave','bite'],['bite','breath'],['breath','wave'],['bite','wave','breath']]
+];
+const trials={story:[8,2,1.65],classic:[6,3,1.28],heroic:[5,4,1.06]};
+export function battle(level){
+ const [health,per,lead]=trials[level]||trials.classic;
+ return {health,life:health,per,lead,hp:3*per,max:3*per,phase:0,round:0,time:0,
+   mode:'ready',left:0,duration:1,x:0,jump:0,duck:false,walking:false,walk:0,target:0,hit:0,shot:0};
 }
-export function tickBreaker(s,dt,fx){
- const b=s.deeds.isles.breaker;
- if(!b)return;
- b.timer-=dt;
- const hard=s.difficulty==='heroic',easy=s.difficulty==='story';
- if(b.mode==='circle'){
-   const a=b.round*2.4+b.timer*.8;
-   const tx=Math.min(61,Math.max(32,s.x+Math.cos(a)*7)),tz=Math.min(109,Math.max(87,s.z-5+Math.sin(a)*2));
-   b.x+=(tx-b.x)*Math.min(1,dt*4);
-   b.z+=(tz-b.z)*Math.min(1,dt*4);
-   if(b.timer>0)return;
-   b.origin={x:b.x,z:b.z};
-   b.mark={x:s.x,z:s.z};
-   b.radius=b.round%2?5.3:3.8;
-   b.mode='warning';b.timer=b.duration=hard?1.05:easy?2:1.46;
-   fx.cue('duel-swing');
- }else if(b.mode==='warning'){
-   const lunge=Math.max(0,1-b.timer/.29);
-   for(const k of ['x','z'])b[k]=b.origin[k]+(b.mark[k]-b.origin[k])*lunge;
-   if(b.timer>0)return;
-   if(Math.hypot(s.x-b.mark.x,s.z-b.mark.z)<b.radius){
-     fx.cue('duel-wound');
-     if(--s.vitality<=0){
-       s.vitality=fx.health();s.x=46;s.z=98;
-       s.deeds.isles.breaker=beginBreaker(s);fx.stop();
-       fx.tell('The crew hauls you back aboard · Steer clear of the red water');
-       fx.checkpoint();return;
-     }
-     b.round++;b.mode='circle';b.timer=1.4;
-     fx.tell('Hull struck · Move out or use V as the jaws close');
-     fx.checkpoint();
-   }else expose(b,fx);
- }else if(b.timer<=0){
-   b.round++;b.mode='circle';b.timer=1.45;
+function enter(b,mode,duration){
+ b.mode=mode;b.duration=b.left=duration;
+}
+function warn(b,i){
+ b.index=i;b.attack=b.sequence[i];b.target=b.x;
+ enter(b,'warn',b.lead-b.phase*.07);
+}
+function next(b){
+ b.sequence=patterns[b.phase][b.round++%patterns[b.phase].length];
+ warn(b,0);
+}
+export function act(b,key){
+ if(b.mode==='ready'&&key==='start'){enter(b,'rise',1.45);return true;}
+ if(!['rise','warn','impact','open','dive','throw'].includes(b.mode))return false;
+ if(key==='jump'&&!b.jump){b.jump=.84;b.duck=false;return true;}
+ if(key==='throw'&&b.mode==='open'){
+   b.shot=b.x;b.from=lift(b);enter(b,'throw',.42);return true;
  }
+ return false;
 }
-function expose(b,fx){
- b.mode='exposed';b.timer=2.4;fx.cue('duel-block');
- fx.tell('The throat is bare · Cast the trident with Space or E');
-}
-export function answerBreaker(s,surge,fx){
- const d=s.deeds.isles,b=d.breaker;
- if(!b)return false;
- if(surge){
-   if(b.mode!=='warning'||b.timer>.62){
-     fx.tell('Wait until the red ring turns gold');return false;
+export const lift=b=>440*(b.jump/.84)*(1-b.jump/.84);
+export function tick(b,dt,keys={},cue=()=>{}){
+ if(!['ready','lost','won'].includes(b.mode)){
+   while(dt>0&&b.life&&b.hp){
+     const step=Math.min(dt,1/60);dt-=step;
+     update(b,step,keys,cue);
    }
-   d.quiet=fx.clock()+3;d.buffet=0;
-   fx.wave();expose(b,fx);return true;
  }
- if(b.mode!=='exposed'){fx.tell('Evade the bite before you cast');return false;}
- fx.strike(b);fx.cue('duel-hit');
- if(--b.hp){
-   b.round++;b.mode='circle';b.timer=1.65;
- }else{
-   d.breaker=null;d.serpentSlain=true;d.quiet=fx.clock()+9;
-   fx.cue('relic');fx.reward();
+}
+function update(b,dt,keys,cue){
+ b.time+=dt;b.left-=dt;b.hit=Math.max(0,b.hit-dt);
+ b.jump=Math.max(0,b.jump-dt);b.duck=!!keys.duck&&!b.jump;
+ const dx=(+!!keys.right- +!!keys.left)*(b.duck?140:310)*dt;
+ const x=Math.max(-205,Math.min(205,b.x+dx));
+ b.walking=b.x!==x;b.walk+=Math.abs(x-b.x);b.x=x;
+ if(b.left>1e-8)return;
+ switch(b.mode){
+ case 'rise':case 'dive':case 'open':next(b);break;
+ case 'warn':{
+   const safe=b.attack==='bite'?Math.abs(b.x-b.target)>90:b.attack==='wave'?lift(b)>62:b.duck;
+   b.missed=!safe;
+   if(!safe){
+     b.hit=.54;cue('duel-wound');
+     if(--b.life===0){enter(b,'lost',1);break;}
+   }else cue('duel-block');
+   enter(b,'impact',.48);
+   break;
  }
- fx.checkpoint();return true;
+ case 'impact':
+   if(b.missed)enter(b,'dive',.8);
+   else if(b.index+1<b.sequence.length)warn(b,b.index+1);
+   else enter(b,'open',b.lead+.46);
+   break;
+ case 'throw':
+   b.hp--;cue('duel-hit');
+   if(!b.hp){enter(b,'won',1);cue('relic');}
+   else if(b.hp%b.per===0){b.phase++;b.round=0;enter(b,'rise',1.95);}
+   else enter(b,'dive',.85);
+   break;
+ }
 }

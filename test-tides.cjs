@@ -114,12 +114,11 @@ await p.evaluate(async()=>{
  }
  g.seed({chapter:5,beat:1,actor:'hades',x:-52,z:-58});g.nextChapter();
  const d=s().deeds.isles;
- d.saved=['saffron'];d.breaker=(await mod('breaker')).beginBreaker(s());
- g.seed({vitality:1});waitFor(()=>s().vitality>1,'first crew saves Poseidon');
- test(d.saved.length===1&&d.breaker.hp===d.breaker.max,'retry at sea');
- waitFor(()=>d.breaker.mode==='warning','bite');window.testFreeze=true;
+ d.saved=['saffron'];
+ test(g.destination().place==='indigo'&&!d.breaker,'rescue continues without a second dragon');
+ window.testFreeze=true;
 });
-await snap('monster');
-console.log('Keyboard, speech, beach landings, villagers, guard, allies, finishers and retry passed',mobile);
+await snap('rescue');
+console.log('Keyboard, speech, beach landings, villagers, guard, allies, finishers and rescue passed',mobile);
 }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

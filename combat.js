@@ -1,6 +1,6 @@
-import {initialValor,ready,answer,guardDamage} from './valor.js?v=20261222-trail4';
-import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261222-trail4';
-import {walkable} from './island.js?v=20261222-trail4';
+import {initialValor,ready,answer,guardDamage} from './valor.js?v=20261224-strait1';
+import {storm,tickStorm,strikeStorm} from './typhon.js?v=20261224-strait1';
+import {walkable} from './island.js?v=20261224-strait1';
 
 export const trials={
  story:{name:'Story',warning:1.55,opening:1.45,action:1.16,parry:.14,marks:-1},

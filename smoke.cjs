@@ -37,17 +37,6 @@ await p.evaluate(async()=>{
     document.querySelector('.skip:not([hidden])')?.click();
     (document.querySelector('.answer')||[...document.querySelectorAll('.answers button')].find(b=>b.textContent==='Explore with the gods')||document.querySelector('.answers button:not(.main):not(.ask)')||document.querySelector('.answers button'))?.click()
   }};
-  window.huntSerpent=()=>{
-    test(s().deeds.isles.breaker?.hp,'serpent appears after first rescue');
-    test(!g.attack(),'guarded before bite');
-    for(let i=0;i<5&&s().deeds.isles.breaker;i++){
-      const b=s().deeds.isles.breaker;
-      waitFor(()=>b.mode==='warning'&&b.timer<=.48,'approaching bite');
-      test(g.usePower()&&b.mode==='exposed','turn the bite');
-      g.keyMove('attack',true);g.keyMove('attack',false);
-    }
-    test(s().deeds.isles.serpentSlain&&!s().deeds.isles.breaker,'serpent beaten');
-  };
   window.solveTask=()=>{
     const task=document.querySelector('#work').dataset.task;
     if(!task)return;
@@ -118,7 +107,7 @@ if(!fixture){
      if(item.place==='court'&&s().chapter===1&&s().beat===1&&s().paused)shut();
      if(['bolt','shade','tide'].includes(item.event)&&s().beat===prev)g.usePower();
    }
-   if(item.forge||item.encounter)return;
+   if(item.forge||item.encounter||item.event==='dragon')return;
    solveTask();shut();test(s().beat!==prev,'complete '+item.label);
   };
   window.makeItem=async(id)=>{
@@ -160,7 +149,21 @@ if(!fixture){
     shut();test(s().deeds.brothers?.[brother],brother+' joined');
   }
   goal();
-  g.nextChapter();goal();await guided();test(s().beat===1,'gifts');shut();
+  g.nextChapter();goal();
+  const sea=await mod('crossing');
+  const deck=document.querySelector('#crossing');
+  test(deck?.open&&s().actor==='zeus'&&s().aboard,'dragon at sea');
+  const ore=g.count('ore'),flint=g.count('flint');
+  deck.querySelector('[data-start]').click();
+  const key=(code,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}));
+  for(let i=0;i<1800&&deck.dataset.mode!=='won';i++){
+    const active=deck.querySelector('.lit')?.dataset.key;
+    for(const [code,name] of Object.entries({KeyA:'left',KeyD:'right',KeyS:'duck',KeyQ:'jump',Space:'throw'}))key(code,active===name);
+    sea.seaFrame(.04);
+  }
+  test(deck.dataset.mode==='won'&&g.count('scale')===1&&g.count('ore')===ore+1&&g.count('flint')===flint+2,'won forge materials');
+  deck.querySelector('[data-start]').click();
+  goal();await guided();test(s().beat===1&&!g.count('scale'),'gifts consume scale');shut();
   window.cross=id=>{
     if(!s().aboard){test(g.walkToPlace(id),'launch to '+id);waitFor(()=>s().aboard,'leaving for '+id)}
     test(g.walkToPlace(id),'steer to '+id);waitFor(()=>!s().aboard,'sailing '+id);
@@ -191,7 +194,7 @@ if(!fixture){
    test(s().chapter===6&&s().actor==='poseidon'&&s().aboard&&s().deeds.answers.legacy,'Poseidon at sea');
    test(g.usePower(),'calm breakers');
    act('indigo');test(s().deeds.isles.saved[0]==='indigo'&&s().aboard,'bellows saved');
-   huntSerpent();act('saffron');test(s().deeds.isles.saved.length===2&&!s().aboard&&s().actor==='zeus','both crews home');
+   test(!s().deeds.isles.breaker,'rescue route is clear');act('saffron');test(s().deeds.isles.saved.length===2&&!s().aboard&&s().actor==='zeus','both crews home');
    act('altar');travel('altar');
    test(!s().deeds.isles.convoy&&s().encounter?.bellows,'first cargo matters');
    test(s().encounter?.kind==='typhon'&&s().encounter.rescue&&s().encounter.ward,'Typhon arrives');
@@ -254,7 +257,7 @@ if(!fixture){
  },cargo);
  await p.locator('#kr-main [data-k="exit"]').click();
  await p.evaluate(()=>test(g.complete()&&!s().paused,'return to island'));
- console.log('All eight chapters, three bosses, echo, replay and founding a kingdom after the feast passed');
+ console.log('All eight chapters, four bosses, echo, replay and founding a kingdom after the feast passed');
 }
 if(fixture){
  await p.evaluate(()=>{
@@ -276,7 +279,7 @@ if(fixture){
  for(const id of ['vessel','boots','cloak','seal','rations','torch','bundle','repair','thunderbolt']){
    await p.evaluate(id=>{
      if(id==='thunderbolt'){
-       g.seed({actor:'zeus',chapter:4,beat:0,port:'west',...a.docks.west.land});travel('smithy');
+       g.seed({actor:'zeus',chapter:4,beat:0,inventory:{...s().inventory,scale:1},port:'west',...a.docks.west.land});travel('smithy');
      }else{
        if(id==='bundle')g.seed({actor:'rhea',chapter:2,beat:1});
        test(g.craft(id),'start '+id);waitFor(()=>s().paused,'arrive '+id);
@@ -716,7 +719,7 @@ if(fixture){
   test(g.nextChapter()!==false&&s().actor==='poseidon'&&s().aboard,'storm');
   arrive('saffron',()=>s().paused);shut();
   test(s().deeds.isles.saved[0]==='saffron','baker first');
-  huntSerpent();arrive('indigo',()=>s().paused);shut();
+  test(!s().deeds.isles.breaker,'rescue route is clear');arrive('indigo',()=>s().paused);shut();
   test(s().actor==='zeus'&&!s().aboard&&s().beat===1&&s().deeds.isles.convoy,'both cargoes');
 
   g.seed({chapter:7,beat:3,actor:'demeter',port:'main',aboard:false,x:6,z:15,paused:false});
