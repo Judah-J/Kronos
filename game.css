@@ -212,3 +212,9 @@ dialog{color:var(--paper);border:1px solid #97774f;background:#231f19;padding:0;
 #trail-pointer::before,#trail-pointer::after{content:"";position:absolute;inset:0;background:#4b3022;clip-path:polygon(0 0,100% 50%,0 100%,20% 50%)}
 #trail-pointer::after{inset:2.5px 3.5px;background:#c1965f}
 #stage.escape-run #gift{background:#ffcf76;color:#37150c;box-shadow:0 0 0 3px #5b321d}
+
+@media(max-width:740px){
+  #stage.at-anvil #quest{top:3px;padding:3px 7px;min-height:0}
+  #stage.at-anvil #quest :is(.icon,small,em){display:none}
+  #stage.at-anvil #quest strong{font-size:15px}
+}

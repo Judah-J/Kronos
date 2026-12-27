@@ -1,8 +1,8 @@
-import {brontes} from './fighters.js?v=20261227-anvil1';
-import {kiln} from './smith.js?v=20261227-anvil1';
+import {brontes} from './fighters.js?v=20261227-anvil2';
+import {kiln} from './smith.js?v=20261227-anvil2';
 import * as T from './vendor/three.module.min.js';
-import {places,height} from './island.js?v=20261227-anvil1';
-import {shieldSpot,verses,crews,smithPosition,rollers,aligned,litShield,bearingIndex,reef,rescue} from './coasts.js?v=20261227-anvil1';
+import {places,height} from './island.js?v=20261227-anvil2';
+import {shieldSpot,verses,crews,smithPosition,rollers,aligned,litShield,bearingIndex,reef,rescue} from './coasts.js?v=20261227-anvil2';
 
 const ink='#241b1d',clay='#d18148',ivory='#ffdc90',blue='#45777a';
 const path=(d,c=ink,b=ivory,w=1.4)=>'<path d="'+d+'" stroke="'+b+'" stroke-width="'+w+'" fill="'+c+'"/>';

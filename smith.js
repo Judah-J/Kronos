@@ -1,6 +1,6 @@
-import {path,oval} from './dragon.js?v=20261227-anvil1';
-import {ink,gold,cream,red,line,ease,brontes,zeus,spear} from './fighters.js?v=20261227-anvil1';
-import {lift} from './breaker.js?v=20261227-anvil1';
+import {path,oval} from './dragon.js?v=20261227-anvil2';
+import {ink,gold,cream,red,line,ease,brontes,zeus,spear} from './fighters.js?v=20261227-anvil2';
+import {lift} from './breaker.js?v=20261227-anvil2';
 const {sin,cos,PI}=Math;
 export function sparks(c,x,y,t,n=24,scale=1){
  c.save();c.translate(x,y);c.scale(scale,scale);

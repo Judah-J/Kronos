@@ -1,7 +1,7 @@
-import {competition,expedition,order} from './contests.js?v=20261227-anvil1';
-import {portrait,appearance} from './figures.js?v=20261227-anvil1';
-import {animalPortrait} from './animals.js?v=20261227-anvil1';
-import {temples,games,calls} from './legends.js?v=20261227-anvil1';
+import {competition,expedition,order} from './contests.js?v=20261227-anvil2';
+import {portrait,appearance} from './figures.js?v=20261227-anvil2';
+import {animalPortrait} from './animals.js?v=20261227-anvil2';
+import {temples,games,calls} from './legends.js?v=20261227-anvil2';
 export const hints=[
  'Work the levers to flood the channel. Drain the floor to lift each pearl.',
  'Take the two gold relics. Sound the horn to stop the bull.',

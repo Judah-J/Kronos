@@ -1,4 +1,4 @@
-import {scene} from './drama.js?v=20261227-anvil1';
+import {scene} from './drama.js?v=20261227-anvil2';
 const stop=(place,label,why,cast,lines,needs={})=>({
   place,label,why,cast,lines,needs,
   play:()=>scene(label,'earth',cast,lines)
