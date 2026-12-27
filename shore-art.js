@@ -1,8 +1,8 @@
-import {brontes} from './fighters.js?v=20261227-anvil2';
-import {kiln} from './smith.js?v=20261227-anvil2';
+import {brontes} from './fighters.js?v=20261227-layers1';
+import {kiln} from './smith.js?v=20261227-layers1';
 import * as T from './vendor/three.module.min.js';
-import {places,height} from './island.js?v=20261227-anvil2';
-import {shieldSpot,verses,crews,smithPosition,rollers,aligned,litShield,bearingIndex,reef,rescue} from './coasts.js?v=20261227-anvil2';
+import {places,height} from './island.js?v=20261227-layers1';
+import {shieldSpot,verses,crews,smithPosition,rollers,aligned,litShield,bearingIndex,reef,rescue} from './coasts.js?v=20261227-layers1';
 
 const ink='#241b1d',clay='#d18148',ivory='#ffdc90',blue='#45777a';
 const path=(d,c=ink,b=ivory,w=1.4)=>'<path d="'+d+'" stroke="'+b+'" stroke-width="'+w+'" fill="'+c+'"/>';
@@ -27,7 +27,7 @@ const hull=c=>path('M-42 11Q-43 22 -30 20H30Q44 17 45 7L48 13Q43 31 29 32L-22 32
 const breaker=path('M-48 15Q-22 16 -15 1Q-3 -23 18 -16L29 -7Q16 -12 12 -3Q11 6 24 8L46 17Q19 8 -3 18Q-25 26 -48 15Z',blue,'#ffeabc',2.5)+
  path('M-25 13Q-10 7 -6 0Q0 -11 12 -10M-9 13Q-4 5 4 5','none','#ffedbe',2);
 
-export function shoreArt(scene,clickables){
+export function shoreArt(scene,clickables,foreground){
  const group=new T.Group();scene.add(group);
  const art=new Map();
  function texture(body){
@@ -74,20 +74,28 @@ export function shoreArt(scene,clickables){
  piece({x:-117.6,z:104},anvil,2.8,'smithy');
  const crucible=piece(places.pouring,path('M-48 13L8 -5V2L-48 21Z M-3 -5H44Q40 22 21 22Q1 21 -3 -5',ink,clay,3)+path('M-3 -5Q19 -18 44 -5Q21 5 -3 -5','#ffb735',ivory,4),1.85);
  crucible.center.y=.5;
- function paper(w,h,size){
+ function paper(w,h,size,actor=false){
    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
    map.generateMipmaps=false;map.minFilter=T.LinearFilter;
    const o=new T.Sprite(new T.SpriteMaterial({map,alphaTest:.1,transparent:true,depthWrite:false}));
+   if(actor)foreground(o);
+   else{
+     // The hillside used to shear the base off the painted kiln.
+     o.material.depthTest=false;o.renderOrder=.2;
+   }
    o.scale.set(size*w/h,size,1);o.center.y=15/h;
    o.userData.target={kind:'place',id:'smithy'};group.add(o);clickables.push(o);
    const c=canvas.getContext('2d');
-   return (x,z,paint)=>{
+   o.visible=false;
+   function draw(x,z,paint){
+     o.visible=true;
      o.position.set(x,height(x,z)+.035,z);
      c.clearRect(0,0,w,h);c.save();c.translate(w/2,h-15);paint(c);c.restore();map.needsUpdate=true;
-   };
+   }
+   return {o,draw};
  }
- const patrol=paper(540,440,6.9),hearth=paper(300,300,6.8);
+ const patrol=paper(540,440,6.9,true),hearth=paper(300,300,6.8);
  let lastPaint=-1;
  const mirrors=['lanternHill','southLens'].map((id,i)=>{
    const a=places[id],b=i?reef:places.southLens;
@@ -99,7 +107,7 @@ export function shoreArt(scene,clickables){
  const home=piece(reef,hull('#b7573b'),5);
  const boats=crews.map((id,i)=>piece(places[id],hull(i?'#4055a0':'#e09b2c'),5.6,id));
  const waves=rollers(0).map(p=>piece(p,breaker,5.3));
- return (s,still)=>{
+ return (s,still,angle)=>{
    const d=s.deeds.isles,t=s.clock;
    group.visible=s.z>61&&s.z<168&&!s.conversation;
    if(!group.visible)return;
@@ -131,15 +139,26 @@ export function shoreArt(scene,clickables){
      const heat=d.hot.guide?1:Math.max(0,(d.hot.until-t)/9);
      crucible.material.color.setRGB(1,.28+.72*heat,.1+.9*heat);
    }
-   if(Math.hypot(s.x+119,s.z-105)<36&&Math.abs(t-lastPaint)>=1/24){
-     lastPaint=t;
-     hearth(-119,100.8,c=>kiln(c,still?0:t));
+   if(Math.hypot(s.x+119,s.z-105)<36){
      const {x,z,dir,walk}=smithPosition(t);
-     patrol(x,z,c=>{
-       c.fillStyle='#301b1a66';c.beginPath();c.ellipse(0,-4,103,15,0,0,Math.PI*2);c.fill();
-       c.scale(dir,1);brontes(c,t,{walk,angle:-2.38});
-     });
-   }
+     const sin=Math.sin(angle),cos=Math.cos(angle);
+     const veils=(px,pz)=>{
+       const dx=-119-px,dz=100.8-pz;
+       const ahead=dx*sin+dz*cos;
+       return Math.max(0,Math.min(1,ahead+.5,7-ahead,3.65-Math.abs(dx*cos-dz*sin)));
+     };
+     // Cut away only the obstructing portion of the camera orbit, even while paused.
+     hearth.o.material.opacity=1-.73*Math.max(veils(x,z),veils(s.x,s.z));
+     hearth.o.userData.clickable=hearth.o.material.opacity>.55;
+     if(!patrol.o.visible||Math.abs(t-lastPaint)>=1/24){
+       lastPaint=t;
+       hearth.draw(-119,100.8,c=>kiln(c,still?0:t));
+       patrol.draw(x,z,c=>{
+         c.fillStyle='#301b1a66';c.beginPath();c.ellipse(0,-4,103,15,0,0,Math.PI*2);c.fill();
+         c.scale(dir,1);brontes(c,t,{walk,angle:-2.38});
+       });
+     }
+   }else patrol.o.visible=hearth.o.visible=false;
    mirrors.forEach(({o,a,b,ray},i)=>{
      const lit=s.deeds.lamps===3&&(!i||aligned(d,0));
      o.material.map=texture(lamp(lit));

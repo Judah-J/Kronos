@@ -1,15 +1,14 @@
 import * as T from './vendor/three.module.min.js';
-import {places,height} from './island.js?v=20261227-anvil2';
-import {grove,nextStop} from './judah.js?v=20261227-anvil2';
+import {places,height} from './island.js?v=20261227-layers1';
+import {grove,nextStop} from './judah.js?v=20261227-layers1';
 
-export function installOlive(scene,person,clickables,shadow){
+export function installOlive(scene,person,clickables,shadow,card){
  const root=new T.Group();scene.add(root);
  const p=places.judah;
- const tree=person(p.x-.52,p.z-.4,'old-olive',8.4);
+ const tree=card(p.x-.52,p.z-.4,'old-olive',8.4);
  tree.scale.x=9.3;
  const judah=person(p.x,p.z,'judah',3.42);
  judah.scale.x=2.96;
- judah.renderOrder=1;
  const shade=shadow(p.x,p.z,2.13,1.1);
  const items={};
  function bind(o,id){
@@ -35,7 +34,7 @@ export function installOlive(scene,person,clickables,shadow){
  stone('bowl',0,0,1.16,0x78574a);
  for(const [r,y,c,h] of [[.44,.78,0xad512b,.55],[.45,1,0x251c1b,.14],[.38,1.08,0x70c7bd,.04]])
    bind(obj(root,new T.CylinderGeometry(r,r-.11,h,18),c,cup.x,height(cup.x,cup.z)+y,cup.z),'bowl');
- const shoot=bind(person(grove.shoot.x,grove.shoot.z,'old-olive',1.45),'shoot');
+ const shoot=bind(card(grove.shoot.x,grove.shoot.z,'old-olive',1.45),'shoot');
  const leafGeometry=new T.OctahedronGeometry(.11);
  const leaves=Array.from({length:13},(_,i)=>obj(root,leafGeometry,i%2?0x989443:0xe6b461,0,0,0,.9));
  return (s,angle,still)=>{

@@ -1,7 +1,7 @@
-import {act,battle,tick,lift,phases,forgePhases,hint} from './breaker.js?v=20261227-anvil2';
-import {dragon,foam,oval,path,crest,tail,spray} from './dragon.js?v=20261227-anvil2';
-import {zeus,spear} from './fighters.js?v=20261227-anvil2';
-import {smithBattle} from './smith.js?v=20261227-anvil2';
+import {act,battle,tick,lift,phases,forgePhases,hint} from './breaker.js?v=20261227-layers1';
+import {dragon,foam,oval,path,crest,tail,spray} from './dragon.js?v=20261227-layers1';
+import {zeus,spear} from './fighters.js?v=20261227-layers1';
+import {smithBattle} from './smith.js?v=20261227-layers1';
 
 const {PI,sin,cos}=Math,ink='#21191c',gold='#e1a156',cream='#ffdf9c',red='#bc452a';
 const clamp=n=>Math.max(0,Math.min(1,n));

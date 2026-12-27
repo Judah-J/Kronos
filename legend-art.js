@@ -1,7 +1,7 @@
-import {seaPortrait} from './dragon.js?v=20261227-anvil2';
+import {seaPortrait} from './dragon.js?v=20261227-layers1';
 import * as T from './vendor/three.module.min.js';
-import {height,distance,places} from './island.js?v=20261227-anvil2';
-import {landmarks,mounted} from './legends.js?v=20261227-anvil2';
+import {height,distance,places} from './island.js?v=20261227-layers1';
+import {landmarks,mounted} from './legends.js?v=20261227-layers1';
 
 const ink='#291c1a',clay='#ca6740',gold='#ffcf82';
 const carvings={
@@ -17,7 +17,7 @@ const carvings={
  surf:'M2 75Q52 88 42 62Q19 8 85 40Q42 49 98 85H2Z',
  cart:'M8 30L87 37L76 59H23ZM18 68A23 23 0 1 0 64 68A23 23 0 1 0 18 68ZM41 45V91M18 68H64'
 };
-export function legendArt(scene,person,tex,clickables){
+export function legendArt(scene,person,tex,clickables,card){
  const sprites=[],materials={};
  const surface=document.createElement('canvas');surface.width=480;surface.height=360;
  const sea=surface.getContext('2d'),scales=new T.CanvasTexture(surface);
@@ -39,10 +39,10 @@ export function legendArt(scene,person,tex,clickables){
    const map=new T.TextureLoader().load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(image));
    map.colorSpace=T.SRGBColorSpace;materials[id]=map;return map;
  }
- const steed=person(0,0,'animal-horse-0',3.2),cart=person(0,0,'animal-horse-0',2.4);
+ const steed=card(0,0,'animal-horse-0',3.2),cart=card(0,0,'animal-horse-0',2.4);
  cart.material.map=art('cart');
  const allies=Array.from({length:3},()=>person(0,0,'watchman',2.6));
- const leaves=Array.from({length:5},()=>person(0,0,'old-olive',3.6));
+ const leaves=Array.from({length:5},()=>card(0,0,'old-olive',3.6));
  return (s,hero,time)=>{
    const spot=places.dragon;
    beast.visible=!!(s.aboard&&!s.conversation&&!s.encounter&&distance(spot,s)<35&&!s.deeds.isles.dragon&&s.chapter<=4&&!(s.chapter===4&&s.beat>0));
@@ -55,7 +55,7 @@ export function legendArt(scene,person,tex,clickables){
    const near=landmarks(s).filter(p=>p.id!=='sail'&&!p.id.startsWith('r')&&(!d.outing||!p.id.startsWith('e'))&&p.id!==d.outing?.id&&p.id!=='t3'&&distance(p,s)<32&&!(p.id==='stable'&&d.gear.horse)&&!s.encounter&&!s.conversation);
    for(const o of sprites)o.visible=false;
    near.forEach((p,i)=>{
-     if(!sprites[i]){const m=person(0,0,'animal-horse-0',3);sprites.push(m);clickables.push(m);}
+     if(!sprites[i]){const m=card(0,0,'animal-horse-0',3);sprites.push(m);clickables.push(m);}
      const o=sprites[i],h=p.art==='star'?1.05:p.water?4:p.art==='wolf'?2.2:3;
      o.userData.target=p;o.visible=true;o.material.map=art(p.art);o.scale.set(h*(['wolf','horse'].includes(p.art)?1.5:1),h,1);
      o.position.set(p.x,p.water?.26+.12*Math.sin(time*2):height(p.x,p.z)+.07,p.z);

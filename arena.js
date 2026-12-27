@@ -1,11 +1,11 @@
-import {cutout,sheet} from './cutouts.js?v=20261227-anvil2';
-import {hymnArt,typhonPortrait} from './storm-art.js?v=20261227-anvil2';
-import {makeTells} from './duel-art.js?v=20261227-anvil2';
-import {installHalls} from './halls-art.js?v=20261227-anvil2';
+import {cutout,sheet} from './cutouts.js?v=20261227-layers1';
+import {hymnArt,typhonPortrait} from './storm-art.js?v=20261227-layers1';
+import {makeTells} from './duel-art.js?v=20261227-layers1';
+import {installHalls} from './halls-art.js?v=20261227-layers1';
 import * as T from './vendor/three.module.min.js';
-import {height,skyRing,places} from './island.js?v=20261227-anvil2';
+import {height,skyRing,places} from './island.js?v=20261227-layers1';
 
-import {appearance} from './figures.js?v=20261227-anvil2';
+import {appearance} from './figures.js?v=20261227-layers1';
 export function arenaArt(scene,person,tex,shadow){
   function mesh(geometry,color,alpha=1){
     const o=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:alpha<1,opacity:alpha,side:T.DoubleSide}));
@@ -15,7 +15,7 @@ export function arenaArt(scene,person,tex,shadow){
   const rocks=skyRing.map(p=>({p,rock:cutout(scene,p.thorn?'thorn':'stela',p.x,height(p.x,p.z),p.z,p.thorn?4.8:4.3)}));
   function ring(color,opacity){
     const o=mesh(new T.RingGeometry(.86,1,54),color,opacity);
-    o.rotation.x=-Math.PI/2;o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=3;
+    o.rotation.x=-Math.PI/2;o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=1;
     return o;
   }
   const danger=Array.from({length:7},()=>[ring(0xff401a,.86),ring(0xffca6c,.93)]);
@@ -105,7 +105,7 @@ export function arenaArt(scene,person,tex,shadow){
         boss.scale.set(8.4,7.2,1);
         boss.material.map=mask(b.mode==='exposed'?8:motion.matches?0:Math.floor(time*(wind?10:4))%8);
       }else boss.material.map=tex(boar?'animal-boar-'+(wind?4:Math.floor(time*9)%4):appearance(b.kind,s)+'-step-'+frame,left);
-      boss.material.depthTest=false;boss.renderOrder=1;
+      boss.material.depthTest=false;boss.renderOrder=1.6;
       boss.material.rotation=(left?-1:1)*(b.stun?.32:b.flash?.2:wind?.16:swing?-.22:0);
       boss.material.color.set(b.flash?0xff7144:b.mode==='exposed'?0xffffff:0xd0b897);
       shade.position.set(b.x,y+.09,b.z);

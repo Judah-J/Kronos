@@ -147,8 +147,27 @@ export function sheet(kind,active=false,safe=false){
  });
  texture.colorSpace=T.SRGBColorSpace;maps.set(tag,texture);return texture;
 }
+// Sample only on a tap. A sprite's rectangular raycast includes empty air
+// around its silhouette. Apply the same frame, flip and UV as the renderer.
+const samples=new WeakMap();
 export function paperHit(hit){
- const a=hit.object.material?.map?.userData.alpha,uv=hit.uv;
+ const {object,uv}=hit,map=object.material?.map;
+ if(object.userData.figure&&uv&&map?.image){
+   const image=map.image;
+   if(!image.width||!image.height)return false;
+   let sample=samples.get(map);
+   if(!sample||sample.version!==map.version){
+     const canvas=sample?.canvas||document.createElement('canvas');
+     canvas.width=map.repeat.x&&Math.abs(map.repeat.x)<.5?1024:144;canvas.height=144;
+     const ctx=canvas.getContext('2d',{willReadFrequently:true});
+     ctx.drawImage(image,0,0,canvas.width,canvas.height);
+     sample={canvas,version:map.version,ctx};samples.set(map,sample);
+   }
+   const {x,y}=map.transformUv(uv.clone());
+   const {canvas,ctx}=sample;
+   return ctx.getImageData(Math.floor(x*canvas.width),Math.floor(y*canvas.height),1,1).data[3]>=object.material.alphaTest*255;
+ }
+ const a=map?.userData.alpha;
  return !a||!uv||a[(Math.floor(uv.x*100)+Math.floor((1-uv.y)*68)*100)*4+3]>50;
 }
 export function cutout(group,kind,x,y,z,width,target,clickables){

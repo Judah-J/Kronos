@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {lead,appearance} from './figures.js?v=20261227-anvil2';
-import {paint} from './road-art.js?v=20261227-anvil2';
+import {lead,appearance} from './figures.js?v=20261227-layers1';
+import {paint} from './road-art.js?v=20261227-layers1';
 
 const gold=0xffcf75,ivory=0xffedbe,night=0x281e22,red=0xbc4e2b,teal=0x468383;
 const step=1.62;
@@ -73,7 +73,13 @@ export function stadium(renderer,tex){
  function art(map,x,z,h,w=h,lift=0,alpha=1){
    const o=batch('sprite');o.center.set(.5,.065);o.position.set(x,.06+lift,z);
    o.material.map=typeof map==='string'?paint(map):map;o.material.rotation=0;
-   o.material.opacity=alpha;o.scale.set(w,h,1);o.renderOrder=10+z*.2+lift*.12;return o;
+   o.material.opacity=alpha;o.scale.set(w,h,1);o.renderOrder=['arrow','motif','bow','coal'].includes(map)?15:10+z*.2+lift*.12;return o;
+ }
+ // Separate the cast from scenery while keeping held tools and sights on top.
+ function figure(map,x,z,h,w,lift=0,alpha=1){
+   const actor=art(map,x,z,h,w,lift,alpha);
+   actor.renderOrder=14+z*.055+lift*.04;
+   return actor;
  }
  const shadow=(x,z,w)=>floor('disc',x,z,w,w*.4,night,.29,4);
  const ring=(x,z,r,c)=>floor('ring',x,z,r,r,c,.94,5);
@@ -123,14 +129,14 @@ export function stadium(renderer,tex){
      }
      for(const z of [-8.6,10.9]){
        shadow(x,z,.54);
-       art(tex(['baker','weaver','herald','watchman','reaper'][Math.abs(j+(z<0?2:0))%5],j>0),x,z,2+.09*Math.sin(m.time*4+j),1.8);
+       figure(tex(['baker','weaver','herald','watchman','reaper'][Math.abs(j+(z<0?2:0))%5],j>0),x,z,2+.09*Math.sin(m.time*4+j),1.8);
      }
    }
    const hero=appearance(lead(s),s);
    function athlete(name,x,z,left,moving,h=2.68,lift=0){
      const frame=moving?'-step-'+Math.floor(m.time*9)%8:'';
      shadow(x,z,h*.32);
-     return art(tex(name+frame,left),x,z,h,h*.81,lift);
+     return figure(tex(name+frame,left),x,z,h,h*.81,lift);
    }
    if(tiles){
      const X=u=>(u-5)*step,Z=v=>(v-3)*step;
@@ -148,7 +154,7 @@ export function stadium(renderer,tex){
        if(b.done&&b.icon!=='gear')continue;
        const name=({relic:'prize',rock:'rock',grass:'herb',air:'wave',wind:'arrow',lever:'plank',gear:'motif',low:'jar',mid:'jar',high:'jar',fire:'lit'})[b.icon];
        shadow(x,z,.58);
-       if(b.icon==='shade'){art(tex(b.name==='Sailor'?'ferryman':b.name.toLowerCase()),x,z,1.95,1.62,.12,.91);tag(b.name,x,z,2.14);}
+       if(b.icon==='shade'){figure(tex(b.name==='Sailor'?'ferryman':b.name.toLowerCase()),x,z,1.95,1.62,.12,.91);tag(b.name,x,z,2.14);}
        else if(b.icon==='gear'){
          art(name,x,z,1.5);
          const sym='↑→↓←';tag(b.done?'Set':sym[b.angle]+'  ↦  '+sym[b.need],x,z,1.65);
@@ -165,8 +171,8 @@ export function stadium(renderer,tex){
      art(open?'arrow':'gate',X(10),0,1.86).material.rotation=open?-Math.PI/2:0;
      for(const b of m.enemies)if(!b.down){
        const x=X(b.x),z=Z(b.y);shadow(x,z,.91);
-       if(b.icon==='bull')art('bull',x,z,1.9,2.67);
-       else if(b.icon==='serpent')art('serpent',x,z,2.34,2.52);
+       if(b.icon==='bull')figure('bull',x,z,1.9,2.67);
+       else if(b.icon==='serpent')figure('serpent',x,z,2.34,2.52);
        else athlete('watchman',x,z,m.x<b.x,true);
        if(b.charge)for(let j=1;j<4;j++)ring(x+b.charge[0]*j,z+b.charge[1]*j,.42,red);
        ring(x,z,.88,m.pulse>0?teal:red);
@@ -200,7 +206,7 @@ export function stadium(renderer,tex){
        if(z< -8||z>8)return;
        if(m.i===7)art('boat',x,z,2.28,2.86);
        else if(m.i===6){
-         art(tex('animal-horse-'+Math.floor(m.time*9)%6),x+.49,z,1.98,2.68);
+         figure(tex('animal-horse-'+Math.floor(m.time*9)%6),x+.49,z,1.98,2.68);
          athlete(player?hero:'watchman',x-.57,z,false,true,1.94,.4);
          art('motif',x-.91,z+.25,1.12);
        }else athlete(player?hero:'watchman',x,z,false,true,2.33,player?m.lift:0);

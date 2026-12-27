@@ -1,11 +1,11 @@
-import {parapet} from './cutouts.js?v=20261227-anvil2';
+import {parapet} from './cutouts.js?v=20261227-layers1';
 import * as T from './vendor/three.module.min.js';
-import {plots,walls,indoors,palace,hallZ,columns,roomWalls,tables,roomSites,stair,feast,closedBronze,siege} from './districts.js?v=20261227-anvil2';
-import {channel,widthAt,surface,lip,smooth} from './ridges.js?v=20261227-anvil2';
-import {places,height,terrainHeight,docks,shore} from './island.js?v=20261227-anvil2';
-import {Clay,courtyard} from './terrain.js?v=20261227-anvil2';
-import {stationArt} from './work-art.js?v=20261227-anvil2';
-import {appearance} from './figures.js?v=20261227-anvil2';
+import {plots,walls,indoors,palace,hallZ,columns,roomWalls,tables,roomSites,stair,feast,closedBronze,siege} from './districts.js?v=20261227-layers1';
+import {channel,widthAt,surface,lip,smooth} from './ridges.js?v=20261227-layers1';
+import {places,height,terrainHeight,docks,shore} from './island.js?v=20261227-layers1';
+import {Clay,courtyard} from './terrain.js?v=20261227-layers1';
+import {stationArt} from './work-art.js?v=20261227-layers1';
+import {appearance} from './figures.js?v=20261227-layers1';
 
 const ivory='#f8d497',umber='#59382c',ink='#2f2323',clay='#b65030',stone='#cca473',sea='#498789';
 function clayModel(){
@@ -108,6 +108,7 @@ function dressCourt(parent){
      '<g fill="none" stroke="'+gold+'" stroke-width="2"><path d="M24 100L103 42 200 100 297 42 376 100 297 158 200 100 103 158Z"/></g>'+
      repeat(3,i=>'<g transform="translate('+(102+i*98)+' 100)"><circle fill="'+black+'" stroke="'+gold+'" stroke-width="4" r="41"/>'+rosette+'</g>'));
    const o=panel(parent,mat,x,1.037,z,w,d);o.rotation.x=-Math.PI/2;
+   o.renderOrder=-8;o.material.depthWrite=false;
  }
  const shelf=clayModel();
  for(const x of [-28,28]){
@@ -199,7 +200,7 @@ function furnishHomes(root,tex){
    }
    if(p.station){
      const map=new T.TextureLoader().load(stationArt(p.station));map.colorSpace=T.SRGBColorSpace;
-     panel(room,map,103,3.57,254.4,4.45,4.45);
+     room.userData.workshop=panel(room,map,103,3.57,254.4,4.45,4.45);
    }else if(['house','mill','fisher'].includes(p.id)){
      m.ring(103,2.16,255,1.3,.74,1.18,16,clay);
      m.box(103,2.13,256.18,1.17,.59,.1,ink);
@@ -586,7 +587,15 @@ export function installDistricts(scene,tex,person,clickables){
      royal.visible=s.chapter>=1&&!d.fallen;ruin.visible=!!d.fallen;
      empty.visible=s.chapter===1&&s.beat>=3||s.chapter===2||s.chapter===3&&s.beat<2;
      paving.material.opacity=s.encounter?.28:.79;
-     for(const [id,room] of interiors)room.visible=id===r.house;
+     for(const [id,room] of interiors){
+       room.visible=id===r.house;
+       const workshop=room.userData.workshop;
+       if(room.visible&&workshop){
+         // Face the workbench toward the player, including on side views.
+         workshop.rotation.y=angle;
+         workshop.material.opacity=Math.cos(angle)<-.2?.32:1;
+       }
+     }
    }
    water.offset.y=-t*.09;
    pier.visible=!!r.chambers.tide;
@@ -621,7 +630,7 @@ export function installDistricts(scene,tex,person,clickables){
      if(!o.visible)continue;
      const phase=t*1.52+i*4.1,walk=i>=2&&!reduced.matches&&p.key!=='east'&&Math.hypot(p.x-s.x,p.z-s.z)>3;
       const dz=walk?Math.sin(phase)*1.1:0;
-      o.position.set(p.x,height(p.x,p.z+dz),p.z+dz);o.userData.target=p;
+      o.position.set(p.x,height(p.x,p.z+dz)+.055,p.z+dz);o.userData.target=p;
       const moving=walk&&Math.abs(Math.cos(phase))>.31;
       o.material.map=tex(appearance(p.sprite,s)+(moving?'-step-'+(Math.floor(t*6)%8):''),i>=2&&p.x>0);
       o.material.rotation=walk?.022*Math.sin(phase*3):0;
