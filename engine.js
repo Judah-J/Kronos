@@ -1,25 +1,25 @@
-import {kiln,beginTrail,advanceTrail,beginMarks,tracesOfHome} from './footprints.js?v=20261224-strait1';
-import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20261224-strait1';
-import {newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261224-strait1';
-import {voyages,sailingRoute} from './voyages.js?v=20261224-strait1';
-import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261224-strait1';
-import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261224-strait1';
-import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261224-strait1';
-import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261224-strait1';
-import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261224-strait1';
-import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261224-strait1';
-import {freshChart,survey,charted} from './survey.js?v=20261224-strait1';
-import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261224-strait1';
-import {lampScene,marks as storiesInStone} from './lamps.js?v=20261224-strait1';
-import {inhabitants,homeSites,season} from './seasons.js?v=20261224-strait1';
-import {tales,eligible,award} from './tales.js?v=20261224-strait1';
-import {decisions} from './drama.js?v=20261224-strait1';
-import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261224-strait1';
-import './story.js?v=20261224-strait1';
-import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261224-strait1';
-import {answer,winTrophy,inDanger,restoreKeepsakes} from './valor.js?v=20261224-strait1';
-import {trials,breakGuard,unleash,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261224-strait1';
-import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261224-strait1';
+import {kiln,beginTrail,advanceTrail,beginMarks,tracesOfHome} from './footprints.js?v=20261227-anvil1';
+import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20261227-anvil1';
+import {smithPosition,newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261227-anvil1';
+import {voyages,sailingRoute} from './voyages.js?v=20261227-anvil1';
+import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261227-anvil1';
+import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261227-anvil1';
+import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261227-anvil1';
+import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261227-anvil1';
+import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261227-anvil1';
+import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261227-anvil1';
+import {freshChart,survey,charted} from './survey.js?v=20261227-anvil1';
+import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261227-anvil1';
+import {lampScene,marks as storiesInStone} from './lamps.js?v=20261227-anvil1';
+import {inhabitants,homeSites,season} from './seasons.js?v=20261227-anvil1';
+import {tales,eligible,award} from './tales.js?v=20261227-anvil1';
+import {decisions} from './drama.js?v=20261227-anvil1';
+import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261227-anvil1';
+import './story.js?v=20261227-anvil1';
+import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261227-anvil1';
+import {answer,winTrophy,inDanger,restoreKeepsakes} from './valor.js?v=20261227-anvil1';
+import {trials,breakGuard,unleash,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261227-anvil1';
+import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261227-anvil1';
 const {chapters,figures}=window.CronusStory;
 const newDeeds=()=>({legends:freshLegend(),chaptersWon:0,isles:newIsles(),traces:0,flame:0,wing:0,glimmer:0,lit:false,storm:false,harvest:false,echoes:0,...newRooms(),thought:newReflections(),reign:newReign(),chart:freshChart(),signed:[false,false,false],lamps:0,quality:{},answers:{},traits:{},discoveries:{},tales:{},history:[],seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
 const range=2.75, regrow=55000;
@@ -188,8 +188,9 @@ function familyCall(){
  return null;
 }
 const needsScale=()=>siteAvailable('dragon',state);
+const needsTrial=()=>state.chapter===4&&state.beat===0&&!state.deeds.thread&&count('scale')&&!state.deeds.isles.trialWon;
 const crossingGoal={place:'dragon',event:'dragon',actor:'zeus',needs:{},label:'Hunt the sea dragon',why:'Take the skiff to Dragon Strait. Evade the jaws, leap over white water and duck the spray. Cast the ship’s spear into the golden throat. Brontes needs a scale for your lightning.'};
-export const destination=()=>errand()||familyCall()||(needsScale()&&crossingGoal)||(rescue(state)?{...step(),place:crews.find(id=>!state.deeds.isles.saved.includes(id))||crews[0]}:state.deeds.thread?tales[state.deeds.thread].stops[state.deeds.part]:journey[state.chapter][state.beat] || null);
+export const destination=()=>errand()||familyCall()||(needsScale()&&crossingGoal)||(needsTrial()&&{...step(),label:'Face Brontes at the forge',why:'Bring your scale to the western forge. Prove you can wield the Cyclops’s hammer before you shape the thunderbolt.'})||(rescue(state)?{...step(),place:crews.find(id=>!state.deeds.isles.saved.includes(id))||crews[0]}:state.deeds.thread?tales[state.deeds.thread].stops[state.deeds.part]:journey[state.chapter][state.beat] || null);
 export const atEnd=()=>!state.deeds.thread&&!step();
 export const complete=()=>state.chapter===chapters.length-1&&atEnd();
 export const partyOpen=()=>!state.deeds.isles.drum&&!state.deeds.thread&&(state.chapter===4||state.chapter===3&&atEnd()||state.deeds.harvest)&&encounter?.kind!=='typhon';
@@ -264,6 +265,12 @@ function restore(){
   // A checkpoint beside an old staircase may now be inside its parapet.
   const landing=Number.isFinite(data.x)&&palace(data.x,data.z)?{x:0,z:290}:spawn;
   state.x=islandSave?data.x:landing.x;state.z=islandSave?data.z:landing.z;
+  // A skiff saved off the old shore may now be inland.
+  if(boat()&&data.aboard===true&&!state.aboard&&landAt(data.x,data.z)==='west'){
+    Object.assign(state,docks.west.water);state.aboard=true;state.port='west';state.deeds.moor=null;
+  }
+  const oldMoor=state.deeds.moor;
+  if(oldMoor?.port==='west'&&oldMoor.water&&shore(oldMoor.water.x,oldMoor.water.z)>.004)state.deeds.moor=null;
   state.inventory=Object.fromEntries(knownItems.map(item=>[item,validInt(data.inventory?.[item],99999)]));
   state.depleted=Object.fromEntries(nodes.filter(n=>Number.isFinite(data.depleted?.[n.id])&&data.depleted[n.id]>Date.now()).map(n=>[n.id,Math.min(Date.now()+regrow,data.depleted[n.id])]));
   if(inFamine(state))for(const n of nodes)if(n.item==='grain')state.depleted[n.id]=Infinity;
@@ -523,6 +530,8 @@ function refreshNear(){
   if(!state.aboard)for(const [id,p] of Object.entries(places)){
     const dist=distance(state,p);if((id==='court'||p.site&&siteAvailable(id,state)||residentVisible(id,state)||target?.place===id)&&dist<=range)candidates.push({kind:'place',id,dist,priority:target?.place===id?0:p.reflection?.35:p.venture?.65:2});
   }
+  if(!state.aboard&&state.port==='west'&&distance(state,places.smithy)>range&&distance(state,smithPosition(elapsed))<2.65)
+    candidates.push({kind:'guide',id:'walksmith',dist:0,priority:1.6});
   if(!state.aboard)for(const n of nodes){
     const dist=distance(state,n);if(dist<=range&&available(n))candidates.push({kind:'node',id:n.id,dist,priority:state.chapter===0&&state.beat===1&&!count('line')&&!count(n.item)&&recipes.line.cost[n.item]?-.1:1});
   }
@@ -538,6 +547,7 @@ function refreshNear(){
 }
 export function actionLabel(target=nearest){
   if(!target)return 'Explore';
+  if(target.kind==='guide')return 'Meet Brontes at the anvil';
   if(target.kind==='legend')return target.name;
   if(target.kind==='bronze')return target.slot==='rack'?'Hang the shield':'Lift '+shieldNames[target.slot]+' shield';
   if(shoreSites[target.id]){
@@ -651,6 +661,7 @@ export function interact(target=nearest){
   if(encounter)return swapBrother();
   if(!state.paused&&target?.id==='dragon'&&needsScale()&&state.aboard&&distance(state,places.dragon)<5)return meetDragon();
   if(state.paused||gesture||!target||rush)return;
+  if(target.kind==='guide')return walkToPlace('smithy');
   if(target.kind==='bronze'){
     if(state.deeds.isles.drum&&distance(state,shieldSpot(target.slot))<.52)voyage.strike(target.slot);
     return;
@@ -828,6 +839,7 @@ function storyAt(id,p){
     });
   }
   if(current.forge){
+    if(needsTrial())return meetSmith(p,current);
     hooks.crafting?.(current.forge,grade=>{
       if(step()!==current||state.aboard||state.actor!==current.actor||distance(p,state)>range+.05)return false;
       state.deeds.quality.thunderbolt=grade;
@@ -1312,6 +1324,21 @@ export function eat(){
  if(state.vitality>=maxHealth()){tell('Your health is full.');return;}
  if(!count(item)){tell('Hunt for provisions, or make travel rations.');return;}
  taken(item,1);state.vitality=Math.min(maxHealth(),state.vitality+(item==='rations'?maxHealth():2));changed();save();hooks.cue?.('craft');tell('Health restored · '+state.vitality+' / '+maxHealth());
+}
+function meetSmith(p,current){
+ stopTravel();
+ const run=state.deeds;
+ pause(true,false);changed();saveCheckpoint({kind:'battle',name:'Trial of the hammer'});
+ hooks.crossing(getState(),()=>{
+   if(run!==state.deeds||!needsTrial()||!state.paused)return;
+   run.isles.trialWon=true;
+   log(state,'Brontes · Earned the hammer',2);
+   refreshNear();changed();saveCheckpoint();
+ },()=>{
+   if(run!==state.deeds)return;
+   pause(false);refreshNear();changed();saveCheckpoint();
+   if(run.isles.trialWon&&step()===current&&distance(state,p)<=range+.05)storyAt('smithy',p);
+ },true);
 }
 function meetDragon(){
  if(!needsScale()||!state.aboard||state.paused||gesture||encounter)return;

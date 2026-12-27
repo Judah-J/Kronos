@@ -49,12 +49,13 @@ const assert=require('node:assert/strict');
  await p.keyboard.press('Escape');await tap('[data-retreat]');
  assert.equal(await p.evaluate(()=>g.count('scale')),0);
  await p.keyboard.press('e');await tap('[data-start]');
- for(const label of ['wave','breath','last','won']){
+ async function defend(attacks){
+ for(const label of attacks){
    await p.evaluate(label=>{
      const deck=document.querySelector('#crossing');
      for(let i=0;i<2400;i++){
        const {mode,phase,attack}=deck.dataset;
-       if(mode==='won'||mode==='lost'||mode==='warn'&&attack===label||label==='last'&&phase==='3'&&mode==='open')break;
+       if(mode==='won'||mode==='lost'||mode==='impact'&&attack===label||label==='last'&&phase==='3'&&mode==='open')break;
        const k=deck.querySelector('.lit')?.dataset.key;
        for(const [code,name] of Object.entries({KeyA:'left',KeyD:'right',KeyQ:'jump',KeyS:'duck',Space:'throw'}))
          window.dispatchEvent(new KeyboardEvent(k===name?'keydown':'keyup',{code}));
@@ -64,8 +65,27 @@ const assert=require('node:assert/strict');
    await snap(label);
  }
  assert.equal(await mode(),'won');
+ }
+ await defend(['wave','tail','breath','spines','last','won']);
  await p.reload();await p.locator('#continue-journey').click();await setup();
  assert.deepEqual(await p.evaluate(()=>[g.destination().place,g.count('scale'),g.count('ore'),g.count('flint'),g.count('silver'),g.walkToPlace('dragon')]),['smithy',1,1,2,6,false]);
- console.log('Crossing, loss, retry, retreat, reload and one-time reward passed',mobile);
+ await p.waitForFunction(()=>!g.getState().paused);
+ await p.evaluate(()=>g.position({x:-119,z:106,port:'west',aboard:false}));
+ await snap('isle');
+ await p.keyboard.press('e');assert.equal(await mode(),'ready');
+ await snap('smith');
+ await tap('[data-start]');await p.evaluate(()=>step(55));assert.equal(await mode(),'lost');
+ await tap('[data-start]');await p.keyboard.press('Escape');await tap('[data-retreat]');
+ assert.deepEqual(await p.evaluate(()=>[g.count('scale'),!!g.getState().deeds.isles.trialWon]),[1,false]);
+ await p.keyboard.press('e');await tap('[data-start]');
+ await defend(['slam','quake','sweep','ingot','won']);
+ assert.deepEqual(await p.evaluate(()=>[g.count('scale'),g.getState().deeds.isles.trialWon]),[1,true]);
+ await tap('[data-start]');await tap('.quit-work');
+ await p.reload();await p.locator('#continue-journey').click();await setup();
+ await p.waitForFunction(()=>!g.getState().paused);
+ assert.deepEqual(await p.evaluate(()=>[g.count('scale'),g.getState().deeds.isles.trialWon]),[1,true]);
+ await p.keyboard.press('e');await p.locator('.quit-work').waitFor();
+ assert.equal(await p.locator('#crossing').count(),0);
+ console.log('Both battles, losses, retries, retreats, rewards, reloads and return to crafting passed',mobile);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

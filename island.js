@@ -1,12 +1,12 @@
-import {sites as thresholds} from './sites.js?v=20261224-strait1';
-import {grove,atGrove} from './judah.js?v=20261224-strait1';
-import {ventures,availableVenture} from './reign.js?v=20261224-strait1';
-import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261224-strait1';
-import {relief,ridges,deck,surface,channel,widthAt,smooth} from './ridges.js?v=20261224-strait1';
-import {underground,onFloor} from './vaults.js?v=20261224-strait1';
-import './story.js?v=20261224-strait1';
+import {sites as thresholds} from './sites.js?v=20261227-anvil1';
+import {grove,atGrove} from './judah.js?v=20261227-anvil1';
+import {ventures,availableVenture} from './reign.js?v=20261227-anvil1';
+import {plots,indoors,palace,floorOpen,gallery,roadGap,reserved,outdoorOpen} from './districts.js?v=20261227-anvil1';
+import {relief,ridges,deck,surface,channel,widthAt,smooth} from './ridges.js?v=20261227-anvil1';
+import {underground,onFloor} from './vaults.js?v=20261227-anvil1';
+import './story.js?v=20261227-anvil1';
 // Shared island geometry, gathering sites and story destinations.
-import {shoreSites,coastHeight,coastRoads,rescue} from './coasts.js?v=20261224-strait1';
+import {shoreSites,coastHeight,coastRoads,rescue} from './coasts.js?v=20261227-anvil1';
 const basePlaces = {
   grove:  {name:"Gaia’s Grove", x:-16, z:6, npc:"Gaia", sprite:"gaia", visit:"The branches of the oldest olive tree bend toward Gaia."},
   forge:  {name:"Flint Quarry", x:-24, z:-6, npc:"The Stonecutter", sprite:"stonecutter", visit:"“Take loose flint from the pale seams. Leave the hillside standing.”"},
@@ -21,7 +21,7 @@ basePlaces.cleft={name:"Earth Cleft",x:-19,z:3.6,npc:"Gaia",sprite:"gaia",visit:
 basePlaces.threshold={name:"Cinder Path",x:-23,z:-11.8,npc:"Briareos",sprite:"giant",visit:"Countless fingers trace the seams of the bronze."};
 basePlaces.thorn={name:'Thorn seal',x:-5,z:-15.5,npc:'Thorn seal',sprite:'gaia',visit:'Gaia’s sickle can cut these roots.'};
 export const mainScale=2.6;
-export const lands=[{id:'main',x:0,z:0,rx:36*mainScale,rz:28*mainScale},{id:'east',x:112,z:108,rx:32,rz:25},{id:'west',x:-116,z:105,rx:32,rz:25},{id:'lamps',x:0,z:120,rx:36,rz:24}];
+export const lands=[{id:'main',x:0,z:0,rx:36*mainScale,rz:28*mainScale},{id:'east',x:112,z:108,rx:32,rz:25},{id:'west',x:-116,z:105,rx:41,rz:34},{id:'lamps',x:0,z:120,rx:36,rz:24}];
 export function coast(a){return 1+.09*Math.sin(a*3+.3)+.05*Math.cos(a*5-.6)+.037*Math.sin(a*8+.9);}
 export const coastX=x=>x*(x>0?1.28:1.17),coastZ=z=>z*(z<0?1.2:1);
 let live={chapter:0,beat:0,deeds:{answers:{},open:{},reign:{resolved:{}}}};
@@ -52,7 +52,7 @@ const deposits = {
 const baseNodes = Object.entries(deposits).flatMap(([item,coords])=>coords.map(([x,z],i)=>({id:item+i,item,x,z})));
 
 export const nodes=baseNodes.map(n=>({...n,x:n.x*mainScale,z:n.z*mainScale}));
-for(const [id,item,x,z] of [['east-stone','flint',110,106],['east-rock','flint',116,111],['east-wood','wood',110,110],['west-stone','flint',-112,105],['west-wood','wood',-115,109],['west-flax','flax',-117,109],['east-flax','flax',112,104],['east-flax2','flax',115,104],['pier-wood','wood',1,39],['pier-flax','flax',4,43],['pier-wood2','wood',15,42]])nodes.push({id,item,x,z});
+for(const [id,item,x,z] of [['east-stone','flint',110,106],['east-rock','flint',116,111],['east-wood','wood',110,110],['west-ridge','flint',-140,86],['west-vein','flint',-144,90],['west-grove','wood',-115,129],['west-trees','wood',-108,127],['west-fibre','flax',-112,130],['west-stone','flint',-112,105],['west-wood','wood',-115,109],['west-flax','flax',-117,109],['east-flax','flax',112,104],['east-flax2','flax',115,104],['pier-wood','wood',1,39],['pier-flax','flax',4,43],['pier-wood2','wood',15,42]])nodes.push({id,item,x,z});
 for(const [i,[item,x,z]] of [['clay',4,111],['clay',6,110],['flax',-5,115],['flax',11,120],['wood',-8,122],['wood',7,126],['flint',-4,125],['flint',13,115]].entries())
  nodes.push({id:'lamp'+i,item,x,z});
 for(const [id,name,x,z] of [['refuge','Lamp Landing',0,112],['lampKiln','Lamp Kiln',-13,119],['beacon','The Eastern Beacon',17,123]])

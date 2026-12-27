@@ -1,6 +1,6 @@
-import {escort,calling,verses,shieldNames,heat,vents,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261224-strait1';
-import {places,docks,distance,landAt,shore} from './island.js?v=20261224-strait1';
-import {scene} from './drama.js?v=20261224-strait1';
+import {escort,calling,verses,shieldNames,aligned,lightStyle,bearingIndex,ports,crews,rollers,rescue} from './coasts.js?v=20261227-anvil1';
+import {places,docks,distance,landAt,shore} from './island.js?v=20261227-anvil1';
+import {scene} from './drama.js?v=20261227-anvil1';
 
 // Steering from one harbour to another must clear the new headlands, even when
 // the direct segment cuts across the middle island. Manual steering stays free.
@@ -83,7 +83,7 @@ export function voyages(s,{clock,notice,cue,save,rest,work,select,remember,finis
    select('cyclops','I saved enough bronze for one fitting. A barb for a cast, or a clasp for a cloak? Bring it back whenever you want it beaten out again.',
      ['Barb · Stronger charged bolts','Clasp · Two extra hearts'],index=>{
        if(book()!==d||distance(s,places.quench)>3)return;
-       const perfect=!d.forged&&d.hot&&!d.hot.guide&&!d.hot.burns;
+       const perfect=!d.forged&&d.hot&&!d.hot.guide;
        if(perfect)ready('ore',1);
        if(!d.forged)award('might','casting');
        d.hot=null;d.forged=index===0?'barb':'clasp';rest();cue('hammer');save();
@@ -136,10 +136,10 @@ export function voyages(s,{clock,notice,cue,save,rest,work,select,remember,finis
      case 'pouring':
        if(d.forged)return notice('Recast your fitting at the Saltwater Foundry');
        if(d.hot)return notice('The casting is ready · Take it south to the pool');
-       work('pour',()=>select('cyclops','Take the mould south to the pool. The vents glow red before they spit. A clean run earns star bronze. The covered ladle keeps the metal hot as long as you need.',
+       work('pour',()=>select('cyclops','Take the mould south to the pool. Get there in nine seconds with the open ladle to earn star bronze. The covered ladle keeps the metal hot as long as you need.',
          ['Run the casting','Covered ladle · No time limit'],i=>{
            if(book()!==d||distance(s,places.pouring)>3)return;
-           d.hot={guide:i===1,until:clock()+9,next:0,burns:0};cue('hammer');save();
+           d.hot={guide:i===1,until:clock()+9};cue('hammer');save();
            notice('To the sea · Follow the path south');
          }));break;
      case 'quench':
@@ -162,9 +162,6 @@ export function voyages(s,{clock,notice,cue,save,rest,work,select,remember,finis
    if(d.hot){
      if(s.aboard||s.port!=='west'){d.hot=null;save();return;}
      if(!d.hot.guide){
-       if(t>d.hot.next&&vents.some(p=>heat(p,t)>2.22&&distance(p,s)<2.15)){
-         d.hot.burns++;d.hot.until-=3;d.hot.next=t+1.25;cue('flint');notice('Cinders · Three seconds lost');
-       }
        if(t>d.hot.until){
          d.tries++;d.hot=null;save();notice('The casting cooled · Try the covered ladle at the Red Mouth');
        }

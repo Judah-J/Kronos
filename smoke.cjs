@@ -154,6 +154,7 @@ if(!fixture){
   const deck=document.querySelector('#crossing');
   test(deck?.open&&s().actor==='zeus'&&s().aboard,'dragon at sea');
   const ore=g.count('ore'),flint=g.count('flint');
+  function duel(deck){
   deck.querySelector('[data-start]').click();
   const key=(code,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}));
   for(let i=0;i<1800&&deck.dataset.mode!=='won';i++){
@@ -161,9 +162,17 @@ if(!fixture){
     for(const [code,name] of Object.entries({KeyA:'left',KeyD:'right',KeyS:'duck',KeyQ:'jump',Space:'throw'}))key(code,active===name);
     sea.seaFrame(.04);
   }
+  }
+  duel(deck);
   test(deck.dataset.mode==='won'&&g.count('scale')===1&&g.count('ore')===ore+1&&g.count('flint')===flint+2,'won forge materials');
   deck.querySelector('[data-start]').click();
-  goal();await guided();test(s().beat===1&&!g.count('scale'),'gifts consume scale');shut();
+  goal();
+  const trial=document.querySelector('#crossing');
+  test(trial?.open&&s().port==='west'&&!s().aboard,'trial at the forge');
+  duel(trial);
+  test(trial.dataset.mode==='won'&&s().deeds.isles.trialWon&&g.count('scale')===1,'hammer earned');
+  trial.querySelector('[data-start]').click();
+  await guided();test(s().beat===1&&!g.count('scale'),'gifts consume scale');shut();
   window.cross=id=>{
     if(!s().aboard){test(g.walkToPlace(id),'launch to '+id);waitFor(()=>s().aboard,'leaving for '+id)}
     test(g.walkToPlace(id),'steer to '+id);waitFor(()=>!s().aboard,'sailing '+id);
@@ -279,7 +288,7 @@ if(fixture){
  for(const id of ['vessel','boots','cloak','seal','rations','torch','bundle','repair','thunderbolt']){
    await p.evaluate(id=>{
      if(id==='thunderbolt'){
-       g.seed({actor:'zeus',chapter:4,beat:0,inventory:{...s().inventory,scale:1},port:'west',...a.docks.west.land});travel('smithy');
+       g.seed({actor:'zeus',chapter:4,beat:0,inventory:{...s().inventory,scale:1},port:'west',...a.docks.west.land});s().deeds.isles.trialWon=true;travel('smithy');
      }else{
        if(id==='bundle')g.seed({actor:'rhea',chapter:2,beat:1});
        test(g.craft(id),'start '+id);waitFor(()=>s().paused,'arrive '+id);

@@ -1,6 +1,6 @@
 // Shared ground plans, timings and hazards for the chart, simulation and painter.
 export const newIsles=()=>({
- visited:{main:true},drum:null,beats:0,bronze:false,spring:false,hot:null,forged:'',tries:0,
+ visited:{main:true},trialWon:false,drum:null,beats:0,bronze:false,spring:false,hot:null,forged:'',tries:0,
  rays:[0,0],pilot:false,homecoming:null,saved:[],quiet:0,buffet:0
 });
 export const ports={main:'Trident Cove',east:'Crete',west:'Cyclopes’ Isle',lamps:'Isle of Lamps'};
@@ -31,18 +31,22 @@ export function litShield(d,t){
  if(calling(d,t))return dt<0||dt%.68>.55?-1:verse[Math.floor(dt/.68)];
  return t<d.drum.until?d.drum.lit:d.drum.guide?verse[d.drum.index]:-1;
 }
-export const vents=[-1,1,-1].map((side,i)=>({x:-133+side*.8,z:101.5+i*5,shift:i*1.17}));
-export function heat(p,t){return (t+p.shift)%3.6;}
+// Pace the upper road between the anvil and the casting yard.
+export function smithPosition(t){
+ const phase=t*Math.PI/12,k=(1-Math.cos(phase))/2;
+ return {x:-121-9*k,z:104-6*k,dir:Math.sin(phase)<0?-1:1,walk:Math.abs(Math.sin(phase))};
+}
 export const rollers=t=>[0,1,2].map(i=>({x:40+i*6+Math.sin(i+t*1.14)*2,z:96+i*1.5+Math.cos(i*1.27+t*1.47)*6}));
 export const lightStyle=['Reeds','Shell','Star','Fish'];
 export const bearingIndex=[2,3];
 export const aligned=(d,i)=>d.rays[i]===bearingIndex[i];
 export const reef={x:-1,z:151};
 export function coastRoads(places,docks){
- const pt=id=>places[id]||docks[id].land;
+ const ridge={x:-142,z:88},grove={x:-112,z:128};
+ const pt=id=>typeof id==='object'?id:places[id]||docks[id].land;
  const plan={
   east:[['east','cave'],['cave','shields'],['shields','springBowl'],['springBowl','cave']],
-  west:[['west','smithy'],['smithy','pouring'],['pouring','quench'],['quench','smithy']],
+  west:[['west','smithy'],['smithy','pouring'],['pouring','quench'],['quench','smithy'],['pouring',ridge],['quench',grove],[grove,'smithy']],
   lamps:[['lamps','refuge'],['refuge','lampKiln'],['lampKiln','beacon'],['lampKiln','lanternHill'],['lanternHill','southLens'],['southLens','beacon']]
  };
  return Object.fromEntries(Object.entries(plan).map(([key,lines])=>[key,lines.map(([a,b])=>[pt(a),pt(b)])]));
@@ -59,7 +63,7 @@ export function laneDistance(lanes,x,z){
 export function coastHeight(port,x,z){
  const rise=(a,b,r,h)=>h*Math.exp(-((x-a)**2+(z-b)**2)/(r*r));
  const base=1.3+.23*Math.sin(x*.3)*Math.cos(z*.22);
- if(port==='west')return base+rise(-133,95,11,5.7)+rise(-110,92,6,3.3);
+ if(port==='west')return base+rise(-133,95,11,5.7)+rise(-110,92,6,3.3)+rise(-140,87,7,4.2)+rise(-104,124,8,2.5);
  if(port==='east')return base+rise(128,100,9,5)+rise(113,97,6,2.9)+rise(99,115,7,2.1);
  return base+rise(-21,125,8,4.1)+rise(20,119,8,2.2)+rise(-7,136,5,1.3);
 }
@@ -75,7 +79,7 @@ export function localJob(s){
 export function shoreHint(s){
  const d=s.deeds.isles,id=localJob(s);
  if(d.drum)return ['Hang the shields · '+(d.beats+1)+' / 3',calling(d,s.clock)?'Watch the order of the flashes':d.drum.carried!=null?'Carry the '+shieldNames[d.drum.carried]+' to the rack':'Pick up a shield · '+d.drum.index+' / '+verses[d.beats].length];
- if(d.hot)return ['Quench at the south pool',d.hot.guide?'Steady hands · Take your time':Math.max(0,Math.ceil(d.hot.until-s.clock))+'s · Avoid the red vents'];
+ if(d.hot)return ['Quench at the south pool',d.hot.guide?'Steady hands · Take your time':Math.max(0,Math.ceil(d.hot.until-s.clock))+'s · Keep the bronze hot'];
  if(id==='lanternHill'||id==='southLens'){
    const i=Number(id==='southLens');
    return [i?'Turn the sea lamp':'Turn the hill lamp',lightStyle[d.rays[i]]+' · Aim for the '+lightStyle[bearingIndex[i]]];

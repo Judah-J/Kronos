@@ -1,6 +1,7 @@
-import {act,battle,tick,lift,phases} from './breaker.js?v=20261224-strait1';
-import {dragon,foam,oval,path} from './dragon.js?v=20261224-strait1';
-import {appearance,portrait} from './figures.js?v=20261224-strait1';
+import {act,battle,tick,lift,phases,forgePhases,hint} from './breaker.js?v=20261227-anvil1';
+import {dragon,foam,oval,path,crest,tail,spray} from './dragon.js?v=20261227-anvil1';
+import {zeus,spear} from './fighters.js?v=20261227-anvil1';
+import {smithBattle} from './smith.js?v=20261227-anvil1';
 
 const {PI,sin,cos}=Math,ink='#21191c',gold='#e1a156',cream='#ffdf9c',red='#bc452a';
 const clamp=n=>Math.max(0,Math.min(1,n));
@@ -70,13 +71,8 @@ function hull(c,t){
  p('M160 30Q192 1 220 20Q197 47 160 30Z',cream);oval(c,193,24,9,10,ink);oval(c,190,21,3,3,cream);
  p('M-227 -8H222L216 4H-225Z',gold);
 }
-function spear(c,x,y,angle){
- c.save();c.translate(x,y);c.rotate(angle);
- path(c,'M-62 -2H42V2H-62Z',gold,ink,1.8);
- path(c,'M35 0L42 -7 65 0 42 7Z',cream,ink,2);
- c.restore();
-}
-function paint(c,b,frames,reduced){
+function paint(c,b,gear,reduced){
+ if(b.forge)return smithBattle(c,b,gear,reduced);
  const t=b.time,phase=b.phase,open=b.mode==='open'||b.mode==='throw',f=clamp(1-b.left/b.duration);
  const dive=b.mode==='dive'?sin(f*PI):b.mode==='rise'?.78*(1-f):b.mode==='won'?1:0;
  const warning=b.mode==='warn',impact=b.mode==='impact',bite=b.attack==='bite';
@@ -91,46 +87,44 @@ function paint(c,b,frames,reduced){
  c.save();c.lineCap=c.lineJoin='round';
  coast(c,t*(reduced?.28:1),phase);
  c.save();c.translate(dx,dy);
- if(b.mode!=='won')dragon(c,t,dive,open,lunging,bx+b.target+62-dx,deck+b.target*tilt-82-dy);c.restore();
+ if(b.mode!=='won')dragon(c,t,dive,open,lunging,bx+b.target+62-dx,deck+b.target*tilt-82-dy,b.attack==='breath'?(warning?f:impact?1-f:0):0);c.restore();
  sea(c,t,398,6,31,3.1,'#0e4144','#92c2aa');
  foam(c,dx+32,391,131,t);
  c.save();c.translate(bx,deck);c.rotate(tilt);hull(c,t);
- if(warning&&bite){
+ if(warning&&(bite||b.attack==='spines')){
    c.save();c.beginPath();c.rect(-215,-205,430,219);c.clip();
    c.fillStyle='#e14c314f';c.fillRect(b.target-90,-158,180,158);
    c.fillStyle='#ff613d';c.fillRect(b.target-90,-8,180,12);
    for(let i=-74;i<90;i+=24)path(c,'M'+(b.target+i-6)+' -23l6 10 6 -10',null,'#ffe28f',3);
    c.restore();
  }
- const h=lift(b),stride=b.walking?Math.floor(b.walk/14)%8:b.jump?2:0;
- c.save();c.translate(b.x,-6-h);
- if(b.hit>0)c.globalAlpha=.48;
- if(b.duck)c.scale(1.15,.51);
- if(b.mode==='throw')c.rotate(.12*sin(f*PI));
- const frame=frames[stride];
- if(frame.naturalWidth)c.drawImage(frame,-47,-111,94,116);
- if(b.mode!=='throw')spear(c,15,-58,open?-.26:-.98);
- c.restore();
- if(warning&&b.attack==='wave'||impact&&b.attack==='wave'){
-   c.save();c.translate(warning?525-f*281:244-f*580,-6);
-   if(warning){
-     c.fillStyle='#d4f6c56b';c.fillRect(-738,-5,494,8);
+ zeus(c,b,gear);
+ if(warning||impact){
+   const strike=warning?clamp(1-b.left/.55):1-f;
+   if(b.attack==='wave'){
+     const front=warning?500-(500-b.x)*f:b.x-(b.x+435)*f;
+     crest(c,t,front,49+53*strike);
    }
-   path(c,'M112 61 Q40 53 29 -42 Q7 -139 -63 -91 Q-95 -66 -60 -49 Q-34 -43 -38 -62 Q-36 -88 -20 -67 Q-4 -14 -104 46Z','#2e8e8d',cream,4);
-   path(c,'M-20 -100Q20 -85 18 -49Q15 -4 56 25 M-44 31Q0 11 0 -26',null,'#98d4be',4);c.restore();
- }
- if(impact&&bite){
-   c.save();c.translate(b.target,0);c.scale(.9,.22+sin(f*PI)*.34);
-   path(c,'M-95 49L-92 -98 -67 -51 -52 -115 -27 -52 -5 -139 17 -50 38 -120 63 -44 89 -98 95 50Z','#3d9796cc',cream,4);c.restore();
- }
- if((warning||impact)&&b.attack==='breath'){
-   c.save();c.translate(323,-87);
-   const mouthX=dx+14*sin(t*1.73)-155-bx-323,mouthY=dy-200-deck+87-tilt*323;
-   path(c,'M'+mouthX+' '+mouthY+' Q-5 -18 -144 -4 Q-44 26 '+mouthX+' '+mouthY+'Z',impact?'#ffa745':'#9c4935',cream,2);
-   path(c,'M0 0Q-68 -25 -130 0L-114 -8 -104 4 -90 -18 -48 -13Z',cream,red);
-   c.fillStyle=impact?'#ffb95d':'#f05d3588';c.fillRect(-538,-19,582,impact?40:5);
-   if(impact)for(let i=0;i<13;i++)oval(c,-520+45*i,sin(20*t+i)*8,34,10,cream);
-   c.restore();
+   if(b.attack==='tail'){
+     const front=warning?464-(464-b.x)*f:b.x-(b.x+382)*f;
+     tail(c,t,Math.min(1,strike*1.75),front);
+     foam(c,front,39,61,t*2);
+   }
+   if(b.attack==='spines'){
+     for(let i=-1;i<=1;i++){
+       const x=b.target+i*66;
+       const u=warning?404+(x-404)*f:x;
+       const y=warning?-176+166*f-147*sin(f*PI):65*f;
+       c.save();c.translate(u,y);c.rotate(warning?-1.7*(1-f):0);
+       path(c,'M0 8L-8 -28 -17 -42 0 -35 14 -50 8 -22Z',red,cream,2);
+       c.restore();
+     }
+   }
+   if(impact&&(bite||b.attack==='spines'))foam(c,b.target,1,93,t*2);
+   if(b.attack==='breath'){
+     const x=dx+14*sin(t*1.73)-158-bx;
+     spray(c,t,x,dy-199-deck-tilt*x,impact?1-f*f:clamp((f-.44)/.56));
+   }
  }
  c.restore();
  if(b.mode==='throw'){
@@ -146,11 +140,30 @@ function paint(c,b,frames,reduced){
 
 const names=['I','II','III'];
 function command(b){
+ if(b.forge){
+   switch(b.mode){
+   case 'ready':return 'Brontes  ·  “Show me you can wield the storm without breaking it.”';
+   case 'rise':return names[b.phase]+'  ·  '+forgePhases[b.phase];
+   case 'warn':
+     if(b.attack==='slam')return hint(b)?'Hammer falling  ·  Run off the red tiles':'Stay clear of the hammer';
+     if(b.attack==='quake')return b.left>.52?'The ground cracks  ·  Wait':'Jump now!';
+     if(b.attack==='ingot')return b.parried?'Turn it back!':b.attempt?'Too soon!':b.left>.42?'Hot billet  ·  Wait for gold':'Parry now  ·  Space';
+     return 'Long sweep  ·  Hold duck';
+   case 'impact':return b.missed?'Struck!':b.index+1<b.sequence.length?'Another blow follows':'Ready your hammer';
+   case 'open':return 'Shield exposed  ·  Throw now!';
+   case 'throw':return 'Strike the bronze eye!';
+   case 'dive':return 'Follow him to the next furnace';
+   case 'lost':return 'Brontes  ·  “Watch my wrist. I turn it before I strike.”';
+   case 'won':return 'Brontes  ·  “Take my hammer, Zeus. We have work to do.”';
+   }
+ }
  switch(b.mode){
  case 'ready':return 'Brontes needs a scale to hold the lightning. Take the ship’s spear.';
  case 'rise':return names[b.phase]+'  ·  '+phases[b.phase]+(b.phase===2?'   •   Dodge the whole sequence':'');
  case 'warn':
    if(b.attack==='bite')return Math.abs(b.x-b.target)>90?'Bite  ·  Hold clear of the red planks':'Bite  ·  Run off the red planks';
+   if(b.attack==='spines')return hint(b)?'Spines  ·  Run off the red planks':'Stay clear of the spines';
+   if(b.attack==='tail')return b.left>.52?'Tail sweep  ·  Wait':'Jump now!';
    if(b.attack==='wave')return b.left>.52?'Wave  ·  Wait for the crest':lift(b)>62?'Wave  ·  Above the crest':'Jump now!';
    return 'Scalding spray  ·  Hold duck';
  case 'impact':return b.missed?'Hull struck  ·  Watch the next attack':b.index+1<b.sequence.length?'Clear  ·  Another attack follows':'Clear  ·  Ready your spear';
@@ -164,7 +177,7 @@ function command(b){
 let running=null;
 export const atSea=()=>!!running;
 export function seaFrame(dt){running?.(dt);}
-export function startCrossing(stage,s,cue,award,leave){
+export function startCrossing(stage,s,cue,award,leave,forge=false){
  if(running)return;
  const dialog=document.createElement('dialog');
  dialog.id='crossing';dialog.setAttribute('aria-label','Zeus and the dragon of the western channel');
@@ -179,16 +192,21 @@ export function startCrossing(stage,s,cue,award,leave){
  <div class="helm"><button data-key="left" aria-label="Run left">◀ <kbd>A</kbd></button><button data-key="right" aria-label="Run right">▶ <kbd>D</kbd></button>
  <button data-key="duck">Duck <kbd>S</kbd></button><button data-key="jump">Jump <kbd>Q</kbd></button><button data-key="throw">Throw <kbd>Space</kbd></button></div>
  </footer>`;
+ if(forge){
+   dialog.setAttribute('aria-label','Brontes · Trial of the hammer');
+   dialog.querySelector('[data-pause]').setAttribute('aria-label','Pause trial');
+   dialog.querySelector('canvas').setAttribute('aria-label','Zeus faces Brontes on the furnace road');
+   dialog.querySelector('header div:last-child span').firstChild.data='Brontes ';
+   dialog.querySelector('meter:last-of-type[aria-label="Dragon health"]').setAttribute('aria-label','Brontes’ guard');
+ }
  stage.append(dialog);
  const el=q=>dialog.querySelector(q),c=el('canvas').getContext('2d');
  c.scale(1.5,1.5);
- const frames=Array.from({length:8},(_,i)=>{
-   const img=new Image();img.src=portrait(appearance('zeus',s,true)+'-step-'+i);return img;
- });
+ const gear=s.inventory;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const ctrl=new AbortController();
  const on=(o,type,fn)=>o.addEventListener(type,fn,{capture:true,signal:ctrl.signal});
- let b=battle(s.difficulty),paused=false,keys={},idle=0;
+ let b=battle(s.difficulty,forge),paused=false,keys={},idle=0;
  const meters=dialog.querySelectorAll('meter'),labels=dialog.querySelectorAll('b');
  const start=el('[data-start]'),withdraw=el('[data-retreat]'),pause=el('[data-pause]');
  const waiting=()=>paused||['ready','lost','won'].includes(b.mode);
@@ -197,7 +215,7 @@ export function startCrossing(stage,s,cue,award,leave){
  }
  function launch(){
    if(b.mode==='won')return close();
-   if(b.mode==='lost')b=battle(s.difficulty);
+   if(b.mode==='lost')b=battle(s.difficulty,forge);
    paused=false;keys={};act(b,'start');dialog.focus({preventScroll:true});draw(0);
  }
  function toggle(){
@@ -216,8 +234,8 @@ export function startCrossing(stage,s,cue,award,leave){
    if(old!=='won'&&b.mode==='won')award();
    if(old!==b.mode&&waiting())keys={};
    idle+=dt;
-   paint(c,b.mode==='ready'?{...b,time:idle}:b,frames,reduced);
-   const order=paused?'Crossing paused':command(b);
+   paint(c,b.mode==='ready'?{...b,time:idle}:b,gear,reduced);
+   const order=paused?'Paused':command(b);
    if(el('strong').textContent!==order)el('strong').textContent=order;
    dialog.dataset.mode=paused?'paused':b.mode;dialog.dataset.attack=b.attack||'';
    dialog.dataset.phase=b.phase+1;
@@ -233,17 +251,20 @@ export function startCrossing(stage,s,cue,award,leave){
    const wait=waiting();
    el('.brief').hidden=!wait;el('.helm').hidden=wait;pause.disabled=wait;
    if(wait){
-     const text=paused?'Your place on deck is safe.':b.mode==='lost'?'Dodge the entire attack before throwing.':b.mode==='won'?'The scale is safe in your satchel.':'Run along the deck. Jump waves, duck spray and throw when the throat shines.';
+     const text=forge?(paused?'Brontes lowers his hammer.':b.mode==='won'?'Now set the dragon scale in the bronze.':b.mode==='lost'?'Leap the cracks, duck the sweep and parry only when the billet glows.':'Dodge his blows, then throw your hand hammer at the bronze shield.'):paused?'Your place on deck is safe.':b.mode==='lost'?'Dodge the entire attack before throwing.':b.mode==='won'?'The scale is safe in your satchel.':'Run along the deck. Jump waves, duck spray and throw when the throat shines.';
      if(el('p').textContent!==text)el('p').textContent=text;
-     const label=paused?'Resume':b.mode==='lost'?'Try again':b.mode==='won'?'Sail on':'Take the deck';
+     const label=paused?'Resume':b.mode==='lost'?'Try again':b.mode==='won'?(forge?'To the anvil':'Sail on'):(forge?'Begin trial':'Take the deck');
      if(start.textContent!==label)start.textContent=label;
      withdraw.hidden=b.mode==='won';
      if(old!==b.mode)start.focus({preventScroll:true});
    }
    for(const btn of dialog.querySelectorAll('[data-key]')){
      const k=btn.dataset.key;
-     btn.classList.toggle('lit',b.mode==='open'&&k==='throw'||b.mode==='warn'&&
-       (b.attack==='wave'&&b.left<=.52&&k==='jump'||b.attack==='breath'&&k==='duck'||b.attack==='bite'&&Math.abs(b.x-b.target)<=90&&k===(b.target>0?'left':'right')));
+     btn.classList.toggle('lit',hint(b)===k);
+     if(k==='throw'){
+        const verb=b.mode==='warn'&&b.attack==='ingot'?'Parry ':'Throw ';
+        if(btn.firstChild.data!==verb)btn.firstChild.data=verb;
+      }
      btn.classList.toggle('held',!!keys[k]);
    }
  }

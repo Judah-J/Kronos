@@ -1,6 +1,8 @@
+import {brontes} from './fighters.js?v=20261227-anvil1';
+import {kiln} from './smith.js?v=20261227-anvil1';
 import * as T from './vendor/three.module.min.js';
-import {places,height} from './island.js?v=20261224-strait1';
-import {shieldSpot,verses,crews,vents,heat,rollers,aligned,litShield,bearingIndex,reef,rescue} from './coasts.js?v=20261224-strait1';
+import {places,height} from './island.js?v=20261227-anvil1';
+import {shieldSpot,verses,crews,smithPosition,rollers,aligned,litShield,bearingIndex,reef,rescue} from './coasts.js?v=20261227-anvil1';
 
 const ink='#241b1d',clay='#d18148',ivory='#ffdc90',blue='#45777a';
 const path=(d,c=ink,b=ivory,w=1.4)=>'<path d="'+d+'" stroke="'+b+'" stroke-width="'+w+'" fill="'+c+'"/>';
@@ -65,12 +67,28 @@ export function shoreArt(scene,clickables){
  piece(places.pouring,basin(false),4.2,'pouring');
  piece(places.quench,basin(true),4,'quench');
  piece(places.springBowl,basin(true),3.4,'springBowl');
- const crucible=piece(places.pouring,basin(false),1.3);
- const jets=vents.map(p=>{
-   const o=piece(p,fire,2.1);
-   const rim=new T.Mesh(new T.RingGeometry(1.83,2.12,36),new T.MeshBasicMaterial({color:0xd98535,transparent:true,opacity:.8,depthTest:false,depthWrite:false,side:T.DoubleSide}));
-   rim.rotation.x=-Math.PI/2;rim.position.set(p.x,height(p.x,p.z)+.06,p.z);group.add(rim);return {o,rim};
- });
+ // A horned anvil sits in front of the kiln at the story interaction point.
+ const anvil=path('M-26 43L-21 31H-12Q-5 13 -16 6L-30 2 -47 -13H-21V-19H40V-3L21 3Q8 11 16 31H27L34 43Z',ink,clay,3)
+   +path('M-44 -12H-19V-18H39M-14 4H20M-19 32H25','none',ivory,3)
+   +path('M-6 -22L-3 -35 25 -27 22 -17Z',clay,ink,3)+path('M8 -25L-25 -9','none',ivory,4);
+ piece({x:-117.6,z:104},anvil,2.8,'smithy');
+ const crucible=piece(places.pouring,path('M-48 13L8 -5V2L-48 21Z M-3 -5H44Q40 22 21 22Q1 21 -3 -5',ink,clay,3)+path('M-3 -5Q19 -18 44 -5Q21 5 -3 -5','#ffb735',ivory,4),1.85);
+ crucible.center.y=.5;
+ function paper(w,h,size){
+   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+   map.generateMipmaps=false;map.minFilter=T.LinearFilter;
+   const o=new T.Sprite(new T.SpriteMaterial({map,alphaTest:.1,transparent:true,depthWrite:false}));
+   o.scale.set(size*w/h,size,1);o.center.y=15/h;
+   o.userData.target={kind:'place',id:'smithy'};group.add(o);clickables.push(o);
+   const c=canvas.getContext('2d');
+   return (x,z,paint)=>{
+     o.position.set(x,height(x,z)+.035,z);
+     c.clearRect(0,0,w,h);c.save();c.translate(w/2,h-15);paint(c);c.restore();map.needsUpdate=true;
+   };
+ }
+ const patrol=paper(540,440,6.9),hearth=paper(300,300,6.8);
+ let lastPaint=-1;
  const mirrors=['lanternHill','southLens'].map((id,i)=>{
    const a=places[id],b=i?reef:places.southLens;
    const o=piece(a,lamp(false),3.9,id);
@@ -108,12 +126,20 @@ export function shoreArt(scene,clickables){
      o.material.map=texture(mount+item);
    });
    crucible.visible=!!d.hot;
-   if(d.hot)crucible.position.set(s.x+.9*Math.cos(s.angle),height(s.x,s.z)+1.1,s.z-.9*Math.sin(s.angle));
-   jets.forEach(({o,rim},i)=>{
-     const k=heat(vents[i],t);
-     o.visible=k>2.22;rim.material.color.set(k>2.22?0xff5124:k>1.5?0xffce60:0x675141);
-     if(o.visible)o.scale.y=still?3:2.8+.37*Math.sin(t*14);
-   });
+   if(d.hot){
+     crucible.position.set(s.x+.9*Math.cos(s.angle),height(s.x,s.z)+1.26,s.z-.9*Math.sin(s.angle));
+     const heat=d.hot.guide?1:Math.max(0,(d.hot.until-t)/9);
+     crucible.material.color.setRGB(1,.28+.72*heat,.1+.9*heat);
+   }
+   if(Math.hypot(s.x+119,s.z-105)<36&&Math.abs(t-lastPaint)>=1/24){
+     lastPaint=t;
+     hearth(-119,100.8,c=>kiln(c,still?0:t));
+     const {x,z,dir,walk}=smithPosition(t);
+     patrol(x,z,c=>{
+       c.fillStyle='#301b1a66';c.beginPath();c.ellipse(0,-4,103,15,0,0,Math.PI*2);c.fill();
+       c.scale(dir,1);brontes(c,t,{walk,angle:-2.38});
+     });
+   }
    mirrors.forEach(({o,a,b,ray},i)=>{
      const lit=s.deeds.lamps===3&&(!i||aligned(d,0));
      o.material.map=texture(lamp(lit));

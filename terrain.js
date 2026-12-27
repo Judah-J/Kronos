@@ -1,10 +1,10 @@
-import {laneDistance} from './coasts.js?v=20261224-strait1';
-import {paths} from './island.js?v=20261224-strait1';
-import {roadGap,reserved} from './districts.js?v=20261224-strait1';
-import {shore as margin} from './island.js?v=20261224-strait1';
-import {course,footing,channel,widthAt,smooth} from './ridges.js?v=20261224-strait1';
+import {laneDistance} from './coasts.js?v=20261227-anvil1';
+import {paths} from './island.js?v=20261227-anvil1';
+import {roadGap,reserved} from './districts.js?v=20261227-anvil1';
+import {shore as margin} from './island.js?v=20261227-anvil1';
+import {course,footing,channel,widthAt,smooth} from './ridges.js?v=20261227-anvil1';
 import * as T from './vendor/three.module.min.js';
-import {mainScale,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261224-strait1';
+import {mainScale,coast,random,distance,solids,lands,docks,height as ground,terrainHeight,places as worldPlaces,nodes as worldNodes} from './island.js?v=20261227-anvil1';
 
 const tau = Math.PI*2;
 const v=(x,y,z)=>[x,y,z];
@@ -104,17 +104,17 @@ function isletScenery(m,l,rng){
     for(let i=0;i<5;i++)m.box(84,y+.035+i*.06,78-i*.37,3.8-i*.3,.12,.5,'#c0b798');
     for(const [x,z] of [[89,81],[78,80],[87,86]])flowers(m,x,z,2.1,rng);
     amphora(m,87.8,80.8,.7);amphora(m,86.8,82,.5);
-  }else{
-    for(const [x,z,r] of [[-95,71,2.1],[-92,69,2.6],[-87,68.8,2.3],[-82,72,1.8]])m.boulder(x,ground(x,z),z,r,'#64594d',z);
-    m.box(-93,ground(-93,74),74,2.2,1.1,1.15,'#444743');
-    m.box(-93,ground(-93,74)+1.1,74,3,.3,1.6,'#62635a');
-    amphora(m,-91,79,.85);amphora(m,-89.8,80,.65);
-    for(let i=0;i<12;i++){const x=-96+i*.62,z=81;m.box(x,ground(x,z),z,.5,.45+(i%3)*.25,.6,'#9b8869');}
   }
   for(let i=startPoint;i<m.points.length;i+=3){m.points[i]+=ox;m.points[i+2]+=oz;m.points[i+1]+=ground(m.points[i],m.points[i+2])-ground(m.points[i]-ox,m.points[i+2]-oz);}
   for(let i=startSolid;i<solids.length;i++){solids[i].x+=ox;solids[i].z+=oz;}
+  if(!east){
+    m.solid(-119,100.8,1.9);
+    for(const [x,z,r] of [[-146,86,1.45],[-144,84,1.85],[-141,82,1.1],[-137,84,.98]])m.boulder(x,ground(x,z),z,r,'#654842',x);
+    for(const [x,z] of [[-116,126],[-111,131],[-107,129],[-137,92]])flowers(m,x,z,2,rng);
+    amphora(m,-115.7,101,.92);amphora(m,-115,101.55,.64);
+  }
   // Trees, low shrubs and flowers frame the route without sealing it.
-  for(let i=0;i<232;i++){
+  for(let i=0;i<(east?232:361);i++){
     const x=l.x+(rng()-.5)*l.rx*1.8,z=l.z+(rng()-.5)*l.rz*1.8;
     if(east&&Math.hypot(x-128,z-101)<6||margin(x,z)<.12||ground(x,z)<.8||worldNodes.some(n=>distance(n,{x,z})<2)||Object.values(worldPlaces).some(p=>distance(p,{x,z})<3.1)||solids.some(o=>distance(o,{x,z})<o.r+1.7))continue;
     if(laneDistance(paths[l.id],x,z)<2.2||(!east&&Math.abs(x+133)<6&&z>93&&z<120))continue;
@@ -186,6 +186,12 @@ function islandFloor(l,rng){
  const wash=pen.createRadialGradient(focus.x,focus.z,3,focus.x,focus.z,18);
  wash.addColorStop(0,{west:'#663d41',east:'#69734b',lamps:'#a9714a'}[l.id]);wash.addColorStop(1,'#9f6e4400');
  pen.fillStyle=wash;pen.fillRect(l.x-48,l.z-48,96,96);
+ if(l.id==='west'){
+   for(const [x,z,r,col] of [[-112,127,16,'#78834a'],[-143,86,14,'#4a3941'],[-119,102,9,'#573733']]){
+     const pool=pen.createRadialGradient(x,z,2,x,z,r);
+     pool.addColorStop(0,col);pool.addColorStop(1,col+'00');pen.fillStyle=pool;pen.fillRect(x-r,z-r,r*2,r*2);
+   }
+ }
  pen.lineJoin=pen.lineCap='round';
  for(const [w,col] of [[2.48,'#5e372944'],[2.24,'#eecc92'],[1.93,l.id==='west'?'#c49169':'#d7b881']]){
    pen.strokeStyle=col;pen.lineWidth=w;
@@ -228,7 +234,6 @@ export function buildWorld(){
     floors.push(islandFloor(l,rng));
     if(l.id==='lamps')lampShore(m,l,rng);
     else isletScenery(m,l,rng);
-    if(l.id==='west')m.ring(l.x,ground(l.x,l.z),l.z,1.6,1.3,1.1,10,'#dd7449');
   }
   for(const [id,d] of Object.entries(docks)){
     if(id==='cove')continue;
