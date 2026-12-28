@@ -1,7 +1,7 @@
-import {seaPortrait} from './dragon.js?v=20261227-layers1';
+import {seaPortrait} from './dragon.js?v=20261228-guardian1';
 import * as T from './vendor/three.module.min.js';
-import {height,distance,places} from './island.js?v=20261227-layers1';
-import {landmarks,mounted} from './legends.js?v=20261227-layers1';
+import {height,distance,places} from './island.js?v=20261228-guardian1';
+import {landmarks,mounted} from './legends.js?v=20261228-guardian1';
 
 const ink='#291c1a',clay='#ca6740',gold='#ffcf82';
 const carvings={

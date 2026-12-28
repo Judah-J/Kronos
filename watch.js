@@ -1,5 +1,5 @@
-import {companies,company,warrior,stats,stride,volley} from './forces.js?v=20261227-layers1';
-import {cells,distance,here,snap,route,habitable,has,pay,missing} from './polis.js?v=20261227-layers1';
+import {companies,company,warrior,stats,stride,volley} from './forces.js?v=20261228-guardian1';
+import {cells,distance,here,snap,route,habitable,has,pay,missing} from './polis.js?v=20261228-guardian1';
 
 export const recruit=companies.spear.cost;
 export const repair={flint:1};
@@ -32,6 +32,7 @@ export function watch(m,update,cue,step){
  const coast=()=>cells.filter(q=>habitable(s,q)&&Math.hypot(q.x/10.8,q.z/9.5)>.73);
  const hit=(from,to,n)=>{
     if(to.soldier&&!to.hostile&&s.council?.active&&s.council.formation===2)n=Math.max(1,n-1);
+    if(to.type==='wall'&&to.obsidian)n=Math.ceil(n/2);
     to.hp=Math.max(0,to.hp-n);
     volley(m.shots,s.t,from,to,from===m.actor);
     if(from!==m.actor)cue(from.hostile?'wood':from.arm==='bow'?'cloth':'flint');
@@ -141,7 +142,7 @@ export function watch(m,update,cue,step){
      const foe=d.foes.includes(m.focus)?m.focus:closest(a,d.foes);
      const k=s.council?.active?s.council:null;
      const {reach,speed,damage}=stats(a,k);
-     if(distance(a,foe)<=reach){a.walking=false;if(a.attack<=s.t)hit(a,foe,damage+Number(has(s,'acropolis')));}
+     if(distance(a,foe)<=reach){a.walking=false;if(a.attack<=s.t)hit(a,foe,damage+Number(has(s,'acropolis'))+Number(!!s.blades));}
      else targetMove(a,foe,dt,speed);
    }
    for(const f of d.foes){

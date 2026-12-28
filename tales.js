@@ -1,4 +1,4 @@
-import {scene} from './drama.js?v=20261227-layers1';
+import {scene} from './drama.js?v=20261228-guardian1';
 const stop=(place,label,why,cast,lines,needs={})=>({
   place,label,why,cast,lines,needs,
   play:()=>scene(label,'earth',cast,lines)

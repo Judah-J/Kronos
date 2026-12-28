@@ -1,5 +1,5 @@
-import {appearance,lead,portrait} from './figures.js?v=20261227-layers1';
-import {projects,paint,platform,arm,grip,finished} from './work-art.js?v=20261227-layers1';
+import {appearance,lead,portrait} from './figures.js?v=20261228-guardian1';
+import {projects,paint,platform,arm,grip,finished} from './work-art.js?v=20261228-guardian1';
 
 // A stroke starts on a physical handle. The final distance to the join determines the fit.
 export const grades=['Standard','Fine','Masterwork'];

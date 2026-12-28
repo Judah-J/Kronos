@@ -1,8 +1,9 @@
+import {dog} from './underworld.js?v=20261228-guardian1';
 // Painted paper pieces on an oblique ground plane. Roofs and walls use the same
 // projection as the plots so even adjacent houses meet at the correct edge.
-import {radius} from './expeditions.js?v=20261227-layers1';
-import {deposits,orientation,turnable,cells,angleRadius,plans,has,here,same,snap,readyAt,distance,irrigated} from './polis.js?v=20261227-layers1';
-import {portrait} from './figures.js?v=20261227-layers1';
+import {radius} from './expeditions.js?v=20261228-guardian1';
+import {deposits,orientation,turnable,cells,angleRadius,plans,has,here,same,snap,readyAt,distance,irrigated} from './polis.js?v=20261228-guardian1';
+import {portrait} from './figures.js?v=20261228-guardian1';
 export const iso=({x,z})=>[(x-z)*72,(x+z)*38];
 export const inverse=(x,y)=>({x:x/144+y/76,z:y/76-x/144});
 const charcoal='#38271f',bone='#f3d69f',paints=['#ac4930','#2a6869','#666738','#c88930'];
@@ -99,7 +100,7 @@ function architecture(c,q,t){
       const middle=(a+b)/2+(i%2?5:-5);
       for(const [u,w] of [[a,middle],[middle,b]]){
         if(w<=u)continue;
-        box((u+w)/2,0,(w-u)/2,10,8*i,8*(i+1),i%2?'#d4b695':'#e4c598','#997454');
+        box((u+w)/2,0,(w-u)/2,10,8*i,8*(i+1),q.obsidian?(i%2?'#373140':'#594259'):i%2?'#d4b695':'#e4c598',q.obsidian?'#211e2a':'#997454',q.obsidian?'#a18ba4':bone);
       }
     }
   };
@@ -150,6 +151,11 @@ function architecture(c,q,t){
    face(0,-18,18,16,0,39,ink);
    for(let x of [-20,20])box(x,18,3,3,0,42,red);
    box(0,18,25,4,39,44,red);return;
+ }
+ if(q.type==='guardian'){
+   box(0,0,30,30,0,12,'#282134','#4a3543','#c6884e');
+   box(0,0,25,25,12,19);
+   c.save();c.translate(0,-19);c.scale(r===1||r===2?-.203:.203,.203);dog(c,0);c.restore();return;
  }
  if(q.type==='statue'){
    for(let j=0;j<3;j++)box(0,0,28-j*6,28-j*6,j*10,j*10+10);
@@ -487,7 +493,7 @@ export function painter(canvas){
          line([[6,-22],[21,-22]],bone,1.5);
        }
        if(q.soldier){
-         const tint=q.hostile?'#ab3826':'#23536a';
+         const tint=q.hostile?'#ab3826':s.blades?'#713d86':'#23536a';
          line([[8,-47],[0,-55],[-10,-52],[-14,-45]],charcoal,7);
          line([[8,-47],[0,-55],[-10,-52],[-14,-45]],tint,4);
          oval(0,-43,8,5,'#bd8538');

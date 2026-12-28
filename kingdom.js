@@ -1,9 +1,9 @@
-import {assembly,vote} from './council.js?v=20261227-layers1';
-import {companies} from './forces.js?v=20261227-layers1';
-import {depart,expedition,destinations,capacity as hold,load,passage} from './expeditions.js?v=20261227-layers1';
-import {muster,strength} from './watch.js?v=20261227-layers1';
-import {plans,names,supplies,here,resource,nearby,turnable,orientation,key,inland,capacity,rank,has,extra,fireCost,allowed,missing,readyAt,irrigated,milestone,snap,village,fresh,restore} from './polis.js?v=20261227-layers1';
-import {painter,thumbnail,iso,chart} from './polis-art.js?v=20261227-layers1';
+import {assembly,vote} from './council.js?v=20261228-guardian1';
+import {companies} from './forces.js?v=20261228-guardian1';
+import {depart,expedition,destinations,capacity as hold,load,passage} from './expeditions.js?v=20261228-guardian1';
+import {muster,strength} from './watch.js?v=20261228-guardian1';
+import {gateGift,plans,names,supplies,here,resource,nearby,turnable,orientation,key,inland,capacity,rank,has,extra,fireCost,allowed,missing,readyAt,irrigated,milestone,snap,village,fresh,restore} from './polis.js?v=20261228-guardian1';
+import {painter,thumbnail,iso,chart} from './polis-art.js?v=20261228-guardian1';
 const prefix='kronos.kingdom.1.',current='kronos.activeKingdom';
 const ident=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11);
 const clean=s=>String(s).replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -75,6 +75,7 @@ export function kingdoms({players,cue,icon,leave,victory,canBring,deliver,toggle
  }
  function launch(next){
    s=next;view='roam';lastHUD=lastBar='';queue=[];keys.clear();tap=null;drag=null;
+   const grant=gateGift(s,players.active().story?.deeds);
    const deeds=players.active().story?.deeds.legends;
    if(deeds?.rescues.wolf)s.council.hero=true;
    const laurels=Object.keys(deeds?.wins||{}).length;
@@ -86,7 +87,8 @@ export function kingdoms({players,cue,icon,leave,victory,canBring,deliver,toggle
    if(gift){s.blessed=true;s.stock.wood+=3;s.stock.clay+=2;cue('relic');}
    fleet=null;if(s.away)embark();
    mark(s.id);persist();resume();center();if(fleet)return;
-   if(gift)note('Feast gift · 3 olive wood, 2 clay and the golden sash of Zeus');
+   if(grant)note('Cerberus · +'+grant+' obsidian · Build the guardian statue or reinforce walls');
+   else if(gift)note('Feast gift · 3 olive wood, 2 clay and the golden sash of Zeus');
    else if(!s.sites.length)note('Tap wood and clay above to gather for your first house.');
  }
  function resume(){
@@ -149,7 +151,7 @@ export function kingdoms({players,cue,icon,leave,victory,canBring,deliver,toggle
      lastHUD=hud;
    }
    const q=m.selection,b=m.build,busy=v.busy(),wait=Math.ceil(s.rain-s.t);
-   const bar=[view,view==='council'?Math.floor(s.t):view==='sail'?s.routes?.map(r=>Math.max(0,Math.ceil(r.until-s.t))).join():view==='workers'?m.walkers.map(w=>w.carry).join():'',s.council.fleet,s.council.gold,q?.train,q?.role,q?.slot,q?.house?.duties?.[q.slot],q?.carry,q?.turn,b?.turn,hud,fight,d.warning,d.roster.length,d.foes.length,q?.hp,fight&&Math.max(0,Math.ceil(d.bolt-s.t)),q&&!q.house&&key(q),b?.type,b?.move?.serial,m.error,q?.paint,q?.high,q&&Math.max(0,Math.ceil(readyAt(s,q)-s.t)),!!q?.next,has(s,'temple')?Math.max(0,wait):'',s.sites.length,busy,m.job?.active,canBring()?.count].join('|');
+   const bar=[view,s.shards,s.blades,q?.obsidian,view==='council'?Math.floor(s.t):view==='sail'?s.routes?.map(r=>Math.max(0,Math.ceil(r.until-s.t))).join():view==='workers'?m.walkers.map(w=>w.carry).join():'',s.council.fleet,s.council.gold,q?.train,q?.role,q?.slot,q?.house?.duties?.[q.slot],q?.carry,q?.turn,b?.turn,hud,fight,d.warning,d.roster.length,d.foes.length,q?.hp,fight&&Math.max(0,Math.ceil(d.bolt-s.t)),q&&!q.house&&key(q),b?.type,b?.move?.serial,m.error,q?.paint,q?.high,q&&Math.max(0,Math.ceil(readyAt(s,q)-s.t)),!!q?.next,has(s,'temple')?Math.max(0,wait):'',s.sites.length,busy,m.job?.active,canBring()?.count].join('|');
    if(bar===lastBar)return;
    lastBar=bar;
    let html='';
@@ -223,6 +225,14 @@ export function kingdoms({players,cue,icon,leave,victory,canBring,deliver,toggle
            btn('hire',full?'Watch full':'Train '+arm.name,true,full);
          if(d.roster.length&&!fight&&!d.warning)items+=btn('retire','Release');
        }
+       if(q.type==='guardian'){
+         extraText=s.shards+' obsidian · '+(s.blades?'Watch equipped · +1 damage':'Forge blades for every guard · +1 damage');
+         if(!s.blades&&!fight)items+=btn('blades','Blades · 2 obsidian',true,s.shards<2);
+       }
+       if(q.type==='wall'&&s.gateGrant){
+         extraText=q.obsidian?'Obsidian · Takes half damage':s.shards+' obsidian · Reinforce to halve raid damage';
+         if(!q.obsidian&&!fight)items+=btn('obsidian','Reinforce · 1 obsidian',true,!s.shards);
+       }
        if(strength[q.type]&&q.hp<strength[q.type]){
          extraText='Condition '+q.hp+' / '+strength[q.type];
          items=btn('mend','Repair · 1 flint',true)+items;
@@ -231,14 +241,14 @@ export function kingdoms({players,cue,icon,leave,victory,canBring,deliver,toggle
        html=info(spec.label+(q.type==='barracks'?' · '+d.roster.length+' / '+muster(s):''),extraText)+row((fight?(q.type==='barracks'||strength[q.type]?items:''):items+(turnable(q.type)?btn('rotate','Rotate ↻'):'')+btn('move','Move')+btn('recover','Salvage'))+btn('cancel','Done'));
      }
    }else if(view==='plans'){
-     html='<div class="kr-plans">'+Object.entries(plans).map(([id,p])=>`<button data-k="plan-${id}" aria-disabled="${!allowed(s,id)}"><canvas aria-hidden="true"></canvas><b>${p.label}</b><span>${allowed(s,id)?costs(p.cost):'Needs '+plans[p.requires].label}</span></button>`).join('')+'</div>'+btn('cancel','Back');
+     html='<div class="kr-plans">'+Object.entries(plans).filter(([id])=>id!=='guardian'||s.gateGrant).map(([id,p])=>`<button data-k="plan-${id}" aria-disabled="${!allowed(s,id)}"><canvas aria-hidden="true"></canvas><b>${p.label}</b><span>${allowed(s,id)?costs(p.cost):'Needs '+plans[p.requires].label}</span></button>`).join('')+'</div>'+btn('cancel','Back');
    }else if(view==='goal'){
      html=info(goal[1],goal[2])+row((goal[0]?btn(goal[0]==='tile'?'get-tile':'plan-'+goal[0],'Show me',true):'')+btn('cancel','Close'));
    }else if(view==='boat'){
      const delivery=canBring();
      html=info('Supply boat',delivery?'Move these materials from your satchel to this kingdom · '+costs(delivery.items).replaceAll('kr-need',''):'')+row(btn('bring','Deliver',true)+cancel);
    }else{
-     html=info('Build as Zeus','Tap rocks to clear them, buildings to rotate them, or residents to give them work.')+row(btn('plans','Build',true)+btn('near','Gather')+(pop?btn('workers','Workers',false,d.warning):'')+btn('sail','Sail',false,d.warning)+btn('council','Council',false,d.warning)+(canBring()?btn('boat','Supply boat'):'')+(has(s,'temple')?btn('rain',wait>0?'Rain · '+wait+'s':'Call rain',true,wait>0):'')+btn('list','Kingdoms'));
+     html=info('Build as Zeus'+(s.gateGrant?' · '+s.shards+' obsidian':''),'Tap rocks to clear them, buildings to rotate them, or residents to give them work.')+row(btn('plans','Build',true)+btn('near','Gather')+(pop?btn('workers','Workers',false,d.warning):'')+btn('sail','Sail',false,d.warning)+btn('council','Council',false,d.warning)+(canBring()?btn('boat','Supply boat'):'')+(has(s,'temple')?btn('rain',wait>0?'Rain · '+wait+'s':'Call rain',true,wait>0):'')+btn('list','Kingdoms'));
    }
    if(controls.dataset.lastView!==view){controls.scrollTop=0;controls.dataset.lastView=view;}
    const offset=controls.querySelector('.kr-plans')?.scrollLeft||0;

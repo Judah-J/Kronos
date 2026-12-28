@@ -1,33 +1,33 @@
-import {startCrossing,seaFrame,atSea} from './crossing.js?v=20261227-layers1';
-import {festival} from './festival.js?v=20261227-layers1';
-import {trailStep,trailTotal} from './footprints.js?v=20261227-layers1';
-import {counterHint,trophies} from './valor.js?v=20261227-layers1';
-import {journal} from './journal.js?v=20261227-layers1';
-import {gift as learnedGift} from './legends.js?v=20261227-layers1';
-import {heading as pondering,grove,nextStop} from './judah.js?v=20261227-layers1';
-import {duelCue} from './duel-audio.js?v=20261227-layers1';
-import {deep,deepHint,titles} from './depth.js?v=20261227-layers1';
-import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261227-layers1';
-import {makeScore} from './score.js?v=20261227-layers1';
-import {indoors,palace,roomSites} from './districts.js?v=20261227-layers1';
-import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261227-layers1';
-import {traces,crossing} from './hymn.js?v=20261227-layers1';
-import {tales,eligible} from './tales.js?v=20261227-layers1';
-import {handiwork} from './handiwork.js?v=20261227-layers1';
-import {perform,stopScene,nameOf} from './stage.js?v=20261227-layers1';
-import {scene,decisions,dawn,opening,later} from './drama.js?v=20261227-layers1';
-import {hallAt,clues,underground} from './vaults.js?v=20261227-layers1';
-import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261227-layers1';
-import {grades,playCraft} from './crafting.js?v=20261227-layers1';
-import {trials} from './combat.js?v=20261227-layers1';
-import {portrait,appearance,lead} from './figures.js?v=20261227-layers1';
-import * as game from './engine.js?v=20261227-layers1';
-import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261227-layers1';
-import {savePlayers} from './keeper.js?v=20261227-layers1';
-import {kingdoms} from './kingdom.js?v=20261227-layers1';
-import {createView} from './view.js?v=20261227-layers1';
-import {charted,bearing} from './survey.js?v=20261227-layers1';
-import {drawMap} from './map.js?v=20261227-layers1';
+import {startCrossing,seaFrame,atSea} from './crossing.js?v=20261228-guardian1';
+import {festival} from './festival.js?v=20261228-guardian1';
+import {trailStep,trailTotal} from './footprints.js?v=20261228-guardian1';
+import {counterHint,trophies} from './valor.js?v=20261228-guardian1';
+import {journal} from './journal.js?v=20261228-guardian1';
+import {gift as learnedGift} from './legends.js?v=20261228-guardian1';
+import {heading as pondering,grove,nextStop} from './judah.js?v=20261228-guardian1';
+import {duelCue} from './duel-audio.js?v=20261228-guardian1';
+import {deep,deepHint,titles} from './depth.js?v=20261228-guardian1';
+import {correspondence,errands,lastLamp,marks,memories} from './lamps.js?v=20261228-guardian1';
+import {makeScore} from './score.js?v=20261228-guardian1';
+import {indoors,palace,roomSites} from './districts.js?v=20261228-guardian1';
+import {escort,localJob,shoreHint,rescue,ports,crews,islandStop,shieldNames,litShield,calling} from './coasts.js?v=20261228-guardian1';
+import {traces,crossing} from './hymn.js?v=20261228-guardian1';
+import {tales,eligible} from './tales.js?v=20261228-guardian1';
+import {handiwork} from './handiwork.js?v=20261228-guardian1';
+import {perform,stopScene,nameOf} from './stage.js?v=20261228-guardian1';
+import {scene,decisions,dawn,opening,later} from './drama.js?v=20261228-guardian1';
+import {hallAt,clues,underground} from './vaults.js?v=20261228-guardian1';
+import {legacyLines,paths,ventures,incidents,testimony} from './reign.js?v=20261228-guardian1';
+import {grades,playCraft} from './crafting.js?v=20261228-guardian1';
+import {trials} from './combat.js?v=20261228-guardian1';
+import {portrait,appearance,lead} from './figures.js?v=20261228-guardian1';
+import * as game from './engine.js?v=20261228-guardian1';
+import {places,nodes,goods,recipes,journey,activeResident,residentVisible,exploration,glyphs,vaultPattern,siteOnMap} from './island.js?v=20261228-guardian1';
+import {savePlayers} from './keeper.js?v=20261228-guardian1';
+import {kingdoms} from './kingdom.js?v=20261228-guardian1';
+import {createView} from './view.js?v=20261228-guardian1';
+import {charted,bearing} from './survey.js?v=20261228-guardian1';
+import {drawMap} from './map.js?v=20261228-guardian1';
 
 const $=q=>document.querySelector(q), icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const {chapters,figures,numerals}=window.CronusStory;
@@ -417,7 +417,7 @@ function continueJourney(){
  recovery.hidden=!activity;
  if(activity){
    const type=activity.kind==='battle'?'battle':activity.kind==='trial'?'challenge':'side quest';
-   recovery.textContent=activity.name+' will restart when you enter the '+type+' again. You’ll return to your checkpoint.';
+   recovery.textContent=activity.name==='Cerberus'&&s.deeds.gatePhase?'Return to the Bronze Gates to resume phase '+(s.deeds.gatePhase+1)+' with a full lantern.':activity.name+' will restart when you enter the '+type+' again. You’ll return to your checkpoint.';
  }
  game.pause(true,false);
  resumeDialog.onclose=()=>{game.pause(false);stage.focus({preventScroll:true});};
@@ -457,6 +457,7 @@ function ending(){
   perform(theatre,{...voices,curtain:true,reward:'Eight chapters · '+count+' / '+total+' island stories · '+d.echoes+' storm echoes',actions:[
     ['Build a kingdom as Zeus',buildKingdom],['Explore with the gods',leaveConversation],
     ['Challenge the echo',()=>{leaveConversation();if(game.fly('altar'))game.walkToPlace('altar');else mapPanel();}],
+    ['Cerberus rematch',()=>{leaveConversation();if(game.fly('gates'))game.walkToPlace('gates');else mapPanel();}],
     ['Island stories',()=>talePanel()],['Chapter replay',()=>codex(7)]
   ]});
 }
@@ -556,7 +557,7 @@ function update(s){
   $('#advance').hidden=!game.atEnd()||!!s.encounter;
   if(game.complete()&&!s.replay){
     $('#objective').textContent='Build a kingdom as Zeus';
-    $('#destination').textContent='Map · Kingdoms or the storm echo';
+    $('#destination').textContent='Kingdoms · Cerberus at the Bronze Gates';
     $('#advance').textContent='Gather at the table';
   }else if(s.replay&&game.atEnd())$('#advance').textContent='End replay';
   decree.hidden=true;
@@ -819,7 +820,7 @@ function combatHud(s){
       note=s.deeds.traces+' / 3 · '+(near?'Use Torchlight here':s.deeds.glimmer>s.clock?'Follow gold '+bearing(s,p):'Use Torchlight · V');
     }else if(crossing(s)){
       note=s.beat===4?'Cinder Path · Wing step past shadows':
-        !s.deeds.lit?'Light lantern at Cinder Path':s.deeds.flame>s.clock?'Bronze Gates · '+Math.ceil(s.deeds.flame-s.clock)+'s of light':'Relight your lantern · V';
+        s.deeds.gatePhase?'Bronze Gates · Resume Cerberus':!s.deeds.lit?'Light lantern at Cinder Path':s.deeds.flame>s.clock?'Bronze Gates · '+Math.ceil(s.deeds.flame-s.clock)+'s of light':'Relight your lantern · V';
     }else if(step?.event==='bloom')note='Barley Fields · Use Bloom';
     else if(s.deeds.storm&&step&&game.stormRoad().includes(step.place))note=places[step.place].name+' · Map to fly';
     if(note&&$('#destination').textContent!==note)$('#destination').textContent=note;
@@ -892,7 +893,17 @@ const book=journal({atlas:view.isAtlas,launch:view.venue?field.launch:null,game,
 $('#legends').onclick=()=>book.open();
 const blessing=document.createElement('button');
 blessing.id='blessing';blessing.hidden=true;blessing.onclick=game.invoke;moves.append(blessing);
-game.start({crossing:(s,award,leave,forge)=>startCrossing(stage,s,cue,award,leave,forge),challengeByHand,atlas:view.isAtlas,legend:book.open,trial:book.trial,checkpoint:story=>players.checkpoint({...story,objective:$('#objective').textContent}),reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
+function houndBattle(s,award,leave,options){
+ const combat={deeds:s.deeds,encounter:{kind:'cerberus',phase:1},paused:true};
+ startCrossing(stage,s,cue,award,()=>{
+   if(audioEnabled)score(audioCtx,{...combat,encounter:null},false);
+   leave();
+ },false,{...options,score:(phase,paused)=>{
+   combat.encounter.phase=phase+1;combat.paused=paused;
+   if(audioEnabled)score(audioCtx,combat,false);
+ }});
+}
+game.start({houndBattle,crossing:(s,award,leave,forge)=>startCrossing(stage,s,cue,award,leave,forge),challengeByHand,atlas:view.isAtlas,legend:book.open,trial:book.trial,checkpoint:story=>players.checkpoint({...story,objective:$('#objective').textContent}),reflect,prompt:promptIsland,station:p=>satchel(p.name+' · '+p.work.map(k=>goods[k].name).join(' / ')),memory:(play,reward)=>perform(theatre,{...play,reward}),change:update,notice,cue,story,decision,missing,crafting,site:explorationPanel,dialogue:speak,switcher:id=>perform(theatre,{...scene('Change of lead','olympus',state.actor+' '+id,[[id,'Let me try. My gift can open this way.','reach','listen']]),
  actions:[['Lead with '+nameOf(id),()=>{game.selectActor(chapters[state.chapter].cast.indexOf(id));leaveConversation();}],['Stay here',leaveConversation]]} )},players.active().story);
 if(!players.boot())returnToStory(true);
 let previous=performance.now(),lastLabels='',lastRegion='';

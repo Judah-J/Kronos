@@ -1,7 +1,7 @@
-import {restoreFleet} from './expeditions.js?v=20261227-layers1';
-import {company,companies} from './forces.js?v=20261227-layers1';
-import {council,harvestDay} from './council.js?v=20261227-layers1';
-import {watch,watchSave,freshWatch,strength,fortress} from './watch.js?v=20261227-layers1';
+import {restoreFleet} from './expeditions.js?v=20261228-guardian1';
+import {company,companies} from './forces.js?v=20261228-guardian1';
+import {council,harvestDay} from './council.js?v=20261228-guardian1';
+import {watch,watchSave,freshWatch,strength,fortress} from './watch.js?v=20261228-guardian1';
 // The High Shore. One orthographic grid step is one building footprint.
 // The settlement clock advances only during play. A backup never contains story state.
 export const supplies=['wood','flint','clay','grain','tile'];
@@ -23,6 +23,7 @@ export const plans={
  garden:plan('Flowers',{grain:1},'A bed of poppies and white asphodel.',false),
  harbor:plan('Harbor',{wood:5,flint:3,tile:1},'Build on the shore. Outfit ships and lead your soldiers on overseas raids.',true,'market'),
  mine:plan('Silver mine',{wood:4,flint:3},'Assign miners to gather flint and clay.',true,'house'),
+ guardian:plan('Cerberus',{clay:2,flint:1},'Guardian of the gates. Equip the watch here with obsidian blades.'),
  statue:plan('Victory statue',{clay:4,flint:3},'Raises morale with every harvest.',true,'house'),
  acropolis:plan('Acropolis',{tile:5,flint:7,wood:5},'Raises morale and strengthens the watch.',true,'temple'),
  pine:plan('Cypress',{wood:1},'Plant a windbreak along a lane.')
@@ -73,7 +74,13 @@ export function route(s,from,to,beside=false,raiding=false){
 export const irrigated=(s,p)=>s.sites.some(q=>q.type==='well'&&distance(q,p)<=3.01);
 export const capacity=s=>s.sites.reduce((a,q)=>a+(q.type==='house'?(q.high?2:1):0),0);
 export const has=(s,type)=>s.sites.some(q=>q.type===type);
-export const allowed=(s,type)=>!plans[type].requires||s.learned.includes(plans[type].requires);
+export function gateGift(s,d){
+ const won=d?.guardian?3+2*(d.houndWins||0):0;
+ const grant=Math.max(0,won-s.gateGrant);
+ s.shards+=grant;s.gateGrant+=grant;
+ return grant;
+}
+export const allowed=(s,type)=>type==='guardian'?s.gateGrant>0:!plans[type].requires||s.learned.includes(plans[type].requires);
 export const rank=s=>has(s,'temple')&&capacity(s)>=4?'City of the sky':has(s,'market')?'Trading port':has(s,'kiln')?'Village':capacity(s)?'Hamlet':'Unsettled shore';
 export function milestone(s){
  if(!capacity(s))return ['house','Raise the first house','A family is waiting on the beach. They will help tend a field or olive grove.'];
@@ -93,7 +100,7 @@ export function siteError(s,p,type,move=null){
  if(type==='harbor'&&Math.hypot(p.x/10.8,p.z/9.5)<.67)return 'Build a harbor beside the shore';
  if(resource(p,s))return resource(p,s).type==='flint'?'Tap the rocks outside Build to clear this plot':'Keep this gathering spot clear';
  if(here(s,p)&&here(s,p)!==move)return 'That plot is occupied';
- if(!allowed(s,type)&&!move)return 'Build a '+plans[plans[type].requires].label.toLowerCase()+' first';
+ if(!allowed(s,type)&&!move)return type==='guardian'?'Calm Cerberus at the Bronze Gates':'Build a '+plans[plans[type].requires].label.toLowerCase()+' first';
  if(!plans[type].solid)return '';
  if(same(snap(s.hero),p))return 'Step off this plot first';
  // Flood from Zeus’s position. Prevent creating pockets, unreachable doors or deposits.
@@ -125,12 +132,13 @@ export function harvest(s,q){
 export const nearby=s=>deposits(s).concat(s.sites.filter(q=>q.type==='olive'||q.type==='field'||q.type==='kiln'&&q.next))
  .filter(q=>readyAt(s,q)<=s.t).sort((a,b)=>distance(s.hero,a)-distance(s.hero,b))[0];
 export const fireCost={clay:2,wood:1};
-export const fresh=(name,id)=>({name,id,version:1,council:council(),defense:freshWatch(),routes:[],away:null,cleared:[],hero:{x:0,z:0},t:0,stock:{wood:0,clay:0,flint:0,grain:1,tile:0},sites:[],rest:{},learned:[],tilesMade:false,rain:0,blessed:false,serial:0});
+export const fresh=(name,id)=>({name,id,version:1,shards:0,gateGrant:0,blades:false,council:council(),defense:freshWatch(),routes:[],away:null,cleared:[],hero:{x:0,z:0},t:0,stock:{wood:0,clay:0,flint:0,grain:1,tile:0},sites:[],rest:{},learned:[],tilesMade:false,rain:0,blessed:false,serial:0});
 export function restore(data,id){
  if(!data||data.version!==1||typeof data.name!=='string'||!data.name.trim()||data.name.length>28||!Array.isArray(data.sites)||data.sites.length>cells.length)throw Error('Unknown kingdom');
  const s=fresh(data.name.trim(),id);
  const num=(n,max=1e9)=>{if(!Number.isFinite(n)||n<0||n>max)throw Error('Bad count');return n;};
  s.council=council(data.council);
+ s.gateGrant=Math.floor(num(data.gateGrant??0));s.shards=Math.floor(num(data.shards??0,s.gateGrant));s.blades=data.blades===true;
  s.t=num(data.t);s.defense=watchSave(data.defense,s.t);s.rain=num(data.rain,s.t+120);
  s.blessed=data.blessed===true;s.tilesMade=data.tilesMade===true;
  for(const k of supplies)s.stock[k]=Math.floor(num(data.stock[k]));
@@ -143,6 +151,7 @@ export function restore(data,id){
  for(const q of data.sites){
    if(!Number.isInteger(q.x)||!Number.isInteger(q.z)||!Object.hasOwn(plans,q.type)||!inland(q)||resource(q,s)||here(s,q))throw Error('Bad plot');
    const attrs={};
+   if(q.type==='wall'&&q.obsidian===true)attrs.obsidian=true;
    if(turnable(q.type)&&q.turn!=null)attrs.turn=Math.floor(num(q.turn,3));
    if(q.type==='barracks')attrs.train=company(q.train);
    if(q.type==='house'){
@@ -247,7 +256,7 @@ export function village(s,update,cue,motion=true){
  function propose(type,move=null){
    if(busy())return;
    if(s.defense.foes.length){update('Finish defending before building');return;}
-   if(!allowed(s,type)&&!move){update('Build a '+plans[plans[type].requires].label.toLowerCase()+' first');return;}
+   if(!allowed(s,type)&&!move){update(type==='guardian'?'Calm Cerberus at the Bronze Gates':'Build a '+plans[plans[type].requires].label.toLowerCase()+' first');return;}
    m.trail=[];actor.walking=false;
    const best=cells.slice().sort((a,b)=>distance(s.hero,a)-distance(s.hero,b)).find(p=>distance(p,s.hero)>.55&&!same(move||{},p)&&!siteError(s,p,type,move));
    if(!best){update('No free plot · move or salvage a building');return;}
@@ -292,10 +301,19 @@ export function village(s,update,cue,motion=true){
    }
    if(id==='mend'){guard.mend(q);return;}
    if(s.defense.foes.length){update('Defend your people first');return;}
+   if(id==='obsidian'&&q.type==='wall'&&!q.obsidian||id==='blades'&&q.type==='guardian'&&!s.blades){
+     const wall=id==='obsidian',cost=wall?1:2;
+     if(s.shards<cost)return update('Win more obsidian at the Bronze Gates');
+     s.shards-=cost;
+     if(wall)q.obsidian=true;else s.blades=true;
+     cue('hammer');update(wall?'Obsidian wall · Half damage from raids':'Obsidian blades · Guards deal one extra damage',true);
+     return;
+   }
    if(id==='move'){propose(q.type,q);return;}
    if(id==='paint'){q.paint=((q.paint||0)+1)%4;cue('cloth');update(dye[q.paint]+' paint',true);return;}
    if(id==='scrap'){
       if(q.type==='barracks'&&s.defense.roster.length>(s.sites.filter(a=>a.type==='barracks').length-1)*3)return update('Move this barracks to keep your guard');
+      if(q.obsidian)s.shards++;
       pay(s,plans[q.type].cost,1);if(q.high)pay(s,extra,1);
       if(q.type==='kiln'&&q.next)pay(s,fireCost,1);
       if(q.type==='house'){

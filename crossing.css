@@ -27,3 +27,7 @@
 #crossing button:focus-visible{outline:2px solid white;outline-offset:1px}
 @media(pointer:coarse),(max-width:660px){#crossing kbd{display:none}#crossing .helm button{min-height:49px;padding:6px 3px}#crossing .helm{padding:7px}#crossing .orders{min-height:44px}#crossing .brief p{font-size:13px}}
 @media(max-height:540px){#crossing{width:min(99vw,calc((100dvh - 122px)*2.08));font-size:13px}#crossing .brief p{display:none}#crossing .brief,#crossing .helm,#crossing header{padding:3px 6px}#crossing .orders{min-height:23px;padding:5px}#crossing .helm button{min-height:38px}#crossing button{padding:5px 9px}}
+
+#crossing[data-gate] header div:last-child meter{--fill:#ffc15e}
+#crossing[data-gate] .orders{background:#331f31}
+@media(max-width:520px){#crossing[data-gate] header span{font-size:13px}#crossing[data-gate] header{gap:5px}}

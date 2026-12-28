@@ -1,5 +1,5 @@
 // A route belongs to the current journey. Positions are island coordinates, also used by the renderer.
-import {walkable,height,distance,nodes,exploration,glyphs,vaultPattern} from './island.js?v=20261227-layers1';
+import {walkable,height,distance,nodes,exploration,glyphs,vaultPattern} from './island.js?v=20261228-guardian1';
 
 // Scraps of the same account are hidden on ordinary resources, away from quest pins.
 export const tracesOfHome={

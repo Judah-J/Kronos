@@ -43,7 +43,7 @@ const chapters=[
  b('altar','Question Helios','Open Map and take the Storm road to the Sky Altar. Helios saw where the chariot went.','The seed stays in the earth. No grain comes up.'),
  b('field','Share the last sack','Meet the baker in the barley fields. Decide who will receive the last loaf.','Zeus sends Hermes to bring Persephone home.',{reward:'Lead as Hermes · Wing step slips through the shadows'}),
  b('threshold','Reach Persephone below','Fly to the Bronze Gates. Walk through the doors to the Cinder Path and speak to Hades.','Hermes brings the order. Persephone carries the lamp.',{reward:'Lead as Persephone · Carry the light out'}),
- b('gates','Bring the light through the dark','Use Lantern on the Cinder Path. Walk south through the moving shadows while the flame burns. Relight it if it fades.','Daylight reaches the chariot. One voice is waiting in the fields.',{event:'lantern'}),
+ b('gates','Pass the hound at the Bronze Gates','Use Lantern on the Cinder Path. Carry the light south past the shadows. Face Cerberus at the Bronze Gates.','Daylight reaches the chariot. One voice is waiting in the fields.',{event:'lantern'}),
  b('field','Tell your mother','Take the Storm road to the fields. Speak to Demeter before the others can speak for you.','Persephone tells her mother about the seed. Rhea brings the terms of return.'),
  b('field','Call the barley back','Stand among the empty furrows near the field marker and use Bloom.','The seed stirs. Small hands pass bread from one end of the table to the other.',{event:'bloom',reward:'Full harvest · Bloom restores health and crops · Six leaders · The storm echo'})]}
 ];

@@ -158,8 +158,8 @@ if(!fixture){
   deck.querySelector('[data-start]').click();
   const key=(code,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}));
   for(let i=0;i<1800&&deck.dataset.mode!=='won';i++){
-    const active=deck.querySelector('.lit')?.dataset.key;
-    for(const [code,name] of Object.entries({KeyA:'left',KeyD:'right',KeyS:'duck',KeyQ:'jump',Space:'throw'}))key(code,active===name);
+    const active=[...deck.querySelectorAll('.lit')].map(b=>b.dataset.key);
+    for(const [code,name] of Object.entries({KeyA:'left',KeyD:'right',KeyS:'duck',KeyQ:'jump',Space:'throw'}))key(code,active.includes(name));
     sea.seaFrame(.04);
   }
   }
@@ -236,14 +236,24 @@ if(!fixture){
    test(g.fly('gates'),'fly to gates');test(g.usePower(),'wing step');act('threshold');
    test(s().actor==='persephone'&&s().beat===5&&!g.fly('field'),'Persephone takes the road');
    test(g.usePower(),'kindle');travel('gates');shut();
-   if(s().beat===5){advance(36);g.usePower();act('gates');}
+   if(!document.querySelector('#crossing')&&s().beat===5){advance(36);g.usePower();act('gates');}
+   const hound=document.querySelector('#crossing');
+   test(hound?.open&&s().beat===5,'the guardian waits');
+   duel(hound);test(hound.dataset.mode==='won'&&s().deeds.guardian,'three heads bow');
+   hound.querySelector('[data-start]').click();shut();
    test(s().beat===6&&g.fly('field'),'return');act('field');
    test(s().actor==='demeter'&&g.powerName()==='Bloom','she hears her daughter');
    test(g.usePower(),'first green');shut();
    test(g.complete()&&s().deeds.harvest&&g.nearbyMaterial('grain'),'completed all chapters');
+   test(g.fly('gates'),'guardian rematch');travel('gates');
+   const rematch=document.querySelector('#crossing');
+   test(rematch?.open,'gate rematch opens');duel(rematch);
+   test(rematch.dataset.mode==='won'&&s().deeds.houndWins===1,'rematch reward');
+   rematch.querySelector('[data-start]').click();
+   test(g.fly('field'),'return after guardian');
    test(g.partyOpen(),'open party');
    g.selectActor(2);const {charted}=await mod('survey');
-   test(g.usePower()&&charted(s(),{x:s().x+20,z:s().z}),'lantern chart');
+   test(g.powerName()==='Blooming lantern'&&g.usePower()&&s().deeds.nextBloom>s().clock&&charted(s(),{x:s().x+20,z:s().z}),'lantern chart and Bloom');
    g.selectActor(0);advance(45);test(g.usePower(),'healing bloom');
    g.selectActor(5);test(s().actor==='hades','brothers return');
    test(g.fly('altar'),'back to altar');act('altar');

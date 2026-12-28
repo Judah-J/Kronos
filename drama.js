@@ -358,12 +358,15 @@ export function later(s){
     ['hermes','The earth is bare. Zeus sends me to bring Persephone back to her mother.','draw','listen'],
     ['hades','Go to her. You will have honour here when you return.','bow','leave'],
     ['chorus','Before she left, Hades gave her a pomegranate seed to eat. Hermes took the reins.','speak','bow','dark'],
-    ['persephone','Please leave me the lamp. I want to see the moment the stone turns to earth.','reach','listen']
+    ['hermes','The hound knows my step. He has never heard yours on the road out.','think','listen'],
+    ['persephone','Leave me the lamp. If he bares his teeth, I’ll show him what grows in the cracks.','reach','listen']
   ],[['What will you tell your mother?',[
     ['hermes','Shall I tell her what happened here?','think','listen'],
     ['persephone','You can tell her where to find me. The rest is mine to say.','reach','bow']
   ]]]);
   case '7.6':return scene('The first sound','earth','persephone hermes',[
+    ['hermes','Three heads bowed to you. How did you know he would let us pass?','think','listen'],
+    ['persephone','I didn’t. But he stopped growling when he smelled the first flower.','joy','listen'],
     ['hermes','Shall I tell her you’re coming?','point','listen'],
     ['persephone','Wait. That sound just there.','listen','think','silence'],
     ['hermes','A woman calling across a field.','bow','joy'],

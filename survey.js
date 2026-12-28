@@ -1,7 +1,7 @@
-import {indoors,palace} from './districts.js?v=20261227-layers1';
-import {deep} from './depth.js?v=20261227-layers1';
-import {footing,ridgeAt} from './ridges.js?v=20261227-layers1';
-import {underground,hallAt} from './vaults.js?v=20261227-layers1';
+import {indoors,palace} from './districts.js?v=20261228-guardian1';
+import {deep} from './depth.js?v=20261228-guardian1';
+import {footing,ridgeAt} from './ridges.js?v=20261228-guardian1';
+import {underground,hallAt} from './vaults.js?v=20261228-guardian1';
 
 // Plain records travel with the in-memory chapter snapshot. Never store this chart on disk.
 export const freshChart=()=>({stamps:[],cells:{},halls:{},peaks:{},rooms:{}});

@@ -1,5 +1,6 @@
 // Each bar is sixteen steps. Rests leave space for the boss's audible tells.
 const scores={
+ cerberus:{root:49,bpm:103,bass:[0,-2,3,-5],melody:[null,7,null,null,3,null,8,null,null,5,null,3,null,null,1,null],drum:'D..d.tD...d.t.dt'},
  typhon:{root:55,bpm:132,bass:[0,1,-5,-2],melody:[12,13,null,18,19,null,25,24,null,13,12,6,null,7,3,1],drum:'D.tD.dt.D.tD.dtt'},
  ouranos:{root:73.42,bpm:100,bass:[0,7,3,5],melody:[12,null,19,24,null,22,19,null,17,null,15,19,null,14,12,null],drum:'D...t.d.D..t..d.'},
  boar:{root:82.41,bpm:124,bass:[0,0,3,-2],melody:[0,7,null,0,3,null,0,null,7,0,null,3,5,3,0,null],drum:'D.dtD.t.D.dtDtt.'},
@@ -53,6 +54,12 @@ export function duelCue(ctx,id){
  const hit=(freq,end,vol,duration,delay=0,wave)=>tone(ctx,now+delay,freq,end,vol,duration,wave);
  const hiss=(freq,end,vol,duration,delay=0)=>air(ctx,now+delay,duration,freq,end,vol);
  switch(id){
+ case 'growl':
+   for(let i=0;i<4;i++){hit(97+i*12,43+i*4,.063,.64,i*.045,'sawtooth');hiss(270,110,.13,.6,i*.05);}
+   break;
+ case 'chains':
+   for(let i=0;i<6;i++){hit(1480+i%3*560,780,.039,.18,i*.056,'triangle');hiss(5400,2200,.079,.097,i*.06);}
+   break;
  case 'hiss':hiss(420,6700,.29,.8);hiss(5800,410,.16,.5,.52);break;
   case 'roar':
     for(const f of [78,101,148,207])hit(f*2,f*.6,.055,1.18,0,'triangle');

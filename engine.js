@@ -1,25 +1,25 @@
-import {kiln,beginTrail,advanceTrail,beginMarks,tracesOfHome} from './footprints.js?v=20261227-layers1';
-import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20261227-layers1';
-import {smithPosition,newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261227-layers1';
-import {voyages,sailingRoute} from './voyages.js?v=20261227-layers1';
-import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261227-layers1';
-import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261227-layers1';
-import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261227-layers1';
-import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261227-layers1';
-import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261227-layers1';
-import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261227-layers1';
-import {freshChart,survey,charted} from './survey.js?v=20261227-layers1';
-import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261227-layers1';
-import {lampScene,marks as storiesInStone} from './lamps.js?v=20261227-layers1';
-import {inhabitants,homeSites,season} from './seasons.js?v=20261227-layers1';
-import {tales,eligible,award} from './tales.js?v=20261227-layers1';
-import {decisions} from './drama.js?v=20261227-layers1';
-import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261227-layers1';
-import './story.js?v=20261227-layers1';
-import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261227-layers1';
-import {answer,winTrophy,inDanger,restoreKeepsakes} from './valor.js?v=20261227-layers1';
-import {trials,breakGuard,unleash,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261227-layers1';
-import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261227-layers1';
+import {kiln,beginTrail,advanceTrail,beginMarks,tracesOfHome} from './footprints.js?v=20261228-guardian1';
+import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20261228-guardian1';
+import {smithPosition,newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261228-guardian1';
+import {voyages,sailingRoute} from './voyages.js?v=20261228-guardian1';
+import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261228-guardian1';
+import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261228-guardian1';
+import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261228-guardian1';
+import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261228-guardian1';
+import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261228-guardian1';
+import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261228-guardian1';
+import {freshChart,survey,charted} from './survey.js?v=20261228-guardian1';
+import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261228-guardian1';
+import {lampScene,marks as storiesInStone} from './lamps.js?v=20261228-guardian1';
+import {inhabitants,homeSites,season} from './seasons.js?v=20261228-guardian1';
+import {tales,eligible,award} from './tales.js?v=20261228-guardian1';
+import {decisions} from './drama.js?v=20261228-guardian1';
+import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261228-guardian1';
+import './story.js?v=20261228-guardian1';
+import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261228-guardian1';
+import {answer,winTrophy,inDanger,restoreKeepsakes} from './valor.js?v=20261228-guardian1';
+import {trials,breakGuard,unleash,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261228-guardian1';
+import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261228-guardian1';
 const {chapters,figures}=window.CronusStory;
 const newDeeds=()=>({legends:freshLegend(),chaptersWon:0,isles:newIsles(),traces:0,flame:0,wing:0,glimmer:0,lit:false,storm:false,harvest:false,echoes:0,...newRooms(),thought:newReflections(),reign:newReign(),chart:freshChart(),signed:[false,false,false],lamps:0,quality:{},answers:{},traits:{},discoveries:{},tales:{},history:[],seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
 const range=2.75, regrow=55000;
@@ -164,7 +164,7 @@ export function royalChoice(edict){
  return true;
 }
 export const chargeWait=()=>Math.max(0,chargeReady-elapsed);
-export const powerName=()=>rescue(state)?'Still water':state.deeds.thread?null:state.actor==='demeter'?(state.deeds.harvest||step()?.event==='bloom'?'Bloom':step()?.event==='trace'?'Torchlight':null):state.actor==='hermes'?'Wing step':state.actor==='persephone'?'Lantern':state.actor==='rhea'&&!state.aboard?'Decoy':hasGifts()?{zeus:'Chain lightning',poseidon:state.aboard?'Following wind':'Surge',hades:'Vanish'}[state.actor]:null;
+export const powerName=()=>rescue(state)?'Still water':state.deeds.thread?null:state.actor==='demeter'?(state.deeds.harvest||step()?.event==='bloom'?'Bloom':step()?.event==='trace'?'Torchlight':null):state.actor==='hermes'?'Wing step':state.actor==='persephone'?(state.deeds.guardian&&state.deeds.harvest?'Blooming lantern':'Lantern'):state.actor==='rhea'&&!state.aboard?'Decoy':hasGifts()?{zeus:'Chain lightning',poseidon:state.aboard?'Following wind':'Surge',hades:'Vanish'}[state.actor]:null;
 export const boat=()=>state.chapter>2||state.chapter===2&&state.beat>=3;
 export function chooseDifficulty(id){
  if(!Object.hasOwn(trials,id)||encounter||state.replay)return;
@@ -561,6 +561,7 @@ export function actionLabel(target=nearest){
   if(target.kind==='trace')return 'Examine by torchlight';
   if(target.kind==='interior')return target.key==='work'&&errand()&&state.deeds.reign.house===errand().place?errand().label:target.title;
   if(target.id==='harbor'&&step()?.event==='escape'&&!diversion())return 'Leave a decoy first · V';
+  if(target.id==='gates'&&complete()&&!state.deeds.thread)return 'Cerberus · Guardian rematch';
   if(target.id==='altar'&&complete())return 'Challenge the storm echo';
   if(target.id==='court')return fortified()?'Break the hinges · Hold Strike':'Enter the palace';
   if(places[target.id]?.door)return 'Enter '+places[target.id].name;
@@ -794,6 +795,9 @@ function storyAt(id,p){
       });
     return;
   }
+  if(id==='gates'&&complete()&&!state.deeds.thread&&!state.replay){
+    return meetHound(p,who,null,true);
+  }
   if(id==='altar'&&complete()){
     const run=state.deeds;
     hooks.prompt('gaia','The mountain remembers the shape of his voice. Will you answer it again? The first victory wins a vessel that quickens your powers.',
@@ -820,7 +824,8 @@ function storyAt(id,p){
     return;
   }
   if(current.event==='trace'||current.event==='bloom'){usePower();return;}
-  if(current.event==='lantern'&&(!state.deeds.lit||state.deeds.flame<=elapsed)){
+  if(current.event==='lantern'&&state.deeds.guardian)return advanceObjective(p,who,current);
+  if(current.event==='lantern'&&!state.deeds.gatePhase&&(!state.deeds.lit||state.deeds.flame<=elapsed)){
     tell(state.deeds.lit?'Relight your lantern · V':'Light the lantern on the Cinder Path first · V');return;
   }
   if(current.actor&&current.actor!==state.actor){hooks.switcher?.(current.actor);return;}
@@ -838,6 +843,7 @@ function storyAt(id,p){
       advanceObjective(p,who,current);
     });
   }
+  if(current.event==='lantern')return meetHound(p,who,current,false);
   if(current.forge){
     if(needsTrial())return meetSmith(p,current);
     hooks.crafting?.(current.forge,grade=>{
@@ -1325,6 +1331,35 @@ export function eat(){
  if(!count(item)){tell('Hunt for provisions, or make travel rations.');return;}
  taken(item,1);state.vitality=Math.min(maxHealth(),state.vitality+(item==='rations'?maxHealth():2));changed();save();hooks.cue?.('craft');tell('Health restored · '+state.vitality+' / '+maxHealth());
 }
+function meetHound(p,who,current,echo){
+  const d=state.deeds;
+  const valid=()=>state.deeds===d&&state.paused&&(echo?complete():step()===current);
+  stopTravel();pause(true,false);
+  let won=false;
+  const activity={kind:'battle',name:'Cerberus'};
+  const checkpoint=phase=>{
+    if(!valid()||echo)return;
+    d.gatePhase=phase;saveCheckpoint(activity);
+  };
+  saveCheckpoint(activity);
+  hooks.houndBattle(getState(),()=>{
+    if(!valid()||won)return;
+    won=true;delete d.gatePhase;
+    d.guardian=true;
+    if(echo)d.houndWins=(d.houndWins||0)+1;
+    state.vitality=maxHealth();
+    log(state,echo?'Cerberus · Guardian rematch':'Cerberus · The first bloom',2);
+    refreshNear();changed();saveCheckpoint();
+  },()=>{
+    if(!valid())return;
+    pause(false);refreshNear();changed();
+    if(won&&!echo)advanceObjective(p,who,current,'Guardian statue · Obsidian ×3');
+    else{
+      saveCheckpoint();
+      if(won)tell('Guardian rematch · Two obsidian shards for every kingdom');
+    }
+  },{echo,checkpoint,phase:echo?0:[1,2,3].includes(d.gatePhase)?d.gatePhase:0});
+}
 function meetSmith(p,current){
  stopTravel();
  const run=state.deeds;
@@ -1533,14 +1568,20 @@ export function usePower(){
    state.deeds.wing=elapsed+4;hiddenUntil=elapsed+4;
    powerReady=elapsed+6/(1+count('energy')*.5);hooks.cue?.('cloth');tell('Wing step · Swift and unseen');return true;
  }
- if(name==='Lantern'){
+ if(name==='Lantern'||name==='Blooming lantern'){
    const d=state.deeds;
    if(!d.harvest&&state.beat===5&&!d.lit&&distance(state,places.threshold)>4){
      tell('Return to the Cinder Path to kindle the first flame.');return false;
    }
    d.lit=true;d.flame=elapsed+8;powerReady=elapsed+1.1;
    hiddenUntil=elapsed+2;
-   if(d.harvest){survey(state,26);changed();}
+   if(d.harvest){
+     survey(state,26);changed();
+     if(d.guardian&&elapsed>=(d.nextBloom||0)){
+       d.nextBloom=elapsed+15;
+       green();powerReady=elapsed+1.1;return true;
+     }
+   }
    hooks.cue?.('relic');tell('Lantern · Shadows part for two seconds');return true;
  }
  if(encounter?.kind==='typhon'){

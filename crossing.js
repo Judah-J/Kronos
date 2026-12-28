@@ -1,7 +1,7 @@
-import {act,battle,tick,lift,phases,forgePhases,hint} from './breaker.js?v=20261227-layers1';
-import {dragon,foam,oval,path,crest,tail,spray} from './dragon.js?v=20261227-layers1';
-import {zeus,spear} from './fighters.js?v=20261227-layers1';
-import {smithBattle} from './smith.js?v=20261227-layers1';
+import {act as actOnDeck,battle,tick,lift,phases,forgePhases,hint} from './breaker.js?v=20261228-guardian1';
+import {dragon,foam,oval,path,crest,tail,spray} from './dragon.js?v=20261228-guardian1';
+import {zeus,spear} from './fighters.js?v=20261228-guardian1';
+import {smithBattle} from './smith.js?v=20261228-guardian1';
 
 const {PI,sin,cos}=Math,ink='#21191c',gold='#e1a156',cream='#ffdf9c',red='#bc452a';
 const clamp=n=>Math.max(0,Math.min(1,n));
@@ -174,10 +174,13 @@ function command(b){
  case 'won':return 'Dragon scale, star bronze, flint and 6 silver  ·  Sail west to Brontes.';
  }
 }
+import * as hound from './hound.js?v=20261228-guardian1';
+import {paint as underworld} from './underworld.js?v=20261228-guardian1';
+
 let running=null;
 export const atSea=()=>!!running;
 export function seaFrame(dt){running?.(dt);}
-export function startCrossing(stage,s,cue,award,leave,forge=false){
+export function startCrossing(stage,s,cue,award,leave,forge=false,gate=null){
  if(running)return;
  const dialog=document.createElement('dialog');
  dialog.id='crossing';dialog.setAttribute('aria-label','Zeus and the dragon of the western channel');
@@ -199,6 +202,16 @@ export function startCrossing(stage,s,cue,award,leave,forge=false){
    dialog.querySelector('header div:last-child span').firstChild.data='Brontes ';
    dialog.querySelector('meter:last-of-type[aria-label="Dragon health"]').setAttribute('aria-label','Brontes’ guard');
  }
+ if(gate){
+   dialog.setAttribute('aria-label','Persephone and Cerberus');
+   dialog.querySelector('canvas').setAttribute('aria-label','The road through the Bronze Gates');
+   dialog.querySelector('[data-pause]').setAttribute('aria-label','Pause battle');
+   dialog.querySelector('header div span').firstChild.data='Persephone ';
+   dialog.querySelector('header div:last-child span').firstChild.data='Lantern ';
+   dialog.querySelector('meter').setAttribute('aria-label','Persephone health');
+   dialog.querySelector('header div:last-child meter').setAttribute('aria-label','Lantern light');
+   dialog.dataset.gate='true';
+ }
  stage.append(dialog);
  const el=q=>dialog.querySelector(q),c=el('canvas').getContext('2d');
  c.scale(1.5,1.5);
@@ -206,7 +219,9 @@ export function startCrossing(stage,s,cue,award,leave,forge=false){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const ctrl=new AbortController();
  const on=(o,type,fn)=>o.addEventListener(type,fn,{capture:true,signal:ctrl.signal});
- let b=battle(s.difficulty,forge),paused=false,keys={},idle=0;
+ const fresh=phase=>gate?hound.trial(s.difficulty,gate.echo,phase):battle(s.difficulty,forge);
+ const act=gate?hound.action:actOnDeck;
+ let b=fresh(gate?.phase),paused=false,keys={},idle=0;
  const meters=dialog.querySelectorAll('meter'),labels=dialog.querySelectorAll('b');
  const start=el('[data-start]'),withdraw=el('[data-retreat]'),pause=el('[data-pause]');
  const waiting=()=>paused||['ready','lost','won'].includes(b.mode);
@@ -215,7 +230,7 @@ export function startCrossing(stage,s,cue,award,leave,forge=false){
  }
  function launch(){
    if(b.mode==='won')return close();
-   if(b.mode==='lost')b=battle(s.difficulty,forge);
+   if(b.mode==='lost')b=fresh(b.phase);
    paused=false;keys={};act(b,'start');dialog.focus({preventScroll:true});draw(0);
  }
  function toggle(){
@@ -226,43 +241,48 @@ export function startCrossing(stage,s,cue,award,leave,forge=false){
  function press(key,value){
    if(waiting())return;
    keys[key]=value;
-   if(value&&act(b,key)&&key==='throw')cue('duel-swing');
+   if(value&&act(b,key)&&key==='throw')cue(gate&&b.bloom>.99?'relic':'duel-swing');
  }
  function draw(dt){
    const old=b.mode;
-   if(!paused)tick(b,dt,keys,cue);
+   if(gate){
+     if(!paused)hound.tick(b,dt,keys,cue,gate.checkpoint);
+     gate.score(b.phase,waiting()||b.mode==='dawn');
+   }else if(!paused)tick(b,dt,keys,cue);
    if(old!=='won'&&b.mode==='won')award();
    if(old!==b.mode&&waiting())keys={};
    idle+=dt;
-   paint(c,b.mode==='ready'?{...b,time:idle}:b,gear,reduced);
-   const order=paused?'Paused':command(b);
+   const frame=b.mode==='ready'?{...b,time:idle}:b;
+   if(gate)underworld(c,frame,reduced);else paint(c,frame,gear,reduced);
+   const order=paused?'Paused':gate?hound.order(b):command(b);
    if(el('strong').textContent!==order)el('strong').textContent=order;
    dialog.dataset.mode=paused?'paused':b.mode;dialog.dataset.attack=b.attack||'';
    dialog.dataset.phase=b.phase+1;
-   const fraction=['warn','open'].includes(b.mode)?clamp(b.left/b.duration):0;
+   const fraction=gate?(b.attack?clamp(b.left/b.lead):0):['warn','open'].includes(b.mode)?clamp(b.left/b.duration):0;
    el('.orders i').style.transform='scaleX('+fraction+')';
-   for(const [i,a] of [[0,b.life],[1,b.hp]]){
-     const max=i?b.max:b.health;
+   for(const [i,a] of [[0,b.life],[1,gate?Math.ceil(b.lamp):b.hp]]){
+     const max=i?(gate?100:b.max):b.health;
      if(meters[i].max!==max||meters[i].value!==a){
        meters[i].max=max;meters[i].value=a;
-       labels[i].textContent=i?names[b.phase]+'  ·  '+a+'/'+max:a+'/'+max;
+       labels[i].textContent=gate&&i?['I','II','III','IV'][b.phase]+' · '+a+'%':i?names[b.phase]+'  ·  '+a+'/'+max:a+'/'+max;
      }
    }
    const wait=waiting();
    el('.brief').hidden=!wait;el('.helm').hidden=wait;pause.disabled=wait;
    if(wait){
-     const text=forge?(paused?'Brontes lowers his hammer.':b.mode==='won'?'Now set the dragon scale in the bronze.':b.mode==='lost'?'Leap the cracks, duck the sweep and parry only when the billet glows.':'Dodge his blows, then throw your hand hammer at the bronze shield.'):paused?'Your place on deck is safe.':b.mode==='lost'?'Dodge the entire attack before throwing.':b.mode==='won'?'The scale is safe in your satchel.':'Run along the deck. Jump waves, duck spray and throw when the throat shines.';
+     const text=gate?(paused?'The road will wait. Withdraw to return to the gates.':b.mode==='won'?(gate.echo?'Two obsidian shards for each kingdom.':'Bloom · Guardian statue · Three obsidian shards for each kingdom.'):b.mode==='lost'?'Retry from this phase with full health and light.':gate.echo?'Rematch · Faster pursuit, six chains. Win two obsidian shards.':'Run right and jump the gaps. Duck venom, leap bites and flash the lantern against roars.'):forge?(paused?'Brontes lowers his hammer.':b.mode==='won'?'Now set the dragon scale in the bronze.':b.mode==='lost'?'Leap the cracks, duck the sweep and parry only when the billet glows.':'Dodge his blows, then throw your hand hammer at the bronze shield.'):paused?'Your place on deck is safe.':b.mode==='lost'?'Dodge the entire attack before throwing.':b.mode==='won'?'The scale is safe in your satchel.':'Run along the deck. Jump waves, duck spray and throw when the throat shines.';
      if(el('p').textContent!==text)el('p').textContent=text;
-     const label=paused?'Resume':b.mode==='lost'?'Try again':b.mode==='won'?(forge?'To the anvil':'Sail on'):(forge?'Begin trial':'Take the deck');
+     const label=paused?'Resume':gate?(b.mode==='lost'?'Retry phase':b.mode==='won'?(gate.echo?'Return to the gates':'Into daylight'):b.phase?'Resume phase':'Face Cerberus'):b.mode==='lost'?'Try again':b.mode==='won'?(forge?'To the anvil':'Sail on'):(forge?'Begin trial':'Take the deck');
      if(start.textContent!==label)start.textContent=label;
      withdraw.hidden=b.mode==='won';
      if(old!==b.mode)start.focus({preventScroll:true});
    }
    for(const btn of dialog.querySelectorAll('[data-key]')){
      const k=btn.dataset.key;
-     btn.classList.toggle('lit',hint(b)===k);
+     if(gate)btn.hidden=b.phase===2&&!['jump','duck'].includes(k);
+     btn.classList.toggle('lit',gate?(hound.guide(b)===k||k==='right'&&b.mode==='run'&&b.phase===0):hint(b)===k);
      if(k==='throw'){
-        const verb=b.mode==='warn'&&b.attack==='ingot'?'Parry ':'Throw ';
+        const verb=gate?(b.phase===3&&b.root&&(!b.attack||b.hit)?'Bloom ':'Flash '):b.mode==='warn'&&b.attack==='ingot'?'Parry ':'Throw ';
         if(btn.firstChild.data!==verb)btn.firstChild.data=verb;
       }
      btn.classList.toggle('held',!!keys[k]);
@@ -288,6 +308,7 @@ export function startCrossing(stage,s,cue,award,leave,forge=false){
    if(e.repeat)return;
    if(e.code==='Escape'||e.code==='KeyP'){if(down)toggle();return;}
    if(waiting()){if(down&&['Space','KeyE','Enter'].includes(e.code))launch();return;}
+   if(gate&&e.code==='KeyV')return press('throw',down);
    if(codes[e.code])press(codes[e.code],down);
  });
  dialog.showModal();draw(0);start.focus({preventScroll:true});
