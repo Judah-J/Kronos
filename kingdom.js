@@ -2,7 +2,7 @@ import {assembly,vote} from './council.js?v=20261228-guardian1';
 import {companies} from './forces.js?v=20261228-guardian1';
 import {depart,expedition,destinations,capacity as hold,load,passage} from './expeditions.js?v=20261228-guardian1';
 import {muster,strength} from './watch.js?v=20261228-guardian1';
-import {gateGift,plans,names,supplies,here,resource,nearby,turnable,orientation,key,inland,capacity,rank,has,extra,fireCost,allowed,missing,readyAt,irrigated,milestone,snap,village,fresh,restore} from './polis.js?v=20261228-guardian1';
+import {gateGift,plans,names,supplies,here,resource,nearby,turnable,orientation,key,inland,capacity,rank,has,extra,fireCost,allowed,missing,readyAt,irrigated,milestone,snap,village,fresh,restore} from './polis.js?v=20261229-plots1';
 import {painter,thumbnail,iso,chart} from './polis-art.js?v=20261228-guardian1';
 const prefix='kronos.kingdom.1.',current='kronos.activeKingdom';
 const ident=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11);
@@ -189,8 +189,14 @@ export function kingdoms({players,cue,icon,leave,victory,canBring,deliver,toggle
      row(btn('place',b.move?'Move here':'Build here',true,!!m.error||!!need)+(turnable(b.type)?btn('rotate','Rotate ↻'):'')+cancel);
    }else if(q?.wild){
      const wait=Math.ceil(readyAt(s,q)-s.t);
-     html=info('Flint outcrop',view==='remove'?'Permanently remove the rocks and open the plot for building.':'Mine it again later or clear this plot permanently.')+
-       row((view==='remove'?btn('clear','Clear forever',true):btn('collect',wait>0?'Ready in '+wait+'s':'Mine flint',true,wait>0)+btn('remove','Clear rocks',false,fight))+cancel);
+     const [title,gather,clear]={
+       flint:['Flint outcrop','Mine flint','Clear rocks'],
+       wood:['Olive tree','Chop wood','Uproot tree'],
+       clay:['Clay deposit','Dig clay','Clear clay'],
+       grain:['Wild barley','Reap barley','Uproot barley']
+     }[q.type];
+     html=info(title,view==='remove'?'Clear this plot for building? This resource will never grow back here.':'Gather now and let it replenish, or clear the plot permanently.')+
+       row((view==='remove'?btn('clear','Clear forever',true,fight):btn('collect',wait>0?'Ready in '+wait+'s':gather,true,wait>0)+btn('remove',clear,false,fight))+cancel);
    }else if(q?.house){
      const kind=q.house.duties[q.slot],assigned=names[kind]||['Steward','Farmer','Miner','Trader'][s.council.jobs[q.index]||0];
      html=info(q.name+' · '+assigned,d.warning||fight?'Sheltering from the raid':q.carry?'Carrying '+(q.house.amounts[q.slot]||1)+' '+names[q.carry].toLowerCase()+' home.':'Choose an ongoing assignment. Gathering replaces this resident’s council job.')+
@@ -248,7 +254,7 @@ export function kingdoms({players,cue,icon,leave,victory,canBring,deliver,toggle
      const delivery=canBring();
      html=info('Supply boat',delivery?'Move these materials from your satchel to this kingdom · '+costs(delivery.items).replaceAll('kr-need',''):'')+row(btn('bring','Deliver',true)+cancel);
    }else{
-     html=info('Build as Zeus'+(s.gateGrant?' · '+s.shards+' obsidian':''),'Tap rocks to clear them, buildings to rotate them, or residents to give them work.')+row(btn('plans','Build',true)+btn('near','Gather')+(pop?btn('workers','Workers',false,d.warning):'')+btn('sail','Sail',false,d.warning)+btn('council','Council',false,d.warning)+(canBring()?btn('boat','Supply boat'):'')+(has(s,'temple')?btn('rain',wait>0?'Rain · '+wait+'s':'Call rain',true,wait>0):'')+btn('list','Kingdoms'));
+     html=info('Build as Zeus'+(s.gateGrant?' · '+s.shards+' obsidian':''),'Tap wild resources to gather or clear them, buildings to rotate them, or residents to give them work.')+row(btn('plans','Build',true)+btn('near','Gather')+(pop?btn('workers','Workers',false,d.warning):'')+btn('sail','Sail',false,d.warning)+btn('council','Council',false,d.warning)+(canBring()?btn('boat','Supply boat'):'')+(has(s,'temple')?btn('rain',wait>0?'Rain · '+wait+'s':'Call rain',true,wait>0):'')+btn('list','Kingdoms'));
    }
    if(controls.dataset.lastView!==view){controls.scrollTop=0;controls.dataset.lastView=view;}
    const offset=controls.querySelector('.kr-plans')?.scrollLeft||0;

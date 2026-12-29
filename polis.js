@@ -98,7 +98,7 @@ export const pay=(s,cost,sign=-1)=>{for(const [k,n] of Object.entries(cost))s.st
 export function siteError(s,p,type,move=null){
  if(!inland(p))return 'Choose grass inside the shore';
  if(type==='harbor'&&Math.hypot(p.x/10.8,p.z/9.5)<.67)return 'Build a harbor beside the shore';
- if(resource(p,s))return resource(p,s).type==='flint'?'Tap the rocks outside Build to clear this plot':'Keep this gathering spot clear';
+ if(resource(p,s))return 'Exit Build and tap the resource to clear this plot';
  if(here(s,p)&&here(s,p)!==move)return 'That plot is occupied';
  if(!allowed(s,type)&&!move)return type==='guardian'?'Calm Cerberus at the Bronze Gates':'Build a '+plans[plans[type].requires].label.toLowerCase()+' first';
  if(!plans[type].solid)return '';
@@ -117,8 +117,11 @@ export function siteError(s,p,type,move=null){
 }
 export const drop=q=>({olive:'wood',field:'grain',kiln:'tile'}[q.type]||q.type);
 export const readyAt=(s,q)=>q.wild?s.rest[key(q)]||0:q.next||0;
+const tools={wood:'axe',grain:'sickle',clay:'bowl',tile:'bowl',flint:'hammer'};
+const yields={wood:3,flint:3,clay:2,grain:2};
+const shoreline={wood:'Driftwood',clay:'Shore clay',grain:'Washed-up grain',flint:'Beach pebbles'};
 function reap(s,q){
- const kind=drop(q),amount=q.beach?2:q.wild?({wood:3,flint:3,clay:2,grain:2}[kind]):kind==='tile'?3:irrigated(s,q)?6:3;
+ const kind=drop(q),amount=q.beach?2:q.wild?yields[kind]:kind==='tile'?3:irrigated(s,q)?6:3;
  if(q.wild)s.rest[key(q)]=s.t+38;
  else if(kind==='tile'){q.next=0;s.tilesMade=true;}
  else q.next=s.t+(kind==='grain'?25:30);
@@ -142,7 +145,7 @@ export function restore(data,id){
  s.t=num(data.t);s.defense=watchSave(data.defense,s.t);s.rain=num(data.rain,s.t+120);
  s.blessed=data.blessed===true;s.tilesMade=data.tilesMade===true;
  for(const k of supplies)s.stock[k]=Math.floor(num(data.stock[k]));
- s.cleared=sources.filter(q=>q.type==='flint'&&Array.isArray(data.cleared)&&data.cleared.includes(key(q))).map(key);
+ s.cleared=sources.filter(q=>Array.isArray(data.cleared)&&data.cleared.includes(key(q))).map(key);
  for(const q of deposits(s))if(data.rest[key(q)]>s.t)s.rest[key(q)]=num(data.rest[key(q)],s.t+90);
  if(!data.hero||!Number.isFinite(data.hero.x)||!Number.isFinite(data.hero.z)||!habitable(s,snap(data.hero)))throw Error('Bad landing');
  s.hero={x:data.hero.x,z:data.hero.z};
@@ -224,13 +227,13 @@ export function village(s,update,cue,motion=true){
    if(busy())return;
    if(q?.hostile){guard.strike(q);return;}
    if(q?.soldier){update(companies[q.arm].name+' · '+q.hp+' / '+q.max+' health');return;}
-   if(q?.role||direct&&q?.wild&&q.type==='flint'){m.trail=[];select(q);update();return;}
+   if(q?.role||direct&&q?.wild){m.trail=[];select(q);update();return;}
    const plant=q&&(q.type==='field'||q.type==='olive');
    if(q?.wild||plant&&!m.selection&&readyAt(s,q)<=s.t||q?.type==='kiln'&&q.next&&q.next<=s.t){
      if(readyAt(s,q)>s.t){update('Returns in '+Math.ceil(readyAt(s,q)-s.t)+' seconds');return;}
      const kind=drop(q);
      for(const w of m.walkers)if(w.work===q){w.work=null;w.working=0;w.trail=[];}
-     begin(q,{wood:'axe',grain:'sickle',clay:'bowl',tile:'bowl',flint:'hammer'}[kind],()=>{
+     begin(q,tools[kind],()=>{
        cue(kind==='tile'?'relic':kind);done(harvest(s,q),q);
        if(plant){select(q);update();}
      });return;
@@ -247,10 +250,10 @@ export function village(s,update,cue,motion=true){
    all.sort((a,b)=>distance(a,s.hero)-distance(b,s.hero));
    const q=all.find(p=>readyAt(s,p)<=s.t);
    if(q){select(null);inspect(q);}
-   else if(!all.length&&kind==='flint'){
+   else if(!all.length&&Object.hasOwn(shoreline,kind)){
      const shore=beach(s.hero);
-     if(!shore)return update('Gather flint at a mine or trade at a market');
-     begin(shore,'hammer',()=>{s.stock.flint+=2;done('Beach pebbles · +2 flint',shore);});
+     if(!shore)return update('Leave a free plot on the shore');
+     begin(shore,tools[kind],()=>{s.stock[kind]+=2;done(shoreline[kind]+' · +2 '+names[kind],shore);});
    }else update('Next harvest in '+Math.ceil(Math.min(...all.map(p=>readyAt(s,p)))-s.t)+' seconds');
  }
  function propose(type,move=null){
@@ -286,12 +289,13 @@ export function village(s,update,cue,motion=true){
      piece.turn=(orientation(s,{...piece,...snap(q)})+1)%4;
      cue('cloth');update('',!m.build);return;
    }
-   if(id==='clear'&&q?.wild&&q.type==='flint'&&resource(q,s)&&!s.defense.foes.length){
+   if(id==='clear'&&q?.wild&&resource(q,s)===q&&!s.defense.foes.length){
      for(const w of m.walkers)if(w.work===q){w.work=null;w.working=0;w.trail=[];}
-     begin(q,'hammer',()=>{
-       const amount=readyAt(s,q)>s.t?1:3;
-       s.cleared.push(key(q));delete s.rest[key(q)];s.stock.flint+=amount;
-       cue('flint');done('Plot cleared · +'+amount+' flint · Ready to build',q);
+     const kind=q.type;
+     begin(q,tools[kind],()=>{
+       const amount=readyAt(s,q)>s.t?1:yields[kind];
+       s.cleared.push(key(q));delete s.rest[key(q)];s.stock[kind]+=amount;
+       cue(kind);done('Plot cleared · +'+amount+' '+names[kind]+' · Ready to build',q);
      });return;
    }
    if(!q||!s.sites.includes(q))return;
@@ -369,7 +373,7 @@ export function village(s,update,cue,motion=true){
      const choices=deposits(s).concat(s.sites.filter(q=>['olive','field'].includes(q.type)))
        .filter(q=>drop(q)===kind&&readyAt(s,q)<=s.t&&m.job?.dest!==q&&!m.walkers.some(other=>other.work===q))
        .sort((a,b)=>distance(w,a)-distance(w,b));
-     if(!choices.length&&kind==='flint'&&!deposits(s).some(q=>q.type==='flint')){
+     if(!choices.length&&!deposits(s).concat(s.sites).some(q=>drop(q)===kind)){
        const shore=beach(w);if(shore)choices.push({...shore,beach:true,type:kind});
      }
      if(!choices.length){w.next=s.t+1.6;return;}
@@ -422,8 +426,14 @@ export function village(s,update,cue,motion=true){
      w.role=jobs[w.index%jobs.length];
      const free=s.sites.filter(q=>['field','olive'].includes(q.type)&&!m.walkers.some(o=>o.work===q));
      if(free.length)w.work=free[w.index%free.length];
-     const path=s.sites.find(q=>q.type==='path'&&!same(q,w));
-     const point=w.work||path||(!same(w.home,w)?w.home:cells.find(q=>distance(q,w)<1.5&&habitable(s,q)&&distance(q,w)>.5&&distance(q,actor)>1)||w.home);
+     // Roads affect walking speed, never the choice of destination.
+     let point=w.work;
+     if(!point){
+       w.outings=(w.outings||0)+1;
+       const spots=cells.filter(p=>distance(p,w)>=2&&distance(p,w)<=6&&distance(p,actor)>1&&
+         habitable(s,p)&&!m.walkers.some(o=>o!==w&&same(o.trail.at(-1)||o,p)));
+       point=w.outings%4===0||!spots.length?w.home:spots[(w.index*17+w.outings*31)%spots.length];
+     }
      w.trail=route(s,w,point)||[];w.next=s.t+4;
    }
  }

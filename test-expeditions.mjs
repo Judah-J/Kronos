@@ -92,3 +92,34 @@ for(const map of destinations){
  assert(!s.away);assert.equal(s.stock.clay,before+2);assert.equal(s.council.gold,0);
 }
 console.log('Clearing, rotation, workers, troop types, home defence, saves and rescue passed');
+
+for(const kind of ['wood','clay','grain']){
+ const {s,v,run,add}=town();
+ s.defense.due=99999;
+ const nodes=sources.filter(q=>q.type===kind);
+ v.inspect(nodes[0]);run(6);
+ assert(resource(nodes[0],s));
+ for(const q of nodes){
+   v.inspect(q,true);v.work('clear');run(10);
+   assert(habitable(s,q));assert(!resource(q,round(s)));
+   assert(resource(q,fresh('Other','b')));
+ }
+ const n=s.stock[kind];v.seek(kind);run(10);assert(s.stock[kind]>n);
+ const p=nodes[0];add('house',p.x,p.z);
+ assert.equal(here(round(s),p).type,'house');
+}
+
+{
+ const {s,v,run,add}=town();
+ add('house',1,1);add('path',1,0);add('path',2,0);
+ const w=v.m.walkers[0],visited=new Set();
+ for(let i=0;i<45;i++){
+   run(1);
+   const p={x:Math.round(w.x),z:Math.round(w.z)};
+   assert(habitable(s,p));
+   if(!here(s,p))visited.add(key(p));
+ }
+ assert(visited.size>5,'Villagers should roam beyond paved paths');
+ const before=s.stock.wood;v.assign(w,'wood');run(35);
+ assert(s.stock.wood>before);
+}
