@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {lead,appearance} from './figures.js?v=20261228-guardian1';
-import {paint} from './road-art.js?v=20261228-guardian1';
+import {lead,appearance} from './figures.js?v=20270101-saddle1';
+import {paint} from './road-art.js?v=20270101-saddle1';
 
 const gold=0xffcf75,ivory=0xffedbe,night=0x281e22,red=0xbc4e2b,teal=0x468383;
 const step=1.62;

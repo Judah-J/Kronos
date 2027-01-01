@@ -1,4 +1,4 @@
-import {portrait,appearance,lead} from './figures.js?v=20261228-guardian1';
+import {portrait,appearance,lead} from './figures.js?v=20270101-saddle1';
 
 // Each transfer ends at an empty source or a full destination. Only the spring is unlimited.
 export function pour(water,from,to){

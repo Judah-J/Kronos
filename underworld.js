@@ -1,6 +1,6 @@
-import {path,oval} from './dragon.js?v=20261228-guardian1';
-import {line,ease,cream,gold} from './fighters.js?v=20261228-guardian1';
-import {seeds} from './hound.js?v=20261228-guardian1';
+import {path,oval} from './dragon.js?v=20270101-saddle1';
+import {line,ease,cream,gold} from './fighters.js?v=20270101-saddle1';
+import {seeds} from './hound.js?v=20270101-saddle1';
 const {PI,sin,cos}=Math,ink='#181520',bronze='#cb733d',leaf='#83bc80',fire='#ff6840';
 const colors=[fire,'#a2e980','#ffd268'];
 const clamp=n=>Math.min(1,Math.max(0,n));

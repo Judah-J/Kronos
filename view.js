@@ -1,28 +1,29 @@
-import {stadium} from './stadium.js?v=20261228-guardian1';
-import {roadArt} from './road-art.js?v=20261228-guardian1';
-import {paperHit} from './cutouts.js?v=20261228-guardian1';
-import {legendArt} from './legend-art.js?v=20261228-guardian1';
-import {installDistricts} from './paper-world.js?v=20261228-guardian1';
-import {indoors,roomSites} from './districts.js?v=20261228-guardian1';
-import {coastX,coastZ} from './island.js?v=20261228-guardian1';
-import {installOlive} from './olive.js?v=20261228-guardian1';
-import {installReign} from './empire-art.js?v=20261228-guardian1';
-import {swim,deep,depthSites} from './depth.js?v=20261228-guardian1';
-import {stationArt} from './work-art.js?v=20261228-guardian1';
-import {shoreArt} from './shore-art.js?v=20261228-guardian1';
-import {rescue} from './coasts.js?v=20261228-guardian1';
-import {createSeasons} from './seasons.js?v=20261228-guardian1';
-import {arenaArt} from './arena.js?v=20261228-guardian1';
-import {installLandmarks} from './landmarks.js?v=20261228-guardian1';
-import {animalPortrait,animalKinds,chargeSpeed} from './animals.js?v=20261228-guardian1';
-import {portrait,appearance,lead} from './figures.js?v=20261228-guardian1';
+import {stadium} from './stadium.js?v=20270101-saddle1';
+import {roadArt} from './road-art.js?v=20270101-saddle1';
+import {paperHit} from './cutouts.js?v=20270101-saddle1';
+import {mounted} from './legends.js?v=20270101-saddle1';
+import {legendArt} from './legend-art.js?v=20270101-saddle1';
+import {installDistricts} from './paper-world.js?v=20270101-saddle1';
+import {indoors,roomSites} from './districts.js?v=20270101-saddle1';
+import {coastX,coastZ} from './island.js?v=20270101-saddle1';
+import {installOlive} from './olive.js?v=20270101-saddle1';
+import {installReign} from './empire-art.js?v=20270101-saddle1';
+import {swim,deep,depthSites} from './depth.js?v=20270101-saddle1';
+import {stationArt} from './work-art.js?v=20270101-saddle1';
+import {shoreArt} from './shore-art.js?v=20270101-saddle1';
+import {rescue} from './coasts.js?v=20270101-saddle1';
+import {createSeasons} from './seasons.js?v=20270101-saddle1';
+import {arenaArt} from './arena.js?v=20270101-saddle1';
+import {installLandmarks} from './landmarks.js?v=20270101-saddle1';
+import {animalPortrait,animalKinds,chargeSpeed} from './animals.js?v=20270101-saddle1';
+import {portrait,appearance,lead} from './figures.js?v=20270101-saddle1';
 import * as T from './vendor/three.module.min.js';
-import {footing} from './ridges.js?v=20261228-guardian1';
-import {charted} from './survey.js?v=20261228-guardian1';
-import {flora,illustration} from './flora.js?v=20261228-guardian1';
-import {buildWorld,foliage} from './terrain.js?v=20261228-guardian1';
-import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20261228-guardian1';
-import {drawMap} from './map.js?v=20261228-guardian1';
+import {footing} from './ridges.js?v=20270101-saddle1';
+import {charted} from './survey.js?v=20270101-saddle1';
+import {flora,illustration} from './flora.js?v=20270101-saddle1';
+import {buildWorld,foliage} from './terrain.js?v=20270101-saddle1';
+import {places,nodes,height,activeResident,residentVisible,docks,shore,lands,coast,siteOnMap,siteAvailable,exploration} from './island.js?v=20270101-saddle1';
+import {drawMap} from './map.js?v=20270101-saddle1';
 
 export function createView(canvas){
   let renderer;
@@ -201,11 +202,14 @@ export function createView(canvas){
     }
     if(first||Math.abs(focus.z-aim.z)>60){focus.copy(aim);camAngle=s.angle;first=false;}else{focus.lerp(aim,1-Math.exp(-dt*6));camAngle+=(s.angle-camAngle)*(1-Math.exp(-dt*12));}
     camera.position.set(focus.x+(s.conversation||still.matches?0:s.shake||0)*Math.sin(time*137)+Math.sin(camAngle)*53,focus.y+46,focus.z+Math.cos(camAngle)*53);camera.lookAt(focus);camera.updateMatrixWorld();
+    hero.center.y=.035;
     hero.visible=heroShadow.visible=!s.conversation;
-    const walking=s.moving&&!s.aboard,phase=s.anim*Math.PI/.48;
+    const riding=mounted(s)&&s.deeds.legends.ride==='horse';
+    const walking=s.moving&&!s.aboard&&!riding,phase=s.anim*Math.PI/.48;
     let look=appearance(lead(s),s);
     if(s.actor==='rhea'&&s.veiled&&s.deeds.legends.disguise>s.clock)look='weaver:';
-    if(s.deeds.thought.waiting||s.deeds.legends.seated>s.clock&&!s.moving)look+=':rest';
+    if(riding)look+=':ride';
+    else if(s.deeds.thought.waiting||s.deeds.legends.seated>s.clock&&!s.moving)look+=':rest';
     else if(s.deeds.reign.route?.repair)look+=':spindle-step-'+Math.floor((s.deeds.reign.route.t||0)*7);
     else if(s.deeds.reign.route?.swing||s.deeds.reign.route?.ladder)look+=':climb-step-'+(Math.floor(s.anim/.13)%8);
     else if(s.gesture){
@@ -220,7 +224,7 @@ export function createView(canvas){
       const frame=s.strike?Math.floor(s.strike.t*7):s.charging?Math.floor(3*s.charging):Math.floor(s.anim/.12)%8;
       look+='-step-'+frame;
     }
-    if(s.deeds.thought.water&&!s.conversation&&!s.gesture&&!s.encounter&&!s.strike&&Math.hypot(s.x-places.judah.x,s.z-places.judah.z)<15)look=appearance(lead(s),s)+':bowl-step-'+(walking?Math.floor(s.anim/.12)%8:0);
+    if(!riding&&s.deeds.thought.water&&!s.conversation&&!s.gesture&&!s.encounter&&!s.strike&&Math.hypot(s.x-places.judah.x,s.z-places.judah.z)<15)look=appearance(lead(s),s)+':bowl-step-'+(walking?Math.floor(s.anim/.12)%8:0);
     if(look+s.facing!==heroLook){hero.material.map=tex(look,s.facing<0);heroLook=look+s.facing;}
     hero.scale.x=3.55*.81;hero.position.set(s.x,height(s.x,s.z)+.03+s.lift+(walking?.055*(1-Math.cos(phase*2)):0),s.z);
     nymph.visible=!s.conversation;

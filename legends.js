@@ -1,8 +1,8 @@
-import {kiln} from './footprints.js?v=20261228-guardian1';
-import {cellar} from './sites.js?v=20261228-guardian1';
+import {kiln} from './footprints.js?v=20270101-saddle1';
+import {cellar} from './sites.js?v=20270101-saddle1';
 // Optional activities live in a journey, never in a global high score.
-import {places,walkable,shore,distance} from './island.js?v=20261228-guardian1';
-import {rainAt} from './reign.js?v=20261228-guardian1';
+import {places,walkable,shore,distance} from './island.js?v=20270101-saddle1';
+import {rainAt} from './reign.js?v=20270101-saddle1';
 
 export const temples=[
  ['Drowned Sanctuary','Tide Cave',86,46,'Pearl keel · faster sailing'],

@@ -1,7 +1,7 @@
-import {seaPortrait} from './dragon.js?v=20261228-guardian1';
+import {seaPortrait} from './dragon.js?v=20270101-saddle1';
 import * as T from './vendor/three.module.min.js';
-import {height,distance,places} from './island.js?v=20261228-guardian1';
-import {landmarks,mounted} from './legends.js?v=20261228-guardian1';
+import {height,distance,places} from './island.js?v=20270101-saddle1';
+import {landmarks,mounted} from './legends.js?v=20270101-saddle1';
 
 const ink='#291c1a',clay='#ca6740',gold='#ffcf82';
 const carvings={
@@ -40,6 +40,8 @@ export function legendArt(scene,person,tex,clickables,card){
    map.colorSpace=T.SRGBColorSpace;materials[id]=map;return map;
  }
  const steed=card(0,0,'animal-horse-0',3.2),cart=card(0,0,'animal-horse-0',2.4);
+ steed.renderOrder=1.9;
+ steed.material.depthTest=false;
  cart.material.map=art('cart');
  const allies=Array.from({length:3},()=>person(0,0,'watchman',2.6));
  const leaves=Array.from({length:5},()=>card(0,0,'old-olive',3.6));
@@ -64,14 +66,22 @@ export function legendArt(scene,person,tex,clickables,card){
    });
    steed.visible=!!mounted(s);cart.visible=steed.visible&&d.ride==='cart';
    if(steed.visible){
-     const frame=s.moving?Math.floor(s.anim*9)%6:0;
+     const frame=s.moving?Math.floor(s.anim*10)%4:0;
      steed.material.map=tex('animal-horse-'+frame,s.facing<0);steed.scale.x=4.8;
      steed.position.copy(hero.position);
      if(cart.visible){
        steed.position.x+=s.facing*2.3*Math.cos(s.angle);steed.position.z-=s.facing*2.3*Math.sin(s.angle);
        cart.position.copy(hero.position);cart.renderOrder=4;
+       hero.position.y+=.7;hero.scale.y=2.9;
+     }else{
+       // Anchor the rider's hip to the saddle in the camera-facing paper plane.
+       const beat=s.moving?s.anim*5*Math.PI:time*2;
+       steed.position.y+=s.moving?.055*Math.abs(Math.sin(beat)):0;
+       hero.position.y=steed.position.y;
+       hero.center.y=.035-.814/3.55;
+       hero.scale.y=3.55;
+       hero.material.rotation=s.facing*(s.moving?-.035+.023*Math.cos(beat):.009*Math.sin(beat));
      }
-     hero.position.y+=cart.visible?.7:1.1;hero.scale.y=2.9;
    }
    allies.forEach((o,i)=>{
      o.visible=d.allies>s.clock&&i<d.units&&!s.aboard&&!s.conversation;

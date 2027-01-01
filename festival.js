@@ -1,7 +1,7 @@
-import {expedition,order} from './contests.js?v=20261228-guardian1';
-import {athletics,sportRules} from './agon.js?v=20261228-guardian1';
-import {temples,games} from './legends.js?v=20261228-guardian1';
-import {hints} from './arena-games.js?v=20261228-guardian1';
+import {expedition,order} from './contests.js?v=20270101-saddle1';
+import {athletics,sportRules} from './agon.js?v=20270101-saddle1';
+import {temples,games} from './legends.js?v=20270101-saddle1';
+import {hints} from './arena-games.js?v=20270101-saddle1';
 const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'act',KeyE:'act',KeyC:'guard',KeyQ:'act'};
 const echoes=[
  'The tide rubbed away every name on the wall except one, carved above a child’s reach.',

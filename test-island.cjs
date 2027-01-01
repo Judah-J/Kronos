@@ -45,7 +45,22 @@ await p.evaluate(async()=>{
  g.seed({inventory:{...s().inventory,grain:3,silver:12}});
  test(g.legend('walk','stable'),'route to horse');
  waitFor(()=>d.gear.horse,'mare');
+ test(s().near?.kind==='dismount','mounted action');
+});
+const dismount=async()=>{
+ await p.locator('#action span',{hasText:'Dismount'}).waitFor();
+ if(mobile)await click('#action');else await p.keyboard.press('e');
+ await p.evaluate(()=>test(!s().deeds.legends.ride&&s().deeds.legends.gear.horse,'dismount and keep mare'));
+};
+await dismount();
+await p.evaluate(()=>{
+ test(g.legend('ride','horse'),'remount');
  test(g.legend('buy','cart'),'chariot');g.legend('ride','cart');
+});
+await dismount();
+await p.evaluate(()=>{
+ const d=s().deeds.legends;
+ g.legend('ride','cart');
  waitFor(()=>d.events.length,'first active call');
  test(g.legend('walk','e0'),'fire trail');
  waitFor(()=>s().deeds.legends.outing?.id==='e0','fire');
@@ -77,7 +92,7 @@ await p.evaluate(()=>{
  test(s().deeds.legends.secrets[3],'played song');
  g.saveNow();
 });
-await p.reload();await p.waitForSelector('#legends');
+await p.reload();await click('#continue-journey');await p.waitForSelector('#legends');
 await p.evaluate(async()=>{
  const version=new URL(document.querySelector('script[src*="screen.js"]').src).search;
  const g=await import('./engine.js'+version),l=await import('./legends.js'+version);
@@ -95,7 +110,7 @@ await p.evaluate(async()=>{
  }
  g.seed({chapter:7,actor:'poseidon',aboard:true,x:50,z:121});
  const ports=l.landmarks(g.getState());
- if(ports.length!==5||ports.some(p=>p.z>=160))throw Error('water positions '+JSON.stringify(ports));
+ if(ports.map(p=>p.id).sort().join(',')!=='t5,v0,v2,v3'||ports.some(p=>p.z>=160))throw Error('water positions '+JSON.stringify(ports));
  const legacy=structuredClone(g.getState());delete legacy.deeds.legends;legacy.deeds.hunt=false;legacy.deeds.fallen=true;legacy.deeds.storm=true;legacy.version=2;g.loadJourney(legacy);
  const t=g.getState().deeds.legends.trophies;
  if(!t.kronos||!t.ouranos||!t.typhon||t.boar||t.kronos.rank!==0)throw Error('old trophies');

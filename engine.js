@@ -1,25 +1,25 @@
-import {kiln,beginTrail,advanceTrail,beginMarks,tracesOfHome} from './footprints.js?v=20261228-guardian1';
-import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20261228-guardian1';
-import {smithPosition,newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20261228-guardian1';
-import {voyages,sailingRoute} from './voyages.js?v=20261228-guardian1';
-import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20261228-guardian1';
-import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20261228-guardian1';
-import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20261228-guardian1';
-import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20261228-guardian1';
-import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20261228-guardian1';
-import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20261228-guardian1';
-import {freshChart,survey,charted} from './survey.js?v=20261228-guardian1';
-import {footing,ridgeAt,crossesRim} from './ridges.js?v=20261228-guardian1';
-import {lampScene,marks as storiesInStone} from './lamps.js?v=20261228-guardian1';
-import {inhabitants,homeSites,season} from './seasons.js?v=20261228-guardian1';
-import {tales,eligible,award} from './tales.js?v=20261228-guardian1';
-import {decisions} from './drama.js?v=20261228-guardian1';
-import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20261228-guardian1';
-import './story.js?v=20261228-guardian1';
-import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20261228-guardian1';
-import {answer,winTrophy,inDanger,restoreKeepsakes} from './valor.js?v=20261228-guardian1';
-import {trials,breakGuard,unleash,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20261228-guardian1';
-import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20261228-guardian1';
+import {kiln,beginTrail,advanceTrail,beginMarks,tracesOfHome} from './footprints.js?v=20270101-saddle1';
+import {freshLegend,restoreLegend,paths as training,renown,giftKey,gift,fittings,calls,temples,games,advanceLegends,settle,unveil,log,landmarks,mounted,secrets} from './legends.js?v=20270101-saddle1';
+import {smithPosition,newIsles,shoreSites,crews,ports,rescue,aligned,shieldSpot,shieldNames,calling} from './coasts.js?v=20270101-saddle1';
+import {voyages,sailingRoute} from './voyages.js?v=20270101-saddle1';
+import {traces,road,crossing,shadows,questActor,inFamine} from './hymn.js?v=20270101-saddle1';
+import {indoors,palace,doors,roomSites,courtSpot,siege} from './districts.js?v=20270101-saddle1';
+import {setTerrainState,terrainOpen,height,portOpen} from './island.js?v=20270101-saddle1';
+import {newReflections,actionAt,nextStop,touch,attention,speakWithJudah} from './judah.js?v=20270101-saddle1';
+import {deep,depthSites,origin,swim,titles,tickDepth} from './depth.js?v=20270101-saddle1';
+import {newReign,learn,onRoad,rainAt,ventures,incidents,testimony} from './reign.js?v=20270101-saddle1';
+import {freshChart,survey,charted} from './survey.js?v=20270101-saddle1';
+import {footing,ridgeAt,crossesRim} from './ridges.js?v=20270101-saddle1';
+import {lampScene,marks as storiesInStone} from './lamps.js?v=20270101-saddle1';
+import {inhabitants,homeSites,season} from './seasons.js?v=20270101-saddle1';
+import {tales,eligible,award} from './tales.js?v=20270101-saddle1';
+import {decisions} from './drama.js?v=20270101-saddle1';
+import {makeWildlife,tickWildlife,animalKinds} from './animals.js?v=20270101-saddle1';
+import './story.js?v=20270101-saddle1';
+import {halls,hallAt,hallPosition,underground,fixtures,roomBarriers,newRooms,clues,lore} from './vaults.js?v=20270101-saddle1';
+import {answer,winTrophy,inDanger,restoreKeepsakes} from './valor.js?v=20270101-saddle1';
+import {trials,breakGuard,unleash,beginEncounter,tickEncounter,strikeEncounter} from './combat.js?v=20270101-saddle1';
+import {shops,skyRing,places,nodes,spawn,goods,recipes,journey,docks,landAt,playerRadius,distance,walkable,solids,shore,activeResident,residentVisible,nearestPlace,exploration,passages,siteAvailable,vaultPattern,glyphs} from './island.js?v=20270101-saddle1';
 const {chapters,figures}=window.CronusStory;
 const newDeeds=()=>({legends:freshLegend(),chaptersWon:0,isles:newIsles(),traces:0,flame:0,wing:0,glimmer:0,lit:false,storm:false,harvest:false,echoes:0,...newRooms(),thought:newReflections(),reign:newReign(),chart:freshChart(),signed:[false,false,false],lamps:0,quality:{},answers:{},traits:{},discoveries:{},tales:{},history:[],seen:{},carvings:[null,null,null],vault:false,hunt:false,open:{}});
 const range=2.75, regrow=55000;
@@ -204,7 +204,7 @@ export function diversion(){
 }
 export function getState(){return {...state,volley,alertTime,diversion:diversion(),inventory:{...state.inventory},depleted:{...state.depleted},moving,facing,anim,encounter,clock:elapsed,locals:inhabitants(state,elapsed),patrol:patrol(),shake,lift:jumpHeight()+(state.deeds.reign.route?.lift||0),dodging:elapsed<dodgeUntil,
   counter:elapsed<counterUntil,charging:held===null?0:clamp((elapsed-held)/.55,0,1),
-  hurt:elapsed<invulnerableUntil,effect:actionEffect&&{...actionEffect,left:actionEffect.until-elapsed},near:nearest,veiled:elapsed<hiddenUntil,decoy:state.actor==='rhea'&&elapsed<hiddenUntil?state.decoy:null,powerWait:Math.max(0,powerReady-elapsed),strike:strike&&{...strike,t:Math.min(1,(elapsed-strike.start)/.3)},wildlife:state.wildlife.map(a=>({...a})),gesture:gesture&&{...gesture,t:((elapsed-gesture.start)/gesture.period)%1,progress:(elapsed-gesture.start)/gesture.period/gesture.repeats}};}
+  hurt:elapsed<invulnerableUntil,effect:actionEffect&&{...actionEffect,left:actionEffect.until-elapsed},near:contextAction(),veiled:elapsed<hiddenUntil,decoy:state.actor==='rhea'&&elapsed<hiddenUntil?state.decoy:null,powerWait:Math.max(0,powerReady-elapsed),strike:strike&&{...strike,t:Math.min(1,(elapsed-strike.start)/.3)},wildlife:state.wildlife.map(a=>({...a})),gesture:gesture&&{...gesture,t:((elapsed-gesture.start)/gesture.period)%1,progress:(elapsed-gesture.start)/gesture.period/gesture.repeats}};}
 function setSolid(object,solid){
  const index=solids.indexOf(object);
  if(solid&&index<0)solids.push(object);
@@ -545,7 +545,13 @@ function refreshNear(){
   const next=candidates[0]||null;
   if(next?.id!==nearest?.id){nearest=next;hooks.near?.(next);}else nearest=next;
 }
-export function actionLabel(target=nearest){
+// Only the contextual key/button dismounts. Explicit map targets keep their own actions.
+const dismount={kind:'dismount',id:'dismount'};
+function contextAction(){
+  return !encounter&&!gesture&&!state.deeds.isles.drum&&mounted(state)?dismount:nearest;
+}
+export function actionLabel(target=contextAction()){
+  if(target===dismount)return 'Dismount';
   if(!target)return 'Explore';
   if(target.kind==='guide')return 'Meet Brontes at the anvil';
   if(target.kind==='legend')return target.name;
@@ -658,10 +664,14 @@ function beach(){
  }
  return null;
 }
-export function interact(target=nearest){
+export function interact(target=contextAction()){
   if(encounter)return swapBrother();
   if(!state.paused&&target?.id==='dragon'&&needsScale()&&state.aboard&&distance(state,places.dragon)<5)return meetDragon();
   if(state.paused||gesture||!target||rush)return;
+  if(target===dismount){
+    stopTravel();
+    return legend('ride','');
+  }
   if(target.kind==='guide')return walkToPlace('smithy');
   if(target.kind==='bronze'){
     if(state.deeds.isles.drum&&distance(state,shieldSpot(target.slot))<.52)voyage.strike(target.slot);
@@ -2322,7 +2332,7 @@ export function legend(action,id){
    const price=fittings[id]?.[1];if(!price||count('silver')<price||d.gear[id]||id==='cart'&&!d.gear.horse)return false;
    taken('silver',price);d.gear[id]=true;log(s,fittings[id][0]);return finish();
  }
- if(action==='ride'&&(!id||d.gear[id])&&!s.aboard){d.ride=id;return finish();}
+ if(action==='ride'&&(!id||d.gear[id])&&!s.aboard){d.ride=id;return finish(id?'E · Dismount':'On foot · Ride again from Legends');}
  const p=landmarks({...s,clock:elapsed}).find(o=>o.id===id);
  if(!p)return false;
  if(jump||rush)return tell('Come to rest first');
@@ -2335,7 +2345,7 @@ export function legend(action,id){
  if(id==='stable'){
    if(!d.gear.horse&&!count('grain')&&!count('provisions'))return tell('Bring barley or provisions to tame her');
    if(!d.gear.horse){taken(count('grain')?'grain':'provisions',1);log(s,'Tamed the bay mare',2);}
-   d.ride='horse';d.gear.horse=true;return finish('The mare trusts you · Dismount in Legends');
+   d.ride='horse';d.gear.horse=true;return finish('The mare trusts you · E to dismount');
  }
  if(type==='s'&&i===2)return hooks.trial(id);
  if(type==='s'&&i!==3){

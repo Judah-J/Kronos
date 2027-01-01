@@ -1,5 +1,5 @@
-import {path,oval} from './dragon.js?v=20261228-guardian1';
-import {lift} from './breaker.js?v=20261228-guardian1';
+import {path,oval} from './dragon.js?v=20270101-saddle1';
+import {lift} from './breaker.js?v=20270101-saddle1';
 const {sin,cos,PI}=Math;
 export const ink='#21171b',gold='#edb563',cream='#ffe2a2',red='#9f3925';
 const mix=(a,b,t)=>a+(b-a)*t;
